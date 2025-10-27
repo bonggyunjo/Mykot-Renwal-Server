@@ -1,4 +1,4 @@
-package com.mrpd.servver.global.util;
+package com.mrpd.server.global.util;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;

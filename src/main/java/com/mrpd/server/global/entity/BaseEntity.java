@@ -1,4 +1,4 @@
-package com.mrpd.servver.global.entity;
+package com.mrpd.server.global.entity;
 
 import jakarta.persistence.*;
 import lombok.*;

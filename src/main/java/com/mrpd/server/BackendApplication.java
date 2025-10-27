@@ -1,4 +1,4 @@
-package com.mrpd.servver;
+package com.mrpd.server;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

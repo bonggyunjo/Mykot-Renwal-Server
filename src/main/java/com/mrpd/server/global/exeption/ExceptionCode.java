@@ -1,4 +1,4 @@
-package com.mrpd.servver.global.exeption;
+package com.mrpd.server.global.exeption;
 
 import lombok.Getter;
 

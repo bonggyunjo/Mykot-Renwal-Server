@@ -1,4 +1,4 @@
-package com.mrpd.servver.global.rsdata;
+package com.mrpd.server.global.rsdata;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;

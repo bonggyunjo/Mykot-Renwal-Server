@@ -1,7 +1,7 @@
-package com.mrpd.servver.global.exeption;
+package com.mrpd.server.global.exeption;
 
-import com.example.ingredients_ms.global.rsdata.RsData;
-import org.springframework.data.redis.RedisSystemException;
+import com.mrpd.server.global.rsdata.RsData;
+//import org.springframework.data.redis.RedisSystemException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotWritableException;
@@ -71,15 +71,15 @@ public class GlobalExceptionHandler {
     /**
      * Redis 시스템 예외 처리
      */
-    @ExceptionHandler(RedisSystemException.class)
-    public ResponseEntity<RsData<?>> handleRedisSystemException(RedisSystemException ex) {
-        return ResponseEntity
-                .status(HttpStatus.SERVICE_UNAVAILABLE)
-                .body(new RsData<>(
-                        String.valueOf(HttpStatus.SERVICE_UNAVAILABLE.value()),
-                        "Redis 서비스에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요."
-                ));
-    }
+//    @ExceptionHandler(RedisSystemException.class)
+//    public ResponseEntity<RsData<?>> handleRedisSystemException(RedisSystemException ex) {
+//        return ResponseEntity
+//                .status(HttpStatus.SERVICE_UNAVAILABLE)
+//                .body(new RsData<>(
+//                        String.valueOf(HttpStatus.SERVICE_UNAVAILABLE.value()),
+//                        "Redis 서비스에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요."
+//                ));
+//    }
 
     /**
      * HTTP 메시지 직렬화 예외 처리
