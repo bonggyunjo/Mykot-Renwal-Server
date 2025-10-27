@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.joboffer.entity;
 
+import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -7,6 +8,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+
+import java.util.List;
 
 @Entity
 @AllArgsConstructor
@@ -51,5 +54,8 @@ public class JobOffer extends BaseEntity {
 
     @Column(name = "view_count")
     private Integer viewCount = 0;
+
+    @OneToMany(mappedBy = "jobOffer", cascade = CascadeType.ALL)
+    private List<BookMark> bookMarks;
 
 }
