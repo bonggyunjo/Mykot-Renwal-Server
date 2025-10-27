@@ -39,9 +39,8 @@ public class JobOffer extends BaseEntity {
     @Column(name = "visa_conditions", nullable = false)
     private String visaConditions;
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "language_level", nullable = false)
-    private LanguageLevel languageLevel = LanguageLevel.ANY;
+    private String languageLevel = "ANY";
 
     @Column(name = "content", nullable = false)
     private String content;
