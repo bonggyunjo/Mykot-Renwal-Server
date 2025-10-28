@@ -1,4 +1,4 @@
-package com.mrpd.server.domain.export.entity;
+package com.mrpd.server.domain.expert.entity;
 
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.entity.BaseEntity;
@@ -13,7 +13,7 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
-public class Export extends BaseEntity {
+public class Expert extends BaseEntity {
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")

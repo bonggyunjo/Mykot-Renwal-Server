@@ -3,8 +3,7 @@ package com.mrpd.server.domain.user.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.mrpd.server.domain.benefitpartner.entity.BenefitPartner;
 import com.mrpd.server.domain.bookmark.entity.BookMark;
-import com.mrpd.server.domain.export.entity.Export;
-import com.mrpd.server.domain.joboffer.entity.JobOffer;
+import com.mrpd.server.domain.expert.entity.Expert;
 import com.mrpd.server.domain.loginhistory.entity.LoginHistory;
 import com.mrpd.server.domain.passwordchage.entity.PasswordChange;
 import com.mrpd.server.domain.post.entity.Post;
@@ -67,7 +66,7 @@ public class User extends BaseEntity {
     private List<BenefitPartner> benefitPartner;
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private Export export;
+    private Expert expert;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<PostLike> postLike;

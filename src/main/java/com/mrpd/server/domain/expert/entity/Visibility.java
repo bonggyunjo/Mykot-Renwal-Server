@@ -1,4 +1,4 @@
-package com.mrpd.server.domain.export.entity;
+package com.mrpd.server.domain.expert.entity;
 
 public enum Visibility {
 
