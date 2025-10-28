@@ -1,7 +1,94 @@
 package com.mrpd.server.domain.user.entity;
 
-import jakarta.persistence.Entity;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.mrpd.server.domain.benefitpartner.entity.BenefitPartner;
+import com.mrpd.server.domain.bookmark.entity.BookMark;
+import com.mrpd.server.domain.export.entity.Export;
+import com.mrpd.server.domain.joboffer.entity.JobOffer;
+import com.mrpd.server.domain.loginhistory.entity.LoginHistory;
+import com.mrpd.server.domain.passwordchage.entity.PasswordChange;
+import com.mrpd.server.domain.post.entity.Post;
+import com.mrpd.server.domain.postcomment.entity.PostComment;
+import com.mrpd.server.domain.postlike.entity.PostLike;
+import com.mrpd.server.global.entity.BaseEntity;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.SuperBuilder;
+
+import java.util.List;
 
 @Entity
-public class User {
+@Getter
+@Setter
+@Table(name="user")
+@NoArgsConstructor
+@AllArgsConstructor
+@SuperBuilder
+public class User extends BaseEntity {
+
+
+    // 로그인 아이디
+    @Column(name = "account_id", nullable = false)
+    private String accountId;
+
+    // 프로필
+    @Column(name = "profile", length = 512)
+    private String profile;
+
+    // 비밀번호
+    @Column(name = "password")
+    private String password;
+
+    // 닉네임
+    @Column(name = "nickname")
+    private String nickname;
+
+    // 이메일
+    @Column(name = "email")
+    private String email;
+
+    //전화번호
+    @Column(name = "phone")
+    private String phone;
+
+    // 리프레쉬 토큰
+    @JsonIgnore
+    @Column(name = "refresh_token", length = 512, nullable = false)
+    private String refreshToken;
+
+    // 소셜 인증 제공자
+    @Column(name = "sso_provider", length = 50)
+    private String ssoProvider;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<BenefitPartner> benefitPartner;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private Export export;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<PostLike> postLike;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<Post> post;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<BookMark> bookMark;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<PostComment> postComment;
+
+//    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+//    private List<JobOffer> jobOffer;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<LoginHistory> loginHistory;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<PasswordChange> passwordChange;
+
+
 }

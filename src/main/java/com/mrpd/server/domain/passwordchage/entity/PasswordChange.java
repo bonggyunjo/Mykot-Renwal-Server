@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 @Table(name = "password_reset_token")
 @Getter
 @Setter
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
