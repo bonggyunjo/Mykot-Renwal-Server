@@ -19,6 +19,12 @@ import lombok.experimental.SuperBuilder;
 
 import java.util.List;
 
+/**
+ * 사용자 엔티티
+ *
+ * <p>시스템의 사용자 정보를 담는 엔티티입니다.</p>
+ * <p>일반 로그인과 SSO 로그인을 모두 지원합니다.</p>
+ */
 @Entity
 @Getter
 @Setter
@@ -29,36 +35,52 @@ import java.util.List;
 public class User extends BaseEntity {
 
 
-    // 로그인 아이디
+    /**
+     * 로그인 아이디
+     */
     @Column(name = "account_id", nullable = false)
     private String accountId;
 
-    // 프로필
+    /**
+     * 프로필 이미지 경로
+     */
     @Column(name = "profile", length = 512)
     private String profile;
 
-    // 비밀번호
+    /**
+     * 비밀번호 (암호화되어 저장됨)
+     */
     @Column(name = "password")
     private String password;
 
-    // 닉네임
+    /**
+     * 닉네임
+     */
     @Column(name = "nickname")
     private String nickname;
 
-    // 이메일
+    /**
+     * 이메일 주소
+     */
     @Column(name = "email")
     private String email;
 
-    //전화번호
+    /**
+     * 전화번호
+     */
     @Column(name = "phone")
     private String phone;
 
-    // 리프레쉬 토큰
+    /**
+     * Refresh Token (응답에서 제외됨)
+     */
     @JsonIgnore
     @Column(name = "refresh_token", length = 512, nullable = false)
     private String refreshToken;
 
-    // 소셜 인증 제공자
+    /**
+     * 소셜 로그인 제공자 (예: "GOOGLE", "KAKAO")
+     */
     @Column(name = "sso_provider", length = 50)
     private String ssoProvider;
 

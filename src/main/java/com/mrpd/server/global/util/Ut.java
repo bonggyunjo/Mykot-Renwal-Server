@@ -15,7 +15,17 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-// Map으로 들어온 데이터를 String으로, String으로 들어온 데이터를 Map으로 변환하는 클래스
+/**
+ * 유틸리티 클래스
+ *
+ * <p>다양한 유틸리티 메서드를 제공합니다:
+ * <ul>
+ *   <li>JSON과 Map 간 변환</li>
+ *   <li>HTTP를 통한 파일 다운로드</li>
+ *   <li>시스템 명령어 실행</li>
+ * </ul>
+ * </p>
+ */
 public class Ut {
 
     // 키-값 쌍을 가변 인자로 받아 Map을 생성하는 유틸리티 메서드
@@ -35,7 +45,16 @@ public class Ut {
         return map;
     }
 
+    /**
+     * JSON 관련 유틸리티 메서드를 제공하는 내부 클래스
+     */
     public static class json {
+        /**
+         * Map을 JSON 문자열로 변환합니다.
+         *
+         * @param map 변환할 Map 객체
+         * @return JSON 문자열, 변환 실패 시 null
+         */
         public static Object toStr(Map<String, Object> map) {
             try {
                 return new ObjectMapper().writeValueAsString(map);
@@ -44,6 +63,12 @@ public class Ut {
             }
         }
     }
+    /**
+     * JSON 문자열을 Map으로 변환합니다.
+     *
+     * @param jsonStr 변환할 JSON 문자열
+     * @return Map 객체, 변환 실패 시 null
+     */
     public static Map<String, Object> toMap(String jsonStr) {
         try {
             return new ObjectMapper().readValue(jsonStr, LinkedHashMap.class);
@@ -51,8 +76,21 @@ public class Ut {
             return null;
         }
     }
+    /**
+     * 파일 관련 유틸리티 메서드를 제공하는 내부 클래스
+     */
     public static class file {
-
+        /**
+         * HTTP를 통해 파일을 다운로드합니다.
+         *
+         * <p>1. URL에서 파일을 다운로드합니다.<br>
+         * 2. Content-Type 헤더를 확인하여 적절한 확장자를 추가합니다.<br>
+         * 3. 지정된 디렉토리에 파일을 저장합니다.</p>
+         *
+         * @param url 다운로드할 파일의 URL
+         * @param dirPath 파일을 저장할 디렉토리 경로
+         * @throws RuntimeException 다운로드 실패 시 발생
+         */
         public static void downloadByHttp(String url, String dirPath) {
             try {
                 HttpClient client = HttpClient.newBuilder()
@@ -82,6 +120,16 @@ public class Ut {
             }
         }
 
+        /**
+         * 파일 저장 경로를 생성합니다.
+         *
+         * <p>디렉토리가 없으면 생성하고, URL과 Content-Type을 기반으로 파일명과 확장자를 결정합니다.</p>
+         *
+         * @param url 다운로드한 URL
+         * @param dirPath 저장할 디렉토리 경로
+         * @param response HTTP 응답 객체 (Content-Type 확인용)
+         * @return 파일 저장 경로
+         */
         private static Path createTargetPath(String url, String dirPath, HttpResponse<?> response) {
             // 디렉토리가 없으면 생성
             Path directory = Path.of(dirPath);
@@ -100,6 +148,12 @@ public class Ut {
             return directory.resolve(filename + extension);
         }
 
+        /**
+         * URL에서 파일명을 추출합니다.
+         *
+         * @param url 파일 URL
+         * @return 파일명 (확장자 제외), 추출 실패 시 타임스탬프 사용
+         */
         private static String getFilenameFromUrl(String url) {
             try {
                 String path = new URI(url).getPath();
@@ -114,6 +168,12 @@ public class Ut {
             }
         }
 
+        /**
+         * HTTP 응답의 Content-Type을 기반으로 파일 확장자를 결정합니다.
+         *
+         * @param response HTTP 응답 객체
+         * @return 파일 확장자 (예: .json, .jpg, .pdf 등)
+         */
         private static String getExtensionFromResponse(HttpResponse<?> response) {
             return response.headers()
                     .firstValue("Content-Type")
@@ -136,13 +196,28 @@ public class Ut {
 
     }
 
-    public class cmd {
+    /**
+     * 시스템 명령어 실행 관련 유틸리티 클래스
+     */
+    public static class cmd {
+        /**
+         * 명령어를 비동기로 실행합니다.
+         *
+         * @param cmd 실행할 PowerShell 명령어
+         */
         public static void runAsync(String cmd) {
             new Thread(() -> {
                 run(cmd);
             }).start();
         }
 
+        /**
+         * 명령어를 동기로 실행합니다.
+         *
+         * <p>PowerShell을 통해 명령어를 실행하며, 최대 1분간 대기합니다.</p>
+         *
+         * @param cmd 실행할 PowerShell 명령어
+         */
         public static void run(String cmd) {
             try {
                 ProcessBuilder processBuilder = new ProcessBuilder("powershell", "-Command", cmd);
