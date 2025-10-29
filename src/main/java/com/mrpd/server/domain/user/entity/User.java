@@ -84,6 +84,13 @@ public class User extends BaseEntity {
     @Column(name = "sso_provider", length = 50)
     private String ssoProvider;
 
+    /**
+     * 유저 역활 (예: "ADMIN", "USER")
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", length = 50, nullable = false)
+    private Role role;
+
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<BenefitPartner> benefitPartner;
 

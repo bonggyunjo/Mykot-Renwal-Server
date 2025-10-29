@@ -78,7 +78,6 @@ public class AuthService {
         String username = payloadBody.get("username").toString();
         String email = payloadBody.get("email").toString();
 
-        // 로직 수정 필요 -> 유저 역활을 저장하는지에 따라 다르게 적용
         String role = payloadBody.get("role").toString(); // "ADMIN"
 
         List<GrantedAuthority> authorities = List.of(

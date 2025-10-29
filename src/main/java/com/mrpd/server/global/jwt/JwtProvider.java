@@ -98,6 +98,7 @@ public class JwtProvider {
         claims.put("id", user.getId());
         claims.put("username", user.getNickname());
         claims.put("email", user.getEmail());
+        claims.put("role", user.getRole());
         long now = new Date().getTime();
         Date accessTokenExpiresln= new Date(now + seconds * 1000);
         return Jwts.builder()
