@@ -2,9 +2,20 @@ package com.mrpd.server.global.exeption;
 
 import lombok.Getter;
 
+/**
+ * 예외 코드를 나타내는 enum
+ *
+ * - 400(BAD_REQUEST): 잘못된 헤더, 파라미터, 요청 형식 등의 오류
+ * - 401(Unauthorized): 인증 키 요청 API 사용시 Request Header의 cid 혹은 Authorization의 값이 잘못되었을 시
+ * - 403(Forbidden): 인증은 성공했지만 접근 권한이 없는 경우
+ * - 404(Not Found): API 요청 중 잘못된 URL로 인해 발생
+ * - 500(Server Error): 서버 내부 에러가 발생할 경우 발생되는 코
+ */
 public enum ExceptionCode {
     // 대충 중복은 409, 없는 리소스 요청이면 404, 인증 실패 401, 권한 없음 403
-    USER_NOT_FOUND(404, "유저를 찾을 수 없습니다.");
+    USER_NOT_FOUND(404, "유저를 찾을 수 없습니다."),
+    INVALID_TOKEN(401, "유효하지 않은 토큰입니다.")
+    ;
 
     @Getter
     private int status;
