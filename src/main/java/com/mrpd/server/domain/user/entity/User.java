@@ -22,7 +22,7 @@ import java.util.List;
 @Entity
 @Getter
 @Setter
-@Table(name="user")
+@Table(name="users")
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
