@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.benefitpartner.entity;
 
 import com.mrpd.server.domain.user.entity.User;
+import com.mrpd.server.global.Status;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
@@ -51,5 +52,8 @@ public class BenefitPartner extends BaseEntity {
     @Column(name = "photo", length = 255)
     private String photo;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private Status status = Status.PENDING;
 
 }

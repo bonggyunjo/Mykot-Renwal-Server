@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.joboffer.entity;
 
 import com.mrpd.server.domain.bookmark.entity.BookMark;
+import com.mrpd.server.global.Status;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -53,6 +54,10 @@ public class JobOffer extends BaseEntity {
 
     @Column(name = "view_count")
     private Integer viewCount = 0;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private Status status = Status.PENDING;
 
     @OneToMany(mappedBy = "jobOffer", cascade = CascadeType.ALL)
     private List<BookMark> bookMarks;

@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.expert.entity;
 
 import com.mrpd.server.domain.user.entity.User;
+import com.mrpd.server.global.Status;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
