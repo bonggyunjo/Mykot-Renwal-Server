@@ -1,0 +1,51 @@
+package com.mrpd.server.config;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+/**
+ * Spring Security 설정 클래스
+ *
+ * <p>보안 필터 체인과 비밀번호 인코더를 설정합니다.</p>
+ */
+@Configuration
+@RequiredArgsConstructor
+public class SecurityConfig {
+
+    /**
+     * Spring Security 필터 체인을 설정합니다.
+     *
+     * <p>1. CSRF 보호 비활성화 (JWT 사용 시 불필요)<br>
+     * 2. 모든 요청 허용 (JWT 필터에서 인증 처리)</p>
+     *
+     * @param security HttpSecurity 객체
+     * @return SecurityFilterChain
+     * @throws Exception 설정 오류
+     */
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity security) throws Exception {
+        security
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(authz -> authz
+                        .anyRequest().permitAll()  // 모든 요청 허용
+                );
+        return security.build();
+    }
+
+    /**
+     * 비밀번호 인코더를 빈으로 등록합니다.
+     *
+     * <p>BCrypt 해시 알고리즘을 사용하여 비밀번호를 암호화합니다.</p>
+     *
+     * @return BCryptPasswordEncoder 인스턴스
+     */
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}

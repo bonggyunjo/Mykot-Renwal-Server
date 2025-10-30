@@ -1,7 +1,114 @@
 package com.mrpd.server.config;
 
+import com.mrpd.server.global.security.JwtAuthorizationFilter;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.List;
+
+/**
+ * API 보안 설정 클래스
+ *
+ * <p>API 엔드포인트에 대한 보안 정책을 정의합니다.</p>
+ * <p>주요 기능:</p>
+ * <ul>
+ *   <li>JWT 인증 필터 적용</li>
+ *   <li>API 엔드포인트별 권한 부여</li>
+ *   <li>CORS 설정</li>
+ *   <li>세션 관리 비활성화 (Stateless)</li>
+ * </ul>
+ */
 @Configuration
+@EnableWebSecurity
+@RequiredArgsConstructor
 public class ApiSecurityConfig {
+
+    private final JwtAuthorizationFilter jwtAuthorizationFilter;
+
+    /**
+     * API 보안 필터 체인을 설정합니다.
+     *
+     * <p>1. /api/** 경로에만 적용되는 보안 정책 설정<br>
+     * 2. 특정 엔드포인트에 대한 권한 제어<br>
+     * 3. CSRF 비활성화 (JWT 사용)<br>
+     * 4. HTTP Basic 인증 비활성화<br>
+     * 5. CORS 설정 활성화<br>
+     * 6. Form Login 비활성화<br>
+     * 7. 세션 관리 비활성화 (Stateless 인증)<br>
+     * 8. JWT 인증 필터 추가</p>
+     *
+     * @param http HttpSecurity 객체
+     * @return SecurityFilterChain
+     * @throws Exception 설정 오류
+     */
+    @Bean
+    @Order(1)
+    public SecurityFilterChain apifilterChain(HttpSecurity http) throws Exception {
+        http
+                .securityMatcher("/api/**")  // /api/** 경로에만 적용
+                .authorizeHttpRequests(authorizeRequests -> authorizeRequests
+
+                        // 식품 재고 사용량 로그 통계 api - 사용자 또는 관리자 권한 필요
+                        .requestMatchers(HttpMethod.GET, "/api/*/consumedlog/thismonth").hasAnyRole("USER","ADMIN")
+
+                )
+                .csrf(csrf->csrf.disable())  // JWT 사용 시 CSRF 보호 불필요
+                .httpBasic(httpBasic -> httpBasic.disable())  // HTTP Basic 인증 비활성화
+                .cors(cors -> cors.configurationSource(configurationSource()))  // CORS 설정 적용
+                .formLogin(formLogin -> formLogin.disable())  // Form Login 비활성화
+                .sessionManagement(sessionManagement -> sessionManagement.disable())  // 세션 비활성화 (Stateless)
+                .addFilterBefore(
+                        jwtAuthorizationFilter,  // JWT 필터를 UsernamePasswordAuthenticationFilter 전에 추가
+                        UsernamePasswordAuthenticationFilter.class
+                );
+
+
+        return http.build();
+    }
+
+    /**
+     * CORS 설정을 생성합니다.
+     *
+     * <p>모든 Origin, Header, Method를 허용하며 인증 정보(Credentials)를 포함한 요청을 허용합니다.</p>
+     * <p>설정 항목:</p>
+     * <ul>
+     *   <li>Allowed Origins: 빈 리스트 (모든 도메인 허용 - 필요한 경우 특정 도메인 추가 권장)</li>
+     *   <li>Allowed Headers: 모든 헤더 허용</li>
+     *   <li>Allowed Methods: 모든 HTTP 메서드 허용 (GET, POST, PUT, DELETE 등)</li>
+     *   <li>Allow Credentials: true (쿠키, 인증 헤더 전송 허용)</li>
+     * </ul>
+     *
+     * <p><b>보안 고려사항:</b></p>
+     * <p>프로덕션 환경에서는 allowedOrigins에 허용할 도메인을 명시적으로 지정하는 것을 권장합니다.</p>
+     *
+     * @return CORS 설정 객체
+     */
+    public CorsConfigurationSource configurationSource(){
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        CorsConfiguration config = new CorsConfiguration();
+
+        // 허용할 Origin 설정 (빈 리스트 = 모든 도메인 허용)
+        config.setAllowedOrigins(List.of(
+
+        ));
+        // 모든 헤더 허용
+        config.addAllowedHeader("*");
+        // 모든 HTTP 메서드 허용
+        config.addAllowedMethod("*");
+        // 인증 정보(Cookies, Authorization 헤더 등) 전송 허용
+        config.setAllowCredentials(true);
+
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
 }
