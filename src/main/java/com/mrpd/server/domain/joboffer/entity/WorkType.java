@@ -32,7 +32,10 @@ public enum WorkType {
     @JsonCreator
     public static WorkType fromValue(String value) {
         return Arrays.stream(values())
-                .filter(type -> type.value.equalsIgnoreCase(value))
+                .filter(type ->
+                        type.value.equalsIgnoreCase(value) ||
+                                type.displayName.equalsIgnoreCase(value)
+                )
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Invalid WorkType: " + value));
     }
