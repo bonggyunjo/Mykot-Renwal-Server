@@ -18,11 +18,20 @@ public class JobOfferController {
     @PostMapping()
     public RsData<?> createJobOffer(@RequestBody CreateJobOfferRequest request){
 
-        return jobOfferService.createJoboffer(request);
+        return jobOfferService.createJobOffer(request);
     }
 
     @GetMapping()
     public RsData<?> getAll(){
         return jobOfferService.getAllJobOffer();
     }
+
+    @PutMapping("/{offerId}")
+    public RsData<?> updateJobOffer(@PathVariable("offerId") Long offerId, @RequestBody CreateJobOfferRequest request){
+
+        return jobOfferService.updateJobOffer(offerId, request);
+    }
+
+
+
 }
