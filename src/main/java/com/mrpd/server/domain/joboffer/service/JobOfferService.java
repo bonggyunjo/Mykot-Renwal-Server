@@ -126,51 +126,64 @@ public class JobOfferService {
 
     /**
      * 특정 구인 정보를 수정합니다.
+     * 작성자만 수정할 수 있으며, 작성자가 아닌 경우 예외가 발생합니다.
      *
      * @param offerId 수정할 구인 정보의 ID
      * @param request 구인 정보 수정 요청 데이터
+     * @param userId 요청한 사용자의 ID (작성자 확인용)
      * @return 수정된 구인 정보 응답 데이터 (200 상태 코드)
-     * @throws BusinessLogicException 구인 정보를 찾을 수 없는 경우
+     * @throws BusinessLogicException 구인 정보를 찾을 수 없거나 작성자가 아닌 경우
      */
     @Transactional
-    public RsData<JobOfferDetailResponse> updateJobOffer(Long offerId, CreateJobOfferRequest request){
+    public RsData<JobOfferDetailResponse> updateJobOffer(Long offerId, CreateJobOfferRequest request, Long userId){
         JobOffer update = getJobOfferByIdOrThrow(offerId);
 
-        update.setApplyEmail(request.getApplyEmail());
-        update.setContent(request.getContent());
-        update.setRegion(request.getRegion());
-        update.setTitle(request.getTitle());
-        update.setCompanyName(request.getCompanyName());
-        update.setApplyLink(request.getApplyLink());
-        update.setContactEmail(request.getContactEmail());
-        update.setLanguageLevel(request.getLanguageLevel());
-        update.setVisaConditions(request.getVisaConditions());
-        update.setWorkType(getWorkTypeFromValue(request.getWorkType()));
+        if(isOwner(update, userId)){
+            update.setApplyEmail(request.getApplyEmail());
+            update.setContent(request.getContent());
+            update.setRegion(request.getRegion());
+            update.setTitle(request.getTitle());
+            update.setCompanyName(request.getCompanyName());
+            update.setApplyLink(request.getApplyLink());
+            update.setContactEmail(request.getContactEmail());
+            update.setLanguageLevel(request.getLanguageLevel());
+            update.setVisaConditions(request.getVisaConditions());
+            update.setWorkType(getWorkTypeFromValue(request.getWorkType()));
 
-        JobOfferDetailResponse response = JobOfferDetailResponse.builder()
-                .id(update.getId())
-                .title(update.getTitle())
-                .region(update.getRegion())
-                .companyName(update.getCompanyName())
-                .workType(update.getWorkType().getDisplayName())
-                .languageLevel(update.getLanguageLevel())
-                .build();
+            JobOfferDetailResponse response = JobOfferDetailResponse.builder()
+                    .id(update.getId())
+                    .title(update.getTitle())
+                    .region(update.getRegion())
+                    .companyName(update.getCompanyName())
+                    .workType(update.getWorkType().getDisplayName())
+                    .languageLevel(update.getLanguageLevel())
+                    .build();
 
-        return new RsData<>("200", "구인 정보 업데이트에 성공하였습니다.", response);
+            return new RsData<>("200", "구인 정보 업데이트에 성공하였습니다.", response);
+        }else {
+            throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
+        }
     }
 
     /**
      * 특정 구인 정보를 삭제합니다.
+     * 작성자만 삭제할 수 있으며, 작성자가 아닌 경우 예외가 발생합니다.
      *
      * @param offerId 삭제할 구인 정보의 ID
+     * @param userId 요청한 사용자의 ID (작성자 확인용)
      * @return 삭제 성공 응답 (204 No Content)
-     * @throws BusinessLogicException 구인 정보를 찾을 수 없는 경우
+     * @throws BusinessLogicException 구인 정보를 찾을 수 없거나 작성자가 아닌 경우
      */
     @Transactional
-    public ResponseEntity<Void> deleteJobOffer(Long offerId){
+    public ResponseEntity<Void> deleteJobOffer(Long offerId, Long userId){
         JobOffer jobOffer = getJobOfferByIdOrThrow(offerId);
-        jobOfferRepository.delete(jobOffer);
-        return ResponseEntity.noContent().build();
+
+        if(isOwner(jobOffer,userId)){
+            jobOfferRepository.delete(jobOffer);
+            return ResponseEntity.noContent().build();
+        }else{
+            throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
+        }
     }
 
     /**
@@ -199,5 +212,16 @@ public class JobOfferService {
             log.warn("잘못된 WorkType 값: {}", workTypeValue);
             throw new BusinessLogicException(ExceptionCode.INVALID_WORK_TYPE);
         }
+    }
+
+    /**
+     * 구인 정보의 작성자인지 확인합니다.
+     *
+     * @param jobOffer 확인할 구인 정보 엔티티
+     * @param userId 확인할 사용자의 ID
+     * @return 작성자이면 true, 아니면 false
+     */
+    private boolean isOwner(JobOffer jobOffer, Long userId){
+        return jobOffer.getUser().getId().equals(userId);
     }
 }
