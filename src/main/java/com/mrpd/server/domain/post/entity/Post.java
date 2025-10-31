@@ -13,6 +13,13 @@ import lombok.experimental.SuperBuilder;
 
 import java.util.List;
 
+/**
+ * 게시글 정보를 나타내는 엔티티 클래스
+ * 사용자가 작성한 게시글의 제목, 내용 및 관련 정보를 저장합니다.
+ *
+ * @author MRPD Team
+ * @version 1.0.0
+ */
 @Entity
 @Setter
 @Getter
@@ -22,18 +29,23 @@ import java.util.List;
 @AllArgsConstructor
 public class Post extends BaseEntity {
 
+    /** 게시글 제목 */
     @Column(name = "title", nullable = false)
     private String title;
 
+    /** 게시글 내용 */
     @Column(name = "content", nullable = false)
     private String content;
 
+    /** 이 게시글에 대한 좋아요 목록 */
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL)
     private List<PostLike> postLikes;
 
+    /** 이 게시글에 대한 댓글 목록 */
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL)
     private List<PostComment> postComments;
 
+    /** 게시글을 작성한 사용자 */
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;

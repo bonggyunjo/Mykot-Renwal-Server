@@ -58,8 +58,7 @@ public class ApiSecurityConfig {
                 .securityMatcher("/api/**")  // /api/** 경로에만 적용
                 .authorizeHttpRequests(authorizeRequests -> authorizeRequests
 
-                        // 식품 재고 사용량 로그 통계 api - 사용자 또는 관리자 권한 필요
-                        .requestMatchers(HttpMethod.GET, "/api/*/consumedlog/thismonth").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole("USER","ADMIN")
 
                 )
                 .csrf(csrf->csrf.disable())  // JWT 사용 시 CSRF 보호 불필요
