@@ -43,6 +43,18 @@ public class JobOfferController {
     }
 
     /**
+     * 특정 구인 정보의 상세 내용을 조회합니다.
+     * 조회 시 조회수가 1 증가합니다.
+     *
+     * @param offerId 조회할 구인 정보의 ID
+     * @return 구인 정보 상세 응답 데이터
+     */
+    @GetMapping("/{offerId}")
+    public RsData<?> getDetailOfJobOffer(@PathVariable("offerId") Long offerId){
+        return jobOfferService.getJobOfferDetail(offerId);
+    }
+
+    /**
      * 특정 구인 정보를 수정합니다.
      *
      * @param offerId 수정할 구인 정보의 ID

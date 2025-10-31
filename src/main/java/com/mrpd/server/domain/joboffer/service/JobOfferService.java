@@ -1,7 +1,7 @@
 package com.mrpd.server.domain.joboffer.service;
 
 import com.mrpd.server.domain.joboffer.dto.request.CreateJobOfferRequest;
-import com.mrpd.server.domain.joboffer.dto.response.AllJobOfferResponse;
+import com.mrpd.server.domain.joboffer.dto.response.JobOfferDetailResponse;
 import com.mrpd.server.domain.joboffer.dto.response.CreateJobOfferResponse;
 import com.mrpd.server.domain.joboffer.entity.JobOffer;
 import com.mrpd.server.domain.joboffer.entity.WorkType;
@@ -70,7 +70,7 @@ public class JobOfferService {
     public RsData<?> getAllJobOffer(){
         List<JobOffer> JobOffers = jobOfferRepository.findAll();
 
-        List<AllJobOfferResponse> response = JobOffers.stream().map(jobOffer -> AllJobOfferResponse.builder()
+        List<JobOfferDetailResponse> response = JobOffers.stream().map(jobOffer -> JobOfferDetailResponse.builder()
                 .id(jobOffer.getId())
                 .content(jobOffer.getContent())
                 .createdAt(jobOffer.getCreatedAt())
@@ -88,6 +88,40 @@ public class JobOfferService {
         ).toList();
 
         return new RsData<>("200", "모든 구인 정보 조회에 성공하였습니다.", response);
+    }
+
+    /**
+     * 특정 구인 정보의 상세 내용을 조회합니다.
+     * 조회 시 조회수가 자동으로 1 증가합니다.
+     *
+     * @param offerId 조회할 구인 정보의 ID
+     * @return 구인 정보 상세 응답 데이터 (200 상태 코드)
+     * @throws BusinessLogicException 구인 정보를 찾을 수 없는 경우
+     */
+    @Transactional
+    public RsData<?> getJobOfferDetail(Long offerId){
+        JobOffer jobOffer = getJobOfferByIdOrThrow(offerId);
+
+        // 조회수 증가
+        jobOffer.setViewCount(jobOffer.getViewCount() + 1);
+
+        JobOfferDetailResponse response = JobOfferDetailResponse.builder()
+                .id(jobOffer.getId())
+                .content(jobOffer.getContent())
+                .createdAt(jobOffer.getCreatedAt())
+                .region(jobOffer.getRegion())
+                .title(jobOffer.getTitle())
+                .languageLevel(jobOffer.getLanguageLevel())
+                .viewCount(jobOffer.getViewCount())
+                .visaConditions(jobOffer.getVisaConditions())
+                .workType(jobOffer.getWorkType().getDisplayName())
+                .contactEmail(jobOffer.getContactEmail())
+                .applyLink(jobOffer.getApplyLink())
+                .companyName(jobOffer.getCompanyName())
+                .applyEmail(jobOffer.getApplyEmail())
+                .build();
+
+        return new RsData<>("200","해당 구인 정보 조회에 성공하였습니다.", response);
     }
 
     /**
@@ -113,7 +147,7 @@ public class JobOfferService {
         update.setVisaConditions(request.getVisaConditions());
         update.setWorkType(getWorkTypeFromValue(request.getWorkType()));
 
-        AllJobOfferResponse response = AllJobOfferResponse.builder()
+        JobOfferDetailResponse response = JobOfferDetailResponse.builder()
                 .id(update.getId())
                 .title(update.getTitle())
                 .region(update.getRegion())
