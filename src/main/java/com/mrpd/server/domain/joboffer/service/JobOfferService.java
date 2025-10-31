@@ -38,7 +38,7 @@ public class JobOfferService {
      * @return 생성된 구인 정보 응답 데이터 (201 상태 코드)
      */
     @Transactional
-    public RsData<?> createJobOffer(CreateJobOfferRequest request){
+    public RsData<CreateJobOfferResponse> createJobOffer(CreateJobOfferRequest request){
         JobOffer saved = jobOfferRepository.save(JobOffer.builder()
                 .applyEmail(request.getApplyEmail())
                 .applyLink(request.getApplyLink())
@@ -67,7 +67,7 @@ public class JobOfferService {
      *
      * @return 모든 구인 정보 리스트 응답 데이터 (200 상태 코드)
      */
-    public RsData<?> getAllJobOffer(){
+    public RsData<List<JobOfferDetailResponse>> getAllJobOffer(){
         List<JobOffer> JobOffers = jobOfferRepository.findAll();
 
         List<JobOfferDetailResponse> response = JobOffers.stream().map(jobOffer -> JobOfferDetailResponse.builder()
@@ -99,7 +99,7 @@ public class JobOfferService {
      * @throws BusinessLogicException 구인 정보를 찾을 수 없는 경우
      */
     @Transactional
-    public RsData<?> getJobOfferDetail(Long offerId){
+    public RsData<JobOfferDetailResponse> getJobOfferDetail(Long offerId){
         JobOffer jobOffer = getJobOfferByIdOrThrow(offerId);
 
         // 조회수 증가
@@ -133,7 +133,7 @@ public class JobOfferService {
      * @throws BusinessLogicException 구인 정보를 찾을 수 없는 경우
      */
     @Transactional
-    public RsData<?> updateJobOffer(Long offerId, CreateJobOfferRequest request){
+    public RsData<JobOfferDetailResponse> updateJobOffer(Long offerId, CreateJobOfferRequest request){
         JobOffer update = getJobOfferByIdOrThrow(offerId);
 
         update.setApplyEmail(request.getApplyEmail());
