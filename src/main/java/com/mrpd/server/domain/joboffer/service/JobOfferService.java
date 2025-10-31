@@ -12,6 +12,7 @@ import com.mrpd.server.global.rsdata.RsData;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -103,6 +104,16 @@ public class JobOfferService {
                 .build();
 
         return new RsData<>("200", "구인 정보 업데이트에 성공하였습니다.", response);
+    }
+
+    @Transactional
+    public ResponseEntity<Void> deleteJobOffer(Long offerId){
+
+        JobOffer jobOffer = getJobOfferByIdOrThrow(offerId);
+
+        jobOfferRepository.delete(jobOffer);
+
+        return ResponseEntity.noContent().build();
     }
 
     private JobOffer getJobOfferByIdOrThrow(Long id) {
