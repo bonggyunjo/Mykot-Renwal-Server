@@ -5,6 +5,8 @@ import com.mrpd.server.domain.joboffer.dto.response.CreateJobOfferResponse;
 import com.mrpd.server.domain.joboffer.dto.response.JobOfferDetailResponse;
 import com.mrpd.server.domain.joboffer.service.JobOfferService;
 import com.mrpd.server.global.rsdata.RsData;
+import com.mrpd.server.global.security.CurrentUser;
+import com.mrpd.server.global.security.SecurityUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -109,20 +111,26 @@ public class JobOfferController {
 
     /**
      * 특정 구인 정보를 수정합니다.
+     * 작성자만 수정할 수 있으며, 작성자가 아닌 경우 403 Forbidden 오류가 발생합니다.
      *
      * @param offerId 수정할 구인 정보의 ID
      * @param request 구인 정보 수정 요청 데이터
+     * @param securityUser 현재 인증된 사용자 정보 (작성자 확인용)
      * @return 수정된 구인 정보 응답 데이터
      */
     @Operation(
             summary = "구인 정보 수정",
-            description = "기존 구인 정보의 내용을 수정합니다."
+            description = "기존 구인 정보의 내용을 수정합니다. 작성자만 수정 가능합니다."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
                     description = "구인 정보 수정 성공",
                     content = @Content(schema = @Schema(implementation = JobOfferDetailResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "작성자가 아님 (권한 없음)"
             ),
             @ApiResponse(
                     responseCode = "404",
@@ -137,24 +145,31 @@ public class JobOfferController {
     public RsData<JobOfferDetailResponse> updateJobOffer(
             @Parameter(description = "구인 정보 ID", required = true, example = "1")
             @PathVariable("offerId") Long offerId,
-            @RequestBody CreateJobOfferRequest request){
-        return jobOfferService.updateJobOffer(offerId, request);
+            @RequestBody CreateJobOfferRequest request,
+            @CurrentUser SecurityUser securityUser){
+        return jobOfferService.updateJobOffer(offerId, request, securityUser.getId());
     }
 
     /**
      * 특정 구인 정보를 삭제합니다.
+     * 작성자만 삭제할 수 있으며, 작성자가 아닌 경우 403 Forbidden 오류가 발생합니다.
      *
      * @param offerId 삭제할 구인 정보의 ID
+     * @param securityUser 현재 인증된 사용자 정보 (작성자 확인용)
      * @return 삭제 성공 응답 (204 No Content)
      */
     @Operation(
             summary = "구인 정보 삭제",
-            description = "특정 구인 정보를 삭제합니다."
+            description = "특정 구인 정보를 삭제합니다. 작성자만 삭제 가능합니다."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "204",
                     description = "구인 정보 삭제 성공"
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "작성자가 아님 (권한 없음)"
             ),
             @ApiResponse(
                     responseCode = "404",
@@ -164,7 +179,8 @@ public class JobOfferController {
     @DeleteMapping("/{offerId}")
     public ResponseEntity<Void> deleteJobOffer(
             @Parameter(description = "구인 정보 ID", required = true, example = "1")
-            @PathVariable("offerId") Long offerId){
-        return jobOfferService.deleteJobOffer(offerId);
+            @PathVariable("offerId") Long offerId,
+            @CurrentUser SecurityUser securityUser){
+        return jobOfferService.deleteJobOffer(offerId, securityUser.getId());
     }
 }
