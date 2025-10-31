@@ -6,6 +6,8 @@ import com.mrpd.server.domain.joboffer.dto.response.CreateJobOfferResponse;
 import com.mrpd.server.domain.joboffer.entity.JobOffer;
 import com.mrpd.server.domain.joboffer.entity.WorkType;
 import com.mrpd.server.domain.joboffer.repository.JobOfferRepository;
+import com.mrpd.server.global.exeption.BusinessLogicException;
+import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -24,16 +26,8 @@ public class JobOfferService {
     private final JobOfferRepository jobOfferRepository;
 
     @Transactional
-    public RsData<?> createJoboffer(CreateJobOfferRequest request){
+    public RsData<?> createJobOffer(CreateJobOfferRequest request){
 
-        // 근무 형태 변환시 올바르지 않은 값일 때 처리
-        WorkType workType;
-        try {
-            workType = WorkType.fromValue(request.getWorkType());
-        } catch (IllegalArgumentException e) {
-            log.warn("잘못된 WorkType 값: {}", request.getWorkType());
-            return new RsData<>("400", "유효하지 않은 근무 형태입니다.");
-        }
 
         JobOffer saved = jobOfferRepository.save(JobOffer.builder()
                 .applyEmail(request.getApplyEmail())
@@ -45,10 +39,12 @@ public class JobOfferService {
                 .content(request.getContent())
                 .visaConditions(request.getVisaConditions())
                 .languageLevel(request.getLanguageLevel())
-                .workType(workType)
+                .workType(getWorkTypeFromValue(request.getWorkType()))
                 .build());
 
         CreateJobOfferResponse response = CreateJobOfferResponse.builder()
+                .created_at(saved.getCreatedAt())
+                .id(saved.getId())
                 .content(saved.getContent())
                 .title(saved.getTitle())
                 .build();
@@ -81,5 +77,45 @@ public class JobOfferService {
         return new RsData<>("200", "모든 구인 정보 조회에 성공하였습니다.", response);
     }
 
+    @Transactional
+    public RsData<?> updateJobOffer(Long offerId, CreateJobOfferRequest request){
 
+        JobOffer update = getJobOfferByIdOrThrow(offerId);
+
+        update.setApplyEmail(request.getApplyEmail());
+        update.setContent(request.getContent());
+        update.setRegion(request.getRegion());
+        update.setTitle(request.getTitle());
+        update.setCompanyName(request.getCompanyName());
+        update.setApplyLink(request.getApplyLink());
+        update.setContactEmail(request.getContactEmail());
+        update.setLanguageLevel(request.getLanguageLevel());
+        update.setVisaConditions(request.getVisaConditions());
+        update.setWorkType(getWorkTypeFromValue(request.getWorkType()));
+
+        AllJobOfferResponse response = AllJobOfferResponse.builder()
+                .id(update.getId())
+                .title(update.getTitle())
+                .region(update.getRegion())
+                .companyName(update.getCompanyName())
+                .workType(update.getWorkType().getDisplayName())
+                .languageLevel(update.getLanguageLevel())
+                .build();
+
+        return new RsData<>("200", "구인 정보 업데이트에 성공하였습니다.", response);
+    }
+
+    private JobOffer getJobOfferByIdOrThrow(Long id) {
+        return jobOfferRepository.findById(id)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.JOB_OFFER_NOT_FOUND));
+    }
+
+    private WorkType getWorkTypeFromValue(String workTypeValue) {
+        try {
+            return WorkType.fromValue(workTypeValue);
+        } catch (IllegalArgumentException e) {
+            log.warn("잘못된 WorkType 값: {}", workTypeValue);
+            throw new BusinessLogicException(ExceptionCode.INVALID_WORK_TYPE);
+        }
+    }
 }
