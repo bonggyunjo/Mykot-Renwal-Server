@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.joboffer.entity;
 
 import com.mrpd.server.domain.bookmark.entity.BookMark;
+import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
@@ -81,4 +82,9 @@ public class JobOffer extends BaseEntity {
     /** 이 구인 정보를 북마크한 목록 */
     @OneToMany(mappedBy = "jobOffer", cascade = CascadeType.ALL)
     private List<BookMark> bookMarks;
+
+    /** 구인 정보를 작성한 사용자 */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 }

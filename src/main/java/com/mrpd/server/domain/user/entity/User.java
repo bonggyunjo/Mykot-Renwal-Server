@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.mrpd.server.domain.benefitpartner.entity.BenefitPartner;
 import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.domain.expert.entity.Expert;
+import com.mrpd.server.domain.joboffer.entity.JobOffer;
 import com.mrpd.server.domain.loginhistory.entity.LoginHistory;
 import com.mrpd.server.domain.passwordchage.entity.PasswordChange;
 import com.mrpd.server.domain.post.entity.Post;
@@ -109,8 +110,8 @@ public class User extends BaseEntity {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<PostComment> postComment;
 
-//    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-//    private List<JobOffer> jobOffer;
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<JobOffer> jobOffer;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<LoginHistory> loginHistory;
