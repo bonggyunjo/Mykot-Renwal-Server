@@ -14,7 +14,9 @@ import lombok.Getter;
 public enum ExceptionCode {
     // 대충 중복은 409, 없는 리소스 요청이면 404, 인증 실패 401, 권한 없음 403
     USER_NOT_FOUND(404, "유저를 찾을 수 없습니다."),
-    INVALID_TOKEN(401, "유효하지 않은 토큰입니다.")
+    INVALID_TOKEN(401, "유효하지 않은 토큰입니다."),
+    JOB_OFFER_NOT_FOUND(404, "해당 아이디로 구직 정보를 찾을 수 없습니다"),
+    INVALID_WORK_TYPE(400, "유효하지 않은 근무 형태입니다.")
     ;
 
     @Getter
