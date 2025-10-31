@@ -5,6 +5,7 @@ import com.mrpd.server.domain.joboffer.service.JobOfferService;
 import com.mrpd.server.global.rsdata.RsData;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -32,6 +33,11 @@ public class JobOfferController {
         return jobOfferService.updateJobOffer(offerId, request);
     }
 
+    @DeleteMapping("/{offerId}")
+    public ResponseEntity<Void> deleteJobOffer(@PathVariable("offerId") Long offerId){
+
+        return jobOfferService.deleteJobOffer(offerId);
+    }
 
 
 }
