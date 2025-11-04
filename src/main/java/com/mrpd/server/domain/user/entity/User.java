@@ -12,10 +12,7 @@ import com.mrpd.server.domain.postcomment.entity.PostComment;
 import com.mrpd.server.domain.postlike.entity.PostLike;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 import java.util.List;
@@ -39,7 +36,7 @@ public class User extends BaseEntity {
     /**
      * 로그인 아이디
      */
-    @Column(name = "account_id", nullable = false)
+    @Column(name = "account_id", nullable = false, unique = true)
     private String accountId;
 
     /**
@@ -76,7 +73,7 @@ public class User extends BaseEntity {
      * Refresh Token (응답에서 제외됨)
      */
     @JsonIgnore
-    @Column(name = "refresh_token", length = 512, nullable = false)
+    @Column(name = "refresh_token", length = 512)
     private String refreshToken;
 
     /**
@@ -90,7 +87,8 @@ public class User extends BaseEntity {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "role", length = 50, nullable = false)
-    private Role role;
+    @Builder.Default
+    private Role role = Role.USER;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<BenefitPartner> benefitPartner;
