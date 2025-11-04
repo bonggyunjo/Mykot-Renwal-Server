@@ -1,4 +1,37 @@
 package com.mrpd.server.domain.user.controller;
 
+import com.mrpd.server.domain.user.dto.request.UserCreateRequest;
+import com.mrpd.server.domain.user.dto.response.UserCreateResponse;
+import com.mrpd.server.domain.user.service.UserService;
+import com.mrpd.server.global.rsdata.RsData;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+// 대충 유저 정보를 변경하는 컨트롤러
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/v1/users")
+@Tag(name = "유저 관리 API")
+@Slf4j
 public class UserController {
+
+    private final UserService userService;
+
+    @PostMapping("/signup")
+    @Operation(summary = "유저 생성", description = "유저를 생성하는 로직")
+    public RsData<?> signUP(@Valid @RequestBody UserCreateRequest request){
+
+        return userService.createUser(request);
+
+    }
+
 }
