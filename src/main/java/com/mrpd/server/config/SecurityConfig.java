@@ -5,6 +5,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -13,8 +15,9 @@ import org.springframework.security.web.SecurityFilterChain;
  *
  * <p>보안 필터 체인과 비밀번호 인코더를 설정합니다.</p>
  */
-@Configuration
 @RequiredArgsConstructor
+@Configuration // 이 클래스가 Spring의 설정 파일임을 나타냅니다.
+@EnableWebSecurity // Spring Security를 활성화합니다.
 public class SecurityConfig {
 
     /**
