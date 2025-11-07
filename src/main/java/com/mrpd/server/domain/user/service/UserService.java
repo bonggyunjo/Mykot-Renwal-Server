@@ -1,13 +1,18 @@
 package com.mrpd.server.domain.user.service;
 
 
+import com.mrpd.server.domain.user.dto.request.LoginRequest;
 import com.mrpd.server.domain.user.dto.request.UserCreateRequest;
 import com.mrpd.server.domain.user.dto.response.UserCreateResponse;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.mapper.UserMapper;
 import com.mrpd.server.domain.user.repository.UserRepository;
+import com.mrpd.server.global.exeption.BusinessLogicException;
+import com.mrpd.server.global.exeption.ExceptionCode;
+import com.mrpd.server.global.jwt.TokenService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.sun.jdi.request.DuplicateRequestException;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -25,6 +30,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
 
     @Transactional
     public RsData<?> createUser(UserCreateRequest request){
@@ -40,6 +46,28 @@ public class UserService {
         User saveUser = userRepository.save(user);
 
         return new RsData<>("200", "성공적으로 회원가입이 완료되었습니다.", userMapper.toUserCreateDto(saveUser));
+    }
+
+
+    @Transactional
+    public RsData<?> login(LoginRequest request, HttpServletResponse response){
+
+        Optional<User> opUser = userRepository.findByAccountId(request.getAccountId());
+
+        if(opUser.isEmpty()){
+            throw new BusinessLogicException(ExceptionCode.USER_NOT_FOUND);
+        }
+
+        User user = opUser.get();
+
+        if(!passwordEncoder.matches(request.getPassword(),user.getPassword())){
+            throw new BusinessLogicException(ExceptionCode.INCORRECT_PASSWORD);
+        }
+
+        String accessToken = tokenService.makeAuthCookies(user,response);
+
+        return new RsData<>("200","로그인하였습니다.",accessToken);
+
     }
 
 
