@@ -23,4 +23,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
      * @return 해당 Refresh Token을 가진 사용자 (Optional)
      */
     Optional<User> findByRefreshToken(String refreshToken);
+    Optional<User> findByAccountId(String accountId);
 }

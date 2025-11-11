@@ -60,6 +60,11 @@ public class ApiSecurityConfig {
 
                         .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole("USER","ADMIN")
 
+
+                        //회원가입
+                        .requestMatchers(HttpMethod.POST, "/api/*/users/signup").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/*/users/login").permitAll()
+
                 )
                 .csrf(csrf->csrf.disable())  // JWT 사용 시 CSRF 보호 불필요
                 .httpBasic(httpBasic -> httpBasic.disable())  // HTTP Basic 인증 비활성화

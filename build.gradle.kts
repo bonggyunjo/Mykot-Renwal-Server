@@ -72,6 +72,13 @@ dependencies {
     // AWS
     implementation(platform("software.amazon.awssdk:bom:2.24.0"))
     implementation("software.amazon.awssdk:s3")
+
+    // MapStruct ( Entity Dto 변환 )
+    implementation("org.mapstruct:mapstruct:1.5.5.Final")
+    annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
+
+    // Lombok MapStruct 바인딩
+    annotationProcessor ("org.projectlombok:lombok-mapstruct-binding:0.2.0")
 }
 
 tasks.test {
