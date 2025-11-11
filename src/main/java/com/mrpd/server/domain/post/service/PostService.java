@@ -2,13 +2,21 @@ package com.mrpd.server.domain.post.service;
 
 import com.mrpd.server.domain.post.dto.request.CreatePostRequest;
 import com.mrpd.server.domain.post.dto.response.CreatePostResponse;
+import com.mrpd.server.domain.post.dto.response.PostPageResponse;
+import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -33,7 +41,35 @@ public class PostService {
                 .createdAt(saved.getCreatedAt())
                 .build();
 
-        return new RsData<>("200", "게시글이 생성되었습니다.", response);
+        return new RsData<>("201", "게시글이 생성되었습니다.", response);
     }
 
+    @Transactional
+    public RsData<?> getAllPosts(int page, int size){
+
+        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+
+        Page<Post> postPage = postRepository.findAll(pageable);
+
+        // 댓글 및 좋아요 확장시 확장 필요
+        List<PostSummaryResponse> postList = postPage.getContent().stream()
+                .map(post -> PostSummaryResponse.builder()
+                        .id(post.getId())
+                        .title(post.getTitle())
+                        .author(post.getUser().getNickname())
+                        .createdAt(post.getCreatedAt())
+                        .build())
+                .toList();
+
+        PostPageResponse response = PostPageResponse.builder()
+                .posts(postList)
+                .currentPage(postPage.getNumber() + 1)
+                .totalPages(postPage.getTotalPages())
+                .totalElements(postPage.getTotalElements())
+                .isLast(postPage.isLast())
+                .build();
+
+
+        return new RsData<>("200", "모든 게시글을 조회했습니다.",response);
+    }
 }
