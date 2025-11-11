@@ -1,11 +1,15 @@
 package com.mrpd.server.domain.post.controller;
 
 import com.mrpd.server.domain.post.dto.request.CreatePostRequest;
+import com.mrpd.server.domain.post.dto.response.CreatePostResponse;
+import com.mrpd.server.domain.post.dto.response.PostPageResponse;
+import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,16 +20,27 @@ public class PostController {
     private final PostService postService;
 
     @PostMapping
-    public RsData<?> craetePost(CreatePostRequest request, @CurrentUser SecurityUser user){
+    public RsData<CreatePostResponse> createPost(CreatePostRequest request, @CurrentUser SecurityUser user){
 
         return postService.createPost(request, user.getId());
     }
 
     @GetMapping
-    public RsData<?> getAllPosts(@RequestParam(name = "page", defaultValue = "1") int page,
-                                 @RequestParam(name="size", defaultValue = "10") int size){
+    public RsData<PostPageResponse> getAllPosts(@RequestParam(name = "page", defaultValue = "1") int page,
+                                                @RequestParam(name="size", defaultValue = "10") int size){
 
         return postService.getAllPosts(page, size);
     }
 
+    @GetMapping("/{postId}")
+    public RsData<?> getPostById(@PathVariable("postId") Long postId){
+
+        return postService.getPostById(postId);
+    }
+
+    @PutMapping("/{postId}")
+    public RsData<?> modPost(@PathVariable("postId") Long postId, @CurrentUser SecurityUser user){
+
+        return postService.modPost(postId, user.getId());
+    }
 }
