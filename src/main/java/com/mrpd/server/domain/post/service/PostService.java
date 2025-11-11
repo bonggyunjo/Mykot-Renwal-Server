@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.post.service;
 
+import com.mrpd.server.domain.joboffer.entity.JobOffer;
 import com.mrpd.server.domain.post.dto.request.CreatePostRequest;
 import com.mrpd.server.domain.post.dto.response.CreatePostResponse;
 import com.mrpd.server.domain.post.dto.response.PostPageResponse;
@@ -92,13 +93,34 @@ public class PostService {
         return new RsData<>("200", "게시글을 조회했습니다.", response);
     }
 
-    public RsData<?> modPost(Long postId, Long userId){
+    @Transactional
+    public RsData<?> modPost(Long postId, Long userId, CreatePostRequest request){
 
-        return new RsData<>("200", "게시글이 수정되었습니다.");
+        Post post = findById(postId);
+
+        if(isOwner(post, userId)){
+            post.setContent(request.getContent());
+            post.setTitle(request.getTitle());
+
+            CreatePostResponse response = CreatePostResponse.builder()
+                    .id(postId)
+                    .createdAt(post.getCreatedAt())
+                    .title(post.getTitle())
+                    .content(post.getContent())
+                    .build();
+
+            return new RsData<>("200", "게시글이 수정되었습니다.", response);
+        }else{
+            throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
+        }
     }
 
     public Post findById(Long postId){
         return postRepository.findById(postId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POST_NOT_FOUND));
+    }
+
+    private boolean isOwner(Post post, Long userId){
+        return post.getUser().getId().equals(userId);
     }
 }
