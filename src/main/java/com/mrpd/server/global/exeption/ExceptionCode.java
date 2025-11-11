@@ -18,7 +18,8 @@ public enum ExceptionCode {
     INVALID_TOKEN(401, "유효하지 않은 토큰입니다."),
     JOB_OFFER_NOT_FOUND(404, "해당 아이디로 구직 정보를 찾을 수 없습니다"),
     INVALID_WORK_TYPE(400, "유효하지 않은 근무 형태입니다."),
-    NOT_OWNER(403,"작성자가 아닙니다.");
+    NOT_OWNER(403,"작성자가 아닙니다."),
+    POST_NOT_FOUND(404, "해당 아이디의 게시글을 찾을 수 없습니다.")
     ;
 
     @Getter
