@@ -63,6 +63,7 @@ public class ApiSecurityConfig {
 
                         //회원가입
                         .requestMatchers(HttpMethod.POST, "/api/*/users/signup").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/*/users/login").permitAll()
 
                 )
                 .csrf(csrf->csrf.disable())  // JWT 사용 시 CSRF 보호 불필요
