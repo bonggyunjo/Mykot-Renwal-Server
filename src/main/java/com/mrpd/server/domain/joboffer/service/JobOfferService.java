@@ -75,6 +75,7 @@ public class JobOfferService {
      *
      * @return 모든 구인 정보 리스트 응답 데이터 (200 상태 코드)
      */
+    @Transactional
     public RsData<List<JobOfferDetailResponse>> getAllJobOffer(){
         List<JobOffer> JobOffers = jobOfferRepository.findAll();
 
