@@ -39,8 +39,8 @@ public class PostController {
     }
 
     @PutMapping("/{postId}")
-    public RsData<?> modPost(@PathVariable("postId") Long postId, @CurrentUser SecurityUser user){
+    public RsData<?> modPost(@PathVariable("postId") Long postId, @CurrentUser SecurityUser user, CreatePostRequest request){
 
-        return postService.modPost(postId, user.getId());
+        return postService.modPost(postId, user.getId(), request);
     }
 }
