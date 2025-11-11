@@ -6,9 +6,7 @@ import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/post")
@@ -21,6 +19,13 @@ public class PostController {
     public RsData<?> craetePost(CreatePostRequest request, @CurrentUser SecurityUser user){
 
         return postService.createPost(request, user.getId());
+    }
+
+    @GetMapping
+    public RsData<?> getAllPosts(@RequestParam(name = "page", defaultValue = "1") int page,
+                                 @RequestParam(name="size", defaultValue = "10") int size){
+
+        return postService.getAllPosts(page, size);
     }
 
 }
