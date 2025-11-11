@@ -9,6 +9,7 @@ import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,5 +43,11 @@ public class PostController {
     public RsData<?> modPost(@PathVariable("postId") Long postId, @CurrentUser SecurityUser user, CreatePostRequest request){
 
         return postService.modPost(postId, user.getId(), request);
+    }
+
+    @DeleteMapping("/{postId}")
+    public ResponseEntity<Void> deletePost(@PathVariable("postId") Long postId, @CurrentUser SecurityUser user){
+
+        return postService.deletePost(postId, user.getId());
     }
 }
