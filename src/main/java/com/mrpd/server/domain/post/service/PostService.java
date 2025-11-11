@@ -18,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -113,6 +114,19 @@ public class PostService {
         }else{
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
+    }
+
+    public ResponseEntity<Void> deletePost(Long postId, Long userId){
+
+        Post post = findById(postId);
+
+        if(isOwner(post, userId)){
+            postRepository.delete(post);
+            return ResponseEntity.noContent().build();
+        }else{
+            throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
+        }
+
     }
 
     public Post findById(Long postId){
