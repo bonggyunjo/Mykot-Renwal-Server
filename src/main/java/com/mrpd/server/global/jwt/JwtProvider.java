@@ -69,19 +69,19 @@ public class JwtProvider {
      * @return 생성된 Access Token
      */
     public String genAccessToken(User user) {
-        return genToken(user, accessTokenExpiration); //10분 동안 유효한 토큰 생성
+        return genToken(user, accessTokenExpiration); //15분 동안 유효한 토큰 생성
     }
 
     /**
      * Refresh Token을 생성합니다.
      *
-     * <p>일주일 동안 유효한 토큰을 생성합니다.</p>
+     * <p>한시간 동안 유효한 토큰을 생성합니다.</p>
      *
      * @param user 사용자 정보
      * @return 생성된 Refresh Token
      */
     public String genRefreshToken(User user) {
-        return genToken(user, 60 * 60 * 24 * 7); // 일주일 동안 유효한 refresh 토큰 생성
+        return genToken(user, 60 * 60); // 1시간
     }
 
     /**
@@ -144,5 +144,39 @@ public class JwtProvider {
         }catch (Exception e){
             return false;
         }
+    }
+
+    /**
+     * JWT 토큰의 만료 시간을 추출합니다.
+     *
+     * @param token JWT 토큰
+     * @return 만료 시간 (Date), 토큰이 유효하지 않으면 null
+     */
+    public Date getExpirationDate(String token) {
+        try {
+            return Jwts.parserBuilder()
+                    .setSigningKey(getSecretKey())
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody()
+                    .getExpiration();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * JWT 토큰이 만료되기까지 남은 시간(초)을 반환합니다.
+     *
+     * @param token JWT 토큰
+     * @return 남은 시간(초), 토큰이 유효하지 않으면 -1
+     */
+    public long getRemainingSeconds(String token) {
+        Date expiration = getExpirationDate(token);
+        if (expiration == null) {
+            return -1;
+        }
+        long remaining = (expiration.getTime() - new Date().getTime()) / 1000;
+        return remaining;
     }
 }
