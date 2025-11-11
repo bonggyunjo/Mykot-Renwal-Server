@@ -13,6 +13,7 @@ public class PostSummaryResponse {
     private String title;
     private String author;
     private LocalDateTime createdAt;
+    private String content;
 
     // 좋아요 수 (활성화된 것만)
     private Long likeCount;
