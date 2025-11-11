@@ -11,7 +11,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-@Builder
+@NoArgsConstructor
 public class UserCreateRequest {
 
     @NotBlank(message = "아이디는 필수 입력 값입니다.")
