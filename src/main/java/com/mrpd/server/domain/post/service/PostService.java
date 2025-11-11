@@ -6,7 +6,10 @@ import com.mrpd.server.domain.post.dto.response.PostPageResponse;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.repository.PostRepository;
+import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
+import com.mrpd.server.global.exeption.BusinessLogicException;
+import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +29,7 @@ public class PostService {
     private final UserService userService;
 
     @Transactional
-    public RsData<?> createPost(CreatePostRequest request, Long userId){
+    public RsData<CreatePostResponse> createPost(CreatePostRequest request, Long userId){
 
         Post saved = postRepository.save(Post.builder()
                         .user(userService.findById(userId))
@@ -45,7 +48,7 @@ public class PostService {
     }
 
     @Transactional
-    public RsData<?> getAllPosts(int page, int size){
+    public RsData<PostPageResponse> getAllPosts(int page, int size){
 
         Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
@@ -71,5 +74,31 @@ public class PostService {
 
 
         return new RsData<>("200", "모든 게시글을 조회했습니다.",response);
+    }
+
+    @Transactional
+    public RsData<?> getPostById(Long postId){
+
+        Post post = findById(postId);
+
+        PostSummaryResponse response = PostSummaryResponse.builder()
+                .author(post.getUser().getNickname())
+                .createdAt(post.getCreatedAt())
+                .id(postId)
+                .title(post.getTitle())
+                .content(post.getContent())
+                .build();
+
+        return new RsData<>("200", "게시글을 조회했습니다.", response);
+    }
+
+    public RsData<?> modPost(Long postId, Long userId){
+
+        return new RsData<>("200", "게시글이 수정되었습니다.");
+    }
+
+    public Post findById(Long postId){
+        return postRepository.findById(postId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POST_NOT_FOUND));
     }
 }
