@@ -34,4 +34,10 @@ public class PostCommentController {
 
         return postCommentService.deleteComment(postCommentId, securityUser.getId());
     }
+
+    @GetMapping("/{postId}")
+    public RsData<?> getAllComment(@PathVariable("postId") Long postId){
+
+        return postCommentService.getAllComment(postId);
+    }
 }
