@@ -82,7 +82,7 @@ public class PostCommentService {
     }
 
     @Transactional
-    public RsData<?> getAllComment(Long postId){
+    public RsData<List<PostCommentSummaryResponse>> getAllComment(Long postId){
 
         List<PostComment> postComments = postCommentRepository.findByPostIdOrderByCreatedAtDesc(postId);
 
@@ -96,6 +96,21 @@ public class PostCommentService {
                 .toList();
 
         return new RsData<>("200", "해당 게시글의 모든 댓글을 조회하였습니다.", response);
+    }
+
+    @Transactional
+    public List<PostCommentSummaryResponse> getTop3PostComment(Long postId){
+
+        List<PostComment> postComments = postCommentRepository.findTop3ByPostIdOrderByCreatedAtDesc(postId);
+
+        return postComments.stream().map(
+                        postComment -> PostCommentSummaryResponse.builder()
+                                .comment(postComment.getComment())
+                                .id(postComment.getId())
+                                .author(postComment.getUser().getNickname())
+                                .createdAt(postComment.getCreatedAt())
+                                .build())
+                .toList();
     }
 
     public Post findPostById(Long postId){
