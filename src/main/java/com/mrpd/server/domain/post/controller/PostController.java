@@ -7,7 +7,9 @@ import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,7 +35,7 @@ public class PostController {
      * @return 생성된 게시글 응답 데이터
      */
     @PostMapping
-    public RsData<CreatePostResponse> createPost(CreatePostRequest request, @CurrentUser SecurityUser user){
+    public RsData<CreatePostResponse> createPost(@Valid @RequestBody CreatePostRequest request, @CurrentUser SecurityUser user){
         return postService.createPost(request, user.getId());
     }
 
@@ -71,7 +73,7 @@ public class PostController {
      * @return 수정된 게시글 응답 데이터
      */
     @PutMapping("/{postId}")
-    public RsData<?> modPost(@PathVariable("postId") Long postId, @CurrentUser SecurityUser user, CreatePostRequest request){
+    public RsData<?> modPost(@PathVariable("postId") Long postId, @CurrentUser SecurityUser user,@Valid @RequestBody CreatePostRequest request){
         return postService.modPost(postId, user.getId(), request);
     }
 
