@@ -15,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class PostCommentService {
@@ -77,6 +79,23 @@ public class PostCommentService {
         }else{
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
+    }
+
+    @Transactional
+    public RsData<?> getAllComment(Long postId){
+
+        List<PostComment> postComments = postCommentRepository.findByPostIdOrderByCreatedAtDesc(postId);
+
+        List<PostCommentSummaryResponse> response= postComments.stream().map(
+                postComment -> PostCommentSummaryResponse.builder()
+                        .comment(postComment.getComment())
+                        .id(postComment.getId())
+                        .author(postComment.getUser().getNickname())
+                        .createdAt(postComment.getCreatedAt())
+                        .build())
+                .toList();
+
+        return new RsData<>("200", "해당 게시글의 모든 댓글을 조회하였습니다.", response);
     }
 
     public Post findPostById(Long postId){
