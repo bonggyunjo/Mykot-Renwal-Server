@@ -53,6 +53,8 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 "/api/v1/users/login",
                 "/api/v1/users/logout",
                 "/api/v1/users/signup",
+                "/api/v1/auth/request-code",
+                "/api/v1/auth/verify-code",
                 "/api/v1/users/findPW",
                 "/api/v1/users/findID"
         ).contains(request.getRequestURI()) ) {
