@@ -38,7 +38,8 @@
 
 **HTTP Method**: `POST`  
 **URL**: `/api/v1/job-offer`  
-**Content-Type**: `application/json`
+**Content-Type**: `application/json`  
+**인증**: JWT 토큰 필요
 
 **Request Body**:
 
@@ -276,3 +277,47 @@
 ### 응답
 
 **성공 응답 (204 No Content)**:
+
+응답 본문 없음
+
+**에러 응답**:
+
+- **403 Forbidden** (작성자가 아닌 경우):
+```json
+{
+  "resultCode": "403",
+  "msg": "작성자가 아닙니다."
+}
+```
+
+- **404 Not Found**:
+```json
+{
+  "resultCode": "404",
+  "msg": "해당 아이디로 구직 정보를 찾을 수 없습니다"
+}
+```
+
+---
+
+## 에러 코드
+
+| 에러 코드 | HTTP 상태 | 설명 |
+|-----------|-----------|------|
+| 200 | OK | 요청 성공 |
+| 201 | Created | 리소스 생성 성공 |
+| 204 | No Content | 삭제 성공 (응답 본문 없음) |
+| 400 | Bad Request | 잘못된 요청 데이터 (유효하지 않은 WorkType 등) |
+| 401 | Unauthorized | 인증 실패 |
+| 403 | Forbidden | 권한 없음 (작성자가 아님) |
+| 404 | Not Found | 리소스를 찾을 수 없음 |
+
+---
+
+## 참고사항
+
+1. **인증**: 구인 정보 생성, 수정, 삭제는 JWT 토큰이 필요합니다.
+2. **권한**: 구인 정보 수정 및 삭제는 작성자만 가능합니다.
+3. **조회수**: 구인 정보 상세 조회 시 조회수가 자동으로 1 증가합니다.
+4. **근무 형태**: workType은 "fulltime", "contract", "parttime", "intern" 중 하나여야 합니다.
+5. **정렬**: 목록 조회 시 정렬 순서는 구현에 따라 다를 수 있습니다.

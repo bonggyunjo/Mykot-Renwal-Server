@@ -38,6 +38,7 @@ public class JobOfferService {
      * 새로운 구인 정보를 생성합니다.
      *
      * @param request 구인 정보 생성 요청 데이터
+     * @param userId 구인 정보를 작성할 사용자의 ID
      * @return 생성된 구인 정보 응답 데이터 (201 상태 코드)
      */
     @Transactional

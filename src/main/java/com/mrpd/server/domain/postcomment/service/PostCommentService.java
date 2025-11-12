@@ -17,6 +17,13 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * 게시글 댓글(PostComment) 관련 비즈니스 로직을 처리하는 서비스 클래스
+ * 게시글 댓글의 생성, 조회, 수정, 삭제 기능을 제공합니다.
+ *
+ * @author MRPD Team
+ * @version 1.0.0
+ */
 @Service
 @RequiredArgsConstructor
 public class PostCommentService {
@@ -25,6 +32,15 @@ public class PostCommentService {
     private final PostRepository postRepository;
     private final UserService userService;
 
+    /**
+     * 새로운 댓글을 생성합니다.
+     *
+     * @param postId 댓글을 작성할 게시글의 ID
+     * @param userId 댓글을 작성할 사용자의 ID
+     * @param request 댓글 생성 요청 데이터
+     * @return 생성된 댓글 응답 데이터 (201 상태 코드)
+     * @throws BusinessLogicException 게시글을 찾을 수 없는 경우
+     */
     @Transactional
     public RsData<PostCommentSummaryResponse> createComment(Long postId, Long userId, CreateCommentRequest request){
 
@@ -44,6 +60,16 @@ public class PostCommentService {
         return new RsData<>("201","새로운 댓글이 생성되었습니다.", response);
     }
 
+    /**
+     * 특정 댓글을 수정합니다.
+     * 작성자만 수정할 수 있으며, 작성자가 아닌 경우 예외가 발생합니다.
+     *
+     * @param postCommentId 수정할 댓글의 ID
+     * @param userId 요청한 사용자의 ID (작성자 확인용)
+     * @param request 댓글 수정 요청 데이터
+     * @return 수정된 댓글 응답 데이터 (200 상태 코드)
+     * @throws BusinessLogicException 댓글을 찾을 수 없거나 작성자가 아닌 경우
+     */
     @Transactional
     public RsData<PostCommentSummaryResponse> updateComment(Long postCommentId, Long userId, CreateCommentRequest request){
 
@@ -66,6 +92,15 @@ public class PostCommentService {
         }
     }
 
+    /**
+     * 특정 댓글을 삭제합니다.
+     * 작성자만 삭제할 수 있으며, 작성자가 아닌 경우 예외가 발생합니다.
+     *
+     * @param postCommentId 삭제할 댓글의 ID
+     * @param userId 요청한 사용자의 ID (작성자 확인용)
+     * @return 삭제 성공 응답 (204 No Content)
+     * @throws BusinessLogicException 댓글을 찾을 수 없거나 작성자가 아닌 경우
+     */
     @Transactional
     public ResponseEntity<Void> deleteComment(Long postCommentId, Long userId){
 
@@ -81,6 +116,14 @@ public class PostCommentService {
         }
     }
 
+    /**
+     * 특정 게시글의 모든 댓글을 조회합니다.
+     * 최신순(createdAt DESC)으로 정렬됩니다.
+     *
+     * @param postId 조회할 게시글의 ID
+     * @return 댓글 목록 응답 데이터 (200 상태 코드)
+     * @throws BusinessLogicException 게시글을 찾을 수 없는 경우
+     */
     @Transactional
     public RsData<List<PostCommentSummaryResponse>> getAllComment(Long postId){
 
@@ -98,6 +141,13 @@ public class PostCommentService {
         return new RsData<>("200", "해당 게시글의 모든 댓글을 조회하였습니다.", response);
     }
 
+    /**
+     * 특정 게시글의 최신 댓글 3개를 조회합니다.
+     * 최신순(createdAt DESC)으로 정렬됩니다.
+     *
+     * @param postId 조회할 게시글의 ID
+     * @return 최신 댓글 3개 목록
+     */
     @Transactional
     public List<PostCommentSummaryResponse> getTop3PostComment(Long postId){
 
@@ -113,16 +163,37 @@ public class PostCommentService {
                 .toList();
     }
 
+    /**
+     * ID로 게시글을 조회합니다. 조회 실패 시 예외를 발생시킵니다.
+     *
+     * @param postId 조회할 게시글의 ID
+     * @return 조회된 게시글 엔티티
+     * @throws BusinessLogicException 게시글을 찾을 수 없는 경우
+     */
     public Post findPostById(Long postId){
         return postRepository.findById(postId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POST_NOT_FOUND));
     }
 
+    /**
+     * ID로 댓글을 조회합니다. 조회 실패 시 예외를 발생시킵니다.
+     *
+     * @param postCommentId 조회할 댓글의 ID
+     * @return 조회된 댓글 엔티티
+     * @throws BusinessLogicException 댓글을 찾을 수 없는 경우
+     */
     public PostComment findCommentById(Long postCommentId){
         return postCommentRepository.findById(postCommentId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POST_NOT_FOUND));
     }
 
+    /**
+     * 댓글의 작성자인지 확인합니다.
+     *
+     * @param postComment 확인할 댓글 엔티티
+     * @param userId 확인할 사용자의 ID
+     * @return 작성자이면 true, 아니면 false
+     */
     private boolean isOwner(PostComment postComment, Long userId){
         return postComment.getUser().getId().equals(userId);
     }
