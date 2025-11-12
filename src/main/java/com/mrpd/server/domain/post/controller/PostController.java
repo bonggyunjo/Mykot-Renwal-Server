@@ -1,4 +1,92 @@
 package com.mrpd.server.domain.post.controller;
 
+import com.mrpd.server.domain.post.dto.request.CreatePostRequest;
+import com.mrpd.server.domain.post.dto.response.CreatePostResponse;
+import com.mrpd.server.domain.post.dto.response.PostPageResponse;
+import com.mrpd.server.domain.post.service.PostService;
+import com.mrpd.server.global.rsdata.RsData;
+import com.mrpd.server.global.security.CurrentUser;
+import com.mrpd.server.global.security.SecurityUser;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.Value;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+/**
+ * 게시글(Post) 관련 API를 제공하는 컨트롤러
+ * 게시글의 생성, 조회, 수정, 삭제 기능을 처리합니다.
+ *
+ * @author MRPD Team
+ * @version 1.0.0
+ */
+@RestController
+@RequestMapping("/api/v1/post")
+@RequiredArgsConstructor
 public class PostController {
+
+    private final PostService postService;
+
+    /**
+     * 새로운 게시글을 생성합니다.
+     *
+     * @param request 게시글 생성 요청 데이터 (제목, 내용)
+     * @param user 현재 인증된 사용자 정보
+     * @return 생성된 게시글 응답 데이터
+     */
+    @PostMapping
+    public RsData<CreatePostResponse> createPost(@Valid @RequestBody CreatePostRequest request, @CurrentUser SecurityUser user){
+        return postService.createPost(request, user.getId());
+    }
+
+    /**
+     * 등록된 모든 게시글을 페이지네이션으로 조회합니다.
+     *
+     * @param page 페이지 번호 (기본값: 1)
+     * @param size 페이지당 게시글 수 (기본값: 10)
+     * @return 게시글 목록 및 페이지네이션 정보
+     */
+    @GetMapping
+    public RsData<PostPageResponse> getAllPosts(@RequestParam(name = "page", defaultValue = "1") int page,
+                                                @RequestParam(name="size", defaultValue = "10") int size){
+        return postService.getAllPosts(page, size);
+    }
+
+    /**
+     * 특정 게시글의 상세 내용을 조회합니다.
+     *
+     * @param postId 조회할 게시글의 ID
+     * @return 게시글 상세 응답 데이터
+     */
+    @GetMapping("/{postId}")
+    public RsData<?> getPostById(@PathVariable("postId") Long postId){
+        return postService.getPostById(postId);
+    }
+
+    /**
+     * 특정 게시글을 수정합니다.
+     * 작성자만 수정할 수 있으며, 작성자가 아닌 경우 403 Forbidden 오류가 발생합니다.
+     *
+     * @param postId 수정할 게시글의 ID
+     * @param user 현재 인증된 사용자 정보 (작성자 확인용)
+     * @param request 게시글 수정 요청 데이터
+     * @return 수정된 게시글 응답 데이터
+     */
+    @PutMapping("/{postId}")
+    public RsData<?> modPost(@PathVariable("postId") Long postId, @CurrentUser SecurityUser user,@Valid @RequestBody CreatePostRequest request){
+        return postService.modPost(postId, user.getId(), request);
+    }
+
+    /**
+     * 특정 게시글을 삭제합니다.
+     * 작성자만 삭제할 수 있으며, 작성자가 아닌 경우 403 Forbidden 오류가 발생합니다.
+     *
+     * @param postId 삭제할 게시글의 ID
+     * @param user 현재 인증된 사용자 정보 (작성자 확인용)
+     * @return 삭제 성공 응답 (204 No Content)
+     */
+    @DeleteMapping("/{postId}")
+    public ResponseEntity<Void> deletePost(@PathVariable("postId") Long postId, @CurrentUser SecurityUser user){
+        return postService.deletePost(postId, user.getId());
+    }
 }

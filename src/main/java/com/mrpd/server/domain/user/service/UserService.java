@@ -66,10 +66,13 @@ public class UserService {
 
         String accessToken = tokenService.makeAuthCookies(user,response);
 
-        return new RsData<>("200","로그인하였습니다.",accessToken);
+        return new RsData<>("200","로그인하였습니다.");
 
     }
 
-
+    public User findById(Long userId){
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+    }
 
 }

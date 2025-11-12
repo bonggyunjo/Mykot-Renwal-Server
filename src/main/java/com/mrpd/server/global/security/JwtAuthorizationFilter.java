@@ -62,14 +62,18 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         String accessToken = _getCookie("accessToken");
         // accessToken 검증 or refreshToken 발급
         if (!accessToken.isBlank()) {
-            // 토큰 유효기간 검증
-            if (!authService.validationToken(accessToken)) {
+            String newAccessToken = accessToken;
+
+            // 토큰이 만료되었거나 만료 5분 전이면 재발급
+            if (!authService.validationToken(accessToken) || authService.isTokenExpiringSoon(accessToken)) {
                 String refreshToken = _getCookie("refreshToken");
                 RsData<String> rs = authService.refreshAccessToken(refreshToken);
-                _addHeaderCookie("accessToken", rs.getData());
+                newAccessToken = rs.getData();
+                _addHeaderCookie("accessToken", newAccessToken);
             }
-            // securityUser 가져오기
-            SecurityUser securityUser = authService.getUserFromAccessToken(accessToken);
+
+            // securityUser 가져오기 (새로 발급된 토큰 사용)
+            SecurityUser securityUser = authService.getUserFromAccessToken(newAccessToken);
             // 인가 처리
             SecurityContextHolder.getContext().setAuthentication(securityUser.getAuthentication());
         }
