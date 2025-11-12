@@ -6,6 +6,8 @@ import com.mrpd.server.domain.joboffer.dto.response.CreateJobOfferResponse;
 import com.mrpd.server.domain.joboffer.entity.JobOffer;
 import com.mrpd.server.domain.joboffer.entity.WorkType;
 import com.mrpd.server.domain.joboffer.repository.JobOfferRepository;
+import com.mrpd.server.domain.user.entity.User;
+import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
@@ -30,6 +32,7 @@ import java.util.List;
 public class JobOfferService {
 
     private final JobOfferRepository jobOfferRepository;
+    private final UserService userService;
 
     /**
      * 새로운 구인 정보를 생성합니다.
@@ -38,7 +41,11 @@ public class JobOfferService {
      * @return 생성된 구인 정보 응답 데이터 (201 상태 코드)
      */
     @Transactional
-    public RsData<CreateJobOfferResponse> createJobOffer(CreateJobOfferRequest request){
+    public RsData<CreateJobOfferResponse> createJobOffer(CreateJobOfferRequest request, Long userId){
+
+        User user = userService.findById(userId);
+
+
         JobOffer saved = jobOfferRepository.save(JobOffer.builder()
                 .applyEmail(request.getApplyEmail())
                 .applyLink(request.getApplyLink())
@@ -49,6 +56,7 @@ public class JobOfferService {
                 .content(request.getContent())
                 .visaConditions(request.getVisaConditions())
                 .languageLevel(request.getLanguageLevel())
+                .user(user)
                 .workType(getWorkTypeFromValue(request.getWorkType()))
                 .build());
 
@@ -67,6 +75,7 @@ public class JobOfferService {
      *
      * @return 모든 구인 정보 리스트 응답 데이터 (200 상태 코드)
      */
+    @Transactional
     public RsData<List<JobOfferDetailResponse>> getAllJobOffer(){
         List<JobOffer> JobOffers = jobOfferRepository.findAll();
 

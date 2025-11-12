@@ -1,5 +1,6 @@
 package com.mrpd.server.config;
 
+import com.mrpd.server.global.security.Sha256PasswordEncoder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -43,12 +44,12 @@ public class SecurityConfig {
     /**
      * 비밀번호 인코더를 빈으로 등록합니다.
      *
-     * <p>BCrypt 해시 알고리즘을 사용하여 비밀번호를 암호화합니다.</p>
+     * <p>SHA256 해시 알고리즘을 사용하여 비밀번호를 암호화합니다.</p>
      *
-     * @return BCryptPasswordEncoder 인스턴스
+     * @return Sha256PasswordEncoder 인스턴스
      */
     @Bean
     PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new Sha256PasswordEncoder();
     }
 }

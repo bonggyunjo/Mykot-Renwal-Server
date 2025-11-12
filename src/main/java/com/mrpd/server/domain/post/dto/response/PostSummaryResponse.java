@@ -1,0 +1,43 @@
+package com.mrpd.server.domain.post.dto.response;
+
+import com.mrpd.server.domain.postcomment.dto.response.PostCommentSummaryResponse;
+import lombok.Builder;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * 게시글 요약 정보 응답 DTO
+ * 게시글 목록 조회 및 상세 조회 시 사용됩니다.
+ * 댓글 및 좋아요 기능 확장 시 사용될 필드들을 포함합니다.
+ *
+ * @author MRPD Team
+ * @version 1.0.0
+ */
+@Builder
+public class PostSummaryResponse {
+
+    /** 게시글 ID */
+    private Long id;
+
+    /** 게시글 제목 */
+    private String title;
+
+    /** 작성자 닉네임 */
+    private String author;
+
+    /** 생성 일시 */
+    private LocalDateTime createdAt;
+
+    /** 게시글 내용 */
+    private String content;
+
+    /** 좋아요 수 (활성화된 것만) - 댓글/좋아요 기능 확장 시 사용 */
+    private Long likeCount;
+
+    /** 댓글 목록 (최신 N개만, 예: 5개) - 댓글/좋아요 기능 확장 시 사용 */
+    private List<PostCommentSummaryResponse> recentComments;
+
+    /** 전체 댓글 수 (선택사항 - "댓글 10개 더보기" 같은 UI에 사용) - 댓글/좋아요 기능 확장 시 사용 */
+    private Long totalCommentCount;
+}

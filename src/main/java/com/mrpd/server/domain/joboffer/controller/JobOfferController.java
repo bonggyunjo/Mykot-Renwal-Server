@@ -57,8 +57,8 @@ public class JobOfferController {
             )
     })
     @PostMapping()
-    public RsData<CreateJobOfferResponse> createJobOffer(@RequestBody CreateJobOfferRequest request){
-        return jobOfferService.createJobOffer(request);
+    public RsData<CreateJobOfferResponse> createJobOffer(@RequestBody CreateJobOfferRequest request, @CurrentUser SecurityUser user){
+        return jobOfferService.createJobOffer(request, user.getId());
     }
 
     /**
