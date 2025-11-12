@@ -1,4 +1,24 @@
 package com.mrpd.server.domain.postcomment.controller;
 
+import com.mrpd.server.domain.postcomment.dto.request.CreateCommentRequest;
+import com.mrpd.server.domain.postcomment.service.PostCommentService;
+import com.mrpd.server.global.rsdata.RsData;
+import com.mrpd.server.global.security.CurrentUser;
+import com.mrpd.server.global.security.SecurityUser;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/post/comment")
+@RequiredArgsConstructor
 public class PostCommentController {
+
+    private final PostCommentService postCommentService;
+
+    @PostMapping("/{postId}")
+    public RsData<?> createComment(@PathVariable("postId") Long postId, @CurrentUser SecurityUser securityUser, @RequestBody CreateCommentRequest request){
+
+        return postCommentService.createComment(postId, securityUser.getId(), request);
+    }
+
 }
