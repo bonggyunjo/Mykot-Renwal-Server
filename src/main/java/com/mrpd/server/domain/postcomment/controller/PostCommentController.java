@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
  * @version 1.0.0
  */
 @RestController
-@RequestMapping("/api/v1/post/comment")
+@RequestMapping("/api/v1/post")
 @RequiredArgsConstructor
 public class PostCommentController {
 
@@ -33,7 +33,7 @@ public class PostCommentController {
      * @param request 댓글 생성 요청 데이터
      * @return 생성된 댓글 응답 데이터
      */
-    @PostMapping("/{postId}")
+    @PostMapping("/{postId}/comment")
     public RsData<PostCommentSummaryResponse> createComment(
             @PathVariable("postId") Long postId,
             @CurrentUser SecurityUser securityUser,
@@ -50,7 +50,7 @@ public class PostCommentController {
      * @param request 댓글 수정 요청 데이터
      * @return 수정된 댓글 응답 데이터
      */
-    @PutMapping("/{postCommentId}")
+    @PutMapping("/{postCommentId}/comment")
     public RsData<PostCommentSummaryResponse> updateComment(
             @PathVariable("postCommentId") Long postCommentId,
             @CurrentUser SecurityUser securityUser,
@@ -66,7 +66,7 @@ public class PostCommentController {
      * @param securityUser 현재 인증된 사용자 정보 (작성자 확인용)
      * @return 삭제 성공 응답 (204 No Content)
      */
-    @DeleteMapping("/{postCommentId}")
+    @DeleteMapping("/{postCommentId}/comment")
     public ResponseEntity<Void> deleteComment(
             @PathVariable("postCommentId") Long postCommentId,
             @CurrentUser SecurityUser securityUser) {
@@ -80,7 +80,7 @@ public class PostCommentController {
      * @param postId 조회할 게시글의 ID
      * @return 댓글 목록 응답 데이터
      */
-    @GetMapping("/{postId}")
+    @GetMapping("/{postId}/comment")
     public RsData<?> getAllComment(@PathVariable("postId") Long postId) {
         return postCommentService.getAllComment(postId);
     }
