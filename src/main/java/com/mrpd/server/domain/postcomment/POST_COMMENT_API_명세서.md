@@ -4,7 +4,7 @@
 
 게시글 댓글 관리 API입니다. 게시글 댓글의 생성, 조회, 수정, 삭제 기능을 제공하며, 작성자 확인 기능을 포함합니다.
 
-**Base URL**: `/api/v1/post/comment`
+**Base URL**: `/api/v1/post`
 
 ---
 
@@ -37,7 +37,7 @@
 ### 요청
 
 **HTTP Method**: `POST`  
-**URL**: `/api/v1/post/comment/{postId}`  
+**URL**: `/api/v1/post/{postId}/comment`  
 **Content-Type**: `application/json`  
 **인증**: JWT 토큰 필요
 
@@ -113,7 +113,7 @@
 ### 요청
 
 **HTTP Method**: `GET`  
-**URL**: `/api/v1/post/comment/{postId}`
+**URL**: `/api/v1/post/{postId}/comment`
 
 **Path Parameters**:
 
@@ -173,7 +173,7 @@
 ### 요청
 
 **HTTP Method**: `PUT`  
-**URL**: `/api/v1/post/comment/{postCommentId}`  
+**URL**: `/api/v1/post/{postCommentId}/comment`  
 **Content-Type**: `application/json`  
 **인증**: JWT 토큰 필요 (작성자 확인)
 
@@ -243,7 +243,7 @@
 ### 요청
 
 **HTTP Method**: `DELETE`  
-**URL**: `/api/v1/post/comment/{postCommentId}`  
+**URL**: `/api/v1/post/{postCommentId}/comment`  
 **인증**: JWT 토큰 필요 (작성자 확인)
 
 **Path Parameters**:
