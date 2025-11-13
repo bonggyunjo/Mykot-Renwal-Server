@@ -19,6 +19,7 @@ public class CreatePostRequest {
     @NoProfanity(message = "제목에 부적절한 단어가 포함되어 있습니다.")
     private String title;
 
+    /** 게시글 내용 */
     @NotBlank(message = "내용은 필수 입력 값입니다.")
     @NoProfanity(message = "내용에 부적절한 단어가 포함되어 있습니다.")
     private String content;

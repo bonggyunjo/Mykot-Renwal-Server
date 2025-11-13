@@ -6,6 +6,7 @@ import com.mrpd.server.domain.post.dto.response.PostPageResponse;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.repository.PostRepository;
+import com.mrpd.server.domain.postcomment.service.PostCommentService;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
@@ -34,6 +35,7 @@ public class PostService {
 
     private final PostRepository postRepository;
     private final UserService userService;
+    private final PostCommentService postCommentService;
 
     /**
      * 새로운 게시글을 생성합니다.
@@ -81,6 +83,7 @@ public class PostService {
                         .title(post.getTitle())
                         .author(post.getUser().getNickname())
                         .createdAt(post.getCreatedAt())
+                        .recentComments(postCommentService.getTop3PostComment(post.getId()))
                         .build())
                 .toList();
 
