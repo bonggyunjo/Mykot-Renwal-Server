@@ -8,9 +8,14 @@ import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 /**
  * 게시글(Post) 관련 API를 제공하는 컨트롤러
@@ -29,12 +34,24 @@ public class PostController {
     /**
      * 새로운 게시글을 생성합니다.
      *
-     * @param request 게시글 생성 요청 데이터 (제목, 내용)
+     *  게시글 생성 요청 데이터 (제목, 내용)
      * @param user 현재 인증된 사용자 정보
      * @return 생성된 게시글 응답 데이터
      */
-    @PostMapping
-    public RsData<CreatePostResponse> createPost(@Valid @RequestBody CreatePostRequest request, @CurrentUser SecurityUser user){
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public RsData<CreatePostResponse> createPost(
+            @RequestPart("title") @NotBlank String title,
+            @RequestPart("content") @NotBlank String content,
+            @RequestPart(value = "images", required = false) List<MultipartFile> images,
+            @RequestPart(value = "videos", required = false) List<MultipartFile> videos,
+            @CurrentUser SecurityUser user) {
+
+        CreatePostRequest request = new CreatePostRequest();
+        request.setTitle(title);
+        request.setContent(content);
+        request.setImages(images);
+        request.setVideos(videos);
+
         return postService.createPost(request, user.getId());
     }
 
@@ -68,11 +85,24 @@ public class PostController {
      *
      * @param postId 수정할 게시글의 ID
      * @param user 현재 인증된 사용자 정보 (작성자 확인용)
-     * @param request 게시글 수정 요청 데이터
+     *
      * @return 수정된 게시글 응답 데이터
      */
-    @PutMapping("/{postId}")
-    public RsData<?> modPost(@PathVariable("postId") Long postId, @CurrentUser SecurityUser user,@Valid @RequestBody CreatePostRequest request){
+    @PutMapping(value = "/{postId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public RsData<?> modPost(
+            @PathVariable("postId") Long postId,
+            @RequestPart("title") @NotBlank String title,
+            @RequestPart("content") @NotBlank String content,
+            @RequestPart(value = "images", required = false) List<MultipartFile> images,
+            @RequestPart(value = "videos", required = false) List<MultipartFile> videos,
+            @CurrentUser SecurityUser user) {
+
+        CreatePostRequest request = new CreatePostRequest();
+        request.setTitle(title);
+        request.setContent(content);
+        request.setImages(images);
+        request.setVideos(videos);
+
         return postService.modPost(postId, user.getId(), request);
     }
 
