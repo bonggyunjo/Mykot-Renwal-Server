@@ -16,6 +16,14 @@ import org.springframework.web.bind.annotation.*;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+/**
+ * 파일 제공 컨트롤러
+ * 게시글에 첨부된 이미지 및 동영상 파일을 HTTP로 제공합니다.
+ * 클라이언트는 게시글 조회 API에서 받은 URL을 통해 파일에 접근할 수 있습니다.
+ *
+ * @author MRPD Team
+ * @version 1.0.0
+ */
 @Slf4j
 @RestController
 @RequestMapping("/api/v1/files")
@@ -32,11 +40,13 @@ public class FileController {
 
     /**
      * 이미지 파일을 제공합니다.
+     * 게시글 조회 API에서 받은 imageUrls의 URL을 통해 접근할 수 있습니다.
      *
      * @param year 년도 (예: 2024)
      * @param month 월 (예: 01)
      * @param filename 파일명 (예: uuid_filename.jpg)
-     * @return 이미지 파일
+     * @return 이미지 파일 (Content-Type: image/jpeg, image/png 등)
+     * @throws BusinessLogicException 파일을 찾을 수 없거나 경로 조작 시도 시
      */
     @GetMapping("/images/{year}/{month}/{filename:.+}")
     public ResponseEntity<Resource> getImage(
@@ -48,11 +58,13 @@ public class FileController {
 
     /**
      * 동영상 파일을 제공합니다.
+     * 게시글 조회 API에서 받은 videoUrls의 URL을 통해 접근할 수 있습니다.
      *
      * @param year 년도 (예: 2024)
      * @param month 월 (예: 01)
      * @param filename 파일명 (예: uuid_filename.mp4)
-     * @return 동영상 파일
+     * @return 동영상 파일 (Content-Type: video/mp4 등)
+     * @throws BusinessLogicException 파일을 찾을 수 없거나 경로 조작 시도 시
      */
     @GetMapping("/videos/{year}/{month}/{filename:.+}")
     public ResponseEntity<Resource> getVideo(
@@ -64,6 +76,15 @@ public class FileController {
 
     /**
      * 파일을 제공합니다.
+     * 경로 조작 방지 및 파일 존재 여부를 확인한 후 파일을 반환합니다.
+     *
+     * @param year 년도
+     * @param month 월
+     * @param filename 파일명
+     * @param basePath 기본 저장 경로
+     * @param isImage 이미지인지 동영상인지 여부
+     * @return 파일 리소스
+     * @throws BusinessLogicException 파일을 찾을 수 없거나 경로 조작 시도 시
      */
     private ResponseEntity<Resource> getFile(String year, String month, String filename, String basePath, boolean isImage) {
         try {
@@ -98,7 +119,11 @@ public class FileController {
     }
 
     /**
-     * 파일 확장자에 따라 Content-Type을 결정합니다.
+     * 파일 확장자에 따라 적절한 Content-Type을 결정합니다.
+     *
+     * @param filename 파일명
+     * @param isImage 이미지인지 동영상인지 여부
+     * @return MediaType
      */
     private MediaType determineMediaType(String filename, boolean isImage) {
         String extension = filename.substring(filename.lastIndexOf('.') + 1).toLowerCase();

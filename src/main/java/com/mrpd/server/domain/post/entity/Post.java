@@ -11,12 +11,11 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * 게시글 정보를 나타내는 엔티티 클래스
- * 사용자가 작성한 게시글의 제목, 내용 및 관련 정보를 저장합니다.
+ * 사용자가 작성한 게시글의 제목, 내용, 이미지, 동영상 및 관련 정보를 저장합니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -42,13 +41,13 @@ public class Post extends BaseEntity {
     @ElementCollection
     @CollectionTable(name = "post_images", joinColumns = @JoinColumn(name = "post_id"))
     @Column(name = "image_path", length = 500)
-    private List<String> imagePaths = new ArrayList<>();
+    private List<String> imagePaths;
 
     /** 게시글 동영상 경로들 */
     @ElementCollection
     @CollectionTable(name = "post_videos", joinColumns = @JoinColumn(name = "post_id"))
     @Column(name = "video_path", length = 500)
-    private List<String> videoPaths = new ArrayList<>();
+    private List<String> videoPaths;
 
     /** 이 게시글에 대한 좋아요 목록 */
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL)

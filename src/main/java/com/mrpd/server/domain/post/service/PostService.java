@@ -27,6 +27,7 @@ import java.util.List;
 /**
  * 게시글(Post) 관련 비즈니스 로직을 처리하는 서비스 클래스
  * 게시글의 생성, 조회, 수정, 삭제 기능을 제공합니다.
+ * 이미지 및 동영상 파일의 저장, 삭제, URL 변환 기능을 포함합니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -42,10 +43,12 @@ public class PostService {
 
     /**
      * 새로운 게시글을 생성합니다.
+     * 이미지 및 동영상 파일을 저장하고, DB 저장 실패 시 파일을 자동으로 삭제합니다.
      *
-     * @param request 게시글 생성 요청 데이터
+     * @param request 게시글 생성 요청 데이터 (제목, 내용, 이미지, 동영상)
      * @param userId 게시글을 작성할 사용자의 ID
-     * @return 생성된 게시글 응답 데이터 (201 상태 코드)
+     * @return 생성된 게시글 응답 데이터 (201 상태 코드, 이미지/동영상 URL 포함)
+     * @throws BusinessLogicException 파일 저장 실패 또는 DB 저장 실패 시
      */
     @Transactional
     public RsData<CreatePostResponse> createPost(CreatePostRequest request, Long userId){
@@ -58,8 +61,8 @@ public class PostService {
                     .user(userService.findById(userId))
                     .title(request.getTitle())
                     .content(request.getContent())
-                    .imagePaths(imagePaths)
-                    .videoPaths(videoPaths)
+                    .imagePaths(imagePaths != null ? imagePaths : new ArrayList<>())
+                    .videoPaths(videoPaths != null ? videoPaths : new ArrayList<>())
                     .build());
 
             CreatePostResponse response = CreatePostResponse.builder()
@@ -83,11 +86,11 @@ public class PostService {
 
     /**
      * 등록된 모든 게시글을 페이지네이션으로 조회합니다.
-     * 최신순(createdAt DESC)으로 정렬됩니다.
+     * 최신순(createdAt DESC)으로 정렬되며, 각 게시글의 이미지/동영상 URL이 포함됩니다.
      *
      * @param page 페이지 번호 (1부터 시작)
      * @param size 페이지당 게시글 수
-     * @return 게시글 목록 및 페이지네이션 정보 (200 상태 코드)
+     * @return 게시글 목록 및 페이지네이션 정보 (200 상태 코드, 이미지/동영상 URL 포함)
      */
     @Transactional
     public RsData<PostPageResponse> getAllPosts(int page, int size){
@@ -121,9 +124,10 @@ public class PostService {
 
     /**
      * 특정 게시글의 상세 내용을 조회합니다.
+     * 이미지 및 동영상 URL이 포함됩니다.
      *
      * @param postId 조회할 게시글의 ID
-     * @return 게시글 상세 응답 데이터 (200 상태 코드)
+     * @return 게시글 상세 응답 데이터 (200 상태 코드, 이미지/동영상 URL 포함)
      * @throws BusinessLogicException 게시글을 찾을 수 없는 경우
      */
     @Transactional
@@ -146,11 +150,13 @@ public class PostService {
     /**
      * 특정 게시글을 수정합니다.
      * 작성자만 수정할 수 있으며, 작성자가 아닌 경우 예외가 발생합니다.
+     * 새 파일을 먼저 저장한 후 DB를 업데이트하고, 기존 파일을 삭제합니다.
+     * DB 저장 실패 시 새로 저장한 파일을 자동으로 삭제합니다.
      *
      * @param postId 수정할 게시글의 ID
      * @param userId 요청한 사용자의 ID (작성자 확인용)
-     * @param request 게시글 수정 요청 데이터
-     * @return 수정된 게시글 응답 데이터 (200 상태 코드)
+     * @param request 게시글 수정 요청 데이터 (제목, 내용, 새 이미지, 새 동영상)
+     * @return 수정된 게시글 응답 데이터 (200 상태 코드, 이미지/동영상 URL 포함)
      * @throws BusinessLogicException 게시글을 찾을 수 없거나 작성자가 아닌 경우
      */
     @Transactional
@@ -202,6 +208,7 @@ public class PostService {
     /**
      * 특정 게시글을 삭제합니다.
      * 작성자만 삭제할 수 있으며, 작성자가 아닌 경우 예외가 발생합니다.
+     * 게시글 삭제 시 첨부된 모든 이미지 및 동영상 파일도 함께 삭제됩니다.
      *
      * @param postId 삭제할 게시글의 ID
      * @param userId 요청한 사용자의 ID (작성자 확인용)

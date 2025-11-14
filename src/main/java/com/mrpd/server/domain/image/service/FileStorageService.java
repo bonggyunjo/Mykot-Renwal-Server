@@ -18,6 +18,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * 파일 저장 및 관리 서비스
+ * 게시글에 첨부되는 이미지 및 동영상 파일의 저장, 삭제, URL 변환 기능을 제공합니다.
+ * 파일은 날짜별 디렉토리(YYYY/MM)에 UUID를 포함한 고유한 파일명으로 저장됩니다.
+ *
+ * @author MRPD Team
+ * @version 1.0.0
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -272,6 +280,11 @@ public class FileStorageService {
 
     /**
      * 상대 경로를 전체 URL로 변환합니다.
+     * 클라이언트가 파일에 접근할 수 있는 HTTP URL을 생성합니다.
+     *
+     * @param relativePath 상대 경로 (예: 2024/01/uuid_filename.jpg)
+     * @param isImage 이미지인지 동영상인지 여부
+     * @return 전체 URL (예: http://localhost:8090/api/v1/files/images/2024/01/uuid_filename.jpg)
      */
     public String getFileUrl(String relativePath, boolean isImage) {
         if (relativePath == null || relativePath.isEmpty()) {
@@ -296,6 +309,9 @@ public class FileStorageService {
 
     /**
      * 여러 이미지 경로를 URL 목록으로 변환합니다.
+     *
+     * @param imagePaths 이미지 파일의 상대 경로 목록
+     * @return 이미지 파일 URL 목록
      */
     public List<String> getImageUrls(List<String> imagePaths) {
         if (imagePaths == null || imagePaths.isEmpty()) {
@@ -309,6 +325,9 @@ public class FileStorageService {
 
     /**
      * 여러 동영상 경로를 URL 목록으로 변환합니다.
+     *
+     * @param videoPaths 동영상 파일의 상대 경로 목록
+     * @return 동영상 파일 URL 목록
      */
     public List<String> getVideoUrls(List<String> videoPaths) {
         if (videoPaths == null || videoPaths.isEmpty()) {

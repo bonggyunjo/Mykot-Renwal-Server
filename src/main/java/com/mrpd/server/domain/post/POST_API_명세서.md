@@ -3,6 +3,7 @@
 ## 개요
 
 게시글 관리 API입니다. 게시글의 생성, 조회, 수정, 삭제 기능을 제공하며, 작성자 확인 기능을 포함합니다.
+게시글에는 제목, 내용과 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
 
 **Base URL**: `/api/v1/post`
 
@@ -32,30 +33,29 @@
 
 ## 1. 게시글 생성
 
-새로운 게시글을 등록합니다.
+새로운 게시글을 등록합니다. 제목, 내용과 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
 
 ### 요청
 
 **HTTP Method**: `POST`  
 **URL**: `/api/v1/post`  
-**Content-Type**: `application/json`  
+**Content-Type**: `multipart/form-data`  
 **인증**: JWT 토큰 필요
 
-**Request Body**:
+**Request Body** (multipart/form-data):
 
-```json
-{
-  "title": "게시글 제목",
-  "content": "게시글 내용"
-}
-```
-
-**필드 명세**:
-
-| 필드 | 타입 | 필수 | 설명 | 예시 |
-|------|------|------|------|------|
+| 필드명 | 타입 | 필수 | 설명 | 예시 |
+|--------|------|------|------|------|
 | title | String | ✅ | 게시글 제목 | "게시글 제목" |
 | content | String | ✅ | 게시글 내용 | "게시글 내용" |
+| images | File[] | ❌ | 이미지 파일 목록 (최대 10MB, jpg, jpeg, png, gif, webp, bmp) | - |
+| videos | File[] | ❌ | 동영상 파일 목록 (최대 10MB, mp4, avi, mov, wmv, flv, webm, mkv) | - |
+
+**요청 예시** (multipart/form-data):
+- `title`: "게시글 제목"
+- `content`: "게시글 내용"
+- `images`: [파일1.jpg, 파일2.png]
+- `videos`: [파일1.mp4]
 
 ### 응답
 
@@ -69,13 +69,53 @@
     "id": 1,
     "title": "게시글 제목",
     "content": "게시글 내용",
-    "createdAt": "2024-01-01T10:00:00"
+    "createdAt": "2024-01-01T10:00:00",
+    "imageUrls": [
+      "http://localhost:8090/api/v1/files/images/2024/01/uuid_filename.jpg"
+    ],
+    "videoUrls": [
+      "http://localhost:8090/api/v1/files/videos/2024/01/uuid_filename.mp4"
+    ]
   }
 }
 ```
 
-**에러 응답 (400 Bad Request)**:
+**응답 필드 설명**:
 
+| 필드 | 타입 | 설명 |
+|------|------|------|
+| id | Long | 게시글 ID |
+| title | String | 게시글 제목 |
+| content | String | 게시글 내용 |
+| createdAt | LocalDateTime | 생성 일시 |
+| imageUrls | List<String> | 이미지 파일 URL 목록 |
+| videoUrls | List<String> | 동영상 파일 URL 목록 |
+
+**에러 응답**:
+
+- **400 Bad Request** (파일 관련 오류):
+```json
+{
+  "resultCode": "400",
+  "msg": "파일이 비어있습니다."
+}
+```
+또는
+```json
+{
+  "resultCode": "400",
+  "msg": "파일 크기가 너무 큽니다. (최대 10MB)"
+}
+```
+또는
+```json
+{
+  "resultCode": "400",
+  "msg": "지원하지 않는 파일 확장자입니다."
+}
+```
+
+- **400 Bad Request** (일반 오류):
 ```json
 {
   "resultCode": "400",
@@ -118,6 +158,10 @@
         "title": "게시글 제목",
         "author": "작성자 닉네임",
         "createdAt": "2024-01-01T10:00:00",
+        "imageUrls": [
+          "http://localhost:8090/api/v1/files/images/2024/01/uuid_filename.jpg"
+        ],
+        "videoUrls": [],
         "recentComments": [
           {
             "id": 1,
@@ -178,7 +222,13 @@
     "title": "게시글 제목",
     "content": "게시글 내용",
     "author": "작성자 닉네임",
-    "createdAt": "2024-01-01T10:00:00"
+    "createdAt": "2024-01-01T10:00:00",
+    "imageUrls": [
+      "http://localhost:8090/api/v1/files/images/2024/01/uuid_filename.jpg"
+    ],
+    "videoUrls": [
+      "http://localhost:8090/api/v1/files/videos/2024/01/uuid_filename.mp4"
+    ]
   }
 }
 ```
@@ -197,12 +247,13 @@
 ## 4. 게시글 수정
 
 기존 게시글의 내용을 수정합니다. 작성자만 수정 가능합니다.
+이미지 및 동영상 파일도 함께 수정할 수 있으며, 기존 파일은 자동으로 삭제됩니다.
 
 ### 요청
 
 **HTTP Method**: `PUT`  
 **URL**: `/api/v1/post/{postId}`  
-**Content-Type**: `application/json`  
+**Content-Type**: `multipart/form-data`  
 **인증**: JWT 토큰 필요 (작성자 확인)
 
 **Path Parameters**:
@@ -211,14 +262,14 @@
 |----------|------|------|------|
 | postId | Long | ✅ | 게시글 ID |
 
-**Request Body**: `CreatePostRequest`와 동일
+**Request Body** (multipart/form-data):
 
-```json
-{
-  "title": "수정된 제목",
-  "content": "수정된 내용"
-}
-```
+| 필드명 | 타입 | 필수 | 설명 |
+|--------|------|------|------|
+| title | String | ✅ | 게시글 제목 |
+| content | String | ✅ | 게시글 내용 |
+| images | File[] | ❌ | 새 이미지 파일 목록 (기존 이미지는 삭제됨) |
+| videos | File[] | ❌ | 새 동영상 파일 목록 (기존 동영상은 삭제됨) |
 
 ### 응답
 
@@ -232,7 +283,11 @@
     "id": 1,
     "title": "수정된 제목",
     "content": "수정된 내용",
-    "createdAt": "2024-01-01T10:00:00"
+    "createdAt": "2024-01-01T10:00:00",
+    "imageUrls": [
+      "http://localhost:8090/api/v1/files/images/2024/01/uuid_filename.jpg"
+    ],
+    "videoUrls": []
   }
 }
 ```
@@ -329,4 +384,14 @@
 4. **정렬**: 게시글 목록은 최신순(createdAt DESC)으로 정렬됩니다.
 5. **댓글 기능**: 게시글 목록 조회 시 각 게시글의 최신 댓글 3개가 함께 반환됩니다.
 6. **욕설 필터링**: 게시글 제목과 내용에 부적절한 단어가 포함되어 있으면 등록이 거부됩니다.
+7. **파일 업로드**:
+   - 이미지: jpg, jpeg, png, gif, webp, bmp 형식 지원
+   - 동영상: mp4, avi, mov, wmv, flv, webm, mkv 형식 지원
+   - 최대 파일 크기: 10MB
+   - 여러 파일 업로드 가능
+   - 파일은 날짜별 디렉토리(YYYY/MM)에 저장되며, UUID를 포함한 고유한 파일명으로 저장됩니다.
+8. **파일 접근**: 게시글 조회 시 반환되는 `imageUrls`, `videoUrls`를 통해 파일에 접근할 수 있습니다.
+   - 파일 URL 형식: `http://localhost:8090/api/v1/files/{images|videos}/{year}/{month}/{filename}`
+   - 예시: `http://localhost:8090/api/v1/files/images/2024/01/uuid_filename.jpg`
+9. **파일 삭제**: 게시글 삭제 시 첨부된 모든 이미지 및 동영상 파일이 자동으로 삭제됩니다.
 
