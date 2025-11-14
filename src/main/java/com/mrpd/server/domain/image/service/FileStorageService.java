@@ -1,0 +1,322 @@
+package com.mrpd.server.domain.image.service;
+
+import com.mrpd.server.global.exeption.BusinessLogicException;
+import com.mrpd.server.global.exeption.ExceptionCode;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class FileStorageService {
+
+    @Value("${file.upload.post.image}")
+    private String imageUploadPath;
+
+    @Value("${file.upload.post.video}")
+    private String videoUploadPath;
+
+    @Value("${server.port:8090}")
+    private String serverPort;
+
+    @Value("${server.address:localhost}")
+    private String serverAddress;
+
+
+    // 허용되는 이미지 확장자
+    private static final List<String> ALLOWED_IMAGE_EXTENSIONS = List.of(
+            "jpg", "jpeg", "png", "gif", "webp", "bmp"
+    );
+
+    // 허용되는 동영상 확장자
+    private static final List<String> ALLOWED_VIDEO_EXTENSIONS = List.of(
+            "mp4", "avi", "mov", "wmv", "flv", "webm", "mkv"
+    );
+
+    // 최대 파일 크기 (10MB)
+    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+    /**
+     * 이미지 파일을 저장합니다.
+     *
+     * @param file 업로드할 이미지 파일
+     * @return 저장된 파일의 상대 경로
+     * @throws BusinessLogicException 파일 검증 실패 시
+     */
+    public String saveImage(MultipartFile file) {
+        validateFile(file, ALLOWED_IMAGE_EXTENSIONS, "이미지");
+        return saveFile(file, imageUploadPath);
+    }
+
+    /**
+     * 동영상 파일을 저장합니다.
+     *
+     * @param file 업로드할 동영상 파일
+     * @return 저장된 파일의 상대 경로
+     * @throws BusinessLogicException 파일 검증 실패 시
+     */
+    public String saveVideo(MultipartFile file) {
+        validateFile(file, ALLOWED_VIDEO_EXTENSIONS, "동영상");
+        return saveFile(file, videoUploadPath);
+    }
+
+    /**
+     * 여러 이미지 파일을 저장합니다.
+     *
+     * @param files 업로드할 이미지 파일 목록
+     * @return 저장된 파일 경로 목록
+     */
+    public List<String> saveImages(List<MultipartFile> files) {
+        if (files == null || files.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        List<String> savedPaths = new ArrayList<>();
+        for (MultipartFile file : files) {
+            if (!file.isEmpty()) {
+                savedPaths.add(saveImage(file));
+            }
+        }
+        return savedPaths;
+    }
+
+    /**
+     * 여러 동영상 파일을 저장합니다.
+     *
+     * @param files 업로드할 동영상 파일 목록
+     * @return 저장된 파일 경로 목록
+     */
+    public List<String> saveVideos(List<MultipartFile> files) {
+        if (files == null || files.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        List<String> savedPaths = new ArrayList<>();
+        for (MultipartFile file : files) {
+            if (!file.isEmpty()) {
+                savedPaths.add(saveVideo(file));
+            }
+        }
+        return savedPaths;
+    }
+
+    /**
+     * 파일을 저장합니다.
+     *
+     * @param file 업로드할 파일
+     * @param basePath 저장할 기본 경로
+     * @return 저장된 파일의 상대 경로
+     */
+    private String saveFile(MultipartFile file, String basePath) {
+        try {
+            // 날짜별 디렉토리 생성 (2024/01/)
+            LocalDate now = LocalDate.now();
+            String dateDir = now.format(DateTimeFormatter.ofPattern("yyyy/MM"));
+            Path datePath = Paths.get(basePath, dateDir);
+
+            // 디렉토리가 없으면 생성
+            if (!Files.exists(datePath)) {
+                Files.createDirectories(datePath);
+            }
+
+            // 고유한 파일명 생성 (UUID + 원본파일명)
+            String originalFilename = file.getOriginalFilename();
+            String extension = getFileExtension(originalFilename);
+            String uniqueFilename = UUID.randomUUID().toString() + "_" +
+                    sanitizeFilename(originalFilename) + "." + extension;
+
+            // 파일 저장
+            Path filePath = datePath.resolve(uniqueFilename);
+            Files.copy(file.getInputStream(), filePath);
+
+            // 상대 경로 반환 (예: 2024/01/uuid_filename.jpg)
+            return dateDir + "/" + uniqueFilename;
+
+        } catch (IOException e) {
+            log.error("파일 저장 실패: {}", e.getMessage(), e);
+            throw new BusinessLogicException(ExceptionCode.FILE_SAVE_FAILED);
+        }
+    }
+
+    /**
+     * 파일을 검증합니다.
+     *
+     * @param file 검증할 파일
+     * @param allowedExtensions 허용된 확장자 목록
+     * @param fileType 파일 타입 (이미지/동영상)
+     */
+    private void validateFile(MultipartFile file, List<String> allowedExtensions, String fileType) {
+        if (file == null || file.isEmpty()) {
+            throw new BusinessLogicException(ExceptionCode.FILE_EMPTY);
+        }
+
+        // 파일 크기 검증
+        if (file.getSize() > MAX_FILE_SIZE) {
+            throw new BusinessLogicException(ExceptionCode.FILE_SIZE_EXCEEDED);
+        }
+
+        // 확장자 검증
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || originalFilename.isEmpty()) {
+            throw new BusinessLogicException(ExceptionCode.FILE_NAME_INVALID);
+        }
+
+        String extension = getFileExtension(originalFilename).toLowerCase();
+        if (!allowedExtensions.contains(extension)) {
+            throw new BusinessLogicException(ExceptionCode.FILE_EXTENSION_INVALID);
+        }
+
+        // MIME 타입 검증 (선택사항)
+        String contentType = file.getContentType();
+        if (contentType == null || !isValidContentType(contentType, fileType)) {
+            log.warn("의심스러운 MIME 타입: {}", contentType);
+        }
+    }
+
+    /**
+     * 파일 확장자를 추출합니다.
+     */
+    private String getFileExtension(String filename) {
+        int lastDotIndex = filename.lastIndexOf('.');
+        if (lastDotIndex == -1 || lastDotIndex == filename.length() - 1) {
+            throw new BusinessLogicException(ExceptionCode.FILE_EXTENSION_INVALID);
+        }
+        return filename.substring(lastDotIndex + 1);
+    }
+
+    /**
+     * 파일명에서 위험한 문자를 제거합니다.
+     */
+    private String sanitizeFilename(String filename) {
+        // 확장자 제거
+        String nameWithoutExt = filename.substring(0, filename.lastIndexOf('.'));
+        // 위험한 문자 제거 (경로 조작 방지)
+        return nameWithoutExt.replaceAll("[^a-zA-Z0-9가-힣._-]", "_");
+    }
+
+    /**
+     * MIME 타입이 유효한지 확인합니다.
+     */
+    private boolean isValidContentType(String contentType, String fileType) {
+        if (fileType.equals("이미지")) {
+            return contentType != null && contentType.startsWith("image/");
+        } else if (fileType.equals("동영상")) {
+            return contentType != null && contentType.startsWith("video/");
+        }
+        return false;
+    }
+
+    /**
+     * 파일을 삭제합니다.
+     *
+     * @param filePath 삭제할 파일의 상대 경로
+     */
+    public void deleteFile(String filePath, String basePath) {
+        if (filePath == null || filePath.isEmpty()) {
+            return;
+        }
+
+        try {
+            Path fullPath = Paths.get(basePath, filePath);
+            if (Files.exists(fullPath)) {
+                Files.delete(fullPath);
+                log.info("파일 삭제 완료: {}", fullPath);
+            }
+        } catch (IOException e) {
+            log.error("파일 삭제 실패: {}", e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 이미지 파일을 삭제합니다.
+     */
+    public void deleteImage(String filePath) {
+        deleteFile(filePath, imageUploadPath);
+    }
+
+    /**
+     * 동영상 파일을 삭제합니다.
+     */
+    public void deleteVideo(String filePath) {
+        deleteFile(filePath, videoUploadPath);
+    }
+
+    /**
+     * 여러 이미지 파일을 삭제합니다.
+     */
+    public void deleteImages(List<String> filePaths) {
+        if (filePaths == null) return;
+        filePaths.forEach(this::deleteImage);
+    }
+
+    /**
+     * 여러 동영상 파일을 삭제합니다.
+     */
+    public void deleteVideos(List<String> filePaths) {
+        if (filePaths == null) return;
+        filePaths.forEach(this::deleteVideo);
+    }
+
+    /**
+     * 상대 경로를 전체 URL로 변환합니다.
+     */
+    public String getFileUrl(String relativePath, boolean isImage) {
+        if (relativePath == null || relativePath.isEmpty()) {
+            return null;
+        }
+
+        // 경로 파싱 (2024/01/filename.jpg -> year=2024, month=01, filename=filename.jpg)
+        String[] parts = relativePath.split("/");
+        if (parts.length < 3) {
+            log.warn("잘못된 경로 형식: {}", relativePath);
+            return null;
+        }
+
+        String year = parts[0];
+        String month = parts[1];
+        String filename = parts[2];
+
+        String type = isImage ? "images" : "videos";
+        return String.format("http://%s:%s/api/v1/files/%s/%s/%s/%s",
+                serverAddress, serverPort, type, year, month, filename);
+    }
+
+    /**
+     * 여러 이미지 경로를 URL 목록으로 변환합니다.
+     */
+    public List<String> getImageUrls(List<String> imagePaths) {
+        if (imagePaths == null || imagePaths.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return imagePaths.stream()
+                .map(path -> getFileUrl(path, true))
+                .filter(url -> url != null)
+                .toList();
+    }
+
+    /**
+     * 여러 동영상 경로를 URL 목록으로 변환합니다.
+     */
+    public List<String> getVideoUrls(List<String> videoPaths) {
+        if (videoPaths == null || videoPaths.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return videoPaths.stream()
+                .map(path -> getFileUrl(path, false))
+                .filter(url -> url != null)
+                .toList();
+    }
+}
