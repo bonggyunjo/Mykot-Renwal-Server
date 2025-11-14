@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.post.service;
 
+import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.post.dto.request.CreatePostRequest;
 import com.mrpd.server.domain.post.dto.response.CreatePostResponse;
 import com.mrpd.server.domain.post.dto.response.PostPageResponse;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -36,6 +38,7 @@ public class PostService {
     private final PostRepository postRepository;
     private final UserService userService;
     private final PostCommentService postCommentService;
+    private final FileStorageService fileStorageService;
 
     /**
      * 새로운 게시글을 생성합니다.
@@ -46,20 +49,36 @@ public class PostService {
      */
     @Transactional
     public RsData<CreatePostResponse> createPost(CreatePostRequest request, Long userId){
-        Post saved = postRepository.save(Post.builder()
-                        .user(userService.findById(userId))
-                        .title(request.getTitle())
-                        .content(request.getContent())
-                .build());
+        // 파일 저장 (실패 시 예외 발생)
+        List<String> imagePaths = fileStorageService.saveImages(request.getImages());
+        List<String> videoPaths = fileStorageService.saveVideos(request.getVideos());
 
-        CreatePostResponse response = CreatePostResponse.builder()
-                .content(saved.getContent())
-                .title(saved.getTitle())
-                .id(saved.getId())
-                .createdAt(saved.getCreatedAt())
-                .build();
+        try {
+            Post saved = postRepository.save(Post.builder()
+                    .user(userService.findById(userId))
+                    .title(request.getTitle())
+                    .content(request.getContent())
+                    .imagePaths(imagePaths)
+                    .videoPaths(videoPaths)
+                    .build());
 
-        return new RsData<>("201", "게시글이 생성되었습니다.", response);
+            CreatePostResponse response = CreatePostResponse.builder()
+                    .content(saved.getContent())
+                    .title(saved.getTitle())
+                    .id(saved.getId())
+                    .createdAt(saved.getCreatedAt())
+                    .imageUrls(fileStorageService.getImageUrls(saved.getImagePaths()))
+                    .videoUrls(fileStorageService.getVideoUrls(saved.getVideoPaths()))
+                    .build();
+
+            return new RsData<>("201", "게시글이 생성되었습니다.", response);
+
+        } catch (Exception e) {
+            // DB 저장 실패 시 파일 삭제
+            fileStorageService.deleteImages(imagePaths);
+            fileStorageService.deleteVideos(videoPaths);
+            throw e;
+        }
     }
 
     /**
@@ -76,7 +95,6 @@ public class PostService {
 
         Page<Post> postPage = postRepository.findAll(pageable);
 
-        // 댓글 및 좋아요 확장시 확장 필요
         List<PostSummaryResponse> postList = postPage.getContent().stream()
                 .map(post -> PostSummaryResponse.builder()
                         .id(post.getId())
@@ -84,6 +102,8 @@ public class PostService {
                         .author(post.getUser().getNickname())
                         .createdAt(post.getCreatedAt())
                         .recentComments(postCommentService.getTop3PostComment(post.getId()))
+                        .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
+                        .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
                         .build())
                 .toList();
 
@@ -96,7 +116,7 @@ public class PostService {
                 .isLast(postPage.isLast())
                 .build();
 
-        return new RsData<>("200", "모든 게시글을 조회했습니다.",response);
+        return new RsData<>("200", "모든 게시글을 조회했습니다.", response);
     }
 
     /**
@@ -116,6 +136,8 @@ public class PostService {
                 .id(postId)
                 .title(post.getTitle())
                 .content(post.getContent())
+                .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
+                .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
                 .build();
 
         return new RsData<>("200", "게시글을 조회했습니다.", response);
@@ -135,20 +157,45 @@ public class PostService {
     public RsData<?> modPost(Long postId, Long userId, CreatePostRequest request){
         Post post = findById(postId);
 
-        if(isOwner(post, userId)){
+        if(!isOwner(post, userId)){
+            throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
+        }
+
+        // 1. 새 파일 먼저 저장 (실패 시 예외 발생)
+        List<String> newImagePaths = fileStorageService.saveImages(request.getImages());
+        List<String> newVideoPaths = fileStorageService.saveVideos(request.getVideos());
+
+        try {
+            // 2. 기존 파일 경로 백업
+            List<String> oldImagePaths = new ArrayList<>(post.getImagePaths());
+            List<String> oldVideoPaths = new ArrayList<>(post.getVideoPaths());
+
+            // 3. 엔티티 업데이트
             post.setContent(request.getContent());
             post.setTitle(request.getTitle());
+            post.setImagePaths(newImagePaths);
+            post.setVideoPaths(newVideoPaths);
+
+            // 4. 기존 파일 삭제 (DB 저장 성공 후)
+            fileStorageService.deleteImages(oldImagePaths);
+            fileStorageService.deleteVideos(oldVideoPaths);
 
             CreatePostResponse response = CreatePostResponse.builder()
                     .id(postId)
                     .createdAt(post.getCreatedAt())
                     .title(post.getTitle())
                     .content(post.getContent())
+                    .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
+                    .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
                     .build();
 
             return new RsData<>("200", "게시글이 수정되었습니다.", response);
-        }else{
-            throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
+
+        } catch (Exception e) {
+            // DB 저장 실패 시 새로 저장한 파일 삭제 (롤백)
+            fileStorageService.deleteImages(newImagePaths);
+            fileStorageService.deleteVideos(newVideoPaths);
+            throw e;
         }
     }
 
@@ -166,6 +213,10 @@ public class PostService {
         Post post = findById(postId);
 
         if(isOwner(post, userId)){
+            // 파일 삭제
+            fileStorageService.deleteImages(post.getImagePaths());
+            fileStorageService.deleteVideos(post.getVideoPaths());
+
             postRepository.delete(post);
             return ResponseEntity.noContent().build();
         }else{
