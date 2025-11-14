@@ -2,6 +2,7 @@ package com.mrpd.server.domain.post.dto.response;
 
 import com.mrpd.server.domain.postcomment.dto.response.PostCommentSummaryResponse;
 import lombok.Builder;
+import lombok.Getter;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.List;
  * @version 1.0.0
  */
 @Builder
+@Getter
 public class PostSummaryResponse {
 
     /** 게시글 ID */
@@ -40,4 +42,10 @@ public class PostSummaryResponse {
 
     /** 전체 댓글 수 (선택사항 - "댓글 10개 더보기" 같은 UI에 사용) - 댓글/좋아요 기능 확장 시 사용 */
     private Long totalCommentCount;
+
+    /** 게시글 이미지 URL 목록 */
+    private List<String> imageUrls;
+
+    /** 게시글 동영상 URL 목록 */
+    private List<String> videoUrls;
 }
