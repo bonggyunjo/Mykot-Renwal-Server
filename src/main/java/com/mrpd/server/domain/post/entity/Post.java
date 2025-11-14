@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -36,6 +37,18 @@ public class Post extends BaseEntity {
     /** 게시글 내용 */
     @Column(name = "content", nullable = false)
     private String content;
+
+    /** 게시글 이미지 경로들 (여러 개 가능) */
+    @ElementCollection
+    @CollectionTable(name = "post_images", joinColumns = @JoinColumn(name = "post_id"))
+    @Column(name = "image_path", length = 500)
+    private List<String> imagePaths = new ArrayList<>();
+
+    /** 게시글 동영상 경로들 */
+    @ElementCollection
+    @CollectionTable(name = "post_videos", joinColumns = @JoinColumn(name = "post_id"))
+    @Column(name = "video_path", length = 500)
+    private List<String> videoPaths = new ArrayList<>();
 
     /** 이 게시글에 대한 좋아요 목록 */
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL)
