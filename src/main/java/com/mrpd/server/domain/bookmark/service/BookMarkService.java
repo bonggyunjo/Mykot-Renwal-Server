@@ -13,6 +13,13 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
+/**
+ * 북마크(BookMark) 관련 비즈니스 로직을 처리하는 서비스 클래스
+ * 게시글에 대한 북마크 추가/취소 기능을 제공합니다.
+ *
+ * @author MRPD Team
+ * @version 1.0.0
+ */
 @Service
 @RequiredArgsConstructor
 public class BookMarkService {
@@ -21,6 +28,21 @@ public class BookMarkService {
     private final PostService postService;
     private final UserService userService;
 
+    /**
+     * 게시글 북마크 토글 메서드
+     * 
+     * 특정 게시글에 대한 사용자의 북마크 상태를 토글합니다.
+     * - 기존 북마크가 없으면 새로 생성합니다.
+     * - 기존 북마크가 활성화되어 있으면 비활성화합니다 (취소).
+     * - 기존 북마크가 비활성화되어 있으면 다시 활성화합니다.
+     *
+     * @param postId 북마크할 게시글의 ID
+     * @param userId 북마크를 수행할 사용자의 ID
+     * @return 북마크 토글 결과 응답 (RsData)
+     *         - "북마크를 추가했습니다." (새로 생성)
+     *         - "북마크를 취소했습니다." (활성 → 비활성)
+     *         - "북마크를 다시 추가했습니다." (비활성 → 활성)
+     */
     @Transactional
     public RsData<?> toggleBookMark(Long postId, Long userId) {
 
