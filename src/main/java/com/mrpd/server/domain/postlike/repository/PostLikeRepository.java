@@ -1,8 +1,12 @@
 package com.mrpd.server.domain.postlike.repository;
 
+import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.postlike.entity.PostLike;
+import com.mrpd.server.domain.user.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
 
 /**
  * 게시글 좋아요(PostLike) 엔티티에 대한 데이터베이스 접근을 처리하는 리포지토리 인터페이스
@@ -13,4 +17,6 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface PostLikeRepository extends JpaRepository<PostLike, Long> {
+
+    Optional<PostLike> findByPostAndUser(Post post, User user);
 }
