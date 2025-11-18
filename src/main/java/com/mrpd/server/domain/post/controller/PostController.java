@@ -7,14 +7,19 @@ import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
-import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 /**
  * 게시글(Post) 관련 API를 제공하는 컨트롤러
  * 게시글의 생성, 조회, 수정, 삭제 기능을 처리합니다.
+ * 게시글에는 제목, 내용과 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -28,13 +33,29 @@ public class PostController {
 
     /**
      * 새로운 게시글을 생성합니다.
+     * 제목, 내용과 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
      *
-     * @param request 게시글 생성 요청 데이터 (제목, 내용)
+     * @param title 게시글 제목
+     * @param content 게시글 내용
+     * @param images 이미지 파일 목록 (선택사항)
+     * @param videos 동영상 파일 목록 (선택사항)
      * @param user 현재 인증된 사용자 정보
-     * @return 생성된 게시글 응답 데이터
+     * @return 생성된 게시글 응답 데이터 (이미지/동영상 URL 포함)
      */
-    @PostMapping
-    public RsData<CreatePostResponse> createPost(@Valid @RequestBody CreatePostRequest request, @CurrentUser SecurityUser user){
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public RsData<CreatePostResponse> createPost(
+            @RequestPart("title") @NotBlank String title,
+            @RequestPart("content") @NotBlank String content,
+            @RequestPart(value = "images", required = false) List<MultipartFile> images,
+            @RequestPart(value = "videos", required = false) List<MultipartFile> videos,
+            @CurrentUser SecurityUser user) {
+
+        CreatePostRequest request = new CreatePostRequest();
+        request.setTitle(title);
+        request.setContent(content);
+        request.setImages(images);
+        request.setVideos(videos);
+
         return postService.createPost(request, user.getId());
     }
 
@@ -65,14 +86,31 @@ public class PostController {
     /**
      * 특정 게시글을 수정합니다.
      * 작성자만 수정할 수 있으며, 작성자가 아닌 경우 403 Forbidden 오류가 발생합니다.
+     * 이미지 및 동영상 파일도 함께 수정할 수 있으며, 기존 파일은 자동으로 삭제됩니다.
      *
      * @param postId 수정할 게시글의 ID
+     * @param title 게시글 제목
+     * @param content 게시글 내용
+     * @param images 새 이미지 파일 목록 (선택사항, 기존 이미지는 삭제됨)
+     * @param videos 새 동영상 파일 목록 (선택사항, 기존 동영상은 삭제됨)
      * @param user 현재 인증된 사용자 정보 (작성자 확인용)
-     * @param request 게시글 수정 요청 데이터
-     * @return 수정된 게시글 응답 데이터
+     * @return 수정된 게시글 응답 데이터 (이미지/동영상 URL 포함)
      */
-    @PutMapping("/{postId}")
-    public RsData<?> modPost(@PathVariable("postId") Long postId, @CurrentUser SecurityUser user,@Valid @RequestBody CreatePostRequest request){
+    @PutMapping(value = "/{postId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public RsData<?> modPost(
+            @PathVariable("postId") Long postId,
+            @RequestPart("title") @NotBlank String title,
+            @RequestPart("content") @NotBlank String content,
+            @RequestPart(value = "images", required = false) List<MultipartFile> images,
+            @RequestPart(value = "videos", required = false) List<MultipartFile> videos,
+            @CurrentUser SecurityUser user) {
+
+        CreatePostRequest request = new CreatePostRequest();
+        request.setTitle(title);
+        request.setContent(content);
+        request.setImages(images);
+        request.setVideos(videos);
+
         return postService.modPost(postId, user.getId(), request);
     }
 

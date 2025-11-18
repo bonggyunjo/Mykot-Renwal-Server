@@ -35,3 +35,10 @@ spring:
       org.hibernate.orm.jdbc.bind: TRACE
       org.hibernate.orm.jdbc.extract: TRACE
       org.springframework.transaction.interceptor: TRACE
+
+file:
+  upload:
+    dir: ${custom.user.home}/uploads  # 또는 절대 경로: C:/uploads
+    post:
+      image: ${file.upload.dir}/post/images
+      video: ${file.upload.dir}/post/videos

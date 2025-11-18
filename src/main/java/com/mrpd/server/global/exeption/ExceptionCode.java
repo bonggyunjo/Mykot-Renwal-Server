@@ -21,7 +21,13 @@ public enum ExceptionCode {
     CODE_MISMATCH(401, "인증 코드가 일치하지 않습니다."),
     INVALID_WORK_TYPE(400, "유효하지 않은 근무 형태입니다."),
     NOT_OWNER(403,"작성자가 아닙니다."),
-    POST_NOT_FOUND(404, "해당 아이디의 게시글을 찾을 수 없습니다.")
+    POST_NOT_FOUND(404, "해당 아이디의 게시글을 찾을 수 없습니다."),
+    FILE_EMPTY(400, "파일이 비어있습니다."),
+    FILE_SIZE_EXCEEDED(400, "파일 크기가 너무 큽니다. (최대 10MB)"),
+    FILE_NAME_INVALID(400, "파일명이 유효하지 않습니다."),
+    FILE_EXTENSION_INVALID(400, "지원하지 않는 파일 확장자입니다."),
+    FILE_SAVE_FAILED(500, "파일 저장에 실패했습니다."),
+    FILE_NOT_FOUND(404, "파일을 찾을 수 없습니다."),
     ;
 
     @Getter

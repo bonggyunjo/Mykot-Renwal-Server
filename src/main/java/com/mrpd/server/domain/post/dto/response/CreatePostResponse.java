@@ -1,8 +1,10 @@
 package com.mrpd.server.domain.post.dto.response;
 
 import lombok.Builder;
+import lombok.Getter;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 게시글 생성/수정 응답 DTO
@@ -12,6 +14,7 @@ import java.time.LocalDateTime;
  * @version 1.0.0
  */
 @Builder
+@Getter
 public class CreatePostResponse {
 
     /** 게시글 ID */
@@ -25,4 +28,10 @@ public class CreatePostResponse {
 
     /** 생성 일시 */
     private LocalDateTime createdAt;
+
+    /** 게시글 이미지 URL 목록 */
+    private List<String> imageUrls;
+
+    /** 게시글 동영상 URL 목록 */
+    private List<String> videoUrls;
 }
