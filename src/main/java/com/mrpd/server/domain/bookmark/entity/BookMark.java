@@ -1,6 +1,6 @@
 package com.mrpd.server.domain.bookmark.entity;
 
-import com.mrpd.server.domain.joboffer.entity.JobOffer;
+import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
@@ -28,10 +28,10 @@ public class BookMark extends BaseEntity {
     @Builder.Default
     private Boolean isActive = true;
 
-    /** 북마크된 구인 정보 */
+    /** 북마크된 게시글 정보 */
     @ManyToOne
-    @JoinColumn(name = "job_offer_id")
-    private JobOffer jobOffer;
+    @JoinColumn(name = "post_id")
+    private Post post;
 
     /** 북마크를 등록한 사용자 */
     @ManyToOne
@@ -42,7 +42,7 @@ public class BookMark extends BaseEntity {
      * 북마크를 취소합니다.
      * isActive를 false로 설정하여 북마크를 비활성화합니다.
      */
-    public void cancelLike() {
+    public void cancelBookMark() {
         this.isActive = false;
     }
 
@@ -50,7 +50,7 @@ public class BookMark extends BaseEntity {
      * 북마크를 재활성화합니다.
      * isActive를 true로 설정하여 북마크를 다시 활성화합니다.
      */
-    public void reactivateLike() {
+    public void reactivateBookMark() {
         this.isActive = true;
     }
 }

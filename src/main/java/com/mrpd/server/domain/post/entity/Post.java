@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.post.entity;
 
+import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.domain.postcomment.entity.PostComment;
 import com.mrpd.server.domain.postlike.entity.PostLike;
 import com.mrpd.server.domain.user.entity.User;
@@ -56,6 +57,10 @@ public class Post extends BaseEntity {
     /** 이 게시글에 대한 댓글 목록 */
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL)
     private List<PostComment> postComments;
+
+    /** 이 구인 정보를 북마크한 목록 */
+    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL)
+    private List<BookMark> bookMarks;
 
     /** 게시글을 작성한 사용자 */
     @ManyToOne
