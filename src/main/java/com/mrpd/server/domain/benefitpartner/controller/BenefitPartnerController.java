@@ -114,4 +114,45 @@ public class BenefitPartnerController {
             @PathVariable("partnerId") Long partnerId) {
         return benefitPartnerService.getBenefitPartnerDetail(partnerId);
     }
+
+    /**
+     * 특정 베네핏 파트너 정보를 수정합니다.
+     * 작성자만 수정할 수 있으며, 작성자가 아닌 경우 403 Forbidden 오류가 발생합니다.
+     *
+     * @param partnerId 수정할 베네핏 파트너의 ID
+     * @param request 베네핏 파트너 정보 수정 요청 데이터
+     * @param user 현재 인증된 사용자 정보 (작성자 확인용)
+     * @return 수정된 베네핏 파트너 상세 정보 응답 데이터
+     */
+    @Operation(
+            summary = "베네핏 파트너 정보 수정",
+            description = "기존 베네핏 파트너 정보의 내용을 수정합니다. 작성자만 수정 가능합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "베네핏 파트너 정보 수정 성공",
+                    content = @Content(schema = @Schema(implementation = BenefitPartnerDetailResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "작성자가 아님 (권한 없음)"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "베네핏 파트너 정보를 찾을 수 없음"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "잘못된 요청 데이터"
+            )
+    })
+    @PutMapping("/{partnerId}")
+    public RsData<?> updateBenefitPartner(
+            @Parameter(description = "베네핏 파트너 ID", required = true, example = "1")
+            @PathVariable("partnerId") Long partnerId,
+            @Valid @RequestBody UpdateBenefitPartnerRequest request,
+            @CurrentUser SecurityUser user) {
+        return benefitPartnerService.updateBenefitPartner(partnerId, request, user.getId());
+    }
 }

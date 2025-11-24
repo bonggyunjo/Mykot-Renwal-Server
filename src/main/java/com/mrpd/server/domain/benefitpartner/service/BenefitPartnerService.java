@@ -96,4 +96,36 @@ public class BenefitPartnerService {
 
         return new RsData<>("200", "베네핏 파트너 정보를 조회했습니다.", response);
     }
+
+    /**
+     * 특정 베네핏 파트너 정보를 수정합니다.
+     * 작성자만 수정할 수 있으며, 작성자가 아닌 경우 403 Forbidden 오류가 발생합니다.
+     *
+     * @param partnerId 수정할 베네핏 파트너의 ID
+     * @param request 베네핏 파트너 정보 수정 요청 데이터
+     * @param userId 현재 인증된 사용자 ID (작성자 확인용)
+     * @return 수정된 베네핏 파트너 상세 정보 응답 데이터
+     */
+    @Transactional
+    public RsData<BenefitPartnerDetailResponse> updateBenefitPartner(Long partnerId, UpdateBenefitPartnerRequest request, Long userId) {
+        // 1. 베네핏 파트너 정보 조회
+        BenefitPartner benefitPartner = benefitPartnerRepository.findById(partnerId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
+
+        // 2. 작성자 확인
+        if (!benefitPartner.getUser().getId().equals(userId)) {
+            throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
+        }
+
+        // 3. DTO의 정보를 엔티티에 업데이트 (mapper 사용)
+        benefitPartnerMapper.updateEntity(request, benefitPartner);
+
+        // 4. 업데이트된 엔티티 저장
+        BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
+
+        // 5. 엔티티를 응답 DTO로 변환 (mapper 사용)
+        BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(saved);
+
+        return new RsData<>("200", "베네핏 파트너 정보가 수정되었습니다.", response);
+    }
 }
