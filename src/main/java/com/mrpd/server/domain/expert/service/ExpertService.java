@@ -49,16 +49,21 @@ public class ExpertService {
         // 1. 사용자 정보 조회
         User user = userService.findById(userId);
 
-        // 2. DTO를 엔티티로 변환 (mapper 사용)
+        // 2. 이미 전문가로 등록된 사용자라면 예외 처리
+        if (expertRepository.findByUserId(userId).isPresent()) {
+            throw new BusinessLogicException(ExceptionCode.EXPERT_ALREADY_REGISTERED);
+        }
+
+        // 3. DTO를 엔티티로 변환 (mapper 사용)
         Expert expert = expertMapper.toEntity(request);
         
-        // 3. 사용자 정보 설정 (mapper에서 제외된 필드)
+        // 4. 사용자 정보 설정 (mapper에서 제외된 필드)
         expert.setUser(user);
 
-        // 4. Expert 엔티티 저장
+        // 5. Expert 엔티티 저장
         Expert saved = expertRepository.save(expert);
 
-        // 5. 엔티티를 응답 DTO로 변환 (mapper 사용)
+        // 6. 엔티티를 응답 DTO로 변환 (mapper 사용)
         CreateExpertResponse response = expertMapper.toCreateExpertDto(saved);
 
         return new RsData<>("201", "전문가 정보가 등록되었습니다.", response);
