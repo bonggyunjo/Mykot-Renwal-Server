@@ -1,4 +1,67 @@
 package com.mrpd.server.domain.expert.service;
 
+import com.mrpd.server.domain.expert.dto.request.CreateExpertRequest;
+import com.mrpd.server.domain.expert.dto.response.CreateExpertResponse;
+import com.mrpd.server.domain.expert.dto.response.ExpertDetailResponse;
+import com.mrpd.server.domain.expert.entity.Expert;
+import com.mrpd.server.domain.expert.mapper.ExpertMapper;
+import com.mrpd.server.domain.expert.repository.ExpertRepository;
+import com.mrpd.server.domain.user.entity.User;
+import com.mrpd.server.domain.user.service.UserService;
+import com.mrpd.server.global.exeption.BusinessLogicException;
+import com.mrpd.server.global.exeption.ExceptionCode;
+import com.mrpd.server.global.rsdata.RsData;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * 전문가(Expert) 관련 비즈니스 로직을 처리하는 서비스 클래스
+ * 전문가 정보의 생성, 조회, 수정, 삭제 기능을 제공합니다.
+ *
+ * @author MRPD Team
+ * @version 1.0.0
+ */
+@Service
+@RequiredArgsConstructor
+@Slf4j
 public class ExpertService {
+
+    private final ExpertRepository expertRepository;
+    private final UserService userService;
+    private final ExpertMapper expertMapper;
+
+    /**
+     * 새로운 전문가 정보를 생성합니다.
+     * 현재 로그인한 사용자를 전문가로 등록합니다.
+     *
+     * @param request 전문가 정보 생성 요청 데이터 (이름, 이메일, 전화번호, 지역, 전문분야 등)
+     * @param userId 전문가 정보를 등록할 사용자의 ID
+     * @return 생성된 전문가 정보 응답 데이터 (201 상태 코드)
+     * @throws BusinessLogicException 사용자를 찾을 수 없는 경우
+     */
+    @Transactional
+    public RsData<CreateExpertResponse> createExpert(CreateExpertRequest request, Long userId) {
+        // 1. 사용자 정보 조회
+        User user = userService.findById(userId);
+
+        // 2. DTO를 엔티티로 변환 (mapper 사용)
+        Expert expert = expertMapper.toEntity(request);
+        
+        // 3. 사용자 정보 설정 (mapper에서 제외된 필드)
+        expert.setUser(user);
+
+        // 4. Expert 엔티티 저장
+        Expert saved = expertRepository.save(expert);
+
+        // 5. 엔티티를 응답 DTO로 변환 (mapper 사용)
+        CreateExpertResponse response = expertMapper.toCreateExpertDto(saved);
+
+        return new RsData<>("201", "전문가 정보가 등록되었습니다.", response);
+    }
+
 }
