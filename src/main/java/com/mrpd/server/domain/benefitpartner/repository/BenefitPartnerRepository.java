@@ -1,5 +1,12 @@
 package com.mrpd.server.domain.benefitpartner.repository;
 
+import com.mrpd.server.domain.benefitpartner.entity.BenefitPartner;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
 /**
  * 혜택 파트너(BenefitPartner) 엔티티에 대한 데이터베이스 접근을 처리하는 리포지토리 인터페이스
  * JPA를 통해 혜택 파트너 정보의 기본 CRUD 작업을 제공합니다.
@@ -7,5 +14,14 @@ package com.mrpd.server.domain.benefitpartner.repository;
  * @author MRPD Team
  * @version 1.0.0
  */
-public interface BenefitPartnerRepository {
+@Repository
+public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, Long> {
+
+    /**
+     * 사용자 ID로 혜택 파트너 정보 목록을 조회합니다.
+     *
+     * @param userId 사용자 ID
+     * @return 해당 사용자의 혜택 파트너 정보 목록
+     */
+    List<BenefitPartner> findByUserId(Long userId);
 }

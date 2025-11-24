@@ -1,0 +1,46 @@
+package com.mrpd.server.domain.benefitpartner.mapper;
+
+import com.mrpd.server.domain.benefitpartner.dto.request.CreateBenefitPartnerRequest;
+import com.mrpd.server.domain.benefitpartner.dto.request.UpdateBenefitPartnerRequest;
+import com.mrpd.server.domain.benefitpartner.dto.response.BenefitPartnerDetailResponse;
+import com.mrpd.server.domain.benefitpartner.dto.response.CreateBenefitPartnerResponse;
+import com.mrpd.server.domain.benefitpartner.entity.BenefitPartner;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+
+/**
+ * 베네핏 파트너(BenefitPartner) 엔티티와 베네핏 파트너 관련 DTO 간의 객체 매핑을 처리하는 MapStruct 인터페이스입니다.
+ *
+ * <p>베네핏 파트너 정보 생성 요청(DTO)을 엔티티로 변환하거나, 엔티티를 응답(DTO)으로 변환하는 역할을 담당합니다.</p>
+ */
+@Mapper(componentModel = "spring")
+public interface BenefitPartnerMapper {
+
+    /**
+     * BenefitPartner 엔티티를 CreateBenefitPartnerResponse DTO로 변환합니다.
+     *
+     * <p>데이터베이스에서 조회된 베네핏 파트너 엔티티 정보를 클라이언트 응답용 DTO로 매핑합니다.</p>
+     *
+     * @param benefitPartner 변환할 베네핏 파트너 엔티티 객체
+     * @return 변환된 {@link CreateBenefitPartnerResponse} DTO 객체
+     */
+    CreateBenefitPartnerResponse toCreateBenefitPartnerDto(BenefitPartner benefitPartner);
+
+    /**
+     * CreateBenefitPartnerRequest DTO를 BenefitPartner 엔티티로 변환합니다.
+     *
+     * <p>클라이언트의 베네핏 파트너 정보 생성 요청 DTO를 데이터베이스 저장용 엔티티로 매핑합니다.
+     * user 필드는 BenefitPartnerService에서 별도로 설정해야 하므로 매핑에서 제외합니다.</p>
+     *
+     * @param request 베네핏 파트너 정보 생성 요청 정보를 담은 {@link CreateBenefitPartnerRequest} DTO
+     * @return {@link BenefitPartner} 엔티티 객체 (user 필드는 제외)
+     */
+    @Mapping(target = "user", ignore = true)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "modifiedAt", ignore = true)
+    @Mapping(target = "status", ignore = true)
+    BenefitPartner toEntity(CreateBenefitPartnerRequest request);
+}
+
