@@ -26,6 +26,14 @@ public interface ExpertMapper {
     CreateExpertResponse toCreateExpertDto(Expert expert);
 
     /**
+     * Expert 엔티티를 ExpertDetailResponse DTO로 변환합니다.
+     *
+     * @param expert 변환할 전문가 엔티티
+     * @return 상세 응답 DTO
+     */
+    ExpertDetailResponse toDetailDto(Expert expert);
+
+    /**
      * CreateExpertRequest DTO를 Expert 엔티티로 변환합니다.
      *
      * <p>클라이언트의 전문가 정보 생성 요청 DTO를 데이터베이스 저장용 엔티티로 매핑합니다.

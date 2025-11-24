@@ -64,4 +64,35 @@ public class ExpertService {
         return new RsData<>("201", "전문가 정보가 등록되었습니다.", response);
     }
 
+    /**
+     * 등록된 모든 전문가 정보를 조회합니다.
+     *
+     * @return 전문가 상세 정보 리스트
+     */
+    @Transactional
+    public RsData<List<ExpertDetailResponse>> getAllExperts() {
+        List<Expert> experts = expertRepository.findAll();
+
+        List<ExpertDetailResponse> response = experts.stream()
+                .map(expertMapper::toDetailDto)
+                .collect(Collectors.toList());
+
+        return new RsData<>("200", "전문가 목록을 조회했습니다.", response);
+    }
+
+    /**
+     * 특정 전문가의 상세 정보를 조회합니다.
+     *
+     * @param expertId 전문가 ID
+     * @return 전문가 상세 정보 응답 데이터
+     */
+    @Transactional
+    public RsData<ExpertDetailResponse> getExpertDetail(Long expertId) {
+        Expert expert = expertRepository.findById(expertId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.EXPERT_NOT_FOUND));
+
+        ExpertDetailResponse response = expertMapper.toDetailDto(expert);
+
+        return new RsData<>("200", "전문가 정보를 조회했습니다.", response);
+    }
 }

@@ -18,8 +18,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 /**
  * 전문가(Expert) 관련 API를 제공하는 컨트롤러
  * 전문가 정보의 생성, 조회, 수정, 삭제 기능을 처리합니다.
@@ -69,4 +67,50 @@ public class ExpertController {
         return expertService.createExpert(request, user.getId());
     }
 
+    /**
+     * 등록된 모든 전문가 정보를 조회합니다.
+     *
+     * @return 전문가 상세 정보 리스트
+     */
+    @Operation(
+            summary = "전문가 목록 조회",
+            description = "등록된 모든 전문가 정보를 조회합니다."
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "전문가 목록 조회 성공",
+            content = @Content(schema = @Schema(implementation = ExpertDetailResponse.class))
+    )
+    @GetMapping
+    public RsData<?> getAllExperts() {
+        return expertService.getAllExperts();
+    }
+
+    /**
+     * 특정 전문가의 상세 정보를 조회합니다.
+     *
+     * @param expertId 조회할 전문가 ID
+     * @return 전문가 상세 정보 응답 데이터
+     */
+    @Operation(
+            summary = "전문가 상세 조회",
+            description = "전문가 ID를 기준으로 상세 정보를 조회합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "전문가 정보 조회 성공",
+                    content = @Content(schema = @Schema(implementation = ExpertDetailResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "전문가 정보를 찾을 수 없음"
+            )
+    })
+    @GetMapping("/{expertId}")
+    public RsData<?> getDetailOfExpert(
+            @Parameter(description = "전문가 ID", required = true, example = "1")
+            @PathVariable("expertId") Long expertId) {
+        return expertService.getExpertDetail(expertId);
+    }
 }
