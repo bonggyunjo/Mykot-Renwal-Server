@@ -28,6 +28,14 @@ public interface BenefitPartnerMapper {
     CreateBenefitPartnerResponse toCreateBenefitPartnerDto(BenefitPartner benefitPartner);
 
     /**
+     * BenefitPartner 엔티티를 BenefitPartnerDetailResponse DTO로 변환합니다.
+     *
+     * @param benefitPartner 변환할 베네핏 파트너 엔티티
+     * @return 상세 응답 DTO
+     */
+    BenefitPartnerDetailResponse toDetailDto(BenefitPartner benefitPartner);
+
+    /**
      * CreateBenefitPartnerRequest DTO를 BenefitPartner 엔티티로 변환합니다.
      *
      * <p>클라이언트의 베네핏 파트너 정보 생성 요청 DTO를 데이터베이스 저장용 엔티티로 매핑합니다.
@@ -42,5 +50,18 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "modifiedAt", ignore = true)
     @Mapping(target = "status", ignore = true)
     BenefitPartner toEntity(CreateBenefitPartnerRequest request);
+
+    /**
+     * UpdateBenefitPartnerRequest DTO의 정보를 기존 BenefitPartner 엔티티에 업데이트합니다.
+     *
+     * @param request 수정 요청 정보를 담은 {@link UpdateBenefitPartnerRequest} DTO
+     * @param benefitPartner 업데이트할 베네핏 파트너 엔티티
+     */
+    @Mapping(target = "user", ignore = true)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "modifiedAt", ignore = true)
+    @Mapping(target = "status", ignore = true)
+    void updateEntity(UpdateBenefitPartnerRequest request, @MappingTarget BenefitPartner benefitPartner);
 }
 

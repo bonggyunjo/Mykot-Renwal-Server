@@ -62,6 +62,38 @@ public class BenefitPartnerService {
         // 5. 엔티티를 응답 DTO로 변환 (mapper 사용)
         CreateBenefitPartnerResponse response = benefitPartnerMapper.toCreateBenefitPartnerDto(saved);
 
-        return new RsData<>("201", "혜택 파트너 정보가 등록되었습니다.", response);
+        return new RsData<>("201", "베네핏 파트너 정보가 등록되었습니다.", response);
+    }
+
+    /**
+     * 등록된 모든 베네핏 파트너 정보를 조회합니다.
+     *
+     * @return 베네핏 파트너 상세 정보 리스트
+     */
+    @Transactional
+    public RsData<List<BenefitPartnerDetailResponse>> getAllBenefitPartners() {
+        List<BenefitPartner> benefitPartners = benefitPartnerRepository.findAll();
+
+        List<BenefitPartnerDetailResponse> response = benefitPartners.stream()
+                .map(benefitPartnerMapper::toDetailDto)
+                .collect(Collectors.toList());
+
+        return new RsData<>("200", "베네핏 파트너 목록을 조회했습니다.", response);
+    }
+
+    /**
+     * 특정 베네핏 파트너의 상세 정보를 조회합니다.
+     *
+     * @param partnerId 베네핏 파트너 ID
+     * @return 베네핏 파트너 상세 정보 응답 데이터
+     */
+    @Transactional
+    public RsData<BenefitPartnerDetailResponse> getBenefitPartnerDetail(Long partnerId) {
+        BenefitPartner benefitPartner = benefitPartnerRepository.findById(partnerId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
+
+        BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(benefitPartner);
+
+        return new RsData<>("200", "베네핏 파트너 정보를 조회했습니다.", response);
     }
 }

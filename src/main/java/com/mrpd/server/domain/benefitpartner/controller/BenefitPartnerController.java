@@ -44,7 +44,7 @@ public class BenefitPartnerController {
      */
     @Operation(
             summary = "베네핏 파트너 정보 생성",
-            description = "새로운 베네핏 파트너 정보를 등록합니다. 현재 로그인한 사용자가 혜택 파트너를 등록합니다."
+            description = "새로운 베네핏 파트너 정보를 등록합니다. 현재 로그인한 사용자가 베네핏 파트너를 등록합니다."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -66,5 +66,52 @@ public class BenefitPartnerController {
             @Valid @RequestBody CreateBenefitPartnerRequest request,
             @CurrentUser SecurityUser user) {
         return benefitPartnerService.createBenefitPartner(request, user.getId());
+    }
+
+    /**
+     * 등록된 모든 베네핏 파트너 정보를 조회합니다.
+     *
+     * @return 베네핏 파트너 상세 정보 리스트
+     */
+    @Operation(
+            summary = "베네핏 파트너 목록 조회",
+            description = "등록된 모든 베네핏 파트너 정보를 조회합니다."
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "베네핏 파트너 목록 조회 성공",
+            content = @Content(schema = @Schema(implementation = BenefitPartnerDetailResponse.class))
+    )
+    @GetMapping
+    public RsData<?> getAllBenefitPartners() {
+        return benefitPartnerService.getAllBenefitPartners();
+    }
+
+    /**
+     * 특정 베네핏 파트너의 상세 정보를 조회합니다.
+     *
+     * @param partnerId 조회할 베네핏 파트너 ID
+     * @return 베네핏 파트너 상세 정보 응답 데이터
+     */
+    @Operation(
+            summary = "베네핏 파트너 상세 조회",
+            description = "베네핏 파트너 ID를 기준으로 상세 정보를 조회합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "베네핏 파트너 정보 조회 성공",
+                    content = @Content(schema = @Schema(implementation = BenefitPartnerDetailResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "베네핏 파트너 정보를 찾을 수 없음"
+            )
+    })
+    @GetMapping("/{partnerId}")
+    public RsData<?> getDetailOfBenefitPartner(
+            @Parameter(description = "베네핏 파트너 ID", required = true, example = "1")
+            @PathVariable("partnerId") Long partnerId) {
+        return benefitPartnerService.getBenefitPartnerDetail(partnerId);
     }
 }
