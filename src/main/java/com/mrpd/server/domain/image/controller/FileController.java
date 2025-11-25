@@ -3,6 +3,11 @@ package com.mrpd.server.domain.image.controller;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,6 +29,7 @@ import java.nio.file.Paths;
  * @author MRPD Team
  * @version 1.0.0
  */
+@Tag(name = "파일", description = "이미지 및 동영상 파일 제공 API")
 @Slf4j
 @RestController
 @RequestMapping("/api/v1/files")
@@ -48,10 +54,31 @@ public class FileController {
      * @return 이미지 파일 (Content-Type: image/jpeg, image/png 등)
      * @throws BusinessLogicException 파일을 찾을 수 없거나 경로 조작 시도 시
      */
+    @Operation(
+            summary = "이미지 파일 조회",
+            description = "게시글에 첨부된 이미지 파일을 조회합니다. 게시글 조회 API에서 받은 imageUrls의 URL을 통해 접근할 수 있습니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "이미지 파일 조회 성공"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "파일을 찾을 수 없음"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "잘못된 파일 경로 또는 파일명"
+            )
+    })
     @GetMapping("/images/{year}/{month}/{filename:.+}")
     public ResponseEntity<Resource> getImage(
+            @Parameter(description = "년도", required = true, example = "2024")
             @PathVariable String year,
+            @Parameter(description = "월", required = true, example = "01")
             @PathVariable String month,
+            @Parameter(description = "파일명", required = true, example = "uuid_filename.jpg")
             @PathVariable String filename) {
         return getFile(year, month, filename, imageUploadPath, true);
     }
@@ -66,10 +93,31 @@ public class FileController {
      * @return 동영상 파일 (Content-Type: video/mp4 등)
      * @throws BusinessLogicException 파일을 찾을 수 없거나 경로 조작 시도 시
      */
+    @Operation(
+            summary = "동영상 파일 조회",
+            description = "게시글에 첨부된 동영상 파일을 조회합니다. 게시글 조회 API에서 받은 videoUrls의 URL을 통해 접근할 수 있습니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "동영상 파일 조회 성공"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "파일을 찾을 수 없음"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "잘못된 파일 경로 또는 파일명"
+            )
+    })
     @GetMapping("/videos/{year}/{month}/{filename:.+}")
     public ResponseEntity<Resource> getVideo(
+            @Parameter(description = "년도", required = true, example = "2024")
             @PathVariable String year,
+            @Parameter(description = "월", required = true, example = "01")
             @PathVariable String month,
+            @Parameter(description = "파일명", required = true, example = "uuid_filename.mp4")
             @PathVariable String filename) {
         return getFile(year, month, filename, videoUploadPath, false);
     }

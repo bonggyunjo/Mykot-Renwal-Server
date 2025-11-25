@@ -7,6 +7,13 @@ import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -24,6 +31,7 @@ import java.util.List;
  * @author MRPD Team
  * @version 1.0.0
  */
+@Tag(name = "게시글", description = "게시글 관리 API")
 @RestController
 @RequestMapping("/api/v1/post")
 @RequiredArgsConstructor
@@ -42,11 +50,34 @@ public class PostController {
      * @param user 현재 인증된 사용자 정보
      * @return 생성된 게시글 응답 데이터 (이미지/동영상 URL 포함)
      */
+    @Operation(
+            summary = "게시글 생성",
+            description = "새로운 게시글을 등록합니다. 제목, 내용과 함께 이미지 및 동영상 파일을 첨부할 수 있습니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "게시글 생성 성공",
+                    content = @Content(schema = @Schema(implementation = CreatePostResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "잘못된 요청 데이터"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "인증되지 않은 사용자"
+            )
+    })
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public RsData<CreatePostResponse> createPost(
+            @Parameter(description = "게시글 제목", required = true)
             @RequestPart("title") @NotBlank String title,
+            @Parameter(description = "게시글 내용", required = true)
             @RequestPart("content") @NotBlank String content,
+            @Parameter(description = "이미지 파일 목록 (선택사항)")
             @RequestPart(value = "images", required = false) List<MultipartFile> images,
+            @Parameter(description = "동영상 파일 목록 (선택사항)")
             @RequestPart(value = "videos", required = false) List<MultipartFile> videos,
             @CurrentUser SecurityUser user) {
 
@@ -66,9 +97,23 @@ public class PostController {
      * @param size 페이지당 게시글 수 (기본값: 10)
      * @return 게시글 목록 및 페이지네이션 정보
      */
+    @Operation(
+            summary = "게시글 목록 조회",
+            description = "등록된 모든 게시글을 페이지네이션으로 조회합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "게시글 목록 조회 성공",
+                    content = @Content(schema = @Schema(implementation = PostPageResponse.class))
+            )
+    })
     @GetMapping
-    public RsData<PostPageResponse> getAllPosts(@RequestParam(name = "page", defaultValue = "1") int page,
-                                                @RequestParam(name="size", defaultValue = "10") int size){
+    public RsData<PostPageResponse> getAllPosts(
+            @Parameter(description = "페이지 번호", example = "1")
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @Parameter(description = "페이지당 게시글 수", example = "10")
+            @RequestParam(name="size", defaultValue = "10") int size){
         return postService.getAllPosts(page, size);
     }
 
@@ -78,8 +123,24 @@ public class PostController {
      * @param postId 조회할 게시글의 ID
      * @return 게시글 상세 응답 데이터
      */
+    @Operation(
+            summary = "게시글 상세 조회",
+            description = "특정 게시글의 상세 내용을 조회합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "게시글 조회 성공"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "게시글을 찾을 수 없음"
+            )
+    })
     @GetMapping("/{postId}")
-    public RsData<?> getPostById(@PathVariable("postId") Long postId){
+    public RsData<?> getPostById(
+            @Parameter(description = "게시글 ID", required = true, example = "1")
+            @PathVariable("postId") Long postId){
         return postService.getPostById(postId);
     }
 
@@ -96,12 +157,44 @@ public class PostController {
      * @param user 현재 인증된 사용자 정보 (작성자 확인용)
      * @return 수정된 게시글 응답 데이터 (이미지/동영상 URL 포함)
      */
+    @Operation(
+            summary = "게시글 수정",
+            description = "기존 게시글의 내용을 수정합니다. 작성자만 수정 가능합니다. 이미지 및 동영상 파일도 함께 수정할 수 있으며, 기존 파일은 자동으로 삭제됩니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "게시글 수정 성공",
+                    content = @Content(schema = @Schema(implementation = CreatePostResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "작성자가 아님 (권한 없음)"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "게시글을 찾을 수 없음"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "잘못된 요청 데이터"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "인증되지 않은 사용자"
+            )
+    })
     @PutMapping(value = "/{postId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public RsData<?> modPost(
+            @Parameter(description = "게시글 ID", required = true, example = "1")
             @PathVariable("postId") Long postId,
+            @Parameter(description = "게시글 제목", required = true)
             @RequestPart("title") @NotBlank String title,
+            @Parameter(description = "게시글 내용", required = true)
             @RequestPart("content") @NotBlank String content,
+            @Parameter(description = "이미지 파일 목록 (선택사항, 기존 이미지는 삭제됨)")
             @RequestPart(value = "images", required = false) List<MultipartFile> images,
+            @Parameter(description = "동영상 파일 목록 (선택사항, 기존 동영상은 삭제됨)")
             @RequestPart(value = "videos", required = false) List<MultipartFile> videos,
             @CurrentUser SecurityUser user) {
 
@@ -122,8 +215,33 @@ public class PostController {
      * @param user 현재 인증된 사용자 정보 (작성자 확인용)
      * @return 삭제 성공 응답 (204 No Content)
      */
+    @Operation(
+            summary = "게시글 삭제",
+            description = "특정 게시글을 삭제합니다. 작성자만 삭제 가능합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "게시글 삭제 성공"
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "작성자가 아님 (권한 없음)"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "게시글을 찾을 수 없음"
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "인증되지 않은 사용자"
+            )
+    })
     @DeleteMapping("/{postId}")
-    public ResponseEntity<Void> deletePost(@PathVariable("postId") Long postId, @CurrentUser SecurityUser user){
+    public ResponseEntity<Void> deletePost(
+            @Parameter(description = "게시글 ID", required = true, example = "1")
+            @PathVariable("postId") Long postId, 
+            @CurrentUser SecurityUser user){
         return postService.deletePost(postId, user.getId());
     }
 }
