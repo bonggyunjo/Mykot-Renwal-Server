@@ -1,0 +1,46 @@
+package com.mrpd.server.domain.benefitpartner.dto.response;
+
+import com.mrpd.server.global.Status;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Builder;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+/**
+ * 혜택 파트너 정보 생성 후 응답으로 반환하는 DTO
+ * 생성된 혜택 파트너 정보의 주요 필드를 포함합니다.
+ *
+ * @author MRPD Team
+ * @version 1.0.0
+ */
+@Schema(description = "혜택 파트너 정보 생성 응답")
+@Data
+@Builder
+public class CreateBenefitPartnerResponse {
+
+    /** 혜택 파트너 ID */
+    @Schema(description = "혜택 파트너 ID", example = "1")
+    private Long id;
+
+    /** 상호명 */
+    @Schema(description = "상호명", example = "맛있는 식당")
+    private String businessName;
+
+    /** 대표자 명 */
+    @Schema(description = "대표자 명", example = "홍길동")
+    private String ceoName;
+
+    /** 업체 카테고리 */
+    @Schema(description = "업체 카테고리", example = "음식점")
+    private String category;
+
+    /** 승인 상태 */
+    @Schema(description = "승인 상태", example = "PENDING")
+    private Status status;
+
+    /** 생성 일시 */
+    @Schema(description = "생성 일시", example = "2024-01-01T00:00:00")
+    private LocalDateTime createdAt;
+}
+
