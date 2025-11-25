@@ -1,5 +1,8 @@
 package com.mrpd.server.config;
 
+import com.mrpd.server.global.security.CustomAuthorizationRequestResolver;
+import com.mrpd.server.global.security.CustomOAuth2AuthenticationSuccessHandler;
+import com.mrpd.server.global.security.CustomOAuth2UserService;
 import com.mrpd.server.global.security.Sha256PasswordEncoder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -21,6 +24,10 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity // Spring Security를 활성화합니다.
 public class SecurityConfig {
 
+    private final CustomOAuth2AuthenticationSuccessHandler customOAuth2AuthenticationSuccessHandler;
+    private final CustomAuthorizationRequestResolver customAuthorizationRequestResolver;
+    private final CustomOAuth2UserService customOAuth2UserService;
+
     /**
      * Spring Security 필터 체인을 설정합니다.
      *
@@ -37,6 +44,20 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authz -> authz
                         .anyRequest().permitAll()  // 모든 요청 허용
+
+
+                )
+                .oauth2Login(
+                        oauth2Login -> oauth2Login
+                                .userInfoEndpoint(userInfo -> userInfo
+                                        .userService(customOAuth2UserService) // ★ 이 부분이 핵심입니다.
+                                )
+                                .successHandler(customOAuth2AuthenticationSuccessHandler)
+                                .authorizationEndpoint(
+                                        authorizationEndpoint ->
+                                                authorizationEndpoint
+                                                        .authorizationRequestResolver(customAuthorizationRequestResolver)
+                                )
                 );
         return security.build();
     }
