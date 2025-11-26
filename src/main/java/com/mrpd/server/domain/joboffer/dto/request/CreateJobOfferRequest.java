@@ -48,9 +48,5 @@ public class CreateJobOfferRequest {
 
     /** 지원 이메일 */
     @Schema(description = "지원 이메일", example = "apply@company.com")
-    private String applyEmail;
-
-    /** 지원 링크 */
-    @Schema(description = "지원 링크", example = "https://company.com/apply")
-    private String applyLink;
+    private String applyEmailOrLink;
 }

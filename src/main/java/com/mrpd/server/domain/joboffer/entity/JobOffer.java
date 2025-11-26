@@ -64,11 +64,7 @@ public class JobOffer extends BaseEntity {
 
     /** 지원 이메일 */
     @Column(name = "apply_email")
-    private String applyEmail;
-
-    /** 지원 링크 */
-    @Column(name = "apply_link")
-    private String applyLink;
+    private String applyEmailOrLink;
 
     /** 조회수 (기본값: 0) */
     @Column(name = "view_count")

@@ -48,8 +48,7 @@ public class JobOfferService {
 
 
         JobOffer saved = jobOfferRepository.save(JobOffer.builder()
-                .applyEmail(request.getApplyEmail())
-                .applyLink(request.getApplyLink())
+                .applyEmailOrLink(request.getApplyEmailOrLink())
                 .title(request.getTitle())
                 .region(request.getRegion())
                 .companyName(request.getCompanyName())
@@ -91,9 +90,8 @@ public class JobOfferService {
                 .visaConditions(jobOffer.getVisaConditions())
                 .workType(jobOffer.getWorkType().getDisplayName())
                 .contactEmail(jobOffer.getContactEmail())
-                .applyLink(jobOffer.getApplyLink())
                 .companyName(jobOffer.getCompanyName())
-                .applyEmail(jobOffer.getApplyEmail())
+                .applyEmailOrLink(jobOffer.getApplyEmailOrLink())
                 .build()
         ).toList();
 
@@ -126,9 +124,8 @@ public class JobOfferService {
                 .visaConditions(jobOffer.getVisaConditions())
                 .workType(jobOffer.getWorkType().getDisplayName())
                 .contactEmail(jobOffer.getContactEmail())
-                .applyLink(jobOffer.getApplyLink())
                 .companyName(jobOffer.getCompanyName())
-                .applyEmail(jobOffer.getApplyEmail())
+                .applyEmailOrLink(jobOffer.getApplyEmailOrLink())
                 .build();
 
         return new RsData<>("200","해당 구인 정보 조회에 성공하였습니다.", response);
@@ -149,12 +146,11 @@ public class JobOfferService {
         JobOffer update = getJobOfferByIdOrThrow(offerId);
 
         if(isOwner(update, userId)){
-            update.setApplyEmail(request.getApplyEmail());
             update.setContent(request.getContent());
             update.setRegion(request.getRegion());
             update.setTitle(request.getTitle());
             update.setCompanyName(request.getCompanyName());
-            update.setApplyLink(request.getApplyLink());
+            update.setApplyEmailOrLink(request.getApplyEmailOrLink());
             update.setContactEmail(request.getContactEmail());
             update.setLanguageLevel(request.getLanguageLevel());
             update.setVisaConditions(request.getVisaConditions());
