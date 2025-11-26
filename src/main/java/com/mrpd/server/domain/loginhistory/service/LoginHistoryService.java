@@ -1,16 +1,26 @@
 package com.mrpd.server.domain.loginhistory.service;
 
+import com.mrpd.server.domain.loginhistory.dto.LoginHistoryPageResponse;
+import com.mrpd.server.domain.loginhistory.dto.LoginHistoryResponse;
 import com.mrpd.server.domain.loginhistory.entity.LoginHistory;
 import com.mrpd.server.domain.loginhistory.entity.LoginStatus;
+import com.mrpd.server.domain.loginhistory.mapper.LoginHistoryMapper;
 import com.mrpd.server.domain.loginhistory.repository.LoginHistoryRepository;
 import com.mrpd.server.domain.user.entity.User;
+import com.mrpd.server.global.rsdata.RsData;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
 
 /**
  * 로그인 이력 저장을 담당하는 서비스.
@@ -21,6 +31,7 @@ import java.time.LocalDateTime;
 public class LoginHistoryService {
 
     private final LoginHistoryRepository loginHistoryRepository;
+    private final LoginHistoryMapper loginHistoryMapper;
 
     /**
      * 로그인 성공 이력을 저장합니다.
@@ -64,6 +75,44 @@ public class LoginHistoryService {
         } catch (Exception e) {
             log.warn("로그인 이력 저장 실패 - reason: {}", e.getMessage());
         }
+    }
+
+    /**
+     * 로그인 이력 목록을 페이지 형태로 조회합니다.
+     *
+     * @param userId 사용자 ID (null이면 전체)
+     * @param page 조회할 페이지 (1부터 시작)
+     * @param size 페이지 크기
+     * @return 로그인 이력 페이지
+     */
+    public RsData<LoginHistoryPageResponse> getLoginHistories(Long userId, int page, int size) {
+        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "loggedAt"));
+
+        Page<LoginHistory> historyPage;
+        if (userId != null) {
+            historyPage = loginHistoryRepository.findByUserId(userId, pageable);
+        } else {
+            historyPage = loginHistoryRepository.findAll(pageable);
+        }
+
+        LoginHistoryPageResponse response = loginHistoryMapper.toPageResponse(historyPage);
+
+        return new RsData<>("200", "로그인 이력을 조회했습니다.", response);
+    }
+
+    /**
+     * 전체 로그인 이력을 최신순으로 조회합니다.
+     *
+     * @return 로그인 이력 전체 목록
+     */
+    public RsData<List<LoginHistoryResponse>> getAllLoginHistories() {
+        List<LoginHistory> sortedHistories = loginHistoryRepository.findAll().stream()
+                .sorted(Comparator.comparing(LoginHistory::getLoggedAt).reversed())
+                .toList();
+
+        List<LoginHistoryResponse> histories = loginHistoryMapper.toResponseList(sortedHistories);
+
+        return new RsData<>("200", "전체 로그인 이력을 조회했습니다.", histories);
     }
 }
 
