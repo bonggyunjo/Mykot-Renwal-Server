@@ -30,8 +30,8 @@ public class LoginHistory extends BaseEntity {
     private String ip;
 
     // 이메일
-    @Column(name = "email",nullable = false)
-    private String email;
+    @Column(name = "account_id",nullable = false)
+    private String accountId;
 
     // 접속 브라우저
     @Column(name = "user_agent",nullable = false)
