@@ -9,6 +9,7 @@ import com.mrpd.server.domain.benefitpartner.mapper.BenefitPartnerMapper;
 import com.mrpd.server.domain.benefitpartner.repository.BenefitPartnerRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
+import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
@@ -127,5 +128,27 @@ public class BenefitPartnerService {
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(saved);
 
         return new RsData<>("200", "베네핏 파트너 정보가 수정되었습니다.", response);
+    }
+
+    /**
+     * 베네핏 파트너의 상태를 변경합니다.
+     *
+     * @param partnerId 상태를 변경할 베네핏 파트너의 ID
+     * @param newStatus 변경할 새로운 상태
+     * @return 상태 변경된 베네핏 파트너 정보 응답 데이터
+     * @throws BusinessLogicException 베네핏 파트너를 찾을 수 없는 경우
+     */
+    @Transactional
+    public RsData<BenefitPartnerDetailResponse> changeStatus(Long partnerId, Status newStatus) {
+        BenefitPartner benefitPartner = benefitPartnerRepository.findById(partnerId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
+
+        // 상태 변경
+        benefitPartner.setStatus(newStatus);
+
+        // 응답 생성
+        BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(benefitPartner);
+
+        return new RsData<>("200", "베네핏 파트너 상태가 변경되었습니다.", response);
     }
 }

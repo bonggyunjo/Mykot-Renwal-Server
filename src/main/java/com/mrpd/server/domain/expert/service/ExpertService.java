@@ -8,6 +8,7 @@ import com.mrpd.server.domain.expert.mapper.ExpertMapper;
 import com.mrpd.server.domain.expert.repository.ExpertRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
+import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
@@ -99,5 +100,20 @@ public class ExpertService {
         ExpertDetailResponse response = expertMapper.toDetailDto(expert);
 
         return new RsData<>("200", "전문가 정보를 조회했습니다.", response);
+    }
+
+    @Transactional
+    public RsData<ExpertDetailResponse> changeStatus(Long expertId, Status status){
+
+        Expert expert = expertRepository.findById(expertId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.EXPERT_NOT_FOUND));
+
+        expert.setStatus(status);
+
+        expertRepository.save(expert);
+
+        ExpertDetailResponse response = expertMapper.toDetailDto(expert);
+
+        return new RsData<>("200", "해당 전문가의 상태를 변경하였습니다.", response);
     }
 }
