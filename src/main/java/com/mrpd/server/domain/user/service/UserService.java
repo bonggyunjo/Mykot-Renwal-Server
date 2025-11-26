@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.user.service;
 
 
+import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
 import com.mrpd.server.domain.user.dto.request.LoginRequest;
 import com.mrpd.server.domain.user.dto.request.UserCreateRequest;
@@ -13,14 +14,16 @@ import com.mrpd.server.global.jwt.TokenService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.util.Ut;
 import com.sun.jdi.request.DuplicateRequestException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Optional;
 
@@ -34,9 +37,10 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
     private final LoginHistoryService loginHistoryService;
+    private final FileStorageService fileStorageService;
 
     @Transactional
-    public RsData<?> createUser(UserCreateRequest request){
+    public RsData<?> createUser(UserCreateRequest request, MultipartFile profileImage){
 
         Optional<User> checkedUser = userRepository.findByAccountId(request.getAccountId());
         if(!checkedUser.isEmpty()){
@@ -45,6 +49,11 @@ public class UserService {
         }
 
         User user = userMapper.toEntity(request);
+
+        if (profileImage != null && !profileImage.isEmpty()) {
+            String profilePath = fileStorageService.saveProfileImage(profileImage);
+            user.setProfile(profilePath);
+        }
 
         User saveUser = userRepository.save(user);
 

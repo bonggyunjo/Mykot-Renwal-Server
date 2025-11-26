@@ -83,3 +83,5 @@ file:
     post:
       image: ${file.upload.dir}/post/images
       video: ${file.upload.dir}/post/videos
+    user:
+      profile: ${file.upload.dir}/user/profile
