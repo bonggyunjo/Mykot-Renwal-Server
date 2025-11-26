@@ -41,6 +41,9 @@ out/
 application-secret.yml
 **/.cursor/rules
 
+### MapStruct Generated Files ###
+src/main/generated/
+
 ### OpenAPI Swagger ###
 apiV1.json
 
