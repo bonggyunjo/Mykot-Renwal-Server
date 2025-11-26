@@ -51,7 +51,7 @@ public class TokenService {
 //        userRepository.save(user);
 
         setCookie(response, "accessToken", accessToken);
-        setCookie(response, "refreshToken", refreshToken); // refreshToken도 함께
+//        setCookie(response, "refreshToken", refreshToken); // refreshToken도 함께
         return accessToken;
     }
 
