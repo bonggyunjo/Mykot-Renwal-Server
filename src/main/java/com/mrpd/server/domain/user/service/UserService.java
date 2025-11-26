@@ -13,7 +13,6 @@ import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.jwt.TokenService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.util.Ut;
-import com.sun.jdi.request.DuplicateRequestException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -43,9 +42,8 @@ public class UserService {
     public RsData<?> createUser(UserCreateRequest request, MultipartFile profileImage){
 
         Optional<User> checkedUser = userRepository.findByAccountId(request.getAccountId());
-        if(!checkedUser.isEmpty()){
-            // 임시 중복 예외처리
-            throw new DuplicateRequestException("중복되는 코드입니다.");
+        if (checkedUser.isPresent()) {
+            throw new BusinessLogicException(ExceptionCode.USER_ALREADY_EXISTS);
         }
 
         User user = userMapper.toEntity(request);
