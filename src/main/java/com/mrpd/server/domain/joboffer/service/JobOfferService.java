@@ -94,6 +94,7 @@ public class JobOfferService {
                 .contactEmail(jobOffer.getContactEmail())
                 .companyName(jobOffer.getCompanyName())
                 .applyEmailOrLink(jobOffer.getApplyEmailOrLink())
+                .status(jobOffer.getStatus())
                 .build()
         ).toList();
 
@@ -128,6 +129,7 @@ public class JobOfferService {
                 .contactEmail(jobOffer.getContactEmail())
                 .companyName(jobOffer.getCompanyName())
                 .applyEmailOrLink(jobOffer.getApplyEmailOrLink())
+                .status(jobOffer.getStatus())
                 .build();
 
         return new RsData<>("200","해당 구인 정보 조회에 성공하였습니다.", response);
@@ -231,5 +233,40 @@ public class JobOfferService {
      */
     private boolean isOwner(JobOffer jobOffer, Long userId){
         return jobOffer.getUser().getId().equals(userId);
+    }
+
+    /**
+     * 구인 정보의 상태를 변경합니다.
+     *
+     * @param offerId 상태를 변경할 구인 정보의 ID
+     * @param newStatus 변경할 새로운 상태
+     * @return 상태 변경된 구인 정보 응답 데이터
+     * @throws BusinessLogicException 구인 정보를 찾을 수 없는 경우
+     */
+    @Transactional
+    public RsData<JobOfferDetailResponse> changeStatus(Long offerId, Status newStatus) {
+        JobOffer jobOffer = getJobOfferByIdOrThrow(offerId);
+
+        // 상태 변경
+        jobOffer.setStatus(newStatus);
+
+        // 응답 생성
+        JobOfferDetailResponse response = JobOfferDetailResponse.builder()
+                .id(jobOffer.getId())
+                .content(jobOffer.getContent())
+                .createdAt(jobOffer.getCreatedAt())
+                .region(jobOffer.getRegion())
+                .title(jobOffer.getTitle())
+                .languageLevel(jobOffer.getLanguageLevel())
+                .viewCount(jobOffer.getViewCount())
+                .visaConditions(jobOffer.getVisaConditions())
+                .workType(jobOffer.getWorkType().getDisplayName())
+                .contactEmail(jobOffer.getContactEmail())
+                .companyName(jobOffer.getCompanyName())
+                .applyEmailOrLink(jobOffer.getApplyEmailOrLink())
+                .status(jobOffer.getStatus())
+                .build();
+
+        return new RsData<>("200", "구인 정보 상태가 변경되었습니다.", response);
     }
 }
