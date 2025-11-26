@@ -107,6 +107,9 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/*/auth/request-code").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/*/auth/verify-code").permitAll()
 
+                        // 관리자 기능
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+
                 )
                 .csrf(csrf->csrf.disable())  // JWT 사용 시 CSRF 보호 불필요
                 .httpBasic(httpBasic -> httpBasic.disable())  // HTTP Basic 인증 비활성화
