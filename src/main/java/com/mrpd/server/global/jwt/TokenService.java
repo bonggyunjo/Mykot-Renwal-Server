@@ -76,6 +76,27 @@ public class TokenService {
     }
 
     /**
+     * 인증 관련 쿠키를 즉시 만료시켜 로그아웃 상태로 전환합니다.
+     *
+     * @param response HTTP 응답 객체
+     */
+    public void clearAuthCookies(HttpServletResponse response) {
+        deleteCookie(response, "accessToken");
+        deleteCookie(response, "refreshToken");
+    }
+
+    private void deleteCookie(HttpServletResponse response, String name) {
+        ResponseCookie cookie = ResponseCookie.from(name, "")
+                .path("/")
+                .sameSite("Strict")
+                .secure(true)
+                .httpOnly(true)
+                .maxAge(0)
+                .build();
+        response.addHeader("Set-Cookie", cookie.toString());
+    }
+
+    /**
      * 요청에서 JWT 토큰을 가져와 사용자 ID를 추출합니다.
      *
      * <p>1. 요청에서 토큰 추출 (Authorization 헤더 또는 Cookie)<br>

@@ -47,4 +47,10 @@ public class UserController {
 
     }
 
+    @PostMapping("/logout")
+    @Operation(summary = "로그아웃", description = "로그인 상태를 종료하고 토큰 쿠키를 제거합니다.")
+    public RsData<?> logout(HttpServletRequest request, HttpServletResponse response) {
+        return userService.logout(request, response);
+    }
+
 }

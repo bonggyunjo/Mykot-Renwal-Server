@@ -102,6 +102,41 @@ public class UserService {
 
     }
 
+    /**
+     * 사용자 로그아웃을 처리합니다.
+     *
+     * @param request HTTP 요청 객체
+     * @param response HTTP 응답 객체
+     * @return 로그아웃 처리 결과
+     */
+    @Transactional
+    public RsData<?> logout(HttpServletRequest request, HttpServletResponse response) {
+        String refreshToken = getCookieValue(request, "refreshToken");
+
+        if (StringUtils.hasText(refreshToken)) {
+            userRepository.findByRefreshToken(refreshToken)
+                    .ifPresent(user -> user.setRefreshToken(null));
+        }
+
+        tokenService.clearAuthCookies(response);
+
+        return new RsData<>("200", "로그아웃되었습니다.");
+    }
+
+    private String getCookieValue(HttpServletRequest request, String name) {
+        Cookie[] cookies = request.getCookies();
+        if (cookies == null) {
+            return null;
+        }
+
+        for (Cookie cookie : cookies) {
+            if (name.equals(cookie.getName())) {
+                return cookie.getValue();
+            }
+        }
+        return null;
+    }
+
     public User findById(Long userId){
         return userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
