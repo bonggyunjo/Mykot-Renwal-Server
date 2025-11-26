@@ -7,6 +7,8 @@ import com.mrpd.server.domain.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
@@ -27,8 +29,9 @@ public class LoginHistoryService {
      * @param ip 클라이언트 IP
      * @param userAgent 사용자 에이전트
      */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordSuccess(User user, String ip, String userAgent) {
-        saveHistory(user, user.getEmail(), ip, userAgent, LoginStatus.SUCCESS, null);
+        saveHistory(user, user.getAccountId(), ip, userAgent, LoginStatus.SUCCESS, null);
     }
 
     /**
@@ -39,16 +42,17 @@ public class LoginHistoryService {
      * @param userAgent 사용자 에이전트
      * @param failReason 실패 사유
      */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordFailure(String accountIdentifier, String ip, String userAgent, String failReason) {
         saveHistory(null, accountIdentifier, ip, userAgent, LoginStatus.FAILURE, failReason);
     }
 
-    private void saveHistory(User user, String emailOrAccount, String ip, String userAgent,
+    private void saveHistory(User user, String accountId, String ip, String userAgent,
                              LoginStatus status, String failReason) {
         try {
             LoginHistory history = LoginHistory.builder()
                     .user(user)
-                    .email(emailOrAccount != null ? emailOrAccount : "unknown")
+                    .accountId(accountId != null ? accountId : "unknown")
                     .ip(ip != null ? ip : "unknown")
                     .userAgent(userAgent != null ? userAgent : "unknown")
                     .loginStatus(status)
