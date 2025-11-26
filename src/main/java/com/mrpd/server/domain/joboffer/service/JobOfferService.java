@@ -8,6 +8,7 @@ import com.mrpd.server.domain.joboffer.entity.WorkType;
 import com.mrpd.server.domain.joboffer.repository.JobOfferRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
+import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
@@ -57,6 +58,7 @@ public class JobOfferService {
                 .visaConditions(request.getVisaConditions())
                 .languageLevel(request.getLanguageLevel())
                 .user(user)
+                .status(Status.PENDING)
                 .workType(getWorkTypeFromValue(request.getWorkType()))
                 .build());
 
