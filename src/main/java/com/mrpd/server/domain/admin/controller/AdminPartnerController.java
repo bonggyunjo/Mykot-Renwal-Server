@@ -1,14 +1,39 @@
 package com.mrpd.server.domain.admin.controller;
 
-
+import com.mrpd.server.domain.admin.service.AdminPartnerService;
+import com.mrpd.server.global.Status;
+import com.mrpd.server.global.rsdata.RsData;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "관리자 - 베네핏 파트너 관리", description = "관리자 전용 베네핏 파트너 관리 API")
 @RestController
 @RequestMapping("/api/v1/admin/partner")
 @RequiredArgsConstructor
 public class AdminPartnerController {
+
+    private final AdminPartnerService adminPartnerService;
+
+    @PutMapping("/{partnerId}/status")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "베네핏 파트너 상태 변경", description = "관리자가 베네핏 파트너의 승인 상태를 변경합니다.")
+    public RsData<?> changePartnerStatus(
+            @Parameter(description = "베네핏 파트너 ID", required = true)
+            @PathVariable Long partnerId,
+            @Parameter(description = "변경할 상태 (PENDING, APPROVED, REJECTED, SUSPENDED)", required = true)
+            @RequestParam String status) {
+        Status newStatus = Status.fromValue(status);
+        return adminPartnerService.changePartnerStatus(partnerId, newStatus);
+    }
+
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "베네핏 파트너 목록 조회", description = "등록된 모든 베네핏 파트너 정보를 조회합니다.")
+    public RsData<?> getPartnerList() {
+        return adminPartnerService.getPartnerList();
+    }
 }
