@@ -2,17 +2,15 @@ package com.mrpd.server.domain.user.controller;
 
 import com.mrpd.server.domain.user.dto.request.LoginRequest;
 import com.mrpd.server.domain.user.dto.request.UserCreateRequest;
-import com.mrpd.server.domain.user.dto.response.UserCreateResponse;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,9 +37,9 @@ public class UserController {
 
     @PostMapping("/login")
     @Operation(summary = "로그인", description = "유저 인증을 위한 로직")
-    public RsData<?> login(@RequestBody LoginRequest request, HttpServletResponse response){
+    public RsData<?> login(@RequestBody LoginRequest request, HttpServletRequest httpServletRequest, HttpServletResponse response){
 
-        return userService.login(request,response);
+        return userService.login(request, response, httpServletRequest);
 
     }
 

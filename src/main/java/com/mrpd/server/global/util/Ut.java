@@ -2,6 +2,7 @@ package com.mrpd.server.global.util;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.IOException;
 import java.net.URI;
@@ -194,6 +195,68 @@ public class Ut {
                     .orElse("");
         }
 
+    }
+
+    /**
+     * HTTP 요청 관련 유틸리티 메서드를 제공하는 내부 클래스
+     */
+    public static class http {
+        /**
+         * 클라이언트의 실제 IP 주소를 추출합니다.
+         *
+         * <p>프록시나 로드밸런서를 거치는 경우를 고려하여 다음 순서로 IP를 추출합니다:</p>
+         * <ol>
+         *   <li>X-Forwarded-For 헤더 확인 (첫 번째 IP)</li>
+         *   <li>X-Real-IP 헤더 확인</li>
+         *   <li>RemoteAddr 사용</li>
+         * </ol>
+         *
+         * @param request HTTP 요청 객체
+         * @return 클라이언트 IP 주소, 추출 실패 시 "unknown" 반환
+         */
+        public static String getClientIp(HttpServletRequest request) {
+            String ip = request.getHeader("X-Forwarded-For");
+            
+            if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+                ip = request.getHeader("X-Real-IP");
+            }
+            
+            if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+                ip = request.getHeader("Proxy-Client-IP");
+            }
+            
+            if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+                ip = request.getHeader("WL-Proxy-Client-IP");
+            }
+            
+            if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+                ip = request.getHeader("HTTP_CLIENT_IP");
+            }
+            
+            if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+                ip = request.getHeader("HTTP_X_FORWARDED_FOR");
+            }
+            
+            // X-Forwarded-For는 여러 IP가 콤마로 구분되어 있을 수 있음 (프록시 체인)
+            if (ip != null && !ip.isEmpty() && !"unknown".equalsIgnoreCase(ip)) {
+                // 첫 번째 IP를 사용
+                int index = ip.indexOf(',');
+                if (index != -1) {
+                    ip = ip.substring(0, index);
+                }
+                return ip.trim();
+            }
+            
+            // 모든 헤더에서 찾지 못한 경우 RemoteAddr 사용
+            ip = request.getRemoteAddr();
+            
+            // localhost인 경우 처리
+            if (ip == null || ip.isEmpty() || "0:0:0:0:0:0:0:1".equals(ip)) {
+                return "127.0.0.1";
+            }
+            
+            return ip;
+        }
     }
 
     /**

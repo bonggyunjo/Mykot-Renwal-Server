@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.user.service;
 
 
+import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
 import com.mrpd.server.domain.user.dto.request.LoginRequest;
 import com.mrpd.server.domain.user.dto.request.UpdateUserRequest;
 import com.mrpd.server.domain.user.dto.request.UserCreateRequest;
@@ -14,7 +15,9 @@ import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.jwt.TokenService;
 import com.mrpd.server.global.rsdata.RsData;
+import com.mrpd.server.global.util.Ut;
 import com.sun.jdi.request.DuplicateRequestException;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +38,7 @@ public class UserService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
+    private final LoginHistoryService loginHistoryService;
 
     @Transactional
     public RsData<?> createUser(UserCreateRequest request){
@@ -53,22 +57,42 @@ public class UserService {
     }
 
 
+    /**
+     * 사용자 로그인을 처리합니다.
+     *
+     * @param request 로그인 요청 데이터
+     * @param response HTTP 응답 객체
+     * @param httpServletRequest http 요청 객체
+     * @return 로그인 결과 응답 데이터
+     */
     @Transactional
-    public RsData<?> login(LoginRequest request, HttpServletResponse response){
+    public RsData<?> login(LoginRequest request, HttpServletResponse response, HttpServletRequest httpServletRequest){
+
+        // 클라이언트 IP 추출
+        String clientIp = Ut.http.getClientIp(httpServletRequest);
+        String userAgent = httpServletRequest.getHeader("User-Agent");
+        log.info("로그인 시도 - IP: {}, Agent: {}", clientIp, userAgent);
 
         Optional<User> opUser = userRepository.findByAccountId(request.getAccountId());
 
         if(opUser.isEmpty()){
+            log.warn("로그인 실패 - 사용자를 찾을 수 없음. AccountId: {}, IP: {}", request.getAccountId(), clientIp);
+            loginHistoryService.recordFailure(request.getAccountId(), clientIp, userAgent, "USER_NOT_FOUND");
             throw new BusinessLogicException(ExceptionCode.USER_NOT_FOUND);
         }
 
         User user = opUser.get();
 
         if(!passwordEncoder.matches(request.getPassword(),user.getPassword())){
+            log.warn("로그인 실패 - 비밀번호 불일치. AccountId: {}, IP: {}", request.getAccountId(), clientIp);
+            loginHistoryService.recordFailure(request.getAccountId(), clientIp, userAgent, "INCORRECT_PASSWORD");
             throw new BusinessLogicException(ExceptionCode.INCORRECT_PASSWORD);
         }
 
         String accessToken = tokenService.makeAuthCookies(user,response);
+
+        log.info("로그인 성공 - AccountId: {}, IP: {}", request.getAccountId(), clientIp);
+        loginHistoryService.recordSuccess(user, clientIp, userAgent);
 
         return new RsData<>("200","로그인하였습니다.");
 
