@@ -2,6 +2,7 @@ package com.mrpd.server.domain.admin.controller;
 
 import com.mrpd.server.domain.admin.service.AdminUserService;
 import com.mrpd.server.global.rsdata.RsData;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,6 +20,7 @@ public class AdminUserController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "유저 목록 조회", description = "등록된 모든 유저 정보를 조회합니다.")
     public RsData<?> userList(){
 
         return adminUserService.getUserList();

@@ -21,6 +21,7 @@ public class AdminExpertController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")  // 관리자만 접근
+    @Operation(summary = "모든 전문가 조회", description = "등록된 모든 전문가를 조회합니다.")
     public RsData<?> getExpertList() {
         return adminExpertService.getExpertList();
     }
