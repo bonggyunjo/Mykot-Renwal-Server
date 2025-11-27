@@ -29,5 +29,11 @@ public class PasswordResetController {
     public RsData<PasswordResetTokenResponse> requestPasswordReset(@Valid @RequestBody PasswordResetRequest request) {
         return passwordResetService.createPasswordResetToken(request);
     }
+
+    @PostMapping("/reset/confirm")
+    @Operation(summary = "비밀번호 재설정", description = "발급받은 토큰을 검증하고 새 비밀번호로 변경합니다.")
+    public RsData<?> resetPassword(@Valid @RequestBody PasswordResetConfirmRequest request) {
+        return passwordResetService.resetPassword(request);
+    }
 }
 

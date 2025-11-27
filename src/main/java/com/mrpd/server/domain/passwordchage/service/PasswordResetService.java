@@ -72,6 +72,35 @@ public class PasswordResetService {
         );
     }
 
+    /**
+     * 토큰을 검증하고 비밀번호를 재설정합니다.
+     *
+     * @param request 토큰과 변경할 비밀번호
+     * @return 처리 결과
+     */
+    @Transactional
+    public RsData<?> resetPassword(PasswordResetConfirmRequest request) {
+        PasswordReset passwordReset = passwordResetRepository.findByTokenAndUsedFalse(request.getToken())
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.PASSWORD_RESET_TOKEN_NOT_FOUND));
+
+        if (passwordReset.getExpiresAt().isBefore(LocalDateTime.now())) {
+            passwordReset.setUsed(true);
+            passwordResetRepository.save(passwordReset);
+            throw new BusinessLogicException(ExceptionCode.PASSWORD_RESET_TOKEN_EXPIRED);
+        }
+
+        User user = passwordReset.getUser();
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        passwordReset.setUsed(true);
+
+        userRepository.save(user);
+        passwordResetRepository.save(passwordReset);
+
+        log.info("Password reset success for userId={}", user.getId());
+
+        return new RsData<>("200", "비밀번호가 성공적으로 변경되었습니다.");
+    }
+
     private String buildResetLink(String token) {
         String base = frontUrl != null ? frontUrl : "";
         return base + RESET_PATH + "?token=" + token;

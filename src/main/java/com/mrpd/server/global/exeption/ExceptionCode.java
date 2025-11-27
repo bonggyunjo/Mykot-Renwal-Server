@@ -32,6 +32,8 @@ public enum ExceptionCode {
     FILE_EXTENSION_INVALID(400, "지원하지 않는 파일 확장자입니다."),
     FILE_SAVE_FAILED(500, "파일 저장에 실패했습니다."),
     FILE_NOT_FOUND(404, "파일을 찾을 수 없습니다."),
+    PASSWORD_RESET_TOKEN_NOT_FOUND(404, "비밀번호 재설정 토큰을 찾을 수 없습니다."),
+    PASSWORD_RESET_TOKEN_EXPIRED(401, "비밀번호 재설정 토큰이 만료되었습니다."),
     ;
 
     @Getter
