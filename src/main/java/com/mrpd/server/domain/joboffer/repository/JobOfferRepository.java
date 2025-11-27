@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.joboffer.repository;
 
 import com.mrpd.server.domain.joboffer.entity.JobOffer;
+import com.mrpd.server.global.Status;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -13,4 +14,12 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface JobOfferRepository extends JpaRepository<JobOffer, Long> {
+
+    /**
+     * 상태별 구인 정보 수를 조회합니다.
+     *
+     * @param status 조회할 상태
+     * @return 해당 상태의 구인 정보 수
+     */
+    long countByStatus(Status status);
 }
