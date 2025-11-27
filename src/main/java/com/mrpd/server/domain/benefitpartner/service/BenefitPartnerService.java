@@ -151,4 +151,45 @@ public class BenefitPartnerService {
 
         return new RsData<>("200", "베네핏 파트너 상태가 변경되었습니다.", response);
     }
+
+    /**
+     * 관리자 전용: 베네핏 파트너 정보를 수정합니다.
+     * 작성자 체크 없이 수정 가능합니다.
+     *
+     * @param partnerId 수정할 베네핏 파트너의 ID
+     * @param request 베네핏 파트너 정보 수정 요청 데이터
+     * @return 수정된 베네핏 파트너 상세 정보 응답 데이터
+     * @throws BusinessLogicException 베네핏 파트너를 찾을 수 없는 경우
+     */
+    @Transactional
+    public RsData<BenefitPartnerDetailResponse> updateBenefitPartnerByAdmin(Long partnerId, UpdateBenefitPartnerRequest request) {
+        BenefitPartner benefitPartner = benefitPartnerRepository.findById(partnerId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
+
+        // 작성자 체크 없이 수정
+        benefitPartnerMapper.updateEntity(request, benefitPartner);
+
+        BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
+        BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(saved);
+
+        return new RsData<>("200", "베네핏 파트너 정보가 수정되었습니다.", response);
+    }
+
+    /**
+     * 관리자 전용: 베네핏 파트너 정보를 삭제합니다.
+     * 작성자 체크 없이 삭제 가능합니다.
+     *
+     * @param partnerId 삭제할 베네핏 파트너의 ID
+     * @return 삭제 성공 응답
+     * @throws BusinessLogicException 베네핏 파트너를 찾을 수 없는 경우
+     */
+    @Transactional
+    public RsData<?> deleteBenefitPartnerByAdmin(Long partnerId) {
+        BenefitPartner benefitPartner = benefitPartnerRepository.findById(partnerId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
+
+        benefitPartnerRepository.delete(benefitPartner);
+
+        return new RsData<>("200", "베네핏 파트너 정보가 삭제되었습니다.", null);
+    }
 }

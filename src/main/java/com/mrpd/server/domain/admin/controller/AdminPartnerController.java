@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.admin.controller;
 
 import com.mrpd.server.domain.admin.service.AdminPartnerService;
+import com.mrpd.server.domain.benefitpartner.dto.request.UpdateBenefitPartnerRequest;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.rsdata.RsData;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,5 +36,33 @@ public class AdminPartnerController {
     @Operation(summary = "베네핏 파트너 목록 조회", description = "등록된 모든 베네핏 파트너 정보를 조회합니다.")
     public RsData<?> getPartnerList() {
         return adminPartnerService.getPartnerList();
+    }
+
+    @GetMapping("/{partnerId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "베네핏 파트너 상세 조회", description = "특정 베네핏 파트너의 상세 정보를 조회합니다.")
+    public RsData<?> getPartnerDetail(
+            @Parameter(description = "베네핏 파트너 ID", required = true)
+            @PathVariable Long partnerId) {
+        return adminPartnerService.getPartnerDetail(partnerId);
+    }
+
+    @PutMapping("/{partnerId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "베네핏 파트너 정보 수정", description = "관리자가 베네핏 파트너 정보를 수정합니다.")
+    public RsData<?> updatePartner(
+            @Parameter(description = "베네핏 파트너 ID", required = true)
+            @PathVariable Long partnerId,
+            @RequestBody UpdateBenefitPartnerRequest request) {
+        return adminPartnerService.updatePartner(partnerId, request);
+    }
+
+    @DeleteMapping("/{partnerId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "베네핏 파트너 정보 삭제", description = "관리자가 베네핏 파트너 정보를 삭제합니다.")
+    public RsData<?> deletePartner(
+            @Parameter(description = "베네핏 파트너 ID", required = true)
+            @PathVariable Long partnerId) {
+        return adminPartnerService.deletePartner(partnerId);
     }
 }
