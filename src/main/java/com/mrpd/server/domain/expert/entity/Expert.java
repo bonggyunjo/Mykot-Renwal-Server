@@ -42,7 +42,7 @@ public class Expert extends BaseEntity {
 
     /** 웹사이트 주소 */
     @Column(name = "website")
-    private Long website;
+    private String website;
 
     /** 소재 지역 */
     @Column(name = "city", nullable = false)

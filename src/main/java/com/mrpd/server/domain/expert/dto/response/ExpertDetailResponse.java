@@ -30,7 +30,7 @@ public class ExpertDetailResponse {
     private String phone;
 
     @Schema(description = "웹사이트 주소", example = "https://example.com")
-    private Long website;
+    private String website;
 
     @Schema(description = "소재 지역", example = "서울")
     private String city;

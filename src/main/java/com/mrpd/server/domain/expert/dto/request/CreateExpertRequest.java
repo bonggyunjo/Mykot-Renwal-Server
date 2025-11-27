@@ -37,7 +37,7 @@ public class CreateExpertRequest {
 
     /** 웹사이트 주소 */
     @Schema(description = "웹사이트 주소", example = "https://example.com")
-    private Long website;
+    private String website;
 
     /** 소재 지역 */
     @Schema(description = "소재 지역", example = "서울", required = true)
