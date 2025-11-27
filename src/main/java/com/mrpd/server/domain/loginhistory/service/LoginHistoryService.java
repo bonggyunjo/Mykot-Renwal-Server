@@ -101,6 +101,25 @@ public class LoginHistoryService {
     }
 
     /**
+     * 계정 ID로 로그인 이력을 페이지 형태로 조회합니다.
+     * 실패한 로그인 시도(user가 null인 경우)도 포함합니다.
+     *
+     * @param accountId 계정 ID
+     * @param page 조회할 페이지 (1부터 시작)
+     * @param size 페이지 크기
+     * @return 로그인 이력 페이지
+     */
+    public RsData<LoginHistoryPageResponse> getLoginHistoriesByAccountId(String accountId, int page, int size) {
+        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "loggedAt"));
+
+        Page<LoginHistory> historyPage = loginHistoryRepository.findByAccountId(accountId, pageable);
+
+        LoginHistoryPageResponse response = loginHistoryMapper.toPageResponse(historyPage);
+
+        return new RsData<>("200", "로그인 이력을 조회했습니다.", response);
+    }
+
+    /**
      * 전체 로그인 이력을 최신순으로 조회합니다.
      *
      * @return 로그인 이력 전체 목록

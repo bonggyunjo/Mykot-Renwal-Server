@@ -52,4 +52,17 @@ public class AdminUserController {
             @PathVariable Long userId) {
         return adminUserService.deleteUser(userId);
     }
+
+    @GetMapping("/{userId}/login-history")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "유저 로그인 히스토리 조회", description = "특정 유저의 로그인 히스토리를 페이지네이션으로 조회합니다.")
+    public RsData<?> getUserLoginHistory(
+            @Parameter(description = "유저 ID", required = true)
+            @PathVariable Long userId,
+            @Parameter(description = "페이지 번호 (1부터 시작)", example = "1")
+            @RequestParam(defaultValue = "1") int page,
+            @Parameter(description = "페이지 크기", example = "10")
+            @RequestParam(defaultValue = "10") int size) {
+        return adminUserService.getUserLoginHistory(userId, page, size);
+    }
 }
