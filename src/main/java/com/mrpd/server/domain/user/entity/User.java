@@ -6,7 +6,7 @@ import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.domain.expert.entity.Expert;
 import com.mrpd.server.domain.joboffer.entity.JobOffer;
 import com.mrpd.server.domain.loginhistory.entity.LoginHistory;
-import com.mrpd.server.domain.passwordchage.entity.PasswordChange;
+import com.mrpd.server.domain.passwordchage.entity.PasswordReset;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.postcomment.entity.PostComment;
 import com.mrpd.server.domain.postlike.entity.PostLike;
@@ -118,7 +118,7 @@ public class User extends BaseEntity {
     private List<LoginHistory> loginHistory;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<PasswordChange> passwordChange;
+    private List<PasswordReset> passwordReset;
 
     public Set<GrantedAuthority> getAuthorities() {
         return Set.of(new SimpleGrantedAuthority("ROLE_" + role.name()));

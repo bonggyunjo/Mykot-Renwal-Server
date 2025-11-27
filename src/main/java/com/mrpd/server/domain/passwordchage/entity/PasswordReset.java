@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
-public class PasswordChange extends BaseEntity {
+public class PasswordReset extends BaseEntity {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "user_id")
