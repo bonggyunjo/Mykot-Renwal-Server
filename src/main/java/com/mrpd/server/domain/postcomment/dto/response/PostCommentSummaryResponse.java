@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.postcomment.dto.response;
 
 import lombok.Builder;
+import lombok.Getter;
 
 import java.time.LocalDateTime;
 
@@ -12,6 +13,7 @@ import java.time.LocalDateTime;
  * @version 1.0.0
  */
 @Builder
+@Getter
 public class PostCommentSummaryResponse {
 
     /** 댓글 ID */

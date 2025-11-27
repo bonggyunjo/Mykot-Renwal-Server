@@ -6,6 +6,7 @@ import com.mrpd.server.global.util.Ut;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -26,6 +27,7 @@ import java.util.Map;
  * </ul>
  */
 @Component
+@Slf4j
 public class JwtProvider {
     @Value("${custom.jwt.secretKey}")
     private String secretKey;
@@ -177,6 +179,7 @@ public class JwtProvider {
             return -1;
         }
         long remaining = (expiration.getTime() - new Date().getTime()) / 1000;
+        log.info("토큰 남은 시간 : " + remaining );
         return remaining;
     }
 }

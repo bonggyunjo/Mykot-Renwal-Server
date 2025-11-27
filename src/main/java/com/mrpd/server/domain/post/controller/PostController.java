@@ -7,13 +7,16 @@ import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
+import com.mrpd.server.global.validation.NoProfanity;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -43,8 +46,8 @@ public class PostController {
      * 새로운 게시글을 생성합니다.
      * 제목, 내용과 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
      *
-     * @param title 게시글 제목
-     * @param content 게시글 내용
+     * @param title 제목
+     * @param content 내용
      * @param images 이미지 파일 목록 (선택사항)
      * @param videos 동영상 파일 목록 (선택사항)
      * @param user 현재 인증된 사용자 정보
@@ -72,20 +75,21 @@ public class PostController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public RsData<CreatePostResponse> createPost(
             @Parameter(description = "게시글 제목", required = true)
-            @RequestPart("title") @NotBlank String title,
+            @RequestParam("title") @NotBlank @NoProfanity(message = "제목에 부적절한 단어가 포함되어 있습니다.") String title,
             @Parameter(description = "게시글 내용", required = true)
-            @RequestPart("content") @NotBlank String content,
+            @RequestParam("content") @NotBlank @NoProfanity(message = "내용에 부적절한 단어가 포함되어 있습니다.") String content,
             @Parameter(description = "이미지 파일 목록 (선택사항)")
             @RequestPart(value = "images", required = false) List<MultipartFile> images,
             @Parameter(description = "동영상 파일 목록 (선택사항)")
             @RequestPart(value = "videos", required = false) List<MultipartFile> videos,
             @CurrentUser SecurityUser user) {
 
-        CreatePostRequest request = new CreatePostRequest();
-        request.setTitle(title);
-        request.setContent(content);
-        request.setImages(images);
-        request.setVideos(videos);
+        CreatePostRequest request = CreatePostRequest.builder()
+                .title(title)
+                .content(content)
+                .images(images)
+                .videos(videos)
+                .build();
 
         return postService.createPost(request, user.getId());
     }
@@ -198,11 +202,12 @@ public class PostController {
             @RequestPart(value = "videos", required = false) List<MultipartFile> videos,
             @CurrentUser SecurityUser user) {
 
-        CreatePostRequest request = new CreatePostRequest();
-        request.setTitle(title);
-        request.setContent(content);
-        request.setImages(images);
-        request.setVideos(videos);
+        CreatePostRequest request = CreatePostRequest.builder()
+                .title(title)
+                .content(content)
+                .images(images)
+                .videos(videos)
+                .build();
 
         return postService.modPost(postId, user.getId(), request);
     }
