@@ -4,6 +4,7 @@ package com.mrpd.server.domain.user.service;
 import com.mrpd.server.domain.user.dto.request.LoginRequest;
 import com.mrpd.server.domain.user.dto.request.UserCreateRequest;
 import com.mrpd.server.domain.user.dto.response.UserCreateResponse;
+import com.mrpd.server.domain.user.dto.response.UserListResponse;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.mapper.UserMapper;
 import com.mrpd.server.domain.user.repository.UserRepository;
@@ -20,6 +21,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -73,6 +75,24 @@ public class UserService {
     public User findById(Long userId){
         return userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+    }
+
+    public RsData<List<UserListResponse>> getUserList(){
+
+        List<User> data = userRepository.findAll();
+
+        List<UserListResponse> responses = data.stream().map(
+                user -> UserListResponse.builder()
+                        .nickName(user.getNickname())
+                        .id(user.getId())
+                        .email(user.getEmail())
+                        .role(user.getRole().getValue())
+                        .accountId(user.getAccountId())
+                        .phoneNum(user.getPhone())
+                        .createdAt(user.getCreatedAt())
+                        .build()).toList();
+
+        return new RsData<>("200","모든 유저를 조회했습니다.", responses);
     }
 
 }
