@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.admin.service;
 
+import com.mrpd.server.domain.joboffer.dto.request.CreateJobOfferRequest;
 import com.mrpd.server.domain.joboffer.dto.response.JobOfferDetailResponse;
 import com.mrpd.server.domain.joboffer.service.JobOfferService;
 import com.mrpd.server.global.Status;
@@ -16,6 +17,20 @@ public class AdminJobOfferService {
     private final JobOfferService jobOfferService;
 
     /**
+     * 관리자 전용: 구인 정보 목록 조회
+     */
+    public RsData<List<JobOfferDetailResponse>> getJobOfferList() {
+        return jobOfferService.getAllJobOffer();
+    }
+
+    /**
+     * 관리자 전용: 구인 정보 상세 조회
+     */
+    public RsData<JobOfferDetailResponse> getJobOfferDetail(Long offerId) {
+        return jobOfferService.getJobOfferDetail(offerId);
+    }
+
+    /**
      * 관리자 전용: 구인 정보 상태 변경
      * 권한 체크는 컨트롤러에서 @PreAuthorize로 처리
      */
@@ -23,7 +38,19 @@ public class AdminJobOfferService {
         return jobOfferService.changeStatus(offerId, newStatus);
     }
 
-    public RsData<List<JobOfferDetailResponse>> getJobOfferList() {
-        return jobOfferService.getAllJobOffer();
+    /**
+     * 관리자 전용: 구인 정보 수정
+     * 권한 체크는 컨트롤러에서 @PreAuthorize로 처리
+     */
+    public RsData<JobOfferDetailResponse> updateJobOffer(Long offerId, CreateJobOfferRequest request) {
+        return jobOfferService.updateJobOfferByAdmin(offerId, request);
+    }
+
+    /**
+     * 관리자 전용: 구인 정보 삭제
+     * 권한 체크는 컨트롤러에서 @PreAuthorize로 처리
+     */
+    public RsData<?> deleteJobOffer(Long offerId) {
+        return jobOfferService.deleteJobOfferByAdmin(offerId);
     }
 }
