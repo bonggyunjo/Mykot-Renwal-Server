@@ -1,7 +1,7 @@
 package com.mrpd.server.domain.admin.controller;
 
-
 import com.mrpd.server.domain.admin.service.AdminExpertService;
+import com.mrpd.server.domain.expert.dto.request.CreateExpertRequest;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.rsdata.RsData;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,10 +20,19 @@ public class AdminExpertController {
     private final AdminExpertService adminExpertService;
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")  // 관리자만 접근
-    @Operation(summary = "모든 전문가 조회", description = "등록된 모든 전문가를 조회합니다.")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "전문가 목록 조회", description = "등록된 모든 전문가를 조회합니다.")
     public RsData<?> getExpertList() {
         return adminExpertService.getExpertList();
+    }
+
+    @GetMapping("/{expertId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "전문가 상세 조회", description = "특정 전문가의 상세 정보를 조회합니다.")
+    public RsData<?> getExpertDetail(
+            @Parameter(description = "전문가 ID", required = true)
+            @PathVariable Long expertId) {
+        return adminExpertService.getExpertDetail(expertId);
     }
 
     @PutMapping("/{expertId}/status")
@@ -36,5 +45,24 @@ public class AdminExpertController {
             @RequestParam String status) {
         Status newStatus = Status.fromValue(status);
         return adminExpertService.changeExpertStatus(expertId, newStatus);
+    }
+
+    @PutMapping("/{expertId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "전문가 정보 수정", description = "관리자가 전문가 정보를 수정합니다.")
+    public RsData<?> updateExpert(
+            @Parameter(description = "전문가 ID", required = true)
+            @PathVariable Long expertId,
+            @RequestBody CreateExpertRequest request) {
+        return adminExpertService.updateExpert(expertId, request);
+    }
+
+    @DeleteMapping("/{expertId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "전문가 정보 삭제", description = "관리자가 전문가 정보를 삭제합니다.")
+    public RsData<?> deleteExpert(
+            @Parameter(description = "전문가 ID", required = true)
+            @PathVariable Long expertId) {
+        return adminExpertService.deleteExpert(expertId);
     }
 }
