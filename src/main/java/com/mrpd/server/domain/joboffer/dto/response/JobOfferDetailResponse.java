@@ -56,11 +56,7 @@ public class JobOfferDetailResponse {
 
     /** 지원 이메일 */
     @Schema(description = "지원 이메일", example = "apply@company.com")
-    private String applyEmail;
-
-    /** 지원 링크 */
-    @Schema(description = "지원 링크", example = "https://company.com/apply")
-    private String applyLink;
+    private String applyEmailOrLink;
 
     /** 생성 일시 */
     @Schema(description = "생성 일시", example = "2024-01-01T00:00:00")

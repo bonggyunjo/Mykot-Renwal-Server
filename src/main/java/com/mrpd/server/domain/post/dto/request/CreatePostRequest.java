@@ -2,6 +2,7 @@ package com.mrpd.server.domain.post.dto.request;
 
 import com.mrpd.server.global.validation.NoProfanity;
 import jakarta.validation.constraints.NotBlank;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,6 +18,7 @@ import java.util.List;
  */
 @Getter
 @Setter
+@Builder
 public class CreatePostRequest {
 
     @NotBlank(message = "제목은 필수 입력 값입니다.")
