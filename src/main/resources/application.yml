@@ -85,3 +85,5 @@ file:
       video: ${file.upload.dir}/post/videos
     user:
       profile: ${file.upload.dir}/user/profile
+    expert:
+      document: ${file.upload.dir}/expert/document

@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.expert.controller;
 
 import com.mrpd.server.domain.expert.dto.request.CreateExpertRequest;
+import com.mrpd.server.domain.expert.dto.request.UpdateExpertRequest;
 import com.mrpd.server.domain.expert.dto.response.CreateExpertResponse;
 import com.mrpd.server.domain.expert.dto.response.ExpertDetailResponse;
 import com.mrpd.server.domain.expert.service.ExpertService;
@@ -16,7 +17,11 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 /**
  * 전문가(Expert) 관련 API를 제공하는 컨트롤러
@@ -60,10 +65,12 @@ public class ExpertController {
                     description = "사용자를 찾을 수 없음"
             )
     })
-    @PostMapping
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public RsData<?> createExpert(
-            @Valid @RequestBody CreateExpertRequest request,
+            @Valid @RequestPart("request") CreateExpertRequest request,
+            @RequestPart(value = "documentImages", required = false) List<MultipartFile> documentImages,
             @CurrentUser SecurityUser user) {
+        request.setDocumentImages(documentImages);
         return expertService.createExpert(request, user.getId());
     }
 
@@ -112,5 +119,43 @@ public class ExpertController {
             @Parameter(description = "전문가 ID", required = true, example = "1")
             @PathVariable("expertId") Long expertId) {
         return expertService.getExpertDetail(expertId);
+    }
+
+    /**
+     * 전문가 정보를 수정합니다.
+     *
+     * @param expertId 수정할 전문가 ID
+     * @param request 수정 요청 DTO
+     * @param user 현재 인증된 사용자 정보
+     * @return 수정된 전문가 상세 정보
+     */
+    @Operation(
+            summary = "전문가 정보 수정",
+            description = "기존 전문가 정보의 내용을 수정합니다. 작성자만 수정 가능합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "전문가 정보 수정 성공",
+                    content = @Content(schema = @Schema(implementation = ExpertDetailResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "작성자가 아님 (권한 없음)"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "전문가 정보를 찾을 수 없음"
+            )
+    })
+    @PutMapping(value = "/{expertId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public RsData<?> updateExpert(
+            @Parameter(description = "전문가 ID", required = true, example = "1")
+            @PathVariable("expertId") Long expertId,
+            @Valid @RequestPart("request") UpdateExpertRequest request,
+            @RequestPart(value = "documentImages", required = false) List<MultipartFile> documentImages,
+            @CurrentUser SecurityUser user) {
+        request.setDocumentImages(documentImages);
+        return expertService.updateExpert(expertId, request, user.getId());
     }
 }

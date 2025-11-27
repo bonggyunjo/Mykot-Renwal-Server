@@ -7,6 +7,10 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
+import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 /**
  * 전문가 정보 생성을 위한 요청 DTO
@@ -17,6 +21,7 @@ import lombok.Getter;
  */
 @Schema(description = "전문가 정보 생성 요청")
 @Getter
+@Setter
 public class CreateExpertRequest {
 
     /** 이름/상호명 */
@@ -58,6 +63,10 @@ public class CreateExpertRequest {
     @Schema(description = "시간대 정보", example = "Asia/Seoul", required = true)
     @NotBlank(message = "시간대 정보는 필수입니다.")
     private String timezone;
+
+    /** 증명 서류 이미지 목록 */
+    @Schema(description = "증명 서류 이미지 파일 목록")
+    private List<MultipartFile> documentImages;
 
     /** 서비스 가능 지역대 */
     @Schema(description = "서비스 가능 지역대", example = "서울, 경기", required = true)

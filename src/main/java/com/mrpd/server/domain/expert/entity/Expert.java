@@ -7,6 +7,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.util.List;
+
 /**
  * 전문가 정보를 나타내는 엔티티 클래스
  * 전문 상담 서비스를 제공하는 전문가의 정보를 저장합니다.
@@ -59,6 +61,12 @@ public class Expert extends BaseEntity {
     /** 시간대 정보 */
     @Column(name = "timezone", nullable = false)
     private String timezone;
+
+    /** 증명 서류 이미지 경로 목록 */
+    @ElementCollection
+    @CollectionTable(name = "expert_documents", joinColumns = @JoinColumn(name = "expert_id"))
+    @Column(name = "document_image_url", length = 500)
+    private List<String> documentImages;
 
     /** 서비스 가능 지역대 */
     @Column(name = "region", nullable = false)

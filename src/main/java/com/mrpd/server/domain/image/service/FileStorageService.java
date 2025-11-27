@@ -40,6 +40,9 @@ public class FileStorageService {
     @Value("${file.upload.user.profile}")
     private String profileUploadPath;
 
+    @Value("${file.upload.expert.document}")
+    private String expertDocumentUploadPath;
+
     @Value("${server.port:8090}")
     private String serverPort;
 
@@ -68,8 +71,12 @@ public class FileStorageService {
      * @throws BusinessLogicException 파일 검증 실패 시
      */
     public String saveImage(MultipartFile file) {
+        return saveImage(file, imageUploadPath);
+    }
+
+    private String saveImage(MultipartFile file, String basePath) {
         validateFile(file, ALLOWED_IMAGE_EXTENSIONS, "이미지");
-        return saveFile(file, imageUploadPath);
+        return saveFile(file, basePath);
     }
 
     /**
@@ -110,6 +117,26 @@ public class FileStorageService {
         for (MultipartFile file : files) {
             if (!file.isEmpty()) {
                 savedPaths.add(saveImage(file));
+            }
+        }
+        return savedPaths;
+    }
+
+    /**
+     * 전문가 증빙 이미지 파일을 저장합니다.
+     *
+     * @param files 업로드할 이미지 파일 목록
+     * @return 저장된 파일 경로 목록
+     */
+    public List<String> saveExpertDocuments(List<MultipartFile> files) {
+        if (files == null || files.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        List<String> savedPaths = new ArrayList<>();
+        for (MultipartFile file : files) {
+            if (!file.isEmpty()) {
+                savedPaths.add(saveImage(file, expertDocumentUploadPath));
             }
         }
         return savedPaths;
@@ -285,6 +312,14 @@ public class FileStorageService {
     }
 
     /**
+     * 전문가 증빙 이미지를 삭제합니다.
+     */
+    public void deleteExpertDocuments(List<String> filePaths) {
+        if (filePaths == null) return;
+        filePaths.forEach(path -> deleteFile(path, expertDocumentUploadPath));
+    }
+
+    /**
      * 여러 동영상 파일을 삭제합니다.
      */
     public void deleteVideos(List<String> filePaths) {
@@ -301,24 +336,7 @@ public class FileStorageService {
      * @return 전체 URL (예: http://localhost:8090/api/v1/files/images/2024/01/uuid_filename.jpg)
      */
     public String getFileUrl(String relativePath, boolean isImage) {
-        if (relativePath == null || relativePath.isEmpty()) {
-            return null;
-        }
-
-        // 경로 파싱 (2024/01/filename.jpg -> year=2024, month=01, filename=filename.jpg)
-        String[] parts = relativePath.split("/");
-        if (parts.length < 3) {
-            log.warn("잘못된 경로 형식: {}", relativePath);
-            return null;
-        }
-
-        String year = parts[0];
-        String month = parts[1];
-        String filename = parts[2];
-
-        String type = isImage ? "images" : "videos";
-        return String.format("http://%s:%s/api/v1/files/%s/%s/%s/%s",
-                serverAddress, serverPort, type, year, month, filename);
+        return buildFileUrl(relativePath, isImage ? "images" : "videos");
     }
 
     /**
@@ -351,5 +369,37 @@ public class FileStorageService {
                 .map(path -> getFileUrl(path, false))
                 .filter(url -> url != null)
                 .toList();
+    }
+
+    /**
+     * 전문가 증빙 이미지 경로를 URL 목록으로 변환합니다.
+     */
+    public List<String> getExpertDocumentUrls(List<String> documentPaths) {
+        if (documentPaths == null || documentPaths.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return documentPaths.stream()
+                .map(path -> buildFileUrl(path, "expert-documents"))
+                .filter(url -> url != null)
+                .toList();
+    }
+
+    private String buildFileUrl(String relativePath, String typeSegment) {
+        if (relativePath == null || relativePath.isEmpty()) {
+            return null;
+        }
+
+        String[] parts = relativePath.split("/");
+        if (parts.length < 3) {
+            log.warn("잘못된 경로 형식: {}", relativePath);
+            return null;
+        }
+
+        String year = parts[0];
+        String month = parts[1];
+        String filename = parts[2];
+
+        return String.format("http://%s:%s/api/v1/files/%s/%s/%s/%s",
+                serverAddress, serverPort, typeSegment, year, month, filename);
     }
 }

@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 전문가 정보 생성 후 응답으로 반환하는 DTO
@@ -52,6 +53,10 @@ public class CreateExpertResponse {
     /** 공개 여부 설정 */
     @Schema(description = "공개 여부 설정", example = "PUBLIC")
     private Visibility visibility;
+
+    /** 증명 서류 이미지 목록 */
+    @Schema(description = "증명 서류 이미지 URL 목록", example = "[\"https://cdn.example.com/proof1.png\"]")
+    private List<String> documentImages;
 
     /** 생성 일시 */
     @Schema(description = "생성 일시", example = "2024-01-01T00:00:00")
