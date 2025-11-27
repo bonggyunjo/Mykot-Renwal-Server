@@ -65,6 +65,8 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/*/users/signup").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/*/users/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/*/users/logout").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/*/password/reset/confirm").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/*/password/reset").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/*/auth/request-code").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/*/auth/verify-code").permitAll()
 
