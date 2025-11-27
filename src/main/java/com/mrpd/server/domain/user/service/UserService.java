@@ -5,6 +5,7 @@ import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
 import com.mrpd.server.domain.user.dto.request.LoginRequest;
 import com.mrpd.server.domain.user.dto.request.UserCreateRequest;
+import com.mrpd.server.domain.user.dto.request.UserUpdateRequest;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.mapper.UserMapper;
 import com.mrpd.server.domain.user.repository.UserRepository;
@@ -133,6 +134,30 @@ public class UserService {
             }
         }
         return null;
+    }
+
+    /**
+     * 회원 정보를 수정합니다.
+     *
+     * @param userId 수정할 사용자 ID
+     * @param request 수정 요청 DTO
+     * @param profileImage 새 프로필 이미지 (선택)
+     * @return 수정 결과
+     */
+    @Transactional
+    public RsData<?> updateUser(Long userId, UserUpdateRequest request, MultipartFile profileImage) {
+        User user = findById(userId);
+
+        userMapper.updateUserFromRequest(request, user);
+
+        if (profileImage != null && !profileImage.isEmpty()) {
+            String profilePath = fileStorageService.saveProfileImage(profileImage);
+            user.setProfile(profilePath);
+        }
+
+        User updatedUser = userRepository.save(user);
+
+        return new RsData<>("200", "회원 정보가 수정되었습니다.", userMapper.toUserCreateDto(updatedUser));
     }
 
     public User findById(Long userId){
