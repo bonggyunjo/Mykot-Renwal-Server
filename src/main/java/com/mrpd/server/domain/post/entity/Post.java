@@ -27,7 +27,6 @@ import java.util.List;
 @SuperBuilder
 @Table(name = "post")
 @NoArgsConstructor
-@AllArgsConstructor
 public class Post extends BaseEntity {
 
     /** 게시글 제목 */

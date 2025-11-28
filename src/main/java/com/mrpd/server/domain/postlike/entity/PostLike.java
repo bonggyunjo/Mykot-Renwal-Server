@@ -20,7 +20,6 @@ import lombok.experimental.SuperBuilder;
 @Setter
 @Table(name = "post_like")
 @NoArgsConstructor
-@AllArgsConstructor
 public class PostLike extends BaseEntity {
 
     /** 좋아요 활성화 여부 (기본값: true) */

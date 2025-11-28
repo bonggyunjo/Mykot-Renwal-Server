@@ -21,7 +21,6 @@ import java.util.List;
  * @version 1.0.0
  */
 @Entity
-@AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter

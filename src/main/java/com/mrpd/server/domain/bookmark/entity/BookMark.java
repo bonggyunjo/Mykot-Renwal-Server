@@ -16,7 +16,6 @@ import lombok.experimental.SuperBuilder;
  */
 @Entity
 @Table(name = "book_mark")
-@AllArgsConstructor
 @NoArgsConstructor
 @Setter
 @Getter
