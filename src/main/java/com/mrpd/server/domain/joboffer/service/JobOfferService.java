@@ -94,6 +94,7 @@ public class JobOfferService {
                 .contactEmail(jobOffer.getContactEmail())
                 .companyName(jobOffer.getCompanyName())
                 .applyEmailOrLink(jobOffer.getApplyEmailOrLink())
+                .status(jobOffer.getStatus())
                 .build()
         ).toList();
 
@@ -128,6 +129,7 @@ public class JobOfferService {
                 .contactEmail(jobOffer.getContactEmail())
                 .companyName(jobOffer.getCompanyName())
                 .applyEmailOrLink(jobOffer.getApplyEmailOrLink())
+                .status(jobOffer.getStatus())
                 .build();
 
         return new RsData<>("200","해당 구인 정보 조회에 성공하였습니다.", response);
@@ -231,5 +233,100 @@ public class JobOfferService {
      */
     private boolean isOwner(JobOffer jobOffer, Long userId){
         return jobOffer.getUser().getId().equals(userId);
+    }
+
+    /**
+     * 구인 정보의 상태를 변경합니다.
+     *
+     * @param offerId 상태를 변경할 구인 정보의 ID
+     * @param newStatus 변경할 새로운 상태
+     * @return 상태 변경된 구인 정보 응답 데이터
+     * @throws BusinessLogicException 구인 정보를 찾을 수 없는 경우
+     */
+    @Transactional
+    public RsData<JobOfferDetailResponse> changeStatus(Long offerId, Status newStatus) {
+        JobOffer jobOffer = getJobOfferByIdOrThrow(offerId);
+
+        // 상태 변경
+        jobOffer.setStatus(newStatus);
+
+        // 응답 생성
+        JobOfferDetailResponse response = JobOfferDetailResponse.builder()
+                .id(jobOffer.getId())
+                .content(jobOffer.getContent())
+                .createdAt(jobOffer.getCreatedAt())
+                .region(jobOffer.getRegion())
+                .title(jobOffer.getTitle())
+                .languageLevel(jobOffer.getLanguageLevel())
+                .viewCount(jobOffer.getViewCount())
+                .visaConditions(jobOffer.getVisaConditions())
+                .workType(jobOffer.getWorkType().getDisplayName())
+                .contactEmail(jobOffer.getContactEmail())
+                .companyName(jobOffer.getCompanyName())
+                .applyEmailOrLink(jobOffer.getApplyEmailOrLink())
+                .status(jobOffer.getStatus())
+                .build();
+
+        return new RsData<>("200", "구인 정보 상태가 변경되었습니다.", response);
+    }
+
+    /**
+     * 관리자 전용: 구인 정보를 수정합니다.
+     * 작성자 체크 없이 수정 가능합니다.
+     *
+     * @param offerId 수정할 구인 정보의 ID
+     * @param request 구인 정보 수정 요청 데이터
+     * @return 수정된 구인 정보 응답 데이터
+     * @throws BusinessLogicException 구인 정보를 찾을 수 없는 경우
+     */
+    @Transactional
+    public RsData<JobOfferDetailResponse> updateJobOfferByAdmin(Long offerId, CreateJobOfferRequest request) {
+        JobOffer jobOffer = getJobOfferByIdOrThrow(offerId);
+
+        // 작성자 체크 없이 수정
+        jobOffer.setContent(request.getContent());
+        jobOffer.setRegion(request.getRegion());
+        jobOffer.setTitle(request.getTitle());
+        jobOffer.setCompanyName(request.getCompanyName());
+        jobOffer.setApplyEmailOrLink(request.getApplyEmailOrLink());
+        jobOffer.setContactEmail(request.getContactEmail());
+        jobOffer.setLanguageLevel(request.getLanguageLevel());
+        jobOffer.setVisaConditions(request.getVisaConditions());
+        jobOffer.setWorkType(getWorkTypeFromValue(request.getWorkType()));
+
+        JobOfferDetailResponse response = JobOfferDetailResponse.builder()
+                .id(jobOffer.getId())
+                .content(jobOffer.getContent())
+                .createdAt(jobOffer.getCreatedAt())
+                .region(jobOffer.getRegion())
+                .title(jobOffer.getTitle())
+                .languageLevel(jobOffer.getLanguageLevel())
+                .viewCount(jobOffer.getViewCount())
+                .visaConditions(jobOffer.getVisaConditions())
+                .workType(jobOffer.getWorkType().getDisplayName())
+                .contactEmail(jobOffer.getContactEmail())
+                .companyName(jobOffer.getCompanyName())
+                .applyEmailOrLink(jobOffer.getApplyEmailOrLink())
+                .status(jobOffer.getStatus())
+                .build();
+
+        return new RsData<>("200", "구인 정보가 수정되었습니다.", response);
+    }
+
+    /**
+     * 관리자 전용: 구인 정보를 삭제합니다.
+     * 작성자 체크 없이 삭제 가능합니다.
+     *
+     * @param offerId 삭제할 구인 정보의 ID
+     * @return 삭제 성공 응답
+     * @throws BusinessLogicException 구인 정보를 찾을 수 없는 경우
+     */
+    @Transactional
+    public RsData<?> deleteJobOfferByAdmin(Long offerId) {
+        JobOffer jobOffer = getJobOfferByIdOrThrow(offerId);
+
+        jobOfferRepository.delete(jobOffer);
+
+        return new RsData<>("200", "구인 정보가 삭제되었습니다.", null);
     }
 }

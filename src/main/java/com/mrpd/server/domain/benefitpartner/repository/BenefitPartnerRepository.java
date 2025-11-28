@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.benefitpartner.repository;
 
 import com.mrpd.server.domain.benefitpartner.entity.BenefitPartner;
+import com.mrpd.server.global.Status;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -24,4 +25,12 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
      * @return 해당 사용자의 혜택 파트너 정보 목록
      */
     List<BenefitPartner> findByUserId(Long userId);
+
+    /**
+     * 상태별 혜택 파트너 수를 조회합니다.
+     *
+     * @param status 조회할 상태
+     * @return 해당 상태의 혜택 파트너 수
+     */
+    long countByStatus(Status status);
 }
