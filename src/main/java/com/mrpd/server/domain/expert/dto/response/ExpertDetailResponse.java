@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 전문가 상세 정보를 반환하는 DTO
@@ -30,7 +31,7 @@ public class ExpertDetailResponse {
     private String phone;
 
     @Schema(description = "웹사이트 주소", example = "https://example.com")
-    private Long website;
+    private String website;
 
     @Schema(description = "소재 지역", example = "서울")
     private String city;
@@ -43,6 +44,9 @@ public class ExpertDetailResponse {
 
     @Schema(description = "시간대 정보", example = "Asia/Seoul")
     private String timezone;
+
+    @Schema(description = "증명 서류 이미지 URL 목록", example = "[\"https://cdn.example.com/proof1.png\"]")
+    private List<String> documentImages;
 
     @Schema(description = "서비스 가능 지역대", example = "서울, 경기")
     private String region;

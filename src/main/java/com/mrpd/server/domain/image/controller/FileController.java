@@ -44,6 +44,9 @@ public class FileController {
     @Value("${file.upload.post.video}")
     private String videoUploadPath;
 
+    @Value("${file.upload.expert.document}")
+    private String expertDocumentUploadPath;
+
     /**
      * 이미지 파일을 제공합니다.
      * 게시글 조회 API에서 받은 imageUrls의 URL을 통해 접근할 수 있습니다.
@@ -120,6 +123,34 @@ public class FileController {
             @Parameter(description = "파일명", required = true, example = "uuid_filename.mp4")
             @PathVariable String filename) {
         return getFile(year, month, filename, videoUploadPath, false);
+    }
+
+    /**
+     * 전문가 증빙 이미지 파일을 제공합니다.
+     *
+     * @param year 년도
+     * @param month 월
+     * @param filename 파일명
+     * @return 이미지 파일
+     */
+    @Operation(
+            summary = "전문가 증빙 이미지 조회",
+            description = "전문가 등록 시 업로드한 증빙 이미지를 제공합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "증빙 이미지 조회 성공"),
+            @ApiResponse(responseCode = "404", description = "파일을 찾을 수 없음"),
+            @ApiResponse(responseCode = "400", description = "잘못된 파일 경로 또는 파일명")
+    })
+    @GetMapping("/expert-documents/{year}/{month}/{filename:.+}")
+    public ResponseEntity<Resource> getExpertDocument(
+            @Parameter(description = "년도", required = true, example = "2024")
+            @PathVariable String year,
+            @Parameter(description = "월", required = true, example = "01")
+            @PathVariable String month,
+            @Parameter(description = "파일명", required = true, example = "uuid_filename.jpg")
+            @PathVariable String filename) {
+        return getFile(year, month, filename, expertDocumentUploadPath, true);
     }
 
     /**

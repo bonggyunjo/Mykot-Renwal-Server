@@ -63,5 +63,6 @@ public class BenefitPartner extends BaseEntity {
     /** 승인 상태 (기본값: PENDING) */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
+    @Builder.Default
     private Status status = Status.PENDING;
 }
