@@ -60,6 +60,7 @@ public class JobOfferService {
                 .user(user)
                 .status(Status.PENDING)
                 .workType(getWorkTypeFromValue(request.getWorkType()))
+                .viewCount(0) // 조회수 초기값 0으로 명시적 설정
                 .build());
 
         CreateJobOfferResponse response = CreateJobOfferResponse.builder()
@@ -329,5 +330,38 @@ public class JobOfferService {
         jobOfferRepository.delete(jobOffer);
 
         return new RsData<>("200", "구인 정보가 삭제되었습니다.", null);
+    }
+
+    /**
+     * 관리자 전용: 구인 정보 상세 조회
+     * 조회수 증가 없이 조회합니다.
+     *
+     * @param offerId 조회할 구인 정보의 ID
+     * @return 구인 정보 상세 응답 데이터 (200 상태 코드)
+     * @throws BusinessLogicException 구인 정보를 찾을 수 없는 경우
+     */
+    @Transactional
+    public RsData<JobOfferDetailResponse> getJobOfferDetailForAdmin(Long offerId){
+        JobOffer jobOffer = getJobOfferByIdOrThrow(offerId);
+
+        // 조회수 증가 없이 조회
+
+        JobOfferDetailResponse response = JobOfferDetailResponse.builder()
+                .id(jobOffer.getId())
+                .content(jobOffer.getContent())
+                .createdAt(jobOffer.getCreatedAt())
+                .region(jobOffer.getRegion())
+                .title(jobOffer.getTitle())
+                .languageLevel(jobOffer.getLanguageLevel())
+                .viewCount(jobOffer.getViewCount())
+                .visaConditions(jobOffer.getVisaConditions())
+                .workType(jobOffer.getWorkType().getDisplayName())
+                .contactEmail(jobOffer.getContactEmail())
+                .companyName(jobOffer.getCompanyName())
+                .applyEmailOrLink(jobOffer.getApplyEmailOrLink())
+                .status(jobOffer.getStatus())
+                .build();
+
+        return new RsData<>("200","해당 구인 정보 조회에 성공하였습니다.", response);
     }
 }
