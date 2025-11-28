@@ -12,11 +12,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -193,9 +191,9 @@ public class PostController {
             @Parameter(description = "게시글 ID", required = true, example = "1")
             @PathVariable("postId") Long postId,
             @Parameter(description = "게시글 제목", required = true)
-            @RequestPart("title") @NotBlank String title,
+            @RequestPart("title") @NotBlank @NoProfanity(message = "제목에 부적절한 단어가 포함되어 있습니다.") String title,
             @Parameter(description = "게시글 내용", required = true)
-            @RequestPart("content") @NotBlank String content,
+            @RequestPart("content") @NotBlank @NoProfanity(message = "내용에 부적절한 단어가 포함되어 있습니다.") String content,
             @Parameter(description = "이미지 파일 목록 (선택사항, 기존 이미지는 삭제됨)")
             @RequestPart(value = "images", required = false) List<MultipartFile> images,
             @Parameter(description = "동영상 파일 목록 (선택사항, 기존 동영상은 삭제됨)")
