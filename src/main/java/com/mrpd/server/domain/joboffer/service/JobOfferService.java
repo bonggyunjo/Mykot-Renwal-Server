@@ -74,12 +74,13 @@ public class JobOfferService {
 
     /**
      * 등록된 모든 구인 정보를 조회합니다.
+     * 상태가 APPROVED인 구인 정보만 조회됩니다.
      *
-     * @return 모든 구인 정보 리스트 응답 데이터 (200 상태 코드)
+     * @return 승인된 구인 정보 리스트 응답 데이터 (200 상태 코드)
      */
     @Transactional
     public RsData<List<JobOfferDetailResponse>> getAllJobOffer(){
-        List<JobOffer> JobOffers = jobOfferRepository.findAll();
+        List<JobOffer> JobOffers = jobOfferRepository.findByStatus(Status.APPROVED);
 
         List<JobOfferDetailResponse> response = JobOffers.stream().map(jobOffer -> JobOfferDetailResponse.builder()
                 .id(jobOffer.getId())
@@ -98,7 +99,7 @@ public class JobOfferService {
                 .build()
         ).toList();
 
-        return new RsData<>("200", "모든 구인 정보 조회에 성공하였습니다.", response);
+        return new RsData<>("200", "승인된 구인 정보 조회에 성공하였습니다.", response);
     }
 
     /**
