@@ -25,9 +25,10 @@ public class AdminJobOfferService {
 
     /**
      * 관리자 전용: 구인 정보 상세 조회
+     * 조회수 증가 없이 조회합니다.
      */
     public RsData<JobOfferDetailResponse> getJobOfferDetail(Long offerId) {
-        return jobOfferService.getJobOfferDetail(offerId);
+        return jobOfferService.getJobOfferDetailForAdmin(offerId);
     }
 
     /**
