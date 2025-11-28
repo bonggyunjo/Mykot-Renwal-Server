@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.joboffer.dto.response;
 
+import com.mrpd.server.global.Status;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Getter;
@@ -65,4 +66,8 @@ public class JobOfferDetailResponse {
     /** 조회수 */
     @Schema(description = "조회수", example = "10")
     private Integer viewCount;
+
+    /** 승인 상태 */
+    @Schema(description = "승인 상태", example = "PENDING")
+    private Status status;
 }

@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.expert.repository;
 
 import com.mrpd.server.domain.expert.entity.Expert;
+import com.mrpd.server.global.Status;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -23,4 +24,12 @@ public interface ExpertRepository extends JpaRepository<Expert,Long> {
      * @return 해당 사용자의 전문가 정보 Optional
      */
     Optional<Expert> findByUserId(Long userId);
+
+    /**
+     * 상태별 전문가 수를 조회합니다.
+     *
+     * @param status 조회할 상태
+     * @return 해당 상태의 전문가 수
+     */
+    long countByStatus(Status status);
 }

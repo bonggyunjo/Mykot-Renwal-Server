@@ -10,6 +10,7 @@ import com.mrpd.server.domain.expert.repository.ExpertRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
+import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
@@ -166,5 +167,75 @@ public class ExpertService {
             }
             throw e;
         }
+    }
+
+    @Transactional
+    public RsData<ExpertDetailResponse> changeStatus(Long expertId, Status status){
+
+        Expert expert = expertRepository.findById(expertId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.EXPERT_NOT_FOUND));
+
+        expert.setStatus(status);
+
+        expertRepository.save(expert);
+
+        ExpertDetailResponse response = expertMapper.toDetailDto(expert);
+
+        return new RsData<>("200", "해당 전문가의 상태를 변경하였습니다.", response);
+    }
+
+    /**
+     * 관리자 전용: 전문가 정보를 수정합니다.
+     * 작성자 체크 없이 수정 가능합니다.
+     *
+     * @param expertId 수정할 전문가의 ID
+     * @param request 전문가 정보 수정 요청 데이터
+     * @return 수정된 전문가 정보 응답 데이터
+     * @throws BusinessLogicException 전문가를 찾을 수 없는 경우
+     */
+    @Transactional
+    public RsData<ExpertDetailResponse> updateExpertByAdmin(Long expertId, CreateExpertRequest request) {
+        Expert expert = expertRepository.findById(expertId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.EXPERT_NOT_FOUND));
+
+        // DTO의 정보를 엔티티에 업데이트
+        expert.setName(request.getName());
+        expert.setEmail(request.getEmail());
+        expert.setPhone(request.getPhone());
+        expert.setCity(request.getCity());
+        expert.setBio(request.getBio());
+        expert.setHours(request.getHours());
+        expert.setTimezone(request.getTimezone());
+        expert.setRegion(request.getRegion());
+        expert.setMeet(request.getMeet());
+        expert.setPolicy(request.getPolicy());
+        expert.setVisibility(request.getVisibility());
+        expert.setSpecialty(request.getSpecialty());
+        if (request.getWebsite() != null) {
+            expert.setWebsite(request.getWebsite());
+        }
+
+        Expert saved = expertRepository.save(expert);
+        ExpertDetailResponse response = expertMapper.toDetailDto(saved);
+
+        return new RsData<>("200", "전문가 정보가 수정되었습니다.", response);
+    }
+
+    /**
+     * 관리자 전용: 전문가 정보를 삭제합니다.
+     * 작성자 체크 없이 삭제 가능합니다.
+     *
+     * @param expertId 삭제할 전문가의 ID
+     * @return 삭제 성공 응답
+     * @throws BusinessLogicException 전문가를 찾을 수 없는 경우
+     */
+    @Transactional
+    public RsData<?> deleteExpertByAdmin(Long expertId) {
+        Expert expert = expertRepository.findById(expertId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.EXPERT_NOT_FOUND));
+
+        expertRepository.delete(expert);
+
+        return new RsData<>("200", "전문가 정보가 삭제되었습니다.", null);
     }
 }

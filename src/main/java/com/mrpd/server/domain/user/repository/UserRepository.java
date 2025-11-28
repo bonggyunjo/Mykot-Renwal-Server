@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.user.repository;
 
+import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -25,4 +26,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByRefreshToken(String refreshToken);
     Optional<User> findByAccountId(String accountId);
     Optional<User> findByEmail(String email);
+
+    /**
+     * 역할별 사용자 수를 조회합니다.
+     *
+     * @param role 조회할 역할
+     * @return 해당 역할의 사용자 수
+     */
+    long countByRole(Role role);
 }
