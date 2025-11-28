@@ -14,6 +14,7 @@ import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -22,6 +23,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -32,6 +34,7 @@ import java.util.List;
  * @author MRPD Team
  * @version 1.0.0
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PostService {
@@ -41,17 +44,30 @@ public class PostService {
     private final PostCommentService postCommentService;
     private final FileStorageService fileStorageService;
 
+    // 욕설 필터링 단어 목록 (ProfanityValidator와 동일하게 유지)
+    private static final List<String> PROFANITY_WORDS = Arrays.asList(
+            "fuck", "shit", "ㅅㅂ", "ㅂㅅ", "ㄲㅈ", "개새끼", "좆", "븅신",
+            "미친", "자살", "ㅈㅇ", "ㄱㅅ", "보지", "섹스", "야동", "AV",
+            "김치녀", "한남충", "틀딱", "장애인", "흑인", "게이",
+            "바카라", "토토", "먹튀", "카지노", "대마", "성매매"
+    );
+
     /**
      * 새로운 게시글을 생성합니다.
      * 이미지 및 동영상 파일을 저장하고, DB 저장 실패 시 파일을 자동으로 삭제합니다.
+     * 서비스 레벨에서도 욕설 검증을 수행하여 이중 검증을 합니다.
      *
      * @param request 게시글 생성 요청 데이터 (제목, 내용, 이미지, 동영상)
      * @param userId 게시글을 작성할 사용자의 ID
      * @return 생성된 게시글 응답 데이터 (201 상태 코드, 이미지/동영상 URL 포함)
-     * @throws BusinessLogicException 파일 저장 실패 또는 DB 저장 실패 시
+     * @throws BusinessLogicException 파일 저장 실패, 욕설 검증 실패 또는 DB 저장 실패 시
      */
     @Transactional
     public RsData<CreatePostResponse> createPost(CreatePostRequest request, Long userId){
+        // 서비스 레벨에서 욕설 검증 (이중 검증)
+        validateProfanity(request.getTitle(), "제목");
+        validateProfanity(request.getContent(), "내용");
+
         // 파일 저장 (실패 시 예외 발생)
         List<String> imagePaths = fileStorageService.saveImages(request.getImages());
         List<String> videoPaths = fileStorageService.saveVideos(request.getVideos());
@@ -76,8 +92,15 @@ public class PostService {
 
             return new RsData<>("201", "게시글이 생성되었습니다.", response);
 
+        } catch (BusinessLogicException e) {
+            // 비즈니스 로직 예외 발생 시 파일 삭제
+            log.warn("게시글 생성 중 비즈니스 로직 예외 발생: {}, 파일 삭제 수행", e.getMessage());
+            fileStorageService.deleteImages(imagePaths);
+            fileStorageService.deleteVideos(videoPaths);
+            throw e;
         } catch (Exception e) {
-            // DB 저장 실패 시 파일 삭제
+            // 기타 예외 발생 시 파일 삭제
+            log.error("게시글 생성 중 예외 발생: {}, 파일 삭제 수행", e.getMessage(), e);
             fileStorageService.deleteImages(imagePaths);
             fileStorageService.deleteVideos(videoPaths);
             throw e;
@@ -252,5 +275,25 @@ public class PostService {
      */
     private boolean isOwner(Post post, Long userId){
         return post.getUser().getId().equals(userId);
+    }
+
+    /**
+     * 욕설 검증을 수행합니다.
+     *
+     * @param text 검증할 텍스트
+     * @param fieldName 필드 이름 (에러 메시지용)
+     * @throws BusinessLogicException 욕설이 포함된 경우
+     */
+    private void validateProfanity(String text, String fieldName) {
+        if (text == null || text.isEmpty()) {
+            return;
+        }
+
+        String lowerText = text.toLowerCase();
+        for (String profanity : PROFANITY_WORDS) {
+            if (lowerText.contains(profanity.toLowerCase())) {
+                throw new BusinessLogicException(ExceptionCode.PROFANITY_DETECTED);
+            }
+        }
     }
 }
