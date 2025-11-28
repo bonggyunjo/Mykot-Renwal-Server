@@ -2,10 +2,14 @@ package com.mrpd.server.domain.user.mapper;
 
 
 import com.mrpd.server.domain.user.dto.request.UserCreateRequest;
+import com.mrpd.server.domain.user.dto.request.UserUpdateRequest;
 import com.mrpd.server.domain.user.dto.response.UserCreateResponse;
 import com.mrpd.server.domain.user.entity.User;
+import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 
 /**
  * 사용자(User) 엔티티와 사용자 관련 DTO 간의 객체 매핑을 처리하는 MapStruct 인터페이스입니다.
@@ -42,6 +46,15 @@ public interface UserMapper {
     @Mapping(target = "password", source = "password",
             qualifiedBy = EncodedMapping.class)
     User toEntity(UserCreateRequest request);
+
+    /**
+     * 사용자 수정 요청 값을 기존 엔티티에 병합합니다.
+     *
+     * @param request 수정 요청 DTO
+     * @param user 갱신할 사용자 엔티티
+     */
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    void updateUserFromRequest(UserUpdateRequest request, @MappingTarget User user);
 
 
 }

@@ -37,6 +37,9 @@ public class FileStorageService {
     @Value("${file.upload.post.video}")
     private String videoUploadPath;
 
+    @Value("${file.upload.user.profile}")
+    private String profileUploadPath;
+
     @Value("${server.port:8090}")
     private String serverPort;
 
@@ -67,6 +70,17 @@ public class FileStorageService {
     public String saveImage(MultipartFile file) {
         validateFile(file, ALLOWED_IMAGE_EXTENSIONS, "이미지");
         return saveFile(file, imageUploadPath);
+    }
+
+    /**
+     * 프로필 이미지를 저장합니다.
+     *
+     * @param file 업로드할 프로필 이미지 파일
+     * @return 저장된 파일의 상대 경로
+     */
+    public String saveProfileImage(MultipartFile file) {
+        validateFile(file, ALLOWED_IMAGE_EXTENSIONS, "이미지");
+        return saveFile(file, profileUploadPath);
     }
 
     /**

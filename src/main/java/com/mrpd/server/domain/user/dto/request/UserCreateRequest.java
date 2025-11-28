@@ -15,6 +15,8 @@ public class UserCreateRequest {
 
     @NotBlank(message = "아이디는 필수 입력 값입니다.")
     @Size(min = 5, message = "아이디는 5자 이상으로 입력해주세요.")
+    @Pattern(regexp = "^(?=.*[a-z])(?=.*\\d)[a-z0-9]+$",
+            message = "아이디는 영소문자와 숫자를 조합해 입력해주세요.")
     private String accountId;
 
     @NotBlank(message = "비밀번호는 필수 입력 값입니다.")

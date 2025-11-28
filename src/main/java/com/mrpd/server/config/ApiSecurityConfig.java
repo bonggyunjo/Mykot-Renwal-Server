@@ -102,10 +102,15 @@ public class ApiSecurityConfig {
                         // 유저 관리
                         .requestMatchers(HttpMethod.POST, "/api/*/users/signup").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/*/users/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/*/users/logout").permitAll()
 
                         // 이메일 인증
                         .requestMatchers(HttpMethod.POST, "/api/*/auth/request-code").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/*/auth/verify-code").permitAll()
+
+                        // 패스워드 재설정
+                        .requestMatchers(HttpMethod.POST, "/api/*/password/reset/confirm").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/*/password/reset").permitAll()
 
                         // 관리자 기능
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
