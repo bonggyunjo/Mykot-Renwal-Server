@@ -31,7 +31,6 @@ import java.util.Set;
 @Setter
 @Table(name="users")
 @NoArgsConstructor
-@AllArgsConstructor
 @SuperBuilder
 public class User extends BaseEntity {
 

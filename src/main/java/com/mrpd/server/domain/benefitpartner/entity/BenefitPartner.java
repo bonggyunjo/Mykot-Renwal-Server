@@ -19,7 +19,6 @@ import lombok.experimental.SuperBuilder;
 @Setter
 @Table(name="partner")
 @NoArgsConstructor
-@AllArgsConstructor
 @SuperBuilder
 public class BenefitPartner extends BaseEntity {
 

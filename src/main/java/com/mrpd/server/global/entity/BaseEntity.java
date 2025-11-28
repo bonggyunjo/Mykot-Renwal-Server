@@ -22,7 +22,6 @@ import java.time.LocalDateTime;
 @EntityListeners(AuditingEntityListener.class)
 @SuperBuilder
 @NoArgsConstructor
-@AllArgsConstructor
 public class BaseEntity {
     /**
      * 엔티티의 고유 식별자

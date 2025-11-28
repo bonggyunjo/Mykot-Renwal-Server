@@ -49,6 +49,18 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     @Override
     @SneakyThrows
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) {
+
+        String requestURI = request.getRequestURI();
+
+        if (requestURI.startsWith("/swagger-ui") ||
+                requestURI.startsWith("/v3/api-docs") ||
+                requestURI.startsWith("/swagger-resources") ||
+                requestURI.equals("/swagger-ui.html") ||
+                requestURI.equals("/")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         if (List.of(
                 "/api/v1/users/login",
                 "/api/v1/users/logout",

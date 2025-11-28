@@ -37,3 +37,5 @@ public class StatusStatisticsResponse {
     private double processingRate;
 }
 
+
+

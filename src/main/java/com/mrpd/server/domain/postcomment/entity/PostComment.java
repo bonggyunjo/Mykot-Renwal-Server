@@ -21,7 +21,6 @@ import lombok.experimental.SuperBuilder;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 @SuperBuilder
 @Table(name="post_comment")
 public class PostComment extends BaseEntity {

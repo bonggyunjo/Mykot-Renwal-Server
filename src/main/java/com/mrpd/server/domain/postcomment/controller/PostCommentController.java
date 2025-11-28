@@ -18,6 +18,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 /**
  * 게시글 댓글(PostComment) 관련 API를 제공하는 컨트롤러
  * 게시글 댓글의 생성, 조회, 수정, 삭제 기능을 처리합니다.
@@ -182,5 +184,34 @@ public class PostCommentController {
             @Parameter(description = "게시글 ID", required = true, example = "1")
             @PathVariable("postId") Long postId) {
         return postCommentService.getAllComment(postId);
+    }
+
+    /**
+     * 특정 게시글의 최신 댓글 3개를 조회합니다.
+     * 최신순(createdAt DESC)으로 정렬됩니다.
+     *
+     * @param postId 조회할 게시글의 ID
+     * @return 최신 댓글 3개 목록 응답 데이터
+     */
+    @Operation(
+            summary = "최신 댓글 3개 조회",
+            description = "특정 게시글의 최신 댓글 3개를 최신순으로 조회합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "최신 댓글 3개 조회 성공"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "게시글을 찾을 수 없음"
+            )
+    })
+    @GetMapping("/{postId}/comment/top3")
+    public RsData<List<PostCommentSummaryResponse>> getTop3Comment(
+            @Parameter(description = "게시글 ID", required = true, example = "1")
+            @PathVariable("postId") Long postId) {
+        List<PostCommentSummaryResponse> comments = postCommentService.getTop3PostComment(postId);
+        return new RsData<>("200", "최신 댓글 3개를 조회하였습니다.", comments);
     }
 }

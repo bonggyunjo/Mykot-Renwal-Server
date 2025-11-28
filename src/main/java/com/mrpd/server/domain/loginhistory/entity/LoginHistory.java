@@ -16,7 +16,6 @@ import java.time.LocalDateTime;
 @Setter
 @Table(name="login_history")
 @NoArgsConstructor
-@AllArgsConstructor
 @SuperBuilder
 public class LoginHistory extends BaseEntity {
 

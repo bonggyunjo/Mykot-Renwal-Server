@@ -21,7 +21,6 @@ import java.util.List;
 @Setter
 @Table(name="export")
 @NoArgsConstructor
-@AllArgsConstructor
 @SuperBuilder
 public class Expert extends BaseEntity {
 
