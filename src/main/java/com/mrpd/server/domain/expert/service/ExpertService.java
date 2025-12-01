@@ -84,13 +84,14 @@ public class ExpertService {
     }
 
     /**
-     * 등록된 모든 전문가 정보를 조회합니다.
+     * 승인된 모든 전문가 정보를 조회합니다.
+     * Status가 APPROVED인 전문가만 조회됩니다.
      *
-     * @return 전문가 상세 정보 리스트
+     * @return 승인된 전문가 상세 정보 리스트
      */
     @Transactional
     public RsData<List<ExpertDetailResponse>> getAllExperts() {
-        List<Expert> experts = expertRepository.findAll();
+        List<Expert> experts = expertRepository.findAllByStatus(Status.APPROVED);
 
         List<ExpertDetailResponse> response = experts.stream()
                 .map(expert -> {
@@ -105,14 +106,21 @@ public class ExpertService {
 
     /**
      * 특정 전문가의 상세 정보를 조회합니다.
+     * Status가 APPROVED인 전문가만 조회 가능합니다.
      *
      * @param expertId 전문가 ID
      * @return 전문가 상세 정보 응답 데이터
+     * @throws BusinessLogicException 전문가를 찾을 수 없거나 승인되지 않은 경우
      */
     @Transactional
     public RsData<ExpertDetailResponse> getExpertDetail(Long expertId) {
         Expert expert = expertRepository.findById(expertId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.EXPERT_NOT_FOUND));
+
+        // 승인된 전문가만 조회 가능
+        if (expert.getStatus() != Status.APPROVED) {
+            throw new BusinessLogicException(ExceptionCode.EXPERT_NOT_APPROVED);
+        }
 
         ExpertDetailResponse response = expertMapper.toDetailDto(expert);
         response.setDocumentImages(fileStorageService.getExpertDocumentUrls(expert.getDocumentImages()));
@@ -122,11 +130,13 @@ public class ExpertService {
 
     /**
      * 전문가 정보를 수정합니다.
+     * Status가 APPROVED인 전문가만 수정 가능합니다.
      *
      * @param expertId 수정할 전문가 ID
      * @param request 수정 요청 DTO
      * @param userId 현재 로그인한 사용자 ID
      * @return 수정된 전문가 상세 정보
+     * @throws BusinessLogicException 전문가를 찾을 수 없거나, 작성자가 아니거나, 승인되지 않은 경우
      */
     @Transactional
     public RsData<ExpertDetailResponse> updateExpert(Long expertId, UpdateExpertRequest request, Long userId) {
@@ -135,6 +145,11 @@ public class ExpertService {
 
         if (!expert.getUser().getId().equals(userId)) {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
+        }
+
+        // 승인된 전문가만 수정 가능
+        if (expert.getStatus() != Status.APPROVED) {
+            throw new BusinessLogicException(ExceptionCode.EXPERT_NOT_APPROVED);
         }
 
         List<String> newDocumentPaths = null;
@@ -247,6 +262,46 @@ public class ExpertService {
         expertRepository.delete(expert);
 
         return new RsData<>("200", "전문가 정보가 삭제되었습니다.", null);
+    }
+
+    /**
+     * 관리자 전용: 모든 상태의 전문가 정보를 조회합니다.
+     * Status에 상관없이 모든 전문가를 조회합니다.
+     *
+     * @return 모든 상태의 전문가 상세 정보 리스트
+     */
+    @Transactional
+    public RsData<List<ExpertDetailResponse>> getAllExpertsByAdmin() {
+        List<Expert> experts = expertRepository.findAll();
+
+        List<ExpertDetailResponse> response = experts.stream()
+                .map(expert -> {
+                    ExpertDetailResponse dto = expertMapper.toDetailDto(expert);
+                    dto.setDocumentImages(fileStorageService.getExpertDocumentUrls(expert.getDocumentImages()));
+                    return dto;
+                })
+                .collect(Collectors.toList());
+
+        return new RsData<>("200", "전문가 목록을 조회했습니다.", response);
+    }
+
+    /**
+     * 관리자 전용: 특정 전문가의 상세 정보를 조회합니다.
+     * Status에 상관없이 모든 상태의 전문가를 조회할 수 있습니다.
+     *
+     * @param expertId 전문가 ID
+     * @return 전문가 상세 정보 응답 데이터
+     * @throws BusinessLogicException 전문가를 찾을 수 없는 경우
+     */
+    @Transactional
+    public RsData<ExpertDetailResponse> getExpertDetailByAdmin(Long expertId) {
+        Expert expert = expertRepository.findById(expertId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.EXPERT_NOT_FOUND));
+
+        ExpertDetailResponse response = expertMapper.toDetailDto(expert);
+        response.setDocumentImages(fileStorageService.getExpertDocumentUrls(expert.getDocumentImages()));
+
+        return new RsData<>("200", "전문가 정보를 조회했습니다.", response);
     }
 
     /**
