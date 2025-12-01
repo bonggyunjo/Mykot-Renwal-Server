@@ -222,6 +222,34 @@ public class ExpertService {
     }
 
     /**
+     * 전문가 정보를 삭제합니다.
+     * 작성자만 삭제 가능합니다.
+     *
+     * @param expertId 삭제할 전문가 ID
+     * @param userId 현재 로그인한 사용자 ID
+     * @return 삭제 성공 응답
+     * @throws BusinessLogicException 전문가를 찾을 수 없거나 작성자가 아닌 경우
+     */
+    @Transactional
+    public RsData<?> deleteExpert(Long expertId, Long userId) {
+        Expert expert = expertRepository.findById(expertId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.EXPERT_NOT_FOUND));
+
+        if (!expert.getUser().getId().equals(userId)) {
+            throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
+        }
+
+        // 관련 파일 삭제
+        if (expert.getDocumentImages() != null && !expert.getDocumentImages().isEmpty()) {
+            fileStorageService.deleteExpertDocuments(expert.getDocumentImages());
+        }
+
+        expertRepository.delete(expert);
+
+        return new RsData<>("200", "전문가 정보가 삭제되었습니다.", null);
+    }
+
+    /**
      * 관리자 전용: 전문가 정보를 삭제합니다.
      * 작성자 체크 없이 삭제 가능합니다.
      *
@@ -233,6 +261,11 @@ public class ExpertService {
     public RsData<?> deleteExpertByAdmin(Long expertId) {
         Expert expert = expertRepository.findById(expertId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.EXPERT_NOT_FOUND));
+
+        // 관련 파일 삭제
+        if (expert.getDocumentImages() != null && !expert.getDocumentImages().isEmpty()) {
+            fileStorageService.deleteExpertDocuments(expert.getDocumentImages());
+        }
 
         expertRepository.delete(expert);
 

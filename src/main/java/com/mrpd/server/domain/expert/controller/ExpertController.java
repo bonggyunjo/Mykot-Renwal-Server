@@ -248,4 +248,37 @@ public class ExpertController {
 
         return expertService.updateExpert(expertId, request, user.getId());
     }
+
+    /**
+     * 전문가 정보를 삭제합니다.
+     *
+     * @param expertId 삭제할 전문가 ID
+     * @param user 현재 인증된 사용자 정보
+     * @return 삭제 성공 응답
+     */
+    @Operation(
+            summary = "전문가 정보 삭제",
+            description = "기존 전문가 정보를 삭제합니다. 작성자만 삭제 가능합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "전문가 정보 삭제 성공"
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "작성자가 아님 (권한 없음)"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "전문가 정보를 찾을 수 없음"
+            )
+    })
+    @DeleteMapping("/{expertId}")
+    public RsData<?> deleteExpert(
+            @Parameter(description = "전문가 ID", required = true, example = "1")
+            @PathVariable("expertId") Long expertId,
+            @CurrentUser SecurityUser user) {
+        return expertService.deleteExpert(expertId, user.getId());
+    }
 }
