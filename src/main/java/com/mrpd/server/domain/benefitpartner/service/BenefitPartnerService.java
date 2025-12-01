@@ -7,6 +7,7 @@ import com.mrpd.server.domain.benefitpartner.dto.response.CreateBenefitPartnerRe
 import com.mrpd.server.domain.benefitpartner.entity.BenefitPartner;
 import com.mrpd.server.domain.benefitpartner.mapper.BenefitPartnerMapper;
 import com.mrpd.server.domain.benefitpartner.repository.BenefitPartnerRepository;
+import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.Status;
@@ -36,6 +37,7 @@ public class BenefitPartnerService {
     private final BenefitPartnerRepository benefitPartnerRepository;
     private final UserService userService;
     private final BenefitPartnerMapper benefitPartnerMapper;
+    private final FileStorageService fileStorageService;
 
     /**
      * 새로운 베네핏 파트너 정보를 생성합니다.
@@ -173,6 +175,29 @@ public class BenefitPartnerService {
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(saved);
 
         return new RsData<>("200", "베네핏 파트너 정보가 수정되었습니다.", response);
+    }
+
+    /**
+     * 베네핏 파트너 정보를 삭제합니다.
+     * 작성자만 삭제 가능합니다.
+     *
+     * @param partnerId 삭제할 베네핏 파트너 ID
+     * @param userId 현재 로그인한 사용자 ID
+     * @return 삭제 성공 응답
+     * @throws BusinessLogicException 베네핏 파트너를 찾을 수 없거나 작성자가 아닌 경우
+     */
+    @Transactional
+    public RsData<?> deleteBenefitPartner(Long partnerId, Long userId) {
+        BenefitPartner benefitPartner = benefitPartnerRepository.findById(partnerId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
+
+        if (!benefitPartner.getUser().getId().equals(userId)) {
+            throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
+        }
+
+        benefitPartnerRepository.delete(benefitPartner);
+
+        return new RsData<>("200", "베네핏 파트너 정보가 삭제되었습니다.", null);
     }
 
     /**

@@ -155,4 +155,37 @@ public class BenefitPartnerController {
             @CurrentUser SecurityUser user) {
         return benefitPartnerService.updateBenefitPartner(partnerId, request, user.getId());
     }
+
+    /**
+     * 베네핏 파트너 정보를 삭제합니다.
+     *
+     * @param partnerId 삭제할 베네핏 파트너 ID
+     * @param user 현재 인증된 사용자 정보
+     * @return 삭제 성공 응답
+     */
+    @Operation(
+            summary = "베네핏 파트너 정보 삭제",
+            description = "기존 베네핏 파트너 정보를 삭제합니다. 작성자만 삭제 가능합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "베네핏 파트너 정보 삭제 성공"
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "작성자가 아님 (권한 없음)"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "베네핏 파트너 정보를 찾을 수 없음"
+            )
+    })
+    @DeleteMapping("/{partnerId}")
+    public RsData<?> deleteBenefitPartner(
+            @Parameter(description = "베네핏 파트너 ID", required = true, example = "1")
+            @PathVariable("partnerId") Long partnerId,
+            @CurrentUser SecurityUser user) {
+        return benefitPartnerService.deleteBenefitPartner(partnerId, user.getId());
+    }
 }
