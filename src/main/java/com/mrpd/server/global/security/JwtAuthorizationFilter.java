@@ -69,7 +69,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 "/api/v1/auth/verify-code",
                 "/api/v1/password/reset/confirm",
                 "/api/v1/password/reset",
-                "/api/v1/users/findID"
+                "/api/*/users/find-account-id"
         ).contains(request.getRequestURI()) ) {
             filterChain.doFilter(request, response);
             return;

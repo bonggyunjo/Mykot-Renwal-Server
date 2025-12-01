@@ -103,6 +103,7 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/*/users/signup").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/*/users/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/*/users/logout").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/*/users/find-account-id").permitAll()
                         .requestMatchers(HttpMethod.PATCH,"/api/*/users/*").hasAnyRole("USER","ADMIN")
 
                         // 이메일 인증
