@@ -3,12 +3,15 @@ package com.mrpd.server.domain.user.service;
 
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
+import com.mrpd.server.domain.verification.service.VerificationService;
+import com.mrpd.server.domain.user.dto.request.FindAccountIdRequest;
 import com.mrpd.server.domain.user.dto.request.LoginRequest;
 import com.mrpd.server.domain.user.dto.request.UpdateUserRequest;
 import com.mrpd.server.domain.user.dto.request.UserCreateRequest;
 
 import com.mrpd.server.domain.user.dto.request.UserUpdateRequest;
 
+import com.mrpd.server.domain.user.dto.response.FindAccountIdResponse;
 import com.mrpd.server.domain.user.dto.response.UserCreateResponse;
 import com.mrpd.server.domain.user.dto.response.UserDetailResponse;
 import com.mrpd.server.domain.user.dto.response.UserListResponse;
@@ -46,6 +49,7 @@ public class UserService {
     private final TokenService tokenService;
     private final LoginHistoryService loginHistoryService;
     private final FileStorageService fileStorageService;
+    private final VerificationService verificationService;
 
     @Transactional
     public RsData<?> createUser(UserCreateRequest request, MultipartFile profileImage){
@@ -281,6 +285,36 @@ public class UserService {
         userRepository.delete(user);
 
         return new RsData<>("200", "사용자 정보가 삭제되었습니다.", null);
+    }
+
+    /**
+     * 이메일 인증을 통해 아이디를 찾습니다.
+     * 이메일로 발송된 인증 코드를 검증한 후, 해당 이메일로 등록된 아이디를 반환합니다.
+     *
+     * @param request 이메일과 인증 코드를 포함한 요청 데이터
+     * @return 찾은 아이디 응답 데이터
+     * @throws BusinessLogicException 이메일 인증 실패 또는 사용자를 찾을 수 없는 경우
+     */
+    @Transactional
+    public RsData<FindAccountIdResponse> findAccountIdByEmail(FindAccountIdRequest request) {
+        // 1. 인증 코드 검증
+        verificationService.verifyCode(request.getEmail(), request.getCode());
+
+        // 2. 이메일로 사용자 조회
+        Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
+        
+        if (userOptional.isEmpty()) {
+            throw new BusinessLogicException(ExceptionCode.USER_NOT_FOUND);
+        }
+
+        User user = userOptional.get();
+
+        // 3. 아이디 반환
+        FindAccountIdResponse response = FindAccountIdResponse.builder()
+                .accountId(user.getAccountId())
+                .build();
+
+        return new RsData<>("200", "아이디를 찾았습니다.", response);
     }
 
 }

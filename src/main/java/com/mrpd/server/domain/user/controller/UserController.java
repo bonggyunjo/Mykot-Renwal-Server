@@ -1,15 +1,19 @@
 package com.mrpd.server.domain.user.controller;
 
+import com.mrpd.server.domain.user.dto.request.FindAccountIdRequest;
 import com.mrpd.server.domain.user.dto.request.LoginRequest;
 import com.mrpd.server.domain.user.dto.request.UserCreateRequest;
 import com.mrpd.server.domain.user.dto.request.UserUpdateRequest;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
+import com.mrpd.server.global.security.CurrentUser;
+import com.mrpd.server.global.security.SecurityUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -17,14 +21,7 @@ import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 // 대충 유저 정보를 변경하는 컨트롤러
@@ -85,8 +82,6 @@ public class UserController {
     @PatchMapping(value = "/{userId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "회원정보 수정", description = "사용자 정보를 수정합니다.")
     public RsData<?> updateUser(
-            @Parameter(description = "사용자 ID", required = true, example = "1")
-            @PathVariable Long userId,
             @Parameter(description = "이메일")
             @RequestPart(value = "email", required = false) @Email(message = "유효한 이메일 주소를 입력해주세요.") String email,
             @Parameter(description = "닉네임")
@@ -96,8 +91,8 @@ public class UserController {
             @Parameter(description = "이름")
             @RequestPart(value = "name", required = false) @Pattern(regexp = "^[가-힣a-zA-Z]*$", message = "이름은 한글과 영문만 입력 가능합니다.") String name,
             @Parameter(description = "프로필 이미지 (선택사항, 기존 이미지는 삭제됨)")
-            @RequestPart(value = "profileImage", required = false) MultipartFile profileImage
-    ) {
+            @RequestPart(value = "profileImage", required = false) MultipartFile profileImage,
+            @CurrentUser SecurityUser user) {
         UserUpdateRequest request = UserUpdateRequest.builder()
                 .email(email)
                 .nickname(nickname)
@@ -105,7 +100,38 @@ public class UserController {
                 .name(name)
                 .build();
 
-        return userService.updateUser(userId, request, profileImage);
+        return userService.updateUser(user.getId(), request, profileImage);
+    }
+
+    /**
+     * 이메일 인증을 통해 아이디를 찾습니다.
+     * 먼저 /api/v1/auth/request-code로 인증 코드를 발송받은 후,
+     * 이 엔드포인트에 이메일과 인증 코드를 전송하여 아이디를 찾을 수 있습니다.
+     *
+     * @param request 이메일과 인증 코드를 포함한 요청 데이터
+     * @return 찾은 아이디 응답 데이터
+     */
+    @PostMapping("/find-account-id")
+    @Operation(
+            summary = "아이디 찾기",
+            description = "이메일 인증을 통해 아이디를 찾습니다. 먼저 /api/v1/auth/request-code로 인증 코드를 발송받아야 합니다."
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200",
+                    description = "아이디 찾기 성공"
+            ),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "400",
+                    description = "잘못된 요청 데이터 또는 인증 코드 불일치"
+            ),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "404",
+                    description = "사용자를 찾을 수 없음"
+            )
+    })
+    public RsData<?> findAccountId(@Valid @RequestBody FindAccountIdRequest request) {
+        return userService.findAccountIdByEmail(request);
     }
 
 }
