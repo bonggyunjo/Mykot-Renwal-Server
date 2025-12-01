@@ -46,7 +46,7 @@ public class ExpertController {
      * 새로운 전문가 정보를 생성합니다.
      * 현재 로그인한 사용자를 전문가로 등록합니다.
      *
-     * @param request 전문가 정보 생성 요청 데이터 (이름, 이메일, 전화번호, 지역, 전문분야 등)
+     * //@param request 전문가 정보 생성 요청 데이터 (이름, 이메일, 전화번호, 지역, 전문분야 등)
      * @param user 현재 인증된 사용자 정보
      * @return 생성된 전문가 정보 응답 데이터
      */
@@ -172,7 +172,7 @@ public class ExpertController {
      * 전문가 정보를 수정합니다.
      *
      * @param expertId 수정할 전문가 ID
-     * @param request 수정 요청 DTO
+     * //@param request 수정 요청 DTO
      * @param user 현재 인증된 사용자 정보
      * @return 수정된 전문가 상세 정보
      */
