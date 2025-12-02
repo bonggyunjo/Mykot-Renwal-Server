@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.joboffer.dto.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Email;
 import lombok.Getter;
 
 /**
@@ -20,6 +21,7 @@ public class CreateJobOfferRequest {
 
     /** 연락처 이메일 */
     @Schema(description = "연락처 이메일", example = "contact@company.com", required = true)
+    @Email(message = "올바른 이메일 형식이 아닙니다.")
     private String contactEmail;
 
     /** 근무 지역 */
