@@ -3,6 +3,7 @@ package com.mrpd.server.domain.expert.dto.request;
 import com.mrpd.server.domain.expert.entity.Specialty;
 import com.mrpd.server.domain.expert.entity.Visibility;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,6 +16,7 @@ import java.util.List;
 @Schema(description = "전문가 정보 수정 요청")
 @Getter
 @Setter
+@Builder
 public class UpdateExpertRequest {
 
     @Schema(description = "이름/상호명", example = "김변호사 법률사무소")

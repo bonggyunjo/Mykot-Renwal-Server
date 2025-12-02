@@ -5,6 +5,7 @@ import com.mrpd.server.global.Status;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -32,4 +33,12 @@ public interface ExpertRepository extends JpaRepository<Expert,Long> {
      * @return 해당 상태의 전문가 수
      */
     long countByStatus(Status status);
+
+    /**
+     * 상태별 전문가 목록을 조회합니다.
+     *
+     * @param status 조회할 상태
+     * @return 해당 상태의 전문가 목록
+     */
+    List<Expert> findAllByStatus(Status status);
 }

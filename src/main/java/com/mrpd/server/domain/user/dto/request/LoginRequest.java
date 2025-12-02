@@ -9,7 +9,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class LoginRequest {
 
-    private String AccountId;
+    private String accountId;
     private String password;
 
 }

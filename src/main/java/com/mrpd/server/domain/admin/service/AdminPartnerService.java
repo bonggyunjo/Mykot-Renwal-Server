@@ -17,17 +17,19 @@ public class AdminPartnerService {
     private final BenefitPartnerService benefitPartnerService;
 
     /**
-     * 관리자 전용: 베네핏 파트너 목록 조회
+     * 관리자 전용: 모든 상태의 베네핏 파트너 목록 조회
+     * Status에 상관없이 모든 베네핏 파트너를 조회합니다.
      */
     public RsData<List<BenefitPartnerDetailResponse>> getPartnerList() {
-        return benefitPartnerService.getAllBenefitPartners();
+        return benefitPartnerService.getAllBenefitPartnersByAdmin();
     }
 
     /**
      * 관리자 전용: 베네핏 파트너 상세 조회
+     * Status에 상관없이 모든 상태의 베네핏 파트너를 조회할 수 있습니다.
      */
     public RsData<BenefitPartnerDetailResponse> getPartnerDetail(Long partnerId) {
-        return benefitPartnerService.getBenefitPartnerDetail(partnerId);
+        return benefitPartnerService.getBenefitPartnerDetailByAdmin(partnerId);
     }
 
     /**

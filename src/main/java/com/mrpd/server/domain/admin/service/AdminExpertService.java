@@ -16,15 +16,20 @@ public class AdminExpertService {
 
     private final ExpertService expertService;
 
+    /**
+     * 관리자 전용: 모든 상태의 전문가 목록 조회
+     * Status에 상관없이 모든 전문가를 조회합니다.
+     */
     public RsData<List<ExpertDetailResponse>> getExpertList(){
-        return expertService.getAllExperts();
+        return expertService.getAllExpertsByAdmin();
     }
 
     /**
      * 관리자 전용: 전문가 상세 조회
+     * Status에 상관없이 모든 상태의 전문가를 조회할 수 있습니다.
      */
     public RsData<ExpertDetailResponse> getExpertDetail(Long expertId) {
-        return expertService.getExpertDetail(expertId);
+        return expertService.getExpertDetailByAdmin(expertId);
     }
 
     /**

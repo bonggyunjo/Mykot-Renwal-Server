@@ -69,13 +69,14 @@ public class BenefitPartnerController {
     }
 
     /**
-     * 등록된 모든 베네핏 파트너 정보를 조회합니다.
+     * 승인된 모든 베네핏 파트너 정보를 조회합니다.
+     * Status가 APPROVED인 베네핏 파트너만 조회됩니다.
      *
-     * @return 베네핏 파트너 상세 정보 리스트
+     * @return 승인된 베네핏 파트너 상세 정보 리스트
      */
     @Operation(
             summary = "베네핏 파트너 목록 조회",
-            description = "등록된 모든 베네핏 파트너 정보를 조회합니다."
+            description = "승인된 모든 베네핏 파트너 정보를 조회합니다. Status가 APPROVED인 베네핏 파트너만 조회됩니다."
     )
     @ApiResponse(
             responseCode = "200",
@@ -89,19 +90,24 @@ public class BenefitPartnerController {
 
     /**
      * 특정 베네핏 파트너의 상세 정보를 조회합니다.
+     * Status가 APPROVED인 베네핏 파트너만 조회 가능합니다.
      *
      * @param partnerId 조회할 베네핏 파트너 ID
      * @return 베네핏 파트너 상세 정보 응답 데이터
      */
     @Operation(
             summary = "베네핏 파트너 상세 조회",
-            description = "베네핏 파트너 ID를 기준으로 상세 정보를 조회합니다."
+            description = "베네핏 파트너 ID를 기준으로 상세 정보를 조회합니다. Status가 APPROVED인 베네핏 파트너만 조회 가능합니다."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
                     description = "베네핏 파트너 정보 조회 성공",
                     content = @Content(schema = @Schema(implementation = BenefitPartnerDetailResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "승인되지 않은 베네핏 파트너"
             ),
             @ApiResponse(
                     responseCode = "404",
@@ -118,6 +124,7 @@ public class BenefitPartnerController {
     /**
      * 특정 베네핏 파트너 정보를 수정합니다.
      * 작성자만 수정할 수 있으며, 작성자가 아닌 경우 403 Forbidden 오류가 발생합니다.
+     * Status가 APPROVED인 베네핏 파트너만 수정 가능합니다.
      *
      * @param partnerId 수정할 베네핏 파트너의 ID
      * @param request 베네핏 파트너 정보 수정 요청 데이터
@@ -126,7 +133,7 @@ public class BenefitPartnerController {
      */
     @Operation(
             summary = "베네핏 파트너 정보 수정",
-            description = "기존 베네핏 파트너 정보의 내용을 수정합니다. 작성자만 수정 가능합니다."
+            description = "기존 베네핏 파트너 정보의 내용을 수정합니다. 작성자만 수정 가능하며, Status가 APPROVED인 베네핏 파트너만 수정 가능합니다."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -136,7 +143,7 @@ public class BenefitPartnerController {
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "작성자가 아님 (권한 없음)"
+                    description = "작성자가 아님 (권한 없음) 또는 승인되지 않은 베네핏 파트너"
             ),
             @ApiResponse(
                     responseCode = "404",
@@ -154,5 +161,38 @@ public class BenefitPartnerController {
             @Valid @RequestBody UpdateBenefitPartnerRequest request,
             @CurrentUser SecurityUser user) {
         return benefitPartnerService.updateBenefitPartner(partnerId, request, user.getId());
+    }
+
+    /**
+     * 베네핏 파트너 정보를 삭제합니다.
+     *
+     * @param partnerId 삭제할 베네핏 파트너 ID
+     * @param user 현재 인증된 사용자 정보
+     * @return 삭제 성공 응답
+     */
+    @Operation(
+            summary = "베네핏 파트너 정보 삭제",
+            description = "기존 베네핏 파트너 정보를 삭제합니다. 작성자만 삭제 가능합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "베네핏 파트너 정보 삭제 성공"
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "작성자가 아님 (권한 없음)"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "베네핏 파트너 정보를 찾을 수 없음"
+            )
+    })
+    @DeleteMapping("/{partnerId}")
+    public RsData<?> deleteBenefitPartner(
+            @Parameter(description = "베네핏 파트너 ID", required = true, example = "1")
+            @PathVariable("partnerId") Long partnerId,
+            @CurrentUser SecurityUser user) {
+        return benefitPartnerService.deleteBenefitPartner(partnerId, user.getId());
     }
 }

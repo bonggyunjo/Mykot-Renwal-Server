@@ -4,6 +4,8 @@ import com.mrpd.server.domain.expert.dto.request.CreateExpertRequest;
 import com.mrpd.server.domain.expert.dto.request.UpdateExpertRequest;
 import com.mrpd.server.domain.expert.dto.response.CreateExpertResponse;
 import com.mrpd.server.domain.expert.dto.response.ExpertDetailResponse;
+import com.mrpd.server.domain.expert.entity.Specialty;
+import com.mrpd.server.domain.expert.entity.Visibility;
 import com.mrpd.server.domain.expert.service.ExpertService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
@@ -15,7 +17,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -42,7 +46,7 @@ public class ExpertController {
      * 새로운 전문가 정보를 생성합니다.
      * 현재 로그인한 사용자를 전문가로 등록합니다.
      *
-     * @param request 전문가 정보 생성 요청 데이터 (이름, 이메일, 전화번호, 지역, 전문분야 등)
+     * //@param request 전문가 정보 생성 요청 데이터 (이름, 이메일, 전화번호, 지역, 전문분야 등)
      * @param user 현재 인증된 사용자 정보
      * @return 생성된 전문가 정보 응답 데이터
      */
@@ -67,10 +71,53 @@ public class ExpertController {
     })
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public RsData<?> createExpert(
-            @Valid @RequestPart("request") CreateExpertRequest request,
+            @Parameter(description = "이름/상호명", required = true)
+            @RequestParam("name") @NotBlank(message = "이름/상호명은 필수입니다.") String name,
+            @Parameter(description = "이메일 주소", required = true)
+            @RequestParam("email") @NotBlank(message = "이메일은 필수입니다.") @Email(message = "올바른 이메일 형식이 아닙니다.") String email,
+            @Parameter(description = "전화번호", required = true)
+            @RequestParam("phone") @NotBlank(message = "전화번호는 필수입니다.") String phone,
+            @Parameter(description = "웹사이트 주소")
+            @RequestParam(value = "website", required = false) String website,
+            @Parameter(description = "소재 지역", required = true)
+            @RequestParam("city") @NotBlank(message = "소재 지역은 필수입니다.") String city,
+            @Parameter(description = "소개/경력 내용", required = true)
+            @RequestParam("bio") @NotBlank(message = "소개/경력 내용은 필수입니다.") String bio,
+            @Parameter(description = "영업 시간", required = true)
+            @RequestParam("hours") @NotBlank(message = "영업 시간은 필수입니다.") String hours,
+            @Parameter(description = "시간대 정보", required = true)
+            @RequestParam("timezone") @NotBlank(message = "시간대 정보는 필수입니다.") String timezone,
+            @Parameter(description = "서비스 가능 지역대", required = true)
+            @RequestParam("region") @NotBlank(message = "서비스 가능 지역대는 필수입니다.") String region,
+            @Parameter(description = "미팅 방식", required = true)
+            @RequestParam("meet") @NotBlank(message = "미팅 방식은 필수입니다.") String meet,
+            @Parameter(description = "취소/환불/유의사항 정책", required = true)
+            @RequestParam("policy") @NotBlank(message = "취소/환불/유의사항 정책은 필수입니다.") String policy,
+            @Parameter(description = "공개 여부 설정")
+            @RequestParam(value = "visibility", required = false) Visibility visibility,
+            @Parameter(description = "전문 분야", required = true)
+            @RequestParam("specialty") @NotNull(message = "전문 분야는 필수입니다.") Specialty specialty,
+            @Parameter(description = "증명 서류 이미지 파일 목록 (선택사항)")
             @RequestPart(value = "documentImages", required = false) List<MultipartFile> documentImages,
             @CurrentUser SecurityUser user) {
-        request.setDocumentImages(documentImages);
+
+        CreateExpertRequest request = CreateExpertRequest.builder()
+                .name(name)
+                .email(email)
+                .phone(phone)
+                .website(website)
+                .city(city)
+                .bio(bio)
+                .hours(hours)
+                .timezone(timezone)
+                .region(region)
+                .meet(meet)
+                .policy(policy)
+                .visibility(visibility)
+                .specialty(specialty)
+                .documentImages(documentImages)
+                .build();
+
         return expertService.createExpert(request, user.getId());
     }
 
@@ -125,7 +172,7 @@ public class ExpertController {
      * 전문가 정보를 수정합니다.
      *
      * @param expertId 수정할 전문가 ID
-     * @param request 수정 요청 DTO
+     * //@param request 수정 요청 DTO
      * @param user 현재 인증된 사용자 정보
      * @return 수정된 전문가 상세 정보
      */
@@ -152,10 +199,86 @@ public class ExpertController {
     public RsData<?> updateExpert(
             @Parameter(description = "전문가 ID", required = true, example = "1")
             @PathVariable("expertId") Long expertId,
-            @Valid @RequestPart("request") UpdateExpertRequest request,
+            @Parameter(description = "이름/상호명")
+            @RequestPart(value = "name", required = false) String name,
+            @Parameter(description = "이메일 주소")
+            @RequestPart(value = "email", required = false) @Email(message = "올바른 이메일 형식이 아닙니다.") String email,
+            @Parameter(description = "전화번호")
+            @RequestPart(value = "phone", required = false) String phone,
+            @Parameter(description = "웹사이트 주소")
+            @RequestPart(value = "website", required = false) String website,
+            @Parameter(description = "소재 지역")
+            @RequestPart(value = "city", required = false) String city,
+            @Parameter(description = "소개/경력 내용")
+            @RequestPart(value = "bio", required = false) String bio,
+            @Parameter(description = "영업 시간")
+            @RequestPart(value = "hours", required = false) String hours,
+            @Parameter(description = "시간대 정보")
+            @RequestPart(value = "timezone", required = false) String timezone,
+            @Parameter(description = "서비스 가능 지역대")
+            @RequestPart(value = "region", required = false) String region,
+            @Parameter(description = "미팅 방식")
+            @RequestPart(value = "meet", required = false) String meet,
+            @Parameter(description = "취소/환불/유의사항 정책")
+            @RequestPart(value = "policy", required = false) String policy,
+            @Parameter(description = "공개 여부 설정")
+            @RequestPart(value = "visibility", required = false) Visibility visibility,
+            @Parameter(description = "전문 분야")
+            @RequestPart(value = "specialty", required = false) Specialty specialty,
+            @Parameter(description = "증명 서류 이미지 파일 목록 (선택사항, 기존 이미지는 삭제됨)")
             @RequestPart(value = "documentImages", required = false) List<MultipartFile> documentImages,
             @CurrentUser SecurityUser user) {
-        request.setDocumentImages(documentImages);
+
+        UpdateExpertRequest request = UpdateExpertRequest.builder()
+                .name(name)
+                .email(email)
+                .phone(phone)
+                .website(website)
+                .city(city)
+                .bio(bio)
+                .hours(hours)
+                .timezone(timezone)
+                .region(region)
+                .meet(meet)
+                .policy(policy)
+                .visibility(visibility)
+                .specialty(specialty)
+                .documentImages(documentImages)
+                .build();
+
         return expertService.updateExpert(expertId, request, user.getId());
+    }
+
+    /**
+     * 전문가 정보를 삭제합니다.
+     *
+     * @param expertId 삭제할 전문가 ID
+     * @param user 현재 인증된 사용자 정보
+     * @return 삭제 성공 응답
+     */
+    @Operation(
+            summary = "전문가 정보 삭제",
+            description = "기존 전문가 정보를 삭제합니다. 작성자만 삭제 가능합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "전문가 정보 삭제 성공"
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "작성자가 아님 (권한 없음)"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "전문가 정보를 찾을 수 없음"
+            )
+    })
+    @DeleteMapping("/{expertId}")
+    public RsData<?> deleteExpert(
+            @Parameter(description = "전문가 ID", required = true, example = "1")
+            @PathVariable("expertId") Long expertId,
+            @CurrentUser SecurityUser user) {
+        return expertService.deleteExpert(expertId, user.getId());
     }
 }

@@ -33,4 +33,12 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
      * @return 해당 상태의 혜택 파트너 수
      */
     long countByStatus(Status status);
+
+    /**
+     * 상태별 혜택 파트너 목록을 조회합니다.
+     *
+     * @param status 조회할 상태
+     * @return 해당 상태의 혜택 파트너 목록
+     */
+    List<BenefitPartner> findAllByStatus(Status status);
 }
