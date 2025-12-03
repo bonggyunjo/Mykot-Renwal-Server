@@ -67,10 +67,6 @@ custom:
     cookieDomain: localhost
     frontUrl: "http://${custom.dev.cookieDomain}:3000"
     backUrl: "http://${custom.dev.cookieDomain}:${server.port}"
-#  prod:
-#    cookieDomain: ms.mkfood.site #api.booktri.site
-#    frontUrl: "https://www.${custom.prod.cookieDomain}"
-#    backUrl: "https://api.${custom.prod.cookieDomain}"
   site:
     name: "MyKot"
     cookieDomain: "${custom.dev.cookieDomain}"
