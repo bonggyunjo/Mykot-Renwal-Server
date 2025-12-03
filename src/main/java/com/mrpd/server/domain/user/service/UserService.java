@@ -62,7 +62,7 @@ public class UserService {
         User user = userMapper.toEntity(request);
 
         if (profileImage != null && !profileImage.isEmpty()) {
-            String profilePath = fileStorageService.saveProfileImage(profileImage);
+            String profilePath = fileStorageService.saveProfileImageByAccountId(profileImage, request.getAccountId());
             user.setProfile(profilePath);
         }
 
@@ -163,7 +163,7 @@ public class UserService {
         userMapper.updateUserFromRequest(request, user);
 
         if (profileImage != null && !profileImage.isEmpty()) {
-            String profilePath = fileStorageService.saveProfileImage(profileImage);
+            String profilePath = fileStorageService.saveProfileImageByAccountId(profileImage, user.getAccountId());
             user.setProfile(profilePath);
         }
 

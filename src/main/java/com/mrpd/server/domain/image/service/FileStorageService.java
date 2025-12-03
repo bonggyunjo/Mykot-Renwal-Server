@@ -91,6 +91,57 @@ public class FileStorageService {
     }
 
     /**
+     * 프로필 이미지를 account_id를 파일명으로 사용하여 저장합니다.
+     * upload/user/profile 경로에 account_id를 파일명으로 저장합니다.
+     *
+     * @param file 업로드할 프로필 이미지 파일
+     * @param accountId 사용자 계정 ID (파일명으로 사용)
+     * @return 저장된 파일의 상대 경로 (account_id.확장자)
+     */
+    public String saveProfileImageByAccountId(MultipartFile file, String accountId) {
+        validateFile(file, ALLOWED_IMAGE_EXTENSIONS, "이미지");
+        
+        try {
+            // 디렉토리 경로 설정
+            Path directory = Paths.get(profileUploadPath);
+            
+            // 디렉토리가 없으면 생성
+            if (!Files.exists(directory)) {
+                Files.createDirectories(directory);
+            }
+            
+            // 파일 확장자 추출
+            String originalFilename = file.getOriginalFilename();
+            String extension = getFileExtension(originalFilename);
+            
+            // 파일명: account_id.확장자
+            String filename = sanitizeAccountId(accountId) + "." + extension;
+            
+            // 파일 저장
+            Path filePath = directory.resolve(filename);
+            Files.copy(file.getInputStream(), filePath);
+            
+            // 상대 경로 반환 (파일명만 반환)
+            return filename;
+            
+        } catch (IOException e) {
+            log.error("프로필 이미지 저장 실패: {}", e.getMessage(), e);
+            throw new BusinessLogicException(ExceptionCode.FILE_SAVE_FAILED);
+        }
+    }
+
+    /**
+     * account_id에서 위험한 문자를 제거합니다.
+     */
+    private String sanitizeAccountId(String accountId) {
+        if (accountId == null || accountId.isEmpty()) {
+            throw new BusinessLogicException(ExceptionCode.FILE_NAME_INVALID);
+        }
+        // 경로 조작 방지를 위한 문자 제거
+        return accountId.replaceAll("[^a-zA-Z0-9가-힣._-]", "_");
+    }
+
+    /**
      * 동영상 파일을 저장합니다.
      *
      * @param file 업로드할 동영상 파일
@@ -382,6 +433,21 @@ public class FileStorageService {
                 .map(path -> buildFileUrl(path, "expert-documents"))
                 .filter(url -> url != null)
                 .toList();
+    }
+
+    /**
+     * 프로필 이미지 경로를 전체 URL로 변환합니다.
+     * account_id를 파일명으로 사용하는 프로필 이미지의 URL을 생성합니다.
+     *
+     * @param filename 파일명 (예: user123.jpg)
+     * @return 전체 URL (예: http://localhost:8090/api/v1/files/user/profile/user123.jpg)
+     */
+    public String getProfileImageUrl(String filename) {
+        if (filename == null || filename.isEmpty()) {
+            return null;
+        }
+        return String.format("http://%s:%s/api/v1/files/user/profile/%s",
+                serverAddress, serverPort, filename);
     }
 
     private String buildFileUrl(String relativePath, String typeSegment) {
