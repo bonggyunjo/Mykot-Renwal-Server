@@ -66,9 +66,11 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.POST,"/api/v1/job-offer").hasAnyRole("USER","ADMIN")
 
                         // 전문가
-                        .requestMatchers(HttpMethod.GET, "/api/v1/expert").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/expert").hasAnyRole("USER","ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/expert/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/*/expert").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/*/expert").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/*/expert/*").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/*/expert/*").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.DELETE,"/api/*/expert/*").hasAnyRole("USER","ADMIN")
 
                         // 게시글
                         .requestMatchers(HttpMethod.GET, "/api/v1/post/*").permitAll()
@@ -79,6 +81,7 @@ public class ApiSecurityConfig {
 
                         // 베네핏 파트너
                         .requestMatchers(HttpMethod.GET, "/api/v1/benefit-partner/*").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/benefit-partner/*").hasAnyRole("USER","ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/benefit-partner/*").hasAnyRole("USER","ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/benefit-partner").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/benefit-partner").hasAnyRole("USER","ADMIN")
@@ -95,6 +98,7 @@ public class ApiSecurityConfig {
                         // 파일
                         .requestMatchers(HttpMethod.GET, "/api/v1/files/videos/*/*/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/files/images/*/*/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/files/user/profile/*").permitAll()
 
                         // 북마크
                         .requestMatchers(HttpMethod.POST, "/api/v1/post/*/bookmark").hasAnyRole("USER", "ADMIN")
