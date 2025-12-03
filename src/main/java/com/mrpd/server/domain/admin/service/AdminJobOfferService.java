@@ -18,9 +18,10 @@ public class AdminJobOfferService {
 
     /**
      * 관리자 전용: 구인 정보 목록 조회
+     * Status에 상관없이 모든 구인 정보를 조회합니다.
      */
     public RsData<List<JobOfferDetailResponse>> getJobOfferList() {
-        return jobOfferService.getAllJobOffer();
+        return jobOfferService.getAllJobOfferByAdmin();
     }
 
     /**
