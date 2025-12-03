@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.user.dto.request;
 
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -8,6 +9,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 @Getter
 @Setter
@@ -29,6 +31,9 @@ public class UserUpdateRequest {
 
     @Pattern(regexp = "^[가-힣a-zA-Z]*$", message = "이름은 한글과 영문만 입력 가능합니다.")
     private String name;
+
+    @Parameter(description = "프로필 이미지 (선택사항, 기존 이미지는 삭제됨)")
+    private MultipartFile profileImage;
 }
 
 
