@@ -85,10 +85,11 @@ public class Expert extends BaseEntity {
     @Builder.Default
     private Status status = Status.PENDING;
 
-    /** 공개 여부 설정 */
+    /** 공개 여부 설정 (기본값: PUBLIC) */
     @Enumerated(EnumType.STRING)
-    @Column(name = "visibility")
-    private Visibility visibility;
+    @Column(name = "visibility", nullable = false)
+    @Builder.Default
+    private Visibility visibility = Visibility.PUBLIC;
 
     /** 전문 분야 */
     @Enumerated(EnumType.STRING)

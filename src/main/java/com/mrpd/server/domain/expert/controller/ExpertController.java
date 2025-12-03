@@ -93,8 +93,8 @@ public class ExpertController {
             @RequestParam("meet") @NotBlank(message = "미팅 방식은 필수입니다.") String meet,
             @Parameter(description = "취소/환불/유의사항 정책", required = true)
             @RequestParam("policy") @NotBlank(message = "취소/환불/유의사항 정책은 필수입니다.") String policy,
-            @Parameter(description = "공개 여부 설정")
-            @RequestParam(value = "visibility", required = false) Visibility visibility,
+            @Parameter(description = "공개 여부 설정", required = true)
+            @RequestParam("visibility") @NotNull(message = "공개 여부 설정은 필수입니다.") Visibility visibility,
             @Parameter(description = "전문 분야", required = true)
             @RequestParam("specialty") @NotNull(message = "전문 분야는 필수입니다.") Specialty specialty,
             @Parameter(description = "증명 서류 이미지 파일 목록 (선택사항)")
