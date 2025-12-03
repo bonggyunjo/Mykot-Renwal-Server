@@ -364,4 +364,34 @@ public class JobOfferService {
 
         return new RsData<>("200","해당 구인 정보 조회에 성공하였습니다.", response);
     }
+
+    /**
+     * 관리자 전용: 모든 상태의 구인 정보 목록 조회
+     * Status에 상관없이 모든 구인 정보를 조회합니다.
+     *
+     * @return 모든 상태의 구인 정보 리스트 응답 데이터 (200 상태 코드)
+     */
+    @Transactional
+    public RsData<List<JobOfferDetailResponse>> getAllJobOfferByAdmin(){
+        List<JobOffer> JobOffers = jobOfferRepository.findAll();
+
+        List<JobOfferDetailResponse> response = JobOffers.stream().map(jobOffer -> JobOfferDetailResponse.builder()
+                .id(jobOffer.getId())
+                .content(jobOffer.getContent())
+                .createdAt(jobOffer.getCreatedAt())
+                .region(jobOffer.getRegion())
+                .title(jobOffer.getTitle())
+                .languageLevel(jobOffer.getLanguageLevel())
+                .viewCount(jobOffer.getViewCount())
+                .visaConditions(jobOffer.getVisaConditions())
+                .workType(jobOffer.getWorkType().getDisplayName())
+                .contactEmail(jobOffer.getContactEmail())
+                .companyName(jobOffer.getCompanyName())
+                .applyEmailOrLink(jobOffer.getApplyEmailOrLink())
+                .status(jobOffer.getStatus())
+                .build()
+        ).toList();
+
+        return new RsData<>("200", "구인 정보 조회에 성공하였습니다.", response);
+    }
 }

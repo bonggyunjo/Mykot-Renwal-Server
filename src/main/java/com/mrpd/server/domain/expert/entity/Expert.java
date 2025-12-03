@@ -19,7 +19,7 @@ import java.util.List;
 @Entity
 @Getter
 @Setter
-@Table(name="export")
+@Table(name="expert")
 @NoArgsConstructor
 @SuperBuilder
 public class Expert extends BaseEntity {

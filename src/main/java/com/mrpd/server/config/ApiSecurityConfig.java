@@ -59,49 +59,51 @@ public class ApiSecurityConfig {
                 .authorizeHttpRequests(authorizeRequests -> authorizeRequests
 
                         // 구인 정보
-                        .requestMatchers(HttpMethod.GET, "/api/v1/job-offer/*").permitAll()
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/job-offer/*").hasAnyRole("USER","ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/job-offer/*").hasAnyRole("USER","ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/job-offer").permitAll()
-                        .requestMatchers(HttpMethod.POST,"/api/v1/job-offer").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/*/job-offer/*").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/*/job-offer/*").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/*/job-offer/*").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/*/job-offer").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/api/*/job-offer").hasAnyRole("USER","ADMIN")
 
                         // 전문가
                         .requestMatchers(HttpMethod.GET, "/api/*/expert").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/*/expert").hasAnyRole("USER","ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/*/expert/*").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/*/expert/*").hasAnyRole("USER","ADMIN")
-                        .requestMatchers(HttpMethod.DELETE,"/api/*/expert/*").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/*/expert/*").hasAnyRole("USER","ADMIN")
 
                         // 게시글
-                        .requestMatchers(HttpMethod.GET, "/api/v1/post/*").permitAll()
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/post/*").hasAnyRole("USER","ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/post/*").hasAnyRole("USER","ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/post").hasAnyRole("USER","ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/post").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/*/post/*").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/*/post/*").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/*/post/*").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/*/post").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/*/post").permitAll()
 
                         // 베네핏 파트너
-                        .requestMatchers(HttpMethod.GET, "/api/v1/benefit-partner/*").permitAll()
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/benefit-partner/*").hasAnyRole("USER","ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/benefit-partner/*").hasAnyRole("USER","ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/benefit-partner").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/benefit-partner").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/*/benefit-partner/*").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/*/benefit-partner/*").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/*/benefit-partner/*").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/*/benefit-partner").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/*/benefit-partner").hasAnyRole("USER","ADMIN")
 
                         // 게시글 댓글
-                        .requestMatchers(HttpMethod.PUT,"/api/v1/post/*/comment").hasAnyRole("USER","ADMIN")
-                        .requestMatchers(HttpMethod.DELETE,"/api/v1/post/*/comment").hasAnyRole("USER","ADMIN")
-                        .requestMatchers(HttpMethod.GET,"/api/v1/post/*/comment").permitAll()
-                        .requestMatchers(HttpMethod.POST,"/api/v1/post/*/comment").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.PUT,"/api/*/post/*/comment").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.DELETE,"/api/*/post/*/comment").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.GET,"/api/*/post/*/comment").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/api/*/post/*/comment").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.GET,"/api/*/post/*/comment/top3").permitAll()
 
                         // 게시글 좋아요
-                        .requestMatchers(HttpMethod.POST,"/api/v1/post/*/like").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.POST,"/api/*/post/*/like").hasAnyRole("USER","ADMIN")
 
                         // 파일
-                        .requestMatchers(HttpMethod.GET, "/api/v1/files/videos/*/*/*").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/files/images/*/*/*").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/files/user/profile/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/*/files/videos/*/*/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/*/files/images/*/*/*").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/*/files/expert-documents/*/*/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/*/files/user/profile/*").permitAll()
 
                         // 북마크
-                        .requestMatchers(HttpMethod.POST, "/api/v1/post/*/bookmark").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/*/post/*/bookmark").hasAnyRole("USER", "ADMIN")
 
                         // 유저 관리
                         .requestMatchers(HttpMethod.POST, "/api/*/users/signup").permitAll()
@@ -119,7 +121,7 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/*/password/reset").permitAll()
 
                         // 관리자 기능
-                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/*/admin/**").hasRole("ADMIN")
 
                 )
                 .csrf(csrf->csrf.disable())  // JWT 사용 시 CSRF 보호 불필요

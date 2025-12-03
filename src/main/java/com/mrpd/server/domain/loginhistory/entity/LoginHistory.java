@@ -25,20 +25,20 @@ public class LoginHistory extends BaseEntity {
     private User user;
 
     // 아이피
-    @Column(name = "ip",nullable = false)
+    @Column(name = "ip", nullable = false)
     private String ip;
 
     // 이메일
-    @Column(name = "account_id",nullable = false)
+    @Column(name = "account_id", nullable = false)
     private String accountId;
 
     // 접속 브라우저
-    @Column(name = "user_agent",nullable = false)
+    @Column(name = "user_agent", nullable = false)
     private String userAgent;
 
     // 로그인 상태
     @Enumerated(EnumType.STRING)
-    @Column(name = "login_status",nullable = false)
+    @Column(name = "login_status", nullable = false)
     private LoginStatus loginStatus;
 
     // 실패 이유
@@ -46,7 +46,7 @@ public class LoginHistory extends BaseEntity {
     private String failReason;
 
     // 로그인한 시간
-    @Column(name = "logged_at",nullable = false)
+    @Column(name = "logged_at", nullable = false)
     private LocalDateTime loggedAt;
 
 
