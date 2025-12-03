@@ -86,7 +86,8 @@ public class CreateExpertRequest {
     private String policy;
 
     /** 공개 여부 설정 */
-    @Schema(description = "공개 여부 설정", example = "PUBLIC", allowableValues = {"PUBLIC", "UNLISTED", "PRIVATE"})
+    @Schema(description = "공개 여부 설정", example = "PUBLIC", allowableValues = {"PUBLIC", "UNLISTED", "PRIVATE"}, required = true)
+    @NotNull(message = "공개 여부 설정은 필수입니다.")
     private Visibility visibility;
 
     /** 전문 분야 */

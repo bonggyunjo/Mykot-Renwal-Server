@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.user.dto.request;
 
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -8,10 +9,11 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 @Getter
 @Setter
-@Builder
+@NoArgsConstructor
 public class UserCreateRequest {
 
     @NotBlank(message = "아이디는 필수 입력 값입니다.")
@@ -44,4 +46,7 @@ public class UserCreateRequest {
     @Pattern(regexp = "^01(?:0|1|[6-9])-(?:\\d{3}|\\d{4})-\\d{4}$",
             message = "유효한 휴대폰 번호 형식이 아닙니다. (예: 010-1234-5678)")
     private String phone;
+
+    @Parameter(description = "프로필 이미지 (선택사항)")
+    private MultipartFile profileImage;
 }

@@ -47,6 +47,9 @@ public class FileController {
     @Value("${file.upload.expert.document}")
     private String expertDocumentUploadPath;
 
+    @Value("${file.upload.user.profile}")
+    private String profileUploadPath;
+
     /**
      * 이미지 파일을 제공합니다.
      * 게시글 조회 API에서 받은 imageUrls의 URL을 통해 접근할 수 있습니다.
@@ -154,6 +157,29 @@ public class FileController {
     }
 
     /**
+     * 사용자 프로필 이미지 파일을 제공합니다.
+     * account_id를 파일명으로 사용하는 프로필 이미지를 제공합니다.
+     *
+     * @param filename 파일명 (account_id.확장자 형식, 예: user123.jpg)
+     * @return 이미지 파일
+     */
+    @Operation(
+            summary = "프로필 이미지 조회",
+            description = "사용자 프로필 이미지를 조회합니다. account_id를 파일명으로 사용합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "프로필 이미지 조회 성공"),
+            @ApiResponse(responseCode = "404", description = "파일을 찾을 수 없음"),
+            @ApiResponse(responseCode = "400", description = "잘못된 파일 경로 또는 파일명")
+    })
+    @GetMapping("/user/profile/{filename:.+}")
+    public ResponseEntity<Resource> getProfileImage(
+            @Parameter(description = "파일명 (account_id.확장자)", required = true, example = "user123.jpg")
+            @PathVariable String filename) {
+        return getProfileFile(filename);
+    }
+
+    /**
      * 파일을 제공합니다.
      * 경로 조작 방지 및 파일 존재 여부를 확인한 후 파일을 반환합니다.
      *
@@ -193,6 +219,46 @@ public class FileController {
             throw e;
         } catch (Exception e) {
             log.error("파일 제공 실패: {}", e.getMessage(), e);
+            throw new BusinessLogicException(ExceptionCode.FILE_NOT_FOUND);
+        }
+    }
+
+    /**
+     * 프로필 이미지 파일을 제공합니다.
+     * account_id를 파일명으로 사용하는 프로필 이미지는 year/month 구조 없이 직접 제공합니다.
+     *
+     * @param filename 파일명 (account_id.확장자)
+     * @return 파일 리소스
+     * @throws BusinessLogicException 파일을 찾을 수 없거나 경로 조작 시도 시
+     */
+    private ResponseEntity<Resource> getProfileFile(String filename) {
+        try {
+            // 경로 조작 방지: filename에 ../ 등이 포함되어 있으면 차단
+            if (filename.contains("..") || filename.contains("/") || filename.contains("\\")) {
+                throw new BusinessLogicException(ExceptionCode.FILE_NAME_INVALID);
+            }
+
+            // 파일 경로 생성 (year/month 구조 없이 직접)
+            Path filePath = Paths.get(profileUploadPath, filename);
+
+            Resource resource = new FileSystemResource(filePath);
+
+            if (!resource.exists() || !resource.isReadable()) {
+                throw new BusinessLogicException(ExceptionCode.FILE_NOT_FOUND);
+            }
+
+            // Content-Type 결정
+            MediaType mediaType = determineMediaType(filename, true);
+
+            return ResponseEntity.ok()
+                    .contentType(mediaType)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
+                    .body(resource);
+
+        } catch (BusinessLogicException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("프로필 이미지 제공 실패: {}", e.getMessage(), e);
             throw new BusinessLogicException(ExceptionCode.FILE_NOT_FOUND);
         }
     }

@@ -87,21 +87,16 @@ public class BenefitPartnerService {
 
     /**
      * 특정 베네핏 파트너의 상세 정보를 조회합니다.
-     * Status가 APPROVED인 베네핏 파트너만 조회 가능합니다.
+     * Status에 상관없이 모든 상태의 베네핏 파트너를 조회할 수 있습니다.
      *
      * @param partnerId 베네핏 파트너 ID
      * @return 베네핏 파트너 상세 정보 응답 데이터
-     * @throws BusinessLogicException 베네핏 파트너를 찾을 수 없거나 승인되지 않은 경우
+     * @throws BusinessLogicException 베네핏 파트너를 찾을 수 없는 경우
      */
     @Transactional
     public RsData<BenefitPartnerDetailResponse> getBenefitPartnerDetail(Long partnerId) {
         BenefitPartner benefitPartner = benefitPartnerRepository.findById(partnerId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
-
-        // 승인된 베네핏 파트너만 조회 가능
-        if (benefitPartner.getStatus() != Status.APPROVED) {
-            throw new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_APPROVED);
-        }
 
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(benefitPartner);
 
@@ -111,13 +106,13 @@ public class BenefitPartnerService {
     /**
      * 특정 베네핏 파트너 정보를 수정합니다.
      * 작성자만 수정할 수 있으며, 작성자가 아닌 경우 403 Forbidden 오류가 발생합니다.
-     * Status가 APPROVED인 베네핏 파트너만 수정 가능합니다.
+     * Status에 상관없이 모든 상태의 베네핏 파트너를 수정할 수 있습니다.
      *
      * @param partnerId 수정할 베네핏 파트너의 ID
      * @param request 베네핏 파트너 정보 수정 요청 데이터
      * @param userId 현재 인증된 사용자 ID (작성자 확인용)
      * @return 수정된 베네핏 파트너 상세 정보 응답 데이터
-     * @throws BusinessLogicException 베네핏 파트너를 찾을 수 없거나, 작성자가 아니거나, 승인되지 않은 경우
+     * @throws BusinessLogicException 베네핏 파트너를 찾을 수 없거나, 작성자가 아닌 경우
      */
     @Transactional
     public RsData<BenefitPartnerDetailResponse> updateBenefitPartner(Long partnerId, UpdateBenefitPartnerRequest request, Long userId) {
@@ -128,11 +123,6 @@ public class BenefitPartnerService {
         // 2. 작성자 확인
         if (!benefitPartner.getUser().getId().equals(userId)) {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
-        }
-
-        // 3. 승인된 베네핏 파트너만 수정 가능
-        if (benefitPartner.getStatus() != Status.APPROVED) {
-            throw new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_APPROVED);
         }
 
         // 3. DTO의 정보를 엔티티에 업데이트 (mapper 사용)

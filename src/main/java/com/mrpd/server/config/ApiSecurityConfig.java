@@ -82,6 +82,7 @@ public class ApiSecurityConfig {
                         // 베네핏 파트너
                         .requestMatchers(HttpMethod.GET, "/api/*/benefit-partner/*").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/*/benefit-partner/*").hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/*/benefit-partner/*").hasAnyRole("USER","ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/*/benefit-partner").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/*/benefit-partner").hasAnyRole("USER","ADMIN")
 
@@ -99,6 +100,7 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/*/files/videos/*/*/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/*/files/images/*/*/*").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/*/files/expert-documents/*/*/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/*/files/user/profile/*").permitAll()
 
                         // 북마크
                         .requestMatchers(HttpMethod.POST, "/api/*/post/*/bookmark").hasAnyRole("USER", "ADMIN")
