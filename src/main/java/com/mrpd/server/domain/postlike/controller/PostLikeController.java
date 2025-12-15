@@ -15,6 +15,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 게시글 좋아요(PostLike) 관련 API를 제공하는 컨트롤러
+ * 게시글에 대한 좋아요 추가/취소 기능을 제공합니다.
+ *
+ * @author MRPD Team
+ * @version 1.0.0
+ */
 @Tag(name = "좋아요", description = "게시글 좋아요 관리 API")
 @RestController
 @RequestMapping("/api/v1/post")
@@ -23,6 +30,16 @@ public class PostLikeController {
 
     private final PostLikeService postLikeService;
 
+    /**
+     * 게시글 좋아요 토글 API
+     * 
+     * 특정 게시글에 대한 좋아요를 추가하거나 취소합니다.
+     * 이미 좋아요가 있는 경우 취소하고, 없는 경우 추가합니다.
+     *
+     * @param postId 좋아요할 게시글의 ID
+     * @param user 현재 로그인한 사용자 정보 (JWT 토큰에서 자동 주입)
+     * @return 좋아요 추가/취소 결과 응답
+     */
     @Operation(
             summary = "게시글 좋아요 토글",
             description = "특정 게시글에 대한 좋아요를 추가하거나 취소합니다. 이미 좋아요가 있는 경우 취소하고, 없는 경우 추가합니다."
