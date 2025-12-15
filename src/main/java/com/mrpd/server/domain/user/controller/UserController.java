@@ -19,7 +19,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
-// 대충 유저 정보를 변경하는 컨트롤러
+/**
+ * 사용자(User) 관련 API를 제공하는 컨트롤러
+ * 사용자 회원가입, 로그인, 로그아웃, 정보 수정, 아이디 찾기 기능을 처리합니다.
+ *
+ * @author MRPD Team
+ * @version 1.0.0
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/users")
