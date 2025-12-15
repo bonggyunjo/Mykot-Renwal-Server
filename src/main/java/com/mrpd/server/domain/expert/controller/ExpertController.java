@@ -46,7 +46,20 @@ public class ExpertController {
      * 새로운 전문가 정보를 생성합니다.
      * 현재 로그인한 사용자를 전문가로 등록합니다.
      *
-     * //@param request 전문가 정보 생성 요청 데이터 (이름, 이메일, 전화번호, 지역, 전문분야 등)
+     * @param name 이름/상호명
+     * @param email 이메일 주소
+     * @param phone 전화번호
+     * @param website 웹사이트 주소 (선택사항)
+     * @param city 소재 지역
+     * @param bio 소개/경력 내용
+     * @param hours 영업 시간
+     * @param timezone 시간대 정보
+     * @param region 서비스 가능 지역대
+     * @param meet 미팅 방식
+     * @param policy 취소/환불/유의사항 정책
+     * @param visibility 공개 여부 설정
+     * @param specialty 전문 분야
+     * @param documentImages 증명 서류 이미지 파일 목록 (선택사항)
      * @param user 현재 인증된 사용자 정보
      * @return 생성된 전문가 정보 응답 데이터
      */
@@ -172,7 +185,20 @@ public class ExpertController {
      * 전문가 정보를 수정합니다.
      *
      * @param expertId 수정할 전문가 ID
-     * //@param request 수정 요청 DTO
+     * @param name 이름/상호명 (선택사항)
+     * @param email 이메일 주소 (선택사항)
+     * @param phone 전화번호 (선택사항)
+     * @param website 웹사이트 주소 (선택사항)
+     * @param city 소재 지역 (선택사항)
+     * @param bio 소개/경력 내용 (선택사항)
+     * @param hours 영업 시간 (선택사항)
+     * @param timezone 시간대 정보 (선택사항)
+     * @param region 서비스 가능 지역대 (선택사항)
+     * @param meet 미팅 방식 (선택사항)
+     * @param policy 취소/환불/유의사항 정책 (선택사항)
+     * @param visibility 공개 여부 설정 (선택사항)
+     * @param specialty 전문 분야 (선택사항)
+     * @param documentImages 증명 서류 이미지 파일 목록 (선택사항, 기존 이미지는 삭제됨)
      * @param user 현재 인증된 사용자 정보
      * @return 수정된 전문가 상세 정보
      */

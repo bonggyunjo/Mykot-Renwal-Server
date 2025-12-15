@@ -11,6 +11,14 @@ import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDateTime;
 
+/**
+ * 로그인 이력(LoginHistory) 엔티티
+ * 사용자의 로그인 시도 기록을 저장합니다.
+ * 성공/실패 여부, IP 주소, 사용자 에이전트, 실패 사유 등의 정보를 포함합니다.
+ *
+ * @author MRPD Team
+ * @version 1.0.0
+ */
 @Entity
 @Getter
 @Setter
@@ -19,35 +27,50 @@ import java.time.LocalDateTime;
 @SuperBuilder
 public class LoginHistory extends BaseEntity {
 
-
+    /**
+     * 로그인한 사용자
+     * 로그인 실패 시 null일 수 있습니다.
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
 
-    // 아이피
+    /**
+     * 클라이언트 IP 주소
+     */
     @Column(name = "ip", nullable = false)
     private String ip;
 
-    // 이메일
+    /**
+     * 계정 ID (이메일 또는 사용자 ID)
+     * 로그인 실패 시에도 기록됩니다.
+     */
     @Column(name = "account_id", nullable = false)
     private String accountId;
 
-    // 접속 브라우저
+    /**
+     * 접속 브라우저 정보 (User-Agent)
+     */
     @Column(name = "user_agent", nullable = false)
     private String userAgent;
 
-    // 로그인 상태
+    /**
+     * 로그인 상태 (SUCCESS: 성공, FAILURE: 실패)
+     */
     @Enumerated(EnumType.STRING)
     @Column(name = "login_status", nullable = false)
     private LoginStatus loginStatus;
 
-    // 실패 이유
+    /**
+     * 로그인 실패 이유
+     * 로그인 성공 시 null입니다.
+     */
     @Column(name = "fail_reason")
     private String failReason;
 
-    // 로그인한 시간
+    /**
+     * 로그인 시도 시간
+     */
     @Column(name = "logged_at", nullable = false)
     private LocalDateTime loggedAt;
-
-
 }
