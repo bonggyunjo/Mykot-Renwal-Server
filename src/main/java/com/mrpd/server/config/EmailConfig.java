@@ -41,6 +41,12 @@ public class EmailConfig {
     @Value("${spring.mail.properties.mail.smtp.writetimeout}")
     private int writeTimeout;
 
+    @Value("${spring.mail.properties.mail.smtp.ssl.enable}")
+    private boolean sslEnable;
+
+    @Value("${spring.mail.properties.mail.smtp.ssl.trust}")
+    private String sslTrust;
+
     @Bean
     public JavaMailSender javaMailSender() {
         JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
@@ -62,6 +68,9 @@ public class EmailConfig {
         properties.put("mail.smtp.connectiontimeout", connectionTimeout);
         properties.put("mail.smtp.timeout", timeout);
         properties.put("mail.smtp.writetimeout", writeTimeout);
+
+        properties.put("mail.smtp.ssl.enable", sslEnable);
+        properties.put("mail.smtp.ssl.trust", sslTrust);
 
         return properties;
     }
