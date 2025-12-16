@@ -61,6 +61,12 @@ public class UserService {
 
         User user = userMapper.toEntity(request);
 
+        if (request.getLanguage() == null || request.getLanguage().isEmpty()) {
+            user.setLanguage("ko");
+        } else {
+            user.setLanguage(request.getLanguage());
+        }
+
         if (profileImage != null && !profileImage.isEmpty()) {
             String profilePath = fileStorageService.saveProfileImageByAccountId(profileImage, request.getAccountId());
             user.setProfile(profilePath);
@@ -217,6 +223,7 @@ public class UserService {
                 .ssoProvider(user.getSsoProvider())
                 .createdAt(user.getCreatedAt())
                 .modifiedAt(user.getModifiedAt())
+                .language(user.getLanguage())
                 .build();
 
         return new RsData<>("200", "사용자 정보를 조회했습니다.", response);

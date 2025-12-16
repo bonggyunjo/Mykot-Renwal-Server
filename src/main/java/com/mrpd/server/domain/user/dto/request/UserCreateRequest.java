@@ -49,4 +49,7 @@ public class UserCreateRequest {
 
     @Parameter(description = "프로필 이미지 (선택사항)")
     private MultipartFile profileImage;
+
+    @Parameter(description = "선호 언어 (예: ko, zh, en)")
+    private String language;
 }

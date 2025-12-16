@@ -39,5 +39,8 @@ public class UpdateUserRequest {
 
     /** 사용자 역할 */
     private Role role;
+
+    /** 언어 */
+    private String language;
 }
 
