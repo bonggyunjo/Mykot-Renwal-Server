@@ -45,5 +45,8 @@ public class UserDetailResponse {
 
     /** 수정 일시 */
     private LocalDateTime modifiedAt;
+
+    /** 언어 필드 */
+    private String language;
 }
 

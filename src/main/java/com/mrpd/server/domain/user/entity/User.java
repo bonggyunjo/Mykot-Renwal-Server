@@ -72,6 +72,14 @@ public class User extends BaseEntity {
     private String phone;
 
     /**
+     * 언어 설정
+     */
+
+    @Column(name = "language", length = 10)
+    @Builder.Default
+    private String language = "ko";
+
+    /**
      * Refresh Token (응답에서 제외됨)
      */
     @JsonIgnore
