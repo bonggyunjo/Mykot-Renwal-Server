@@ -4,6 +4,7 @@ import com.mrpd.server.domain.user.dto.request.FindAccountIdRequest;
 import com.mrpd.server.domain.user.dto.request.LoginRequest;
 import com.mrpd.server.domain.user.dto.request.UserCreateRequest;
 import com.mrpd.server.domain.user.dto.request.UserUpdateRequest;
+import com.mrpd.server.domain.user.dto.response.UserDetailResponse;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
@@ -51,6 +52,18 @@ public class UserController {
 
         return userService.login(request, response, httpServletRequest);
 
+    }
+
+    /**
+     * 로그인된 사용자의 상세 정보를 조회합니다. (내 정보 조회)
+     * 프론트엔드는 user ID를 몰라도, 쿠키(토큰)만 있으면 이 API를 호출할 수 있습니다.
+     */
+    @GetMapping("/me")
+    @Operation(summary = "내 정보 조회", description = "현재 로그인한 사용자의 상세 정보를 조회합니다.")
+    public RsData<UserDetailResponse> getMe(@CurrentUser SecurityUser user) {
+        // @CurrentUser가 쿠키에서 유저 ID를 찾아줍니다.
+        // UserService의 getUserDetail을 그대로 재활용합니다.
+        return userService.getUserDetail(user.getId());
     }
 
     @PostMapping("/logout")

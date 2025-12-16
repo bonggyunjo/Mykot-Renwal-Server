@@ -110,6 +110,7 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/*/users/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/*/users/logout").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/*/users/find-account-id").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/*/users/me").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.PATCH,"/api/*/users/*").hasAnyRole("USER","ADMIN")
 
                         // 이메일 인증
@@ -159,8 +160,9 @@ public class ApiSecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         CorsConfiguration config = new CorsConfiguration();
 
-        // 허용할 Origin 설정 (빈 리스트 = 모든 도메인 허용)
+        // 허용할 Origin 설정
         config.setAllowedOrigins(List.of(
+                "http://localhost:5173"
 
         ));
         // 모든 헤더 허용
