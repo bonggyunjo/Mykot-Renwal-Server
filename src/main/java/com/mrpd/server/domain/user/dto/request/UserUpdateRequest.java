@@ -32,6 +32,9 @@ public class UserUpdateRequest {
     @Pattern(regexp = "^[가-힣a-zA-Z]*$", message = "이름은 한글과 영문만 입력 가능합니다.")
     private String name;
 
+    @Parameter(description = "변경할 선호 언어 (예: ko, zh-CN, en)")
+    private String language;
+
     @Parameter(description = "프로필 이미지 (선택사항, 기존 이미지는 삭제됨)")
     private MultipartFile profileImage;
 }

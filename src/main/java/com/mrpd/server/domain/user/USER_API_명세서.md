@@ -43,17 +43,21 @@
 
 **Request Body** (multipart/form-data):
 
-| 필드명 | 타입 | 필수 | 설명 |
-|--------|------|------|------|
-| accountId | String | ✅ | 계정 ID (이메일 형식) |
-| password | String | ✅ | 비밀번호 |
-| nickname | String | ✅ | 닉네임 |
-| profileImage | File | ❌ | 프로필 이미지 파일 |
+| 필드명          | 타입     | 필수 | 설명                     |
+|--------------|--------|------|------------------------|
+| accountId    | String | ✅ | 계정 ID (이메일 형식)         |
+| password     | String | ✅ | 비밀번호                   |
+| nickname     | String | ✅ | 닉네임                    |
+| phone        | String | ✅ | 전화번호 (예:010-1234-1234) |
+| language     | String | ❌ | 선호 언어 (예: "ko", "zh-CN", "en"). 기본값: "ko" |
+| profileImage | File   | ❌ | 프로필 이미지 파일             |
 
 **요청 예시** (multipart/form-data):
 - `accountId`: "user@example.com"
 - `password`: "password123"
 - `nickname`: "사용자닉네임"
+- `phone`: "010-1234-1234"
+- `language`: "zh-CN"
 - `profileImage`: [파일.jpg]
 
 ### 응답
@@ -68,6 +72,7 @@
     "id": 1,
     "accountId": "user@example.com",
     "nickname": "사용자닉네임",
+    "language": "zh-CN",
     "profileImageUrl": "http://localhost:8090/api/v1/files/user/profile/user@example.com.jpg"
   }
 }
@@ -177,22 +182,19 @@
 ### 요청
 
 **HTTP Method**: `PATCH`  
-**URL**: `/api/v1/users/{userId}`  
+**URL**: `/api/v1/users/me`  
 **Content-Type**: `multipart/form-data`  
 **인증**: JWT 토큰 필요
 
-**Path Parameters**:
-
-| 파라미터 | 타입 | 필수 | 설명 |
-|----------|------|------|------|
-| userId | Long | ✅ | 사용자 ID |
-
 **Request Body** (multipart/form-data):
 
-| 필드명 | 타입 | 필수 | 설명 |
-|--------|------|------|------|
-| nickname | String | ❌ | 닉네임 |
-| profileImage | File | ❌ | 프로필 이미지 파일 |
+| 필드명          | 타입     | 필수 | 설명        |
+|--------------|--------|------|-----------|
+| nickname     | String | ❌ | 닉네임       |
+| profileImage | File   | ❌ | 프로필 이미지 파일 |
+| email        | String | ❌ | 변경할 이메일   |
+| phone        | Strng  | ❌ | 변경할 전화번호  |
+| language     | String | ❌ | 변경할 선호 언어 |
 
 ### 응답
 
@@ -204,9 +206,11 @@
   "msg": "회원정보가 수정되었습니다.",
   "data": {
     "id": 1,
-    "accountId": "user@example.com",
+    "accountId": "user1234",
     "nickname": "수정된닉네임",
-    "profileImageUrl": "http://localhost:8090/api/v1/files/user/profile/user@example.com.jpg"
+    "email": "changed@test.com",
+    "language": "zh-CN",
+    "profile": "http://localhost:8090/api/v1/files/user/profile/user1234.jpg"
   }
 }
 ```

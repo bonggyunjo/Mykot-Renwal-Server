@@ -37,7 +37,7 @@ public class UserController {
 
     @PostMapping(value = "/signup", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "유저 생성", description = "유저를 생성하는 로직")
-    public RsData<?> signUP(
+    public RsData<?> signUp(
             @Parameter(description = "회원가입 요청 데이터", required = true)
             @Valid @ModelAttribute UserCreateRequest request) {
 
@@ -59,13 +59,12 @@ public class UserController {
         return userService.logout(request, response);
     }
 
-    @PatchMapping(value = "/{userId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "회원정보 수정", description = "사용자 정보를 수정합니다.")
-    public RsData<?> updateUser(
-            @Parameter(description = "회원정보 수정 요청 데이터")
-            @Valid @ModelAttribute UserUpdateRequest request,
-            @CurrentUser SecurityUser user) {
+    @PatchMapping(value = "/me", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public RsData<?> updateMyProfile( // 메서드 이름도 명확하게 변경
+                                      @Valid @ModelAttribute UserUpdateRequest request,
+                                      @CurrentUser SecurityUser user) {
 
+        // URL에 ID가 없으니 오해의 소지가 없고, 토큰(user.getId())을 쓰는 게 자연스러움
         return userService.updateUser(user.getId(), request, request.getProfileImage());
     }
 
