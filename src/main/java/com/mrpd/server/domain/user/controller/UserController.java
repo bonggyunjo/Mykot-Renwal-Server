@@ -37,7 +37,7 @@ public class UserController {
 
     @PostMapping(value = "/signup", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "유저 생성", description = "유저를 생성하는 로직")
-    public RsData<?> signUP(
+    public RsData<?> signUp(
             @Parameter(description = "회원가입 요청 데이터", required = true)
             @Valid @ModelAttribute UserCreateRequest request) {
 
