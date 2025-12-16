@@ -168,6 +168,10 @@ public class UserService {
 
         userMapper.updateUserFromRequest(request, user);
 
+        if (request.getLanguage() != null && !request.getLanguage().isEmpty()) {
+            user.setLanguage(request.getLanguage());
+        }
+
         if (profileImage != null && !profileImage.isEmpty()) {
             String profilePath = fileStorageService.saveProfileImageByAccountId(profileImage, user.getAccountId());
             user.setProfile(profilePath);
