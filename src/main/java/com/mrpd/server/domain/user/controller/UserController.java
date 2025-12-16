@@ -60,11 +60,10 @@ public class UserController {
     }
 
     @PatchMapping(value = "/me", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public RsData<?> updateMyProfile( // 메서드 이름도 명확하게 변경
+    public RsData<?> updateMyProfile(
                                       @Valid @ModelAttribute UserUpdateRequest request,
                                       @CurrentUser SecurityUser user) {
 
-        // URL에 ID가 없으니 오해의 소지가 없고, 토큰(user.getId())을 쓰는 게 자연스러움
         return userService.updateUser(user.getId(), request, request.getProfileImage());
     }
 
