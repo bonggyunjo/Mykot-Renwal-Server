@@ -18,5 +18,5 @@ public class UserListResponse {
     private String nickName;
     private String phoneNum;
     private String role;
-
+    private String language;
 }

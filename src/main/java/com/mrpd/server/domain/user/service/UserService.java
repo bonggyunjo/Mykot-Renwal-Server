@@ -200,6 +200,7 @@ public class UserService {
                         .accountId(user.getAccountId())
                         .phoneNum(user.getPhone())
                         .createdAt(user.getCreatedAt())
+                        .language(user.getLanguage())
                         .build()).toList();
 
         return new RsData<>("200","모든 유저를 조회했습니다.", responses);
