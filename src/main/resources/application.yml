@@ -26,6 +26,7 @@ spring:
             scope: # https://developers.kakao.com/docs/latest/ko/kakaologin/common#user-info
               - profile_nickname
               - profile_image
+              - account_email
             redirect-uri: "${custom.site.backUrl}/{action}/oauth2/code/{registrationId}"
             client-name: Kakao
         provider:

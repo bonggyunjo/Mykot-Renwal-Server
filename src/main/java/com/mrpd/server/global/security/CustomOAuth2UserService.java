@@ -70,6 +70,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     private User findOrCreateUser(OAuth2UserInfo userInfo, String registrationId) {
         String email = userInfo.getEmail();
 
+
         Optional<User> userOptional = userRepository.findByEmail(email);
         User user;
 
@@ -86,6 +87,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         } else {
             // 2. 신규 가입
             user = User.builder()
+                    .accountId(registrationId + "_" + userInfo.getId())
                     .email(email)
                     .nickname(userInfo.getNickname())
                     .ssoProvider(registrationId)
