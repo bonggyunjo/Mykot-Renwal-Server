@@ -34,7 +34,6 @@ import java.util.Set;
 @SuperBuilder
 public class User extends BaseEntity {
 
-
     /**
      * 로그인 아이디
      */
@@ -58,6 +57,12 @@ public class User extends BaseEntity {
      */
     @Column(name = "nickname")
     private String nickname;
+
+    /**
+     * 이름
+     */
+    @Column(name = "name", length = 50)
+    private String name;
 
     /**
      * 이메일 주소

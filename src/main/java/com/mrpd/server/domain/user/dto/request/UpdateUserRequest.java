@@ -29,6 +29,9 @@ public class UpdateUserRequest {
             message = "닉네임은 한글, 영문, 숫자만 포함할 수 있습니다.")
     private String nickname;
 
+    /** 이름 */
+    private String name;
+
     /** 전화번호 */
     @Pattern(regexp = "^01(?:0|1|[6-9])-(?:\\d{3}|\\d{4})-\\d{4}$",
             message = "유효한 휴대폰 번호 형식이 아닙니다. (예: 010-1234-5678)")
