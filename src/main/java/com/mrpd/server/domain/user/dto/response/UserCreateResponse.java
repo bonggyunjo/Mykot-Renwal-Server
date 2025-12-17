@@ -12,6 +12,5 @@ public class UserCreateResponse {
 
     private String accountId;
     private String nickname;
-
-
+    private String name;
 }

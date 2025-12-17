@@ -194,6 +194,7 @@ public class UserService {
         List<UserListResponse> responses = data.stream().map(
                 user -> UserListResponse.builder()
                         .nickName(user.getNickname())
+                        .name(user.getName())
                         .id(user.getId())
                         .email(user.getEmail())
                         .role(user.getRole().getValue())
@@ -219,6 +220,7 @@ public class UserService {
 
         UserDetailResponse response = UserDetailResponse.builder()
                 .id(user.getId())
+                .name(user.getName())
                 .accountId(user.getAccountId())
                 .email(user.getEmail())
                 .nickname(user.getNickname())
@@ -263,6 +265,9 @@ public class UserService {
         if (request.getRole() != null) {
             user.setRole(request.getRole());
         }
+        if (request.getName() != null) {
+            user.setName(request.getName());
+        }
 
         User saved = userRepository.save(user);
 
@@ -271,6 +276,7 @@ public class UserService {
                 .accountId(saved.getAccountId())
                 .email(saved.getEmail())
                 .nickname(saved.getNickname())
+                .name(saved.getName())
                 .phone(saved.getPhone())
                 .profile(saved.getProfile())
                 .role(saved.getRole())

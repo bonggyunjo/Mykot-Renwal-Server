@@ -16,6 +16,7 @@ public class UserListResponse {
     private String email;
     private LocalDateTime createdAt;
     private String nickName;
+    private String name;
     private String phoneNum;
     private String role;
     private String language;

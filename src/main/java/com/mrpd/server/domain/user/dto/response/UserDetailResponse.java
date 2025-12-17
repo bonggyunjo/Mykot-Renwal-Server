@@ -28,6 +28,9 @@ public class UserDetailResponse {
     /** 닉네임 */
     private String nickname;
 
+    /** 이름 */
+    private String name;
+
     /** 전화번호 */
     private String phone;
 
