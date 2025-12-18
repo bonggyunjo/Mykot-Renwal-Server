@@ -27,6 +27,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByAccountId(String accountId);
     Optional<User> findByEmail(String email);
 
+    boolean existsByEmail(String email);
+
     /**
      * 역할별 사용자 수를 조회합니다.
      *
