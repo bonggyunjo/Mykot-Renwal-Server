@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.post.service;
 
+import com.mrpd.server.domain.bookmark.repository.BookMarkRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.post.dto.request.CreatePostRequest;
 import com.mrpd.server.domain.post.dto.response.CreatePostResponse;
@@ -22,6 +23,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -43,6 +45,7 @@ public class PostService {
     private final UserService userService;
     private final PostCommentService postCommentService;
     private final FileStorageService fileStorageService;
+    private final BookMarkRepository bookMarkRepository;
 
     // 욕설 필터링 단어 목록 (ProfanityValidator와 동일하게 유지)
     private static final List<String> PROFANITY_WORDS = Arrays.asList(
@@ -116,21 +119,29 @@ public class PostService {
      * @return 게시글 목록 및 페이지네이션 정보 (200 상태 코드, 이미지/동영상 URL 포함)
      */
     @Transactional
-    public RsData<PostPageResponse> getAllPosts(int page, int size){
+    public RsData<PostPageResponse> getAllPosts(int page, int size, Long currentUserId) { // 1. currentUserId 파라미터 추가
         Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         Page<Post> postPage = postRepository.findAll(pageable);
 
         List<PostSummaryResponse> postList = postPage.getContent().stream()
-                .map(post -> PostSummaryResponse.builder()
-                        .id(post.getId())
-                        .title(post.getTitle())
-                        .author(post.getUser().getNickname())
-                        .createdAt(post.getCreatedAt())
-                        .recentComments(postCommentService.getTop3PostComment(post.getId()))
-                        .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
-                        .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
-                        .build())
+                .map(post -> {
+                    boolean isBookmarked = false;
+                    if (currentUserId != null) {
+                        isBookmarked = bookMarkRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), currentUserId);
+                    }
+
+                    return PostSummaryResponse.builder()
+                            .id(post.getId())
+                            .title(post.getTitle())
+                            .author(post.getUser().getNickname())
+                            .createdAt(post.getCreatedAt())
+                            .recentComments(postCommentService.getTop3PostComment(post.getId()))
+                            .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
+                            .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
+                            .isBookmarked(isBookmarked)
+                            .build();
+                })
                 .toList();
 
         PostPageResponse response = PostPageResponse.builder()
