@@ -165,8 +165,13 @@ public class PostService {
      * @throws BusinessLogicException 게시글을 찾을 수 없는 경우
      */
     @Transactional
-    public RsData<?> getPostById(Long postId){
+    public RsData<?> getPostById(Long postId, Long currentUserId) {
         Post post = findById(postId);
+
+        boolean isBookmarked = false;
+        if (currentUserId != null) {
+            isBookmarked = bookMarkRepository.existsByPostIdAndUserIdAndIsActiveTrue(postId, currentUserId);
+        }
 
         PostSummaryResponse response = PostSummaryResponse.builder()
                 .author(post.getUser().getNickname())
@@ -176,6 +181,7 @@ public class PostService {
                 .content(post.getContent())
                 .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
                 .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
+                .isBookmarked(isBookmarked)
                 .build();
 
         return new RsData<>("200", "게시글을 조회했습니다.", response);
