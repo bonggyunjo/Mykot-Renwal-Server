@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.post.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mrpd.server.domain.postcomment.dto.response.PostCommentSummaryResponse;
 import lombok.Builder;
 import lombok.Getter;
@@ -48,4 +49,7 @@ public class PostSummaryResponse {
 
     /** 게시글 동영상 URL 목록 */
     private List<String> videoUrls;
+
+    @JsonProperty("isBookmarked")
+    private boolean isBookmarked;
 }

@@ -19,4 +19,6 @@ import java.util.Optional;
 public interface BookMarkRepository extends JpaRepository<BookMark, Long> {
 
     Optional<BookMark> findByPostAndUser(Post post, User user);
+
+    boolean existsByPostIdAndUserIdAndIsActiveTrue(Long id, Long currentUserId);
 }

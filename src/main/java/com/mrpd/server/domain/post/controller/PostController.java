@@ -112,11 +112,15 @@ public class PostController {
     })
     @GetMapping
     public RsData<PostPageResponse> getAllPosts(
-            @Parameter(description = "페이지 번호", example = "1")
             @RequestParam(name = "page", defaultValue = "1") int page,
-            @Parameter(description = "페이지당 게시글 수", example = "10")
-            @RequestParam(name="size", defaultValue = "10") int size){
-        return postService.getAllPosts(page, size);
+            @RequestParam(name = "size", defaultValue = "10") int size,
+            @CurrentUser SecurityUser user) { // 1. @CurrentUser 추가
+
+        // 2. 로그인 여부에 따라 userId 추출 (비로그인 시 null)
+        Long userId = (user != null) ? user.getId() : null;
+
+        // 3. 서비스 호출 시 userId 전달
+        return postService.getAllPosts(page, size, userId);
     }
 
     /**

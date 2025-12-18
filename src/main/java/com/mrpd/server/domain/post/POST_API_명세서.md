@@ -158,6 +158,7 @@
         "title": "게시글 제목",
         "author": "작성자 닉네임",
         "createdAt": "2024-01-01T10:00:00",
+        "isBookmarked": true,
         "imageUrls": [
           "http://localhost:8090/api/v1/files/images/2024/01/uuid_filename.jpg"
         ],
@@ -221,6 +222,7 @@
     "id": 1,
     "title": "게시글 제목",
     "content": "게시글 내용",
+    "isBookmarked": false,
     "author": "작성자 닉네임",
     "createdAt": "2024-01-01T10:00:00",
     "imageUrls": [
@@ -357,6 +359,34 @@
 {
   "resultCode": "404",
   "msg": "해당 아이디의 게시글을 찾을 수 없습니다."
+}
+```
+
+## 6. 게시글 북마크 토글
+
+특정 게시글을 저장하거나 저장 취소합니다. (토글 방식)
+
+### 요청
+
+**HTTP Method**: `POST`  
+**URL**: `/api/v1/post/{postId}/bookmark`  
+**인증**:JWT 토큰 필요
+
+**Path Parameters**:
+
+| 파라미터 | 타입 | 필수 | 설명 |
+|----------|------|------|------|
+| postId | Long | ✅ | 게시글 ID |
+
+### 응답
+
+**성공 응답 (200 OK)**:
+
+```json
+{
+  "resultCode": "200",
+  "msg": "북마크에 추가되었습니다.",
+  "data": null
 }
 ```
 
