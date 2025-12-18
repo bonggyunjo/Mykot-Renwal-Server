@@ -146,8 +146,12 @@ public class PostController {
     @GetMapping("/{postId}")
     public RsData<?> getPostById(
             @Parameter(description = "게시글 ID", required = true, example = "1")
-            @PathVariable("postId") Long postId){
-        return postService.getPostById(postId);
+            @PathVariable("postId") Long postId,
+            @CurrentUser SecurityUser user) {
+
+        Long userId = (user != null) ? user.getId() : null;
+
+        return postService.getPostById(postId, userId);
     }
 
     /**
