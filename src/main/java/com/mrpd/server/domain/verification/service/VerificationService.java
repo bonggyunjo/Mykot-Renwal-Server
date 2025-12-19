@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.verification.service;
 
 
+import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
@@ -22,6 +23,8 @@ public class VerificationService {
 
     private static final String KEY_PREFIX = "verification:email:";
     private static final Duration CODE_EXPIRATION = Duration.ofMinutes(5); // 5분
+
+    private final UserRepository userRepository;
 
 
     /**
@@ -45,6 +48,11 @@ public class VerificationService {
      * @param email 대상 이메일
      */
     public RsData<?> sendVerificationCode(String email) {
+
+        if (!userRepository.existsByEmail(email)) {
+            throw new BusinessLogicException(ExceptionCode.USER_NOT_FOUND); // "가입되지 않은 이메일입니다" 에러 발생
+        }
+
         String code = createCode();
         String key = KEY_PREFIX + email;
 
