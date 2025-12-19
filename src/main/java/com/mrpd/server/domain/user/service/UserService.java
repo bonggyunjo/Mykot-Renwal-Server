@@ -59,6 +59,11 @@ public class UserService {
             throw new BusinessLogicException(ExceptionCode.USER_ALREADY_EXISTS);
         }
 
+        if (userRepository.existsByEmail(request.getEmail())) {
+            // 이미 존재하면 에러 발생 ("이미 가입된 이메일입니다")
+            throw new BusinessLogicException(ExceptionCode.EMAIL_ALREADY_EXISTS);
+        }
+
         User user = userMapper.toEntity(request);
 
         if (request.getLanguage() == null || request.getLanguage().isEmpty()) {
