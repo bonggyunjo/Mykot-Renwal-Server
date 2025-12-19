@@ -237,12 +237,20 @@
 
 ## 5. 아이디 찾기
 
-이메일 인증을 통해 아이디를 찾습니다. 먼저 `/api/v1/auth/request-code`로 인증 코드를 발송받은 후, 이 엔드포인트에 이메일과 인증 코드를 전송하여 아이디를 찾을 수 있습니다.
+아이디 찾기는 다음 두 단계로 진행됩니다.
+1. `/api/v1/auth/request-code`로 인증 코드를 발송합니다. (이때, **가입된 이메일인지 먼저 확인**합니다.)
+2. `/api/v1/users/find-account-id`로 인증 코드를 검증하고 아이디를 조회합니다.
 
-### 요청
+---
+
+### 5-1. 인증 코드 발송
+
+입력한 이메일로 6자리 인증 코드를 발송합니다. **단, 가입되지 않은 이메일인 경우 발송하지 않고 에러를 반환합니다.**
+
+#### 요청
 
 **HTTP Method**: `POST`  
-**URL**: `/api/v1/users/find-account-id`  
+**URL**: `/api/v1/auth/request-code`  
 **Content-Type**: `application/json`  
 **인증**: 불필요
 
@@ -250,11 +258,53 @@
 
 ```json
 {
-  "email": "user@example.com",
-  "code": "123456"
+  "email": "user@example.com"
+} 
+```
+
+| 필드명 | 타입 | 필수 | 설명 |
+|--------|------|------|------|
+| email | String | ✅ | 이메일 주소 |
+
+#### 응답
+
+**성공 응답 (200 OK)**:
+```json
+{
+  "resultCode": "200",
+  "msg": "인증 메일이 발송되었습니다.",
+  "data": null
+}
+```
+**에러 응답**:
+
+- 404 Not Found (가입되지 않은 이메일):
+- Note: 불필요한 메일 발송을 방지하고 사용자에게 가입 여부를 알리기 위해, 등록되지 않은 이메일 요청 시 404 에러를 반환합니다.
+
+```json
+{
+  "resultCode": "404",
+  "msg": "해당 이메일로 등록된 사용자를 찾을 수 없습니다."
 }
 ```
 
+### 5-2. 아이디 조회 (코드 검증)
+이메일로 받은 인증 코드를 검증하고, 일치할 경우 해당 회원의 아이디를 반환합니다.
+
+#### 요청
+
+**HTTP Method**: `POST`  
+**URL**: `/api/v1/users/find-account-id`  
+**Content-Type**: `application/json`  
+**인증**: 불필요
+
+**Request Body**
+```json
+{
+"email": "user@example.com",
+"code": "123456"
+}
+```
 | 필드명 | 타입 | 필수 | 설명 |
 |--------|------|------|------|
 | email | String | ✅ | 이메일 주소 |
@@ -269,14 +319,14 @@
   "resultCode": "200",
   "msg": "아이디를 찾았습니다.",
   "data": {
-    "accountId": "user@example.com"
+    "accountId": "userId"
   }
 }
 ```
 
 **에러 응답**:
 
-- **400 Bad Request** (인증 코드 불일치):
+- **400 Bad Request** (인증 코드 불일치 또는 만료):
 ```json
 {
   "resultCode": "400",
@@ -311,7 +361,7 @@
 1. **인증**: 로그인, 로그아웃, 회원정보 수정은 JWT 토큰이 필요합니다. 로그인 성공 시 쿠키에 토큰이 저장됩니다.
 
 2. **아이디 찾기**: 아이디 찾기는 다음 단계로 진행됩니다:
-   - `/api/v1/auth/request-code`로 인증 코드 발송 요청
+   - `/api/v1/auth/request-code`로 인증 코드 발송 요청 (가입 여부 확인 포함)
    - 이메일로 받은 인증 코드 확인
    - `/api/v1/users/find-account-id`로 아이디 찾기 요청
 
