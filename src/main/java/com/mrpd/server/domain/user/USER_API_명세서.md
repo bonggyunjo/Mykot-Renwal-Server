@@ -80,11 +80,19 @@
 
 **에러 응답**:
 
-- **400 Bad Request** (중복된 계정 ID):
+- **409 Conflict** (중복된 계정 ID):
 ```json
 {
-  "resultCode": "400",
+  "resultCode": "409",
   "msg": "이미 존재하는 계정 ID입니다."
+}
+```
+
+- **409 Conflict** (중복된 이메일):
+```json
+{
+  "resultCode": "409",
+  "msg": "이미 가입된 이메일입니다."
 }
 ```
 
