@@ -37,10 +37,10 @@ public class PostLikeService {
         if (existingLike.isPresent()) {
             PostLike like = existingLike.get();
             if (like.getIsActive()) {
-                like.cancelLike(); // 좋아요 취소
+                like.cancelLike();
                 return new RsData<>("200", "좋아요를 취소했습니다.");
             } else {
-                like.reactivateLike(); // 다시 활성화
+                like.reactivateLike();
                 return new RsData<>("200", "좋아요를 다시 눌렀습니다.");
             }
         } else {
