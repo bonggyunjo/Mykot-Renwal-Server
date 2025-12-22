@@ -392,6 +392,55 @@
 
 ---
 
+## 7. 실시간 인기 게시글 조회
+
+좋아요와 조회수를 가중치로 계산하여 산정된 실시간 인기 게시글 상위 5개를 조회합니다.
+
+### 요청
+
+**HTTP Method**: `GET`  
+**URL**: `/api/v1/post/popular`  
+**인증**: 선택 사항
+
+### 응답
+
+**성공 응답 (200 OK)**:
+
+```json
+{
+  "resultCode": "200",
+  "msg": "실시간 인기글 조회 성공",
+  "data": [
+    {
+      "id": 15,
+      "title": "지금 가장 핫한 맛집 정보",
+      "author": "미식가",
+      "createdAt": "2024-01-20T15:30:00",
+      "likeCount": 120,
+      "viewCount": 450,
+      "isLiked": false,
+      "isBookmarked": true,
+      "imageUrls": [
+        "http://localhost:8090/api/v1/files/images/2024/01/uuid_food.jpg"
+      ]
+    },
+    {
+      "id": 12,
+      "title": "비자 연장 꿀팁 공유합니다",
+      "author": "글로벌인",
+      "createdAt": "2024-01-21T09:00:00",
+      "likeCount": 85,
+      "viewCount": 320,
+      "isLiked": true,
+      "isBookmarked": false,
+      "imageUrls": []
+    }
+  ]
+}
+```
+
+---
+
 ## 에러 코드
 
 | 에러 코드 | HTTP 상태 | 설명 |
