@@ -37,6 +37,8 @@ public class UserUpdateRequest {
 
     @Parameter(description = "프로필 이미지 (선택사항, 기존 이미지는 삭제됨)")
     private MultipartFile profileImage;
+    // 프로필 이미지 삭제 여부 플래그
+    private Boolean isProfileDeleted;
 }
 
 

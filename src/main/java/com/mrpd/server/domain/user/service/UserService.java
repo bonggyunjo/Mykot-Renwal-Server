@@ -172,7 +172,12 @@ public class UserService {
             user.setLanguage(request.getLanguage());
         }
 
-        if (profileImage != null && !profileImage.isEmpty()) {
+        if (Boolean.TRUE.equals(request.getIsProfileDeleted())) {
+            user.setProfile(null);
+            // 만약 실제 파일도 지워야 한다면: fileStorageService.delete(기존경로);
+        }
+        // 새 이미지가 왔으면 -> 덮어쓰기
+        else if (profileImage != null && !profileImage.isEmpty()) {
             String profilePath = fileStorageService.saveProfileImageByAccountId(profileImage, user.getAccountId());
             user.setProfile(profilePath);
         }
