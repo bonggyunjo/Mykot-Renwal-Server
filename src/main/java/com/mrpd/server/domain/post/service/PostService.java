@@ -158,7 +158,8 @@ public class PostService {
                             .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
                             .isBookmarked(isBookmarked)
                             .isLiked(isLiked)
-                            .likeCount(likeCount) // [추가] 계산된 좋아요 수를 DTO에 할당
+                            .viewCount(post.getViewCount())
+                            .likeCount(likeCount)
                             .build();
                 })
                 .toList();
@@ -186,6 +187,7 @@ public class PostService {
     @Transactional
     public RsData<?> getPostById(Long postId, Long currentUserId) {
         Post post = findById(postId);
+        post.incrementViewCount();
 
         boolean isBookmarked = false;
         boolean isLiked = false;
@@ -211,6 +213,21 @@ public class PostService {
                 .build();
 
         return new RsData<>("200", "게시글을 조회했습니다.", response);
+    }
+
+    public RsData<List<PostSummaryResponse>> getPopularPosts() {
+        return new RsData<>("200", "인기글 조회 성공",
+                postRepository.findRealTimePopularPosts().stream()
+                        .map(post -> PostSummaryResponse.builder()
+                                .id(post.getId())
+                                .title(post.getTitle())
+                                .likeCount(post.getLikeCount())
+                                .viewCount(post.getViewCount())
+                                .author(post.getUser().getNickname())
+                                .createdAt(post.getCreatedAt())
+                                .build())
+                        .toList()
+        );
     }
     /**
      * 특정 게시글을 수정합니다.

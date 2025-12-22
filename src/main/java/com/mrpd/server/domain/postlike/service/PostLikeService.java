@@ -1,14 +1,11 @@
 package com.mrpd.server.domain.postlike.service;
 
 import com.mrpd.server.domain.post.entity.Post;
-import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.postlike.entity.PostLike;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
-import com.mrpd.server.global.exeption.BusinessLogicException;
-import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -28,20 +25,19 @@ public class PostLikeService {
     public RsData<?> toggleLike(Long postId, Long userId) {
 
         Post post = postService.findById(postId);
-
         User user = userService.findById(userId);
 
-        // 기존 좋아요 여부 확인
         Optional<PostLike> existingLike = postLikeRepository.findByPostAndUser(post, user);
+        String message;
 
         if (existingLike.isPresent()) {
             PostLike like = existingLike.get();
             if (like.getIsActive()) {
                 like.cancelLike();
-                return new RsData<>("200", "좋아요를 취소했습니다.");
+                message = "좋아요를 취소했습니다.";
             } else {
                 like.reactivateLike();
-                return new RsData<>("200", "좋아요를 다시 눌렀습니다.");
+                message = "좋아요를 다시 눌렀습니다.";
             }
         } else {
             PostLike newLike = PostLike.builder()
@@ -50,7 +46,12 @@ public class PostLikeService {
                     .isActive(true)
                     .build();
             postLikeRepository.save(newLike);
-            return new RsData<>("200", "좋아요를 눌렀습니다.");
+            message = "좋아요를 눌렀습니다.";
         }
+
+        long activeLikeCount = postLikeRepository.countByPostIdAndIsActiveTrue(postId);
+        post.setLikeCount(activeLikeCount);
+
+        return new RsData<>("200", message);
     }
 }

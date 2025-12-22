@@ -3,6 +3,7 @@ package com.mrpd.server.domain.post.controller;
 import com.mrpd.server.domain.post.dto.request.CreatePostRequest;
 import com.mrpd.server.domain.post.dto.response.CreatePostResponse;
 import com.mrpd.server.domain.post.dto.response.PostPageResponse;
+import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
@@ -253,5 +254,10 @@ public class PostController {
             @PathVariable("postId") Long postId, 
             @CurrentUser SecurityUser user){
         return postService.deletePost(postId, user.getId());
+    }
+
+    @GetMapping("/popular")
+    public RsData<List<PostSummaryResponse>> getPopularPosts() {
+        return postService.getPopularPosts();
     }
 }

@@ -55,4 +55,6 @@ public class PostSummaryResponse {
 
     @JsonProperty("isLiked")
     private boolean isLiked;
+
+    private long viewCount;
 }
