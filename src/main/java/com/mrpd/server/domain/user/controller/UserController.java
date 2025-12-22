@@ -1,9 +1,6 @@
 package com.mrpd.server.domain.user.controller;
 
-import com.mrpd.server.domain.user.dto.request.FindAccountIdRequest;
-import com.mrpd.server.domain.user.dto.request.LoginRequest;
-import com.mrpd.server.domain.user.dto.request.UserCreateRequest;
-import com.mrpd.server.domain.user.dto.request.UserUpdateRequest;
+import com.mrpd.server.domain.user.dto.request.*;
 import com.mrpd.server.domain.user.dto.response.UserDetailResponse;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
@@ -109,6 +106,23 @@ public class UserController {
     })
     public RsData<?> findAccountId(@Valid @RequestBody FindAccountIdRequest request) {
         return userService.findAccountIdByEmail(request);
+    }
+
+    /**
+     * 비밀번호 변경 API
+     * 현재 비밀번호를 검증한 후, 일치하면 새 비밀번호로 변경합니다.
+     */
+    @PatchMapping("/password")
+    @Operation(summary = "비밀번호 변경", description = "현재 비밀번호 확인 후 새 비밀번호로 변경합니다.")
+    public RsData<?> changePassword(@RequestBody @Valid ChangePasswordRequest request,
+                                    @CurrentUser SecurityUser user) {
+
+        // UserService의 updatePassword 메서드 호출 (이전에 드린 코드)
+        return userService.updatePassword(
+                user.getId(),
+                request.getCurrentPassword(),
+                request.getNewPassword()
+        );
     }
 
 }

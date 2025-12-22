@@ -335,4 +335,28 @@ public class UserService {
         return new RsData<>("200", "아이디를 찾았습니다.", response);
     }
 
+    /**
+     * 비밀번호 변경 (현재 비밀번호 검증 포함)
+     *
+     * @param userId 사용자 ID (PK)
+     * @param currentPassword 입력받은 현재 비밀번호
+     * @param newPassword 변경할 새 비밀번호
+     * @return 변경 결과
+     */
+    @Transactional
+    public RsData<?> updatePassword(Long userId, String currentPassword, String newPassword) {
+        User user = findById(userId);
+
+        // 1. 현재 비밀번호가 맞는지 확인
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new BusinessLogicException(ExceptionCode.INCORRECT_PASSWORD);
+        }
+
+        // 2. 새 비밀번호 암호화 및 저장
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+
+        return new RsData<>("200", "비밀번호가 성공적으로 변경되었습니다.");
+    }
+
 }
