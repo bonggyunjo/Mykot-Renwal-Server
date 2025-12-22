@@ -9,6 +9,7 @@ import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.postcomment.service.PostCommentService;
+import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
@@ -46,6 +47,7 @@ public class PostService {
     private final PostCommentService postCommentService;
     private final FileStorageService fileStorageService;
     private final BookMarkRepository bookMarkRepository;
+    private final PostLikeRepository postLikeRepository;
 
     // 욕설 필터링 단어 목록 (ProfanityValidator와 동일하게 유지)
     private static final List<String> PROFANITY_WORDS = Arrays.asList(
@@ -136,8 +138,11 @@ public class PostService {
         List<PostSummaryResponse> postList = postPage.getContent().stream()
                 .map(post -> {
                     boolean isBookmarked = false;
+                    boolean isLiked = false;
+
                     if (currentUserId != null) {
                         isBookmarked = bookMarkRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), currentUserId);
+                        isLiked = postLikeRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), currentUserId);
                     }
 
                     return PostSummaryResponse.builder()
@@ -149,6 +154,7 @@ public class PostService {
                             .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
                             .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
                             .isBookmarked(isBookmarked)
+                            .isLiked(isLiked)
                             .build();
                 })
                 .toList();
@@ -164,6 +170,7 @@ public class PostService {
 
         return new RsData<>("200", keyword != null ? "검색 결과를 조회했습니다." : "모든 게시글을 조회했습니다.", response);
     }
+
     /**
      * 특정 게시글의 상세 내용을 조회합니다.
      * 이미지 및 동영상 URL이 포함됩니다.
@@ -177,8 +184,11 @@ public class PostService {
         Post post = findById(postId);
 
         boolean isBookmarked = false;
+        boolean isLiked = false;
+
         if (currentUserId != null) {
             isBookmarked = bookMarkRepository.existsByPostIdAndUserIdAndIsActiveTrue(postId, currentUserId);
+            isLiked = postLikeRepository.existsByPostIdAndUserIdAndIsActiveTrue(postId, currentUserId);
         }
 
         PostSummaryResponse response = PostSummaryResponse.builder()
@@ -190,11 +200,11 @@ public class PostService {
                 .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
                 .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
                 .isBookmarked(isBookmarked)
+                .isLiked(isLiked)
                 .build();
 
         return new RsData<>("200", "게시글을 조회했습니다.", response);
     }
-
     /**
      * 특정 게시글을 수정합니다.
      * 작성자만 수정할 수 있으며, 작성자가 아닌 경우 예외가 발생합니다.
