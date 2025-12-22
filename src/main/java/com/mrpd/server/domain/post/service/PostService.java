@@ -118,11 +118,20 @@ public class PostService {
      * @param size 페이지당 게시글 수
      * @return 게시글 목록 및 페이지네이션 정보 (200 상태 코드, 이미지/동영상 URL 포함)
      */
+    /**
+     * 등록된 모든 게시글(또는 검색된 게시글)을 페이지네이션으로 조회합니다.
+     */
     @Transactional
-    public RsData<PostPageResponse> getAllPosts(int page, int size, Long currentUserId) { // 1. currentUserId 파라미터 추가
+    public RsData<PostPageResponse> getAllPosts(int page, int size, Long currentUserId, String keyword) {
         Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
-        Page<Post> postPage = postRepository.findAll(pageable);
+        Page<Post> postPage;
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            postPage = postRepository.findByTitleContainingOrContentContaining(keyword, keyword, pageable);
+        } else {
+            postPage = postRepository.findAll(pageable);
+        }
 
         List<PostSummaryResponse> postList = postPage.getContent().stream()
                 .map(post -> {
@@ -153,9 +162,8 @@ public class PostService {
                 .isLast(postPage.isLast())
                 .build();
 
-        return new RsData<>("200", "모든 게시글을 조회했습니다.", response);
+        return new RsData<>("200", keyword != null ? "검색 결과를 조회했습니다." : "모든 게시글을 조회했습니다.", response);
     }
-
     /**
      * 특정 게시글의 상세 내용을 조회합니다.
      * 이미지 및 동영상 URL이 포함됩니다.

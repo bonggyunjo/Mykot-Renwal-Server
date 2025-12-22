@@ -101,7 +101,7 @@ public class PostController {
      */
     @Operation(
             summary = "게시글 목록 조회",
-            description = "등록된 모든 게시글을 페이지네이션으로 조회합니다."
+            description = "등록된 게시글을 페이지네이션으로 조회하며, 키워드로 검색할 수 있습니다."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -114,15 +114,14 @@ public class PostController {
     public RsData<PostPageResponse> getAllPosts(
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "size", defaultValue = "10") int size,
-            @CurrentUser SecurityUser user) { // 1. @CurrentUser 추가
+            @Parameter(description = "검색 키워드 (제목 또는 내용)", required = false)
+            @RequestParam(name = "keyword", required = false) String keyword,
+            @CurrentUser SecurityUser user) {
 
-        // 2. 로그인 여부에 따라 userId 추출 (비로그인 시 null)
         Long userId = (user != null) ? user.getId() : null;
 
-        // 3. 서비스 호출 시 userId 전달
-        return postService.getAllPosts(page, size, userId);
+        return postService.getAllPosts(page, size, userId, keyword);
     }
-
     /**
      * 특정 게시글의 상세 내용을 조회합니다.
      *
