@@ -65,4 +65,14 @@ public class Post extends BaseEntity {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
+
+    @Column(columnDefinition = "bigint default 0")
+    private long viewCount;
+
+    @Column(columnDefinition = "bigint default 0")
+    private long likeCount;
+
+    public void incrementViewCount() {
+        this.viewCount++;
+    }
 }

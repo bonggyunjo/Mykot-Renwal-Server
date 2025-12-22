@@ -9,6 +9,7 @@ import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.postcomment.service.PostCommentService;
+import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
@@ -46,6 +47,7 @@ public class PostService {
     private final PostCommentService postCommentService;
     private final FileStorageService fileStorageService;
     private final BookMarkRepository bookMarkRepository;
+    private final PostLikeRepository postLikeRepository;
 
     // 욕설 필터링 단어 목록 (ProfanityValidator와 동일하게 유지)
     private static final List<String> PROFANITY_WORDS = Arrays.asList(
@@ -118,17 +120,32 @@ public class PostService {
      * @param size 페이지당 게시글 수
      * @return 게시글 목록 및 페이지네이션 정보 (200 상태 코드, 이미지/동영상 URL 포함)
      */
+    /**
+     * 등록된 모든 게시글(또는 검색된 게시글)을 페이지네이션으로 조회합니다.
+     */
     @Transactional
-    public RsData<PostPageResponse> getAllPosts(int page, int size, Long currentUserId) { // 1. currentUserId 파라미터 추가
+    public RsData<PostPageResponse> getAllPosts(int page, int size, Long currentUserId, String keyword) {
         Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
-        Page<Post> postPage = postRepository.findAll(pageable);
+        Page<Post> postPage;
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            postPage = postRepository.findByTitleContainingOrContentContaining(keyword, keyword, pageable);
+        } else {
+            postPage = postRepository.findAll(pageable);
+        }
 
         List<PostSummaryResponse> postList = postPage.getContent().stream()
                 .map(post -> {
                     boolean isBookmarked = false;
+                    boolean isLiked = false;
+
+                    // [추가] 해당 게시글의 활성화된 좋아요 총 개수 조회
+                    long likeCount = postLikeRepository.countByPostIdAndIsActiveTrue(post.getId());
+
                     if (currentUserId != null) {
                         isBookmarked = bookMarkRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), currentUserId);
+                        isLiked = postLikeRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), currentUserId);
                     }
 
                     return PostSummaryResponse.builder()
@@ -140,6 +157,9 @@ public class PostService {
                             .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
                             .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
                             .isBookmarked(isBookmarked)
+                            .isLiked(isLiked)
+                            .viewCount(post.getViewCount())
+                            .likeCount(likeCount)
                             .build();
                 })
                 .toList();
@@ -153,7 +173,7 @@ public class PostService {
                 .isLast(postPage.isLast())
                 .build();
 
-        return new RsData<>("200", "모든 게시글을 조회했습니다.", response);
+        return new RsData<>("200", keyword != null ? "검색 결과를 조회했습니다." : "모든 게시글을 조회했습니다.", response);
     }
 
     /**
@@ -167,10 +187,16 @@ public class PostService {
     @Transactional
     public RsData<?> getPostById(Long postId, Long currentUserId) {
         Post post = findById(postId);
+        post.incrementViewCount();
 
         boolean isBookmarked = false;
+        boolean isLiked = false;
+
+        long likeCount = postLikeRepository.countByPostIdAndIsActiveTrue(postId);
+
         if (currentUserId != null) {
             isBookmarked = bookMarkRepository.existsByPostIdAndUserIdAndIsActiveTrue(postId, currentUserId);
+            isLiked = postLikeRepository.existsByPostIdAndUserIdAndIsActiveTrue(postId, currentUserId);
         }
 
         PostSummaryResponse response = PostSummaryResponse.builder()
@@ -182,11 +208,27 @@ public class PostService {
                 .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
                 .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
                 .isBookmarked(isBookmarked)
+                .isLiked(isLiked)
+                .likeCount(likeCount)
                 .build();
 
         return new RsData<>("200", "게시글을 조회했습니다.", response);
     }
 
+    public RsData<List<PostSummaryResponse>> getPopularPosts() {
+        return new RsData<>("200", "인기글 조회 성공",
+                postRepository.findRealTimePopularPosts().stream()
+                        .map(post -> PostSummaryResponse.builder()
+                                .id(post.getId())
+                                .title(post.getTitle())
+                                .likeCount(post.getLikeCount())
+                                .viewCount(post.getViewCount())
+                                .author(post.getUser().getNickname())
+                                .createdAt(post.getCreatedAt())
+                                .build())
+                        .toList()
+        );
+    }
     /**
      * 특정 게시글을 수정합니다.
      * 작성자만 수정할 수 있으며, 작성자가 아닌 경우 예외가 발생합니다.

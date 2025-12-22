@@ -122,10 +122,11 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     private void _addHeaderCookie(String tokenName, String token) {
         ResponseCookie cookie = ResponseCookie.from(tokenName, token)
                 .path("/")
-                .sameSite("None")
-                .secure(true)
+                .sameSite("Lax") // "None"에서 "Lax"로 변경 (보안 정책 대응)
+                .secure(false)   // 로컬 HTTP 환경을 위해 false 설정
                 .httpOnly(true)
                 .build();
         resp.addHeader("Set-Cookie", cookie.toString());
     }
+
 }

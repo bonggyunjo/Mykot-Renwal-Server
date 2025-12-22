@@ -52,4 +52,9 @@ public class PostSummaryResponse {
 
     @JsonProperty("isBookmarked")
     private boolean isBookmarked;
+
+    @JsonProperty("isLiked")
+    private boolean isLiked;
+
+    private long viewCount;
 }

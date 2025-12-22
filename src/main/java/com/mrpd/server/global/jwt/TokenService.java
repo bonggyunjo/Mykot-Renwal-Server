@@ -67,8 +67,8 @@ public class TokenService {
     public void setCookie(HttpServletResponse response, String name, String value) {
         ResponseCookie cookie = ResponseCookie.from(name, value)
                 .path("/")
-                .sameSite("Strict")
-                .secure(true)
+                .sameSite("Lax")
+                .secure(false)
                 .httpOnly(true)
                 .maxAge(3600)
                 .build();
@@ -88,13 +88,14 @@ public class TokenService {
     private void deleteCookie(HttpServletResponse response, String name) {
         ResponseCookie cookie = ResponseCookie.from(name, "")
                 .path("/")
-                .sameSite("Strict")
-                .secure(true)
+                .sameSite("Lax")
+                .secure(false)
                 .httpOnly(true)
-                .maxAge(0)
+                .maxAge(0)       // 즉시 만료
                 .build();
         response.addHeader("Set-Cookie", cookie.toString());
     }
+
 
     /**
      * 요청에서 JWT 토큰을 가져와 사용자 ID를 추출합니다.
