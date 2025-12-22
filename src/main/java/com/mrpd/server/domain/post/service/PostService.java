@@ -140,6 +140,9 @@ public class PostService {
                     boolean isBookmarked = false;
                     boolean isLiked = false;
 
+                    // [추가] 해당 게시글의 활성화된 좋아요 총 개수 조회
+                    long likeCount = postLikeRepository.countByPostIdAndIsActiveTrue(post.getId());
+
                     if (currentUserId != null) {
                         isBookmarked = bookMarkRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), currentUserId);
                         isLiked = postLikeRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), currentUserId);
@@ -155,6 +158,7 @@ public class PostService {
                             .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
                             .isBookmarked(isBookmarked)
                             .isLiked(isLiked)
+                            .likeCount(likeCount) // [추가] 계산된 좋아요 수를 DTO에 할당
                             .build();
                 })
                 .toList();
@@ -186,6 +190,9 @@ public class PostService {
         boolean isBookmarked = false;
         boolean isLiked = false;
 
+        // [추가] 해당 게시글의 활성화된 좋아요 총 개수 조회
+        long likeCount = postLikeRepository.countByPostIdAndIsActiveTrue(postId);
+
         if (currentUserId != null) {
             isBookmarked = bookMarkRepository.existsByPostIdAndUserIdAndIsActiveTrue(postId, currentUserId);
             isLiked = postLikeRepository.existsByPostIdAndUserIdAndIsActiveTrue(postId, currentUserId);
@@ -201,6 +208,7 @@ public class PostService {
                 .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
                 .isBookmarked(isBookmarked)
                 .isLiked(isLiked)
+                .likeCount(likeCount) // [추가] 계산된 좋아요 수를 DTO에 할당
                 .build();
 
         return new RsData<>("200", "게시글을 조회했습니다.", response);
