@@ -3,6 +3,7 @@ package com.mrpd.server.domain.user.service;
 
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
+import com.mrpd.server.domain.user.dto.response.*;
 import com.mrpd.server.domain.verification.service.VerificationService;
 import com.mrpd.server.domain.user.dto.request.FindAccountIdRequest;
 import com.mrpd.server.domain.user.dto.request.LoginRequest;
@@ -10,11 +11,6 @@ import com.mrpd.server.domain.user.dto.request.UpdateUserRequest;
 import com.mrpd.server.domain.user.dto.request.UserCreateRequest;
 
 import com.mrpd.server.domain.user.dto.request.UserUpdateRequest;
-
-import com.mrpd.server.domain.user.dto.response.FindAccountIdResponse;
-import com.mrpd.server.domain.user.dto.response.UserCreateResponse;
-import com.mrpd.server.domain.user.dto.response.UserDetailResponse;
-import com.mrpd.server.domain.user.dto.response.UserListResponse;
 
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.mapper.UserMapper;
@@ -131,10 +127,18 @@ public class UserService {
 
         String accessToken = tokenService.makeAuthCookies(user,response);
 
+        LoginResponse loginResponse = LoginResponse.builder()
+                .id(user.getId())
+                .accountId(user.getAccountId())
+                .nickname(user.getNickname())
+                .accessToken(accessToken)
+                .build();
+
+        // 6. 성공 로그 및 응답 반환
         log.info("로그인 성공 - AccountId: {}, IP: {}", request.getAccountId(), clientIp);
         loginHistoryService.recordSuccess(user, clientIp, userAgent);
 
-        return new RsData<>("200","로그인하였습니다.");
+        return new RsData<>("200", "로그인하였습니다.", loginResponse);
 
     }
 

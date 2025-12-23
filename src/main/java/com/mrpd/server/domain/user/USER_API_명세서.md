@@ -142,10 +142,12 @@
   "data": {
     "id": 1,
     "accountId": "user@example.com",
-    "nickname": "사용자닉네임"
+    "nickname": "사용자닉네임",
+    "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ..."
   }
 }
 ```
+**참고**:accessToken 필드는 프론트엔드에서 토큰 만료 시간을 계산(자동 로그아웃 타이머 설정)하기 위해 제공됩니다. 실제 인증 요청 시에는 쿠키(httpOnly)를 통해 토큰이 전달됩니다.
 
 **에러 응답**:
 
