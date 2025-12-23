@@ -15,6 +15,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -123,6 +124,16 @@ public class UserController {
                 request.getCurrentPassword(),
                 request.getNewPassword()
         );
+    }
+
+    /**
+     * 닉네임 중복 API
+     * 닉네임 중복 방지를 위해 존재하는지 확인합니다.
+     */
+    @GetMapping("/check-nickname")
+    public ResponseEntity<Boolean> checkNicknameDuplicate(@RequestParam String nickname) {
+        boolean isAvailable = userService.isNicknameAvailable(nickname);
+        return ResponseEntity.ok(isAvailable);
     }
 
 }

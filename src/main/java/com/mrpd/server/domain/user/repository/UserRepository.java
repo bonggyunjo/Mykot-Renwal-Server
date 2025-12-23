@@ -29,6 +29,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmail(String email);
 
+    // 이미 존재하는 닉네임인지 확인
+    boolean existsByNickname(String nickname);
+
     /**
      * 역할별 사용자 수를 조회합니다.
      *

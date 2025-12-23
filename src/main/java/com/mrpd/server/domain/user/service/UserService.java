@@ -51,6 +51,11 @@ public class UserService {
     private final FileStorageService fileStorageService;
     private final VerificationService verificationService;
 
+    // 닉네임 중복 확인 로직
+    public boolean isNicknameAvailable(String nickname) {
+        return !userRepository.existsByNickname(nickname);
+    }
+
     @Transactional
     public RsData<?> createUser(UserCreateRequest request, MultipartFile profileImage){
 
