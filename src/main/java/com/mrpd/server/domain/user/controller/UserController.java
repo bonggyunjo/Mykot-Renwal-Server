@@ -15,6 +15,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -32,6 +33,43 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final UserService userService;
+
+    // 1. 아이디 중복 확인
+    @GetMapping("/check-id")
+    public ResponseEntity<RsData<Boolean>> checkIdDuplicate(@RequestParam String accountId) {
+        boolean isAvailable = userService.isAccountIdAvailable(accountId);
+
+        if (isAvailable) {
+            return ResponseEntity.ok(new RsData<>("200", "사용 가능한 아이디입니다.", true));
+        } else {
+            // 실패(중복)여도 200 OK에 data=false를 주는 방식이 프론트 처리상 편할 수 있습니다.
+            return ResponseEntity.ok(new RsData<>("200", "이미 사용 중인 아이디입니다.", false));
+        }
+    }
+
+    // 2. 닉네임 중복 확인
+    @GetMapping("/check-nickname")
+    public ResponseEntity<RsData<Boolean>> checkNicknameDuplicate(@RequestParam String nickname) {
+        boolean isAvailable = userService.isNicknameAvailable(nickname);
+
+        if (isAvailable) {
+            return ResponseEntity.ok(new RsData<>("200", "사용 가능한 닉네임입니다.", true));
+        } else {
+            return ResponseEntity.ok(new RsData<>("200", "이미 사용 중인 닉네임입니다.", false));
+        }
+    }
+
+    // 3. 이메일 중복 확인
+    @GetMapping("/check-email")
+    public ResponseEntity<RsData<Boolean>> checkEmailDuplicate(@RequestParam String email) {
+        boolean isAvailable = userService.isEmailAvailable(email);
+
+        if (isAvailable) {
+            return ResponseEntity.ok(new RsData<>("200", "사용 가능한 이메일입니다.", true));
+        } else {
+            return ResponseEntity.ok(new RsData<>("200", "이미 가입된 이메일입니다.", false));
+        }
+    }
 
     @PostMapping(value = "/signup", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "유저 생성", description = "유저를 생성하는 로직")

@@ -113,6 +113,9 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/*/users/me").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.PATCH,"/api/*/users/*").hasAnyRole("USER","ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/*/users/password").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/*/users/check-nickname").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/*/users/check-id").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/*/users/check-email").permitAll()
 
                         // 이메일 인증
                         .requestMatchers(HttpMethod.POST, "/api/*/auth/request-code").permitAll()

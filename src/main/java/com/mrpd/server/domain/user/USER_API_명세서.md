@@ -392,6 +392,79 @@
 ```
 ---
 
+## 7. 중복 확인
+
+회원가입 및 정보 수정 시 사용되는 고유 정보(아이디, 닉네임, 이메일)의 중복 여부를 확인합니다.
+
+### 7-1. 아이디 중복 확인
+
+**HTTP Method**: `GET`  
+**URL**: `/api/v1/users/check-id`  
+**인증**: 불필요
+
+**Query Parameters**:
+
+| 파라미터명 | 타입 | 필수 | 설명 |
+|---|---|---|---|
+| accountId | String | ✅ | 확인할 아이디 |
+
+**응답 (Body)**:
+```json
+{
+  "resultCode": "200",
+  "msg": "사용 가능한 아이디입니다.",
+  "data": true
+}
+```
+
+---
+
+### 7-2. 닉네임 중복 확인
+
+**HTTP Method**: `GET`  
+**URL**: `/api/v1/users/check-nickname`  
+**인증**: 불필요
+
+**Query Parameters**:
+
+| 파라미터명 | 타입 | 필수 | 설명 |
+|---|---|---|---|
+| nickname | String | ✅ | 확인할 닉네임 |
+
+**응답 (Body)**:
+```json
+{
+  "resultCode": "200",
+  "msg": "사용 가능한 닉네임입니다.",
+  "data": true
+}
+```
+
+---
+
+### 7-3. 이메일 중복 확인
+
+**HTTP Method**: `GET`  
+**URL**: `/api/v1/users/check-email`  
+**인증**: 불필요
+
+**Query Parameters**:
+
+| 파라미터명 | 타입 | 필수 | 설명 |
+|---|---|---|---|
+| email | String | ✅ | 확인할 이메일 |
+
+**응답 (Body)**:
+```json
+{
+  "resultCode": "200",
+  "msg": "사용 가능한 이메일입니다.",
+  "data": true
+}
+```
+
+---
+
 ## 에러 코드
 
 | 에러 코드 | HTTP 상태 | 설명 |

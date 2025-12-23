@@ -51,6 +51,20 @@ public class UserService {
     private final FileStorageService fileStorageService;
     private final VerificationService verificationService;
 
+
+    // 아이디 중복 확인
+    public boolean isAccountIdAvailable(String accountId) {
+        return !userRepository.existsByAccountId(accountId);
+    }
+    // 닉네임 중복 확인
+    public boolean isNicknameAvailable(String nickname) {
+        return !userRepository.existsByNickname(nickname);
+    }
+    // 이메일 중복 확인
+    public boolean isEmailAvailable(String email) {
+        return !userRepository.existsByEmail(email);
+    }
+
     @Transactional
     public RsData<?> createUser(UserCreateRequest request, MultipartFile profileImage){
 
@@ -177,7 +191,12 @@ public class UserService {
             user.setLanguage(request.getLanguage());
         }
 
-        if (profileImage != null && !profileImage.isEmpty()) {
+        if (Boolean.TRUE.equals(request.getIsProfileDeleted())) {
+            user.setProfile(null);
+            // 만약 실제 파일도 지워야 한다면: fileStorageService.delete(기존경로);
+        }
+        // 새 이미지가 왔으면 -> 덮어쓰기
+        else if (profileImage != null && !profileImage.isEmpty()) {
             String profilePath = fileStorageService.saveProfileImageByAccountId(profileImage, user.getAccountId());
             user.setProfile(profilePath);
         }

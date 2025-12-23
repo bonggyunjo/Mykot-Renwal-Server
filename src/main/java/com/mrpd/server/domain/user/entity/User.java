@@ -55,7 +55,7 @@ public class User extends BaseEntity {
     /**
      * 닉네임
      */
-    @Column(name = "nickname")
+    @Column(name = "nickname", unique = true)
     private String nickname;
 
     /**
@@ -67,7 +67,7 @@ public class User extends BaseEntity {
     /**
      * 이메일 주소
      */
-    @Column(name = "email")
+    @Column(name = "email", unique = true)
     private String email;
 
     /**
