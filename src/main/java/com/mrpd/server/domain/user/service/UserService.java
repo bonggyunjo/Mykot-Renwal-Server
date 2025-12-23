@@ -51,9 +51,18 @@ public class UserService {
     private final FileStorageService fileStorageService;
     private final VerificationService verificationService;
 
-    // 닉네임 중복 확인 로직
+
+    // 아이디 중복 확인
+    public boolean isAccountIdAvailable(String accountId) {
+        return !userRepository.existsByAccountId(accountId);
+    }
+    // 닉네임 중복 확인
     public boolean isNicknameAvailable(String nickname) {
         return !userRepository.existsByNickname(nickname);
+    }
+    // 이메일 중복 확인
+    public boolean isEmailAvailable(String email) {
+        return !userRepository.existsByEmail(email);
     }
 
     @Transactional

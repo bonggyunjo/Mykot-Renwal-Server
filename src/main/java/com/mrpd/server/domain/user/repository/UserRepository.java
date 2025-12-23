@@ -27,8 +27,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByAccountId(String accountId);
     Optional<User> findByEmail(String email);
 
+    // 아이디 존재 여부 확인
+    boolean existsByAccountId(String accountId);
+    // 이미 존재하는 이메일이지 확인
     boolean existsByEmail(String email);
-
     // 이미 존재하는 닉네임인지 확인
     boolean existsByNickname(String nickname);
 

@@ -34,6 +34,23 @@ public class UserController {
 
     private final UserService userService;
 
+    /** 아이디 중복 API */
+    @GetMapping("/check-id")
+    public ResponseEntity<Boolean> checkIdDuplicate(@RequestParam String accountId) {
+        return ResponseEntity.ok(userService.isAccountIdAvailable(accountId));
+    }
+    /** 닉네임 중복 API */
+    @GetMapping("/check-nickname")
+    public ResponseEntity<Boolean> checkNicknameDuplicate(@RequestParam String nickname) {
+        boolean isAvailable = userService.isNicknameAvailable(nickname);
+        return ResponseEntity.ok(isAvailable);
+    }
+    /** 이메일 중복 API */
+    @GetMapping("/check-email")
+    public ResponseEntity<Boolean> checkEmailDuplicate(@RequestParam String email) {
+        return ResponseEntity.ok(userService.isEmailAvailable(email));
+    }
+
     @PostMapping(value = "/signup", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "유저 생성", description = "유저를 생성하는 로직")
     public RsData<?> signUp(
@@ -124,16 +141,6 @@ public class UserController {
                 request.getCurrentPassword(),
                 request.getNewPassword()
         );
-    }
-
-    /**
-     * 닉네임 중복 API
-     * 닉네임 중복 방지를 위해 존재하는지 확인합니다.
-     */
-    @GetMapping("/check-nickname")
-    public ResponseEntity<Boolean> checkNicknameDuplicate(@RequestParam String nickname) {
-        boolean isAvailable = userService.isNicknameAvailable(nickname);
-        return ResponseEntity.ok(isAvailable);
     }
 
 }
