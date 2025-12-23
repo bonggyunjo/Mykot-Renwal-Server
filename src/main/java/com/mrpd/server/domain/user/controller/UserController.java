@@ -34,21 +34,41 @@ public class UserController {
 
     private final UserService userService;
 
-    /** 아이디 중복 API */
+    // 1. 아이디 중복 확인
     @GetMapping("/check-id")
-    public ResponseEntity<Boolean> checkIdDuplicate(@RequestParam String accountId) {
-        return ResponseEntity.ok(userService.isAccountIdAvailable(accountId));
+    public ResponseEntity<RsData<Boolean>> checkIdDuplicate(@RequestParam String accountId) {
+        boolean isAvailable = userService.isAccountIdAvailable(accountId);
+
+        if (isAvailable) {
+            return ResponseEntity.ok(new RsData<>("200", "사용 가능한 아이디입니다.", true));
+        } else {
+            // 실패(중복)여도 200 OK에 data=false를 주는 방식이 프론트 처리상 편할 수 있습니다.
+            return ResponseEntity.ok(new RsData<>("200", "이미 사용 중인 아이디입니다.", false));
+        }
     }
-    /** 닉네임 중복 API */
+
+    // 2. 닉네임 중복 확인
     @GetMapping("/check-nickname")
-    public ResponseEntity<Boolean> checkNicknameDuplicate(@RequestParam String nickname) {
+    public ResponseEntity<RsData<Boolean>> checkNicknameDuplicate(@RequestParam String nickname) {
         boolean isAvailable = userService.isNicknameAvailable(nickname);
-        return ResponseEntity.ok(isAvailable);
+
+        if (isAvailable) {
+            return ResponseEntity.ok(new RsData<>("200", "사용 가능한 닉네임입니다.", true));
+        } else {
+            return ResponseEntity.ok(new RsData<>("200", "이미 사용 중인 닉네임입니다.", false));
+        }
     }
-    /** 이메일 중복 API */
+
+    // 3. 이메일 중복 확인
     @GetMapping("/check-email")
-    public ResponseEntity<Boolean> checkEmailDuplicate(@RequestParam String email) {
-        return ResponseEntity.ok(userService.isEmailAvailable(email));
+    public ResponseEntity<RsData<Boolean>> checkEmailDuplicate(@RequestParam String email) {
+        boolean isAvailable = userService.isEmailAvailable(email);
+
+        if (isAvailable) {
+            return ResponseEntity.ok(new RsData<>("200", "사용 가능한 이메일입니다.", true));
+        } else {
+            return ResponseEntity.ok(new RsData<>("200", "이미 가입된 이메일입니다.", false));
+        }
     }
 
     @PostMapping(value = "/signup", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

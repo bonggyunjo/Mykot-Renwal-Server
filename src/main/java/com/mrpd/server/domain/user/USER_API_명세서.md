@@ -401,8 +401,13 @@
 | accountId | String | ✅ | 확인할 아이디 |
 
 **응답 (Body)**:
-- **사용 가능 시**: `true`
-- **중복 시 (사용 불가)**: `false`
+```json
+{
+  "resultCode": "200",
+  "msg": "사용 가능한 아이디입니다.",
+  "data": true
+}
+```
 
 ---
 
@@ -419,8 +424,13 @@
 | nickname | String | ✅ | 확인할 닉네임 |
 
 **응답 (Body)**:
-- **사용 가능 시**: `true`
-- **중복 시 (사용 불가)**: `false`
+```json
+{
+  "resultCode": "200",
+  "msg": "사용 가능한 닉네임입니다.",
+  "data": true
+}
+```
 
 ---
 
@@ -437,8 +447,13 @@
 | email | String | ✅ | 확인할 이메일 |
 
 **응답 (Body)**:
-- **사용 가능 시**: `true`
-- **중복 시 (사용 불가)**: `false`
+```json
+{
+  "resultCode": "200",
+  "msg": "사용 가능한 이메일입니다.",
+  "data": true
+}
+```
 
 ---
 
