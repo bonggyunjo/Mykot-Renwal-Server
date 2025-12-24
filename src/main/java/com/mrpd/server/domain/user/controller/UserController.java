@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -161,6 +162,20 @@ public class UserController {
                 request.getCurrentPassword(),
                 request.getNewPassword()
         );
+    }
+
+    /**
+     * 회원탈퇴 API
+     * 비밀번호를 검증한 후, 회원 탈퇴를 진행합니다.
+     */
+    @DeleteMapping("/me")
+    @Operation(summary = "회원 탈퇴", description = "사용자가 직접 회원 탈퇴를 진행합니다.")
+    public RsData<Void> deleteUserByUser(@AuthenticationPrincipal SecurityUser securityUser,
+                                         @RequestBody UserDeleteRequest request) {
+
+        userService.deleteUserByUser(securityUser.getId(), request.getPassword());
+
+        return new RsData<>("200", "회원 탈퇴가 완료되었습니다.");
     }
 
 }
