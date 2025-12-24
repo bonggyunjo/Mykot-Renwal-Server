@@ -405,6 +405,7 @@ public class UserService {
         // 3. 프로필 이미지 삭제 (이미지가 있다면)
         if (user.getProfile() != null && !user.getProfile().isEmpty()) {
             fileStorageService.deleteProfileImage(user.getProfile());
+            user.setProfile(null);
         }
 
         // 4. 탈퇴 처리 (Soft Delete + Masking)
