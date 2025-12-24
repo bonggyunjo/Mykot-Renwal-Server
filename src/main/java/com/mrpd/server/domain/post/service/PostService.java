@@ -216,17 +216,25 @@ public class PostService {
         return new RsData<>("200", "게시글을 조회했습니다.", response);
     }
 
+    @Transactional
     public RsData<List<PostSummaryResponse>> getPopularPosts() {
+        List<Post> popularPosts = postRepository.findRealTimePopularPosts();
+
         return new RsData<>("200", "인기글 조회 성공",
-                postRepository.findRealTimePopularPosts().stream()
-                        .map(post -> PostSummaryResponse.builder()
-                                .id(post.getId())
-                                .title(post.getTitle())
-                                .likeCount(post.getLikeCount())
-                                .viewCount(post.getViewCount())
-                                .author(post.getUser().getNickname())
-                                .createdAt(post.getCreatedAt())
-                                .build())
+                popularPosts.stream()
+                        .limit(5)
+                        .map(post -> {
+                            long likeCount = postLikeRepository.countByPostIdAndIsActiveTrue(post.getId());
+
+                            return PostSummaryResponse.builder()
+                                    .id(post.getId())
+                                    .title(post.getTitle())
+                                    .likeCount(likeCount)
+                                    .viewCount(post.getViewCount())
+                                    .author(post.getUser() != null ? post.getUser().getNickname() : "알 수 없음")
+                                    .createdAt(post.getCreatedAt())
+                                    .build();
+                        })
                         .toList()
         );
     }
