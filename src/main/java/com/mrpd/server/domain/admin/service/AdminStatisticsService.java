@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.admin.service;
 
+import com.mrpd.server.domain.admin.dto.response.DailyJoinCountDto;
 import com.mrpd.server.domain.admin.dto.response.OverallStatisticsResponse;
 import com.mrpd.server.domain.admin.dto.response.StatusStatisticsResponse;
 import com.mrpd.server.domain.admin.dto.response.UserStatisticsResponse;
@@ -13,12 +14,15 @@ import com.mrpd.server.global.rsdata.RsData;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * 관리자 통계 서비스
  * 다양한 통계 정보를 제공합니다.
- *
- * @author MRPD Team
- * @version 1.0.0
  */
 @Service
 @RequiredArgsConstructor
@@ -30,9 +34,43 @@ public class AdminStatisticsService {
     private final BenefitPartnerRepository benefitPartnerRepository;
 
     /**
+     * 유저 통계를 조회합니다. (일간/월간/연간 가입자 및 7일 추이 포함)
+     */
+    public RsData<UserStatisticsResponse> getUserStatistics() {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDate today = LocalDate.now();
+
+        long todayCount = userRepository.countByCreatedAtBetween(today.atStartOfDay(), now);
+        long monthCount = userRepository.countByCreatedAtBetween(today.withDayOfMonth(1).atStartOfDay(), now);
+        long yearCount = userRepository.countByCreatedAtBetween(today.withDayOfYear(1).atStartOfDay(), now);
+
+        List<DailyJoinCountDto> weeklyTrend = new ArrayList<>();
+        for (int i = 6; i >= 0; i--) {
+            LocalDate targetDate = today.minusDays(i);
+            LocalDateTime start = targetDate.atStartOfDay();
+            LocalDateTime end = targetDate.atTime(LocalTime.MAX);
+
+            long count = userRepository.countByCreatedAtBetween(start, end);
+            String label = targetDate.getMonthValue() + "-" + targetDate.getDayOfMonth();
+
+            weeklyTrend.add(new DailyJoinCountDto(label, count));
+        }
+
+        UserStatisticsResponse response = UserStatisticsResponse.builder()
+                .totalUsers(userRepository.count())
+                .adminCount(userRepository.countByRole(Role.ADMIN))
+                .userCount(userRepository.countByRole(Role.USER))
+                .todayJoinCount(todayCount)
+                .monthJoinCount(monthCount)
+                .yearJoinCount(yearCount)
+                .weeklyTrend(weeklyTrend)
+                .build();
+
+        return new RsData<>("200", "유저 통계를 조회했습니다.", response);
+    }
+
+    /**
      * 전체 통계를 조회합니다.
-     *
-     * @return 전체 통계 응답
      */
     public RsData<OverallStatisticsResponse> getOverallStatistics() {
         UserStatisticsResponse userStatistics = getUserStatistics().getData();
@@ -51,28 +89,7 @@ public class AdminStatisticsService {
     }
 
     /**
-     * 유저 통계를 조회합니다.
-     *
-     * @return 유저 통계 응답
-     */
-    public RsData<UserStatisticsResponse> getUserStatistics() {
-        long totalUsers = userRepository.count();
-        long adminCount = userRepository.countByRole(Role.ADMIN);
-        long userCount = userRepository.countByRole(Role.USER);
-
-        UserStatisticsResponse response = UserStatisticsResponse.builder()
-                .totalUsers(totalUsers)
-                .adminCount(adminCount)
-                .userCount(userCount)
-                .build();
-
-        return new RsData<>("200", "유저 통계를 조회했습니다.", response);
-    }
-
-    /**
      * 전문가 통계를 조회합니다.
-     *
-     * @return 전문가 통계 응답
      */
     public RsData<StatusStatisticsResponse> getExpertStatistics() {
         return getStatusStatistics(
@@ -83,8 +100,6 @@ public class AdminStatisticsService {
 
     /**
      * 구인 구직 통계를 조회합니다.
-     *
-     * @return 구인 구직 통계 응답
      */
     public RsData<StatusStatisticsResponse> getJobOfferStatistics() {
         return getStatusStatistics(
@@ -95,8 +110,6 @@ public class AdminStatisticsService {
 
     /**
      * 베네핏 파트너 통계를 조회합니다.
-     *
-     * @return 베네핏 파트너 통계 응답
      */
     public RsData<StatusStatisticsResponse> getPartnerStatistics() {
         return getStatusStatistics(
@@ -106,11 +119,7 @@ public class AdminStatisticsService {
     }
 
     /**
-     * 상태별 통계를 계산합니다.
-     *
-     * @param totalCount 전체 개수 조회 함수
-     * @param statusCount 상태별 개수 조회 함수
-     * @return 상태별 통계 응답
+     * 상태별 통계를 계산하는 공통 로직
      */
     private RsData<StatusStatisticsResponse> getStatusStatistics(
             java.util.function.Supplier<Long> totalCount,
@@ -123,7 +132,6 @@ public class AdminStatisticsService {
         long suspended = statusCount.apply(Status.SUSPENDED);
         long processed = approved + rejected;
 
-        // 처리율 계산 (전체가 0이면 0%)
         double processingRate = total > 0 ? (double) processed / total * 100.0 : 0.0;
 
         StatusStatisticsResponse response = StatusStatisticsResponse.builder()
@@ -133,7 +141,7 @@ public class AdminStatisticsService {
                 .rejected(rejected)
                 .suspended(suspended)
                 .processed(processed)
-                .processingRate(Math.round(processingRate * 100.0) / 100.0) // 소수점 둘째 자리까지
+                .processingRate(Math.round(processingRate * 100.0) / 100.0)
                 .build();
 
         return new RsData<>("200", "통계를 조회했습니다.", response);
