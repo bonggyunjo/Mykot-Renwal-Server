@@ -7,7 +7,9 @@ import com.mrpd.server.domain.admin.dto.response.UserStatisticsResponse;
 import com.mrpd.server.domain.benefitpartner.repository.BenefitPartnerRepository;
 import com.mrpd.server.domain.expert.repository.ExpertRepository;
 import com.mrpd.server.domain.joboffer.repository.JobOfferRepository;
+import com.mrpd.server.domain.user.dto.response.UserListResponse;
 import com.mrpd.server.domain.user.entity.Role;
+import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.rsdata.RsData;
@@ -145,5 +147,38 @@ public class AdminStatisticsService {
                 .build();
 
         return new RsData<>("200", "통계를 조회했습니다.", response);
+    }
+
+    public RsData<List<UserListResponse>> getJoinersByPeriod(String period) {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime start;
+
+        switch (period.toLowerCase()) {
+            case "today":
+                start = LocalDate.now().atStartOfDay();
+                break;
+            case "month":
+                start = LocalDate.now().withDayOfMonth(1).atStartOfDay();
+                break;
+            case "year":
+                start = LocalDate.now().withDayOfYear(1).atStartOfDay();
+                break;
+            default:
+                return new RsData<>("400", "잘못된 기간 설정입니다.", null);
+        }
+
+        List<User> users = userRepository.findByCreatedAtBetweenOrderByCreatedAtDesc(start, now);
+
+        List<UserListResponse> response = users.stream()
+                .map(user -> UserListResponse.builder()
+                        .id(user.getId())
+                        .nickName(user.getNickname())
+                        .accountId(user.getAccountId())
+                        .email(user.getEmail())
+                        .createdAt(user.getCreatedAt())
+                        .build())
+                .toList();
+
+        return new RsData<>("200", period + " 가입자 목록을 조회했습니다.", response);
     }
 }
