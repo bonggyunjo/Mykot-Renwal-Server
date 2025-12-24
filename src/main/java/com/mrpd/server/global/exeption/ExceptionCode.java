@@ -38,6 +38,7 @@ public enum ExceptionCode {
     PASSWORD_RESET_TOKEN_NOT_FOUND(404, "비밀번호 재설정 토큰을 찾을 수 없습니다."),
     PASSWORD_RESET_TOKEN_EXPIRED(401, "비밀번호 재설정 토큰이 만료되었습니다."),
     PROFANITY_DETECTED(400, "부적절한 단어가 포함되어 있습니다."),
+    PASSWORD_MISMATCH(400, "비밀번호가 일치하지 않습니다."),
     ;
 
     @Getter

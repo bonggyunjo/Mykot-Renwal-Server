@@ -17,6 +17,7 @@ import lombok.experimental.SuperBuilder;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
@@ -85,6 +86,12 @@ public class User extends BaseEntity {
     private String language = "ko";
 
     /**
+     * 탈퇴 일시 (Soft Delete 용)
+     */
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
+
+    /**
      * Refresh Token (응답에서 제외됨)
      */
     @JsonIgnore
@@ -134,5 +141,23 @@ public class User extends BaseEntity {
 
     public Set<GrantedAuthority> getAuthorities() {
         return Set.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+    }
+
+    // 회원 탈퇴 처리 메서드
+    public void withdraw() {
+        String now = java.time.LocalDateTime.now().toString();
+
+        // 1. Soft Delete (삭제 시간 기록)
+        this.deletedAt = java.time.LocalDateTime.now();
+
+        // 2. 고유 정보 마스킹 (Unique 제약 회피 & 재가입 허용)
+        // 형식: del_{pk}_{timestamp}_{original}
+        this.accountId = "del_" + this.getId() + "_" + now + "_" + this.accountId;
+        this.email = "del_" + this.getId() + "_" + now + "_" + this.email;
+        this.nickname = "알수없음_" + this.getId(); // 닉네임은 단순하게 변경
+
+        // 3. 개인정보 파기
+        this.phone = "";    // 전화번호 삭제
+
     }
 }
