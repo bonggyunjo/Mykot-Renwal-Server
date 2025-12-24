@@ -14,8 +14,9 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     Page<Post> findByTitleContainingOrContentContaining(String titleKeyword, String contentKeyword, Pageable pageable);
 
-    List<Post> findTop5ByOrderByLikeCountDescViewCountDesc();
+    @Query("SELECT p FROM Post p JOIN FETCH p.user ORDER BY p.viewCount DESC")
+    List<Post> findTop5ByOrderByViewCountDesc();
 
-    @Query(value = "SELECT * FROM post ORDER BY (like_count * 2 + view_count) DESC LIMIT 5", nativeQuery = true)
+    @Query("SELECT p FROM Post p JOIN FETCH p.user ORDER BY (p.viewCount) DESC")
     List<Post> findRealTimePopularPosts();
 }

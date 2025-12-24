@@ -117,11 +117,11 @@ public class PostController {
             @RequestParam(name = "size", defaultValue = "10") int size,
             @Parameter(description = "검색 키워드 (제목 또는 내용)", required = false)
             @RequestParam(name = "keyword", required = false) String keyword,
-            @CurrentUser SecurityUser user) {
+            @CurrentUser SecurityUser securityUser) {
 
-        Long userId = (user != null) ? user.getId() : null;
+        Long currentUserId = (securityUser != null) ? securityUser.getId() : null;
 
-        return postService.getAllPosts(page, size, userId, keyword);
+        return postService.getAllPosts(page, size, currentUserId, keyword);
     }
     /**
      * 특정 게시글의 상세 내용을 조회합니다.
