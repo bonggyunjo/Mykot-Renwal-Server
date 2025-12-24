@@ -153,6 +153,7 @@ public class PostService {
                             .title(post.getTitle())
                             .author(post.getUser().getNickname())
                             .createdAt(post.getCreatedAt())
+                            .content(post.getContent())
                             .recentComments(postCommentService.getTop3PostComment(post.getId()))
                             .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
                             .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
