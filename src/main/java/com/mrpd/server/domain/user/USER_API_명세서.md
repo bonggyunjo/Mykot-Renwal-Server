@@ -467,6 +467,47 @@
 
 ---
 
+## 8. 회원탈퇴
+
+서비스 이용을 중단하고 회원을 탈퇴합니다. 사용자의 모든 정보가 삭제됩니다. (보안을 위해 현재 비밀번호 확인이 필요합니다.)
+
+### 요청
+
+**HTTP Method**: `DELETE`  
+**URL**: `/api/v1/users/withdrawal`  
+**Content-Type**: `application/json`  
+**인증**: JWT 토큰 필요
+
+**Request Body**:
+
+| 필드명 | 타입 | 필수 | 설명 |
+|---|---|---|---|
+| currentPassword | String | ✅ | 본인 확인을 위한 현재 비밀번호 |
+
+**요청 예시**:
+```json
+{
+  "currentPassword": "password123"
+}
+```
+### 응답
+**성공 응답 (200 OK)**:
+```json
+{
+  "resultCode": "200",
+  "msg": "회원탈퇴가 완료되었습니다.",
+  "data": null
+}
+```
+**에러 응답 (비밀번호 불일치)**:
+```json
+{
+  "resultCode": "401",
+  "msg": "비밀번호가 일치하지 않습니다."
+}
+```
+---
+
 ## 에러 코드
 
 | 에러 코드 | HTTP 상태 | 설명 |
