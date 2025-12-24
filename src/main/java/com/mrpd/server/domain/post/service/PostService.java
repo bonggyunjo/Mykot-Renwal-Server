@@ -41,7 +41,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class PostService {
-
     private final PostRepository postRepository;
     private final UserService userService;
     private final PostCommentService postCommentService;
@@ -134,7 +133,6 @@ public class PostService {
         } else {
             postPage = postRepository.findAll(pageable);
         }
-
         List<PostSummaryResponse> postList = postPage.getContent().stream()
                 .map(post -> {
                     boolean isBookmarked = false;

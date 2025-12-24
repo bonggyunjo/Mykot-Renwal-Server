@@ -36,6 +36,9 @@ public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolve
         }
 
         Object principal = authentication.getPrincipal();
+        if (principal.equals("anonymousUser")) {
+            return null;
+        }
         if (!(principal instanceof SecurityUser)) {
             throw new IllegalStateException("올바르지 않은 인증 정보입니다.");
         }
