@@ -399,7 +399,7 @@ public class UserService {
 
         // 2. 비밀번호 검증
         if (!passwordEncoder.matches(password, user.getPassword())) {
-            throw new BusinessLogicException(ExceptionCode.INCORRECT_PASSWORD);
+            throw new BusinessLogicException(ExceptionCode.PASSWORD_MISMATCH);
         }
 
         // 3. 프로필 이미지 삭제 (이미지가 있다면)
