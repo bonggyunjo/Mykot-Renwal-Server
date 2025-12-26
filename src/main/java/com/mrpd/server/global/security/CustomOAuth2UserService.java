@@ -50,9 +50,9 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                 user.getEmail(),
                 user.getNickname(),
                 "",
-                user.getAuthorities(),
-//                attributes
-                oAuth2User.getAttributes()
+                user.getAuthorities(),//attributes
+                oAuth2User.getAttributes(),
+                registrationId.toUpperCase()
         );
 
     }

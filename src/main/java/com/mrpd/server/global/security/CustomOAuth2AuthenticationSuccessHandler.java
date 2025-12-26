@@ -4,6 +4,7 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
+import com.mrpd.server.global.jwt.JwtProvider;
 import com.mrpd.server.global.jwt.TokenService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -21,6 +22,7 @@ public class CustomOAuth2AuthenticationSuccessHandler extends SavedRequestAwareA
 
     private final UserRepository userRepository;
     private final TokenService tokenService;
+    private final JwtProvider jwtProvider;
 
     /**
      * OAuth2 인증 성공 시 호출되는 핸들러입니다.
@@ -42,9 +44,11 @@ public class CustomOAuth2AuthenticationSuccessHandler extends SavedRequestAwareA
         User user = userRepository.findById(securityUser.getId())
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
-        tokenService.makeAuthCookies(user, response);
+        String accessToken = tokenService.makeAuthCookies(user, response);
 
         userRepository.save(user);
+
+        String provider = securityUser.getProvider(); // "GOOGLE" or "KAKAO"
 
         boolean isNewUser = false;
 
@@ -52,10 +56,12 @@ public class CustomOAuth2AuthenticationSuccessHandler extends SavedRequestAwareA
             isNewUser = true;
         }
         String targetUrl = UriComponentsBuilder.fromUriString("http://localhost:5173/login-callback")
+                .queryParam("accessToken", accessToken) // 이게 있어야 App.vue가 반응합니다!
+                .queryParam("provider", provider)       // 이것도 필수!
                 .queryParam("isNewUser", isNewUser)
                 .build()
                 .toUriString();
 
-        response.sendRedirect(targetUrl);
+        getRedirectStrategy().sendRedirect(request, response, targetUrl);
     }
 }
