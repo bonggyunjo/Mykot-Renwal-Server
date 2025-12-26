@@ -4,6 +4,7 @@ import com.mrpd.server.domain.post.dto.request.CreatePostRequest;
 import com.mrpd.server.domain.post.dto.response.CreatePostResponse;
 import com.mrpd.server.domain.post.dto.response.PostPageResponse;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
+import com.mrpd.server.domain.post.entity.PostCategory;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
@@ -28,10 +29,10 @@ import java.util.List;
 /**
  * 게시글(Post) 관련 API를 제공하는 컨트롤러
  * 게시글의 생성, 조회, 수정, 삭제 기능을 처리합니다.
- * 게시글에는 제목, 내용과 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
+ * 게시글에는 제목, 내용, 카테고리와 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
  *
  * @author MRPD Team
- * @version 1.0.0
+ * @version 1.1.0
  */
 @Tag(name = "게시글", description = "게시글 관리 API")
 @RestController
@@ -43,10 +44,11 @@ public class PostController {
 
     /**
      * 새로운 게시글을 생성합니다.
-     * 제목, 내용과 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
+     * 제목, 내용, 카테고리와 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
      *
      * @param title 제목
      * @param content 내용
+     * @param category 카테고리 (선택사항: QNA, DAILY, INFO, REVIEW)
      * @param images 이미지 파일 목록 (선택사항)
      * @param videos 동영상 파일 목록 (선택사항)
      * @param user 현재 인증된 사용자 정보
@@ -54,7 +56,7 @@ public class PostController {
      */
     @Operation(
             summary = "게시글 생성",
-            description = "새로운 게시글을 등록합니다. 제목, 내용과 함께 이미지 및 동영상 파일을 첨부할 수 있습니다."
+            description = "새로운 게시글을 등록합니다. 제목, 내용, 카테고리와 함께 이미지 및 동영상 파일을 첨부할 수 있습니다."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -77,6 +79,8 @@ public class PostController {
             @RequestParam("title") @NotBlank @NoProfanity(message = "제목에 부적절한 단어가 포함되어 있습니다.") String title,
             @Parameter(description = "게시글 내용", required = true)
             @RequestParam("content") @NotBlank @NoProfanity(message = "내용에 부적절한 단어가 포함되어 있습니다.") String content,
+            @Parameter(description = "카테고리 (QNA: 질문/답변, DAILY: 일상공유, INFO: 정보공유, REVIEW: 프렌즈 후기)", required = false)
+            @RequestParam(value = "category", required = false) PostCategory category,
             @Parameter(description = "이미지 파일 목록 (선택사항)")
             @RequestPart(value = "images", required = false) List<MultipartFile> images,
             @Parameter(description = "동영상 파일 목록 (선택사항)")
@@ -86,6 +90,7 @@ public class PostController {
         CreatePostRequest request = CreatePostRequest.builder()
                 .title(title)
                 .content(content)
+                .category(category)
                 .images(images)
                 .videos(videos)
                 .build();
@@ -94,15 +99,17 @@ public class PostController {
     }
 
     /**
-     * 등록된 모든 게시글을 페이지네이션으로 조회합니다.
+     * 등록된 모든 게시글을 페이지네이션 및 카테고리별로 조회합니다.
      *
      * @param page 페이지 번호 (기본값: 1)
      * @param size 페이지당 게시글 수 (기본값: 10)
+     * @param keyword 검색 키워드 (제목 또는 내용)
+     * @param category 필터링할 카테고리 (선택사항)
      * @return 게시글 목록 및 페이지네이션 정보
      */
     @Operation(
             summary = "게시글 목록 조회",
-            description = "등록된 게시글을 페이지네이션으로 조회하며, 키워드로 검색할 수 있습니다."
+            description = "등록된 게시글을 페이지네이션으로 조회하며, 키워드 검색 및 카테고리별 필터링이 가능합니다."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -117,12 +124,15 @@ public class PostController {
             @RequestParam(name = "size", defaultValue = "10") int size,
             @Parameter(description = "검색 키워드 (제목 또는 내용)", required = false)
             @RequestParam(name = "keyword", required = false) String keyword,
+            @Parameter(description = "필터링할 카테고리", required = false)
+            @RequestParam(name = "category", required = false) PostCategory category,
             @CurrentUser SecurityUser securityUser) {
 
         Long currentUserId = (securityUser != null) ? securityUser.getId() : null;
 
-        return postService.getAllPosts(page, size, currentUserId, keyword);
+        return postService.getAllPosts(page, size, currentUserId, keyword, category);
     }
+
     /**
      * 특정 게시글의 상세 내용을 조회합니다.
      *
@@ -162,6 +172,7 @@ public class PostController {
      * @param postId 수정할 게시글의 ID
      * @param title 게시글 제목
      * @param content 게시글 내용
+     * @param category 새 카테고리 (선택사항)
      * @param images 새 이미지 파일 목록 (선택사항, 기존 이미지는 삭제됨)
      * @param videos 새 동영상 파일 목록 (선택사항, 기존 동영상은 삭제됨)
      * @param user 현재 인증된 사용자 정보 (작성자 확인용)
@@ -169,7 +180,7 @@ public class PostController {
      */
     @Operation(
             summary = "게시글 수정",
-            description = "기존 게시글의 내용을 수정합니다. 작성자만 수정 가능합니다. 이미지 및 동영상 파일도 함께 수정할 수 있으며, 기존 파일은 자동으로 삭제됩니다."
+            description = "기존 게시글의 내용을 수정합니다. 작성자만 수정 가능합니다. 카테고리 변경이 가능하며, 이미지 및 동영상 파일 수정 시 기존 파일은 자동으로 삭제됩니다."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -202,6 +213,8 @@ public class PostController {
             @RequestPart("title") @NotBlank @NoProfanity(message = "제목에 부적절한 단어가 포함되어 있습니다.") String title,
             @Parameter(description = "게시글 내용", required = true)
             @RequestPart("content") @NotBlank @NoProfanity(message = "내용에 부적절한 단어가 포함되어 있습니다.") String content,
+            @Parameter(description = "카테고리", required = false)
+            @RequestPart(value = "category", required = false) PostCategory category,
             @Parameter(description = "이미지 파일 목록 (선택사항, 기존 이미지는 삭제됨)")
             @RequestPart(value = "images", required = false) List<MultipartFile> images,
             @Parameter(description = "동영상 파일 목록 (선택사항, 기존 동영상은 삭제됨)")
@@ -211,6 +224,7 @@ public class PostController {
         CreatePostRequest request = CreatePostRequest.builder()
                 .title(title)
                 .content(content)
+                .category(category)
                 .images(images)
                 .videos(videos)
                 .build();
@@ -251,7 +265,7 @@ public class PostController {
     @DeleteMapping("/{postId}")
     public ResponseEntity<Void> deletePost(
             @Parameter(description = "게시글 ID", required = true, example = "1")
-            @PathVariable("postId") Long postId, 
+            @PathVariable("postId") Long postId,
             @CurrentUser SecurityUser user){
         return postService.deletePost(postId, user.getId());
     }

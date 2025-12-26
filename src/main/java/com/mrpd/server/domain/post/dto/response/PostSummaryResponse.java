@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.post.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.mrpd.server.domain.post.entity.PostCategory;
 import com.mrpd.server.domain.postcomment.dto.response.PostCommentSummaryResponse;
 import lombok.Builder;
 import lombok.Getter;
@@ -34,6 +35,12 @@ public class PostSummaryResponse {
 
     /** 게시글 내용 */
     private String content;
+
+    /** 카테고리 한글명 추가 */
+    private String categoryName;
+
+    /** 카테고리 코드 추가 */
+    private PostCategory category;
 
     /** 좋아요 수 (활성화된 것만) - 댓글/좋아요 기능 확장 시 사용 */
     private Long likeCount;

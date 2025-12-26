@@ -75,4 +75,9 @@ public class Post extends BaseEntity {
     public void incrementViewCount() {
         this.viewCount++;
     }
+
+    /** 게시글 카테고리 추가 */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "category", nullable = true)
+    private PostCategory category;
 }
