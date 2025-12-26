@@ -1,12 +1,12 @@
 package com.mrpd.server.domain.post.repository;
 
 import com.mrpd.server.domain.post.entity.Post;
-import com.mrpd.server.domain.post.entity.PostCategory; // [추가] 카테고리 Enum 임포트
+import com.mrpd.server.domain.post.entity.PostCategory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param; // [추가] @Param 임포트
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
