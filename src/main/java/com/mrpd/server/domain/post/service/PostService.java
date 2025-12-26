@@ -61,12 +61,14 @@ public class PostService {
         List<String> imagePaths = fileStorageService.saveImages(request.getImages());
         List<String> videoPaths = fileStorageService.saveVideos(request.getVideos());
 
+        PostCategory category = (request.getCategory() != null) ? request.getCategory() : PostCategory.GENERAL;
+
         try {
             Post saved = postRepository.save(Post.builder()
                     .user(userService.findById(userId))
                     .title(request.getTitle())
                     .content(request.getContent())
-                    .category(request.getCategory())
+                    .category(category)
                     .imagePaths(imagePaths != null ? imagePaths : new ArrayList<>())
                     .videoPaths(videoPaths != null ? videoPaths : new ArrayList<>())
                     .build());
@@ -226,6 +228,8 @@ public class PostService {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
 
+        PostCategory category = (request.getCategory() != null) ? request.getCategory() : PostCategory.GENERAL;
+
         List<String> newImagePaths = fileStorageService.saveImages(request.getImages());
         List<String> newVideoPaths = fileStorageService.saveVideos(request.getVideos());
 
@@ -235,7 +239,9 @@ public class PostService {
 
             post.setContent(request.getContent());
             post.setTitle(request.getTitle());
-            post.setCategory(request.getCategory());
+
+            post.setCategory(category);
+
             post.setImagePaths(newImagePaths);
             post.setVideoPaths(newVideoPaths);
 
@@ -259,6 +265,7 @@ public class PostService {
             throw e;
         }
     }
+
 
     /**
      * 특정 게시글을 삭제합니다.

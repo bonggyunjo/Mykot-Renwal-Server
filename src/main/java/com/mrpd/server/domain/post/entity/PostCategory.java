@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum PostCategory {
+    GENERAL("일반"),
     QNA("질문/답변"),
     DAILY("일상공유"),
     INFO("정보공유"),
