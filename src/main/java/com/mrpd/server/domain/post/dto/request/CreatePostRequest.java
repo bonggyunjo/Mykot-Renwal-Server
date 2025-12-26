@@ -1,7 +1,9 @@
 package com.mrpd.server.domain.post.dto.request;
 
+import com.mrpd.server.domain.post.entity.PostCategory;
 import com.mrpd.server.global.validation.NoProfanity;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,6 +30,8 @@ public class CreatePostRequest {
     @NotBlank(message = "내용은 필수 입력 값입니다.")
     @NoProfanity(message = "내용에 부적절한 단어가 포함되어 있습니다.")
     private String content;
+
+    private PostCategory category;
 
     private List<MultipartFile> images;
     private List<MultipartFile> videos;
