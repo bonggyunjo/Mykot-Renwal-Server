@@ -34,6 +34,8 @@ public class UserStatisticsResponse {
     private long yearJoinCount;
 
     private List<DailyJoinCountDto> weeklyTrend;
+    private List<DailyJoinCountDto> monthlyWeeklyTrend;
+    private List<DailyJoinCountDto> yearlyMonthlyTrend;
 }
 
 

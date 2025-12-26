@@ -49,13 +49,34 @@ public class AdminStatisticsService {
         List<DailyJoinCountDto> weeklyTrend = new ArrayList<>();
         for (int i = 6; i >= 0; i--) {
             LocalDate targetDate = today.minusDays(i);
-            LocalDateTime start = targetDate.atStartOfDay();
-            LocalDateTime end = targetDate.atTime(LocalTime.MAX);
+            long count = userRepository.countByCreatedAtBetween(targetDate.atStartOfDay(), targetDate.atTime(LocalTime.MAX));
+            weeklyTrend.add(new DailyJoinCountDto(targetDate.getMonthValue() + "-" + targetDate.getDayOfMonth(), count));
+        }
 
-            long count = userRepository.countByCreatedAtBetween(start, end);
-            String label = targetDate.getMonthValue() + "-" + targetDate.getDayOfMonth();
+        List<DailyJoinCountDto> monthlyWeeklyTrend = new ArrayList<>();
+        LocalDate firstDayOfMonth = today.withDayOfMonth(1);
+        for (int i = 1; i <= 5; i++) {
+            LocalDate start = firstDayOfMonth.plusDays((i - 1) * 7);
+            if (start.getMonth() != firstDayOfMonth.getMonth()) break;
 
-            weeklyTrend.add(new DailyJoinCountDto(label, count));
+            LocalDate end = start.plusDays(6);
+            if (end.getMonth() != firstDayOfMonth.getMonth()) {
+                end = firstDayOfMonth.withDayOfMonth(firstDayOfMonth.lengthOfMonth());
+            }
+
+            long count = userRepository.countByCreatedAtBetween(start.atStartOfDay(), end.atTime(LocalTime.MAX));
+            monthlyWeeklyTrend.add(new DailyJoinCountDto(i + "주", count));
+
+            if (end.getDayOfMonth() == firstDayOfMonth.lengthOfMonth()) break;
+        }
+
+        List<DailyJoinCountDto> yearlyMonthlyTrend = new ArrayList<>();
+        for (int i = 1; i <= 12; i++) {
+            LocalDate firstDay = LocalDate.of(today.getYear(), i, 1);
+            LocalDate lastDay = firstDay.withDayOfMonth(firstDay.lengthOfMonth());
+
+            long count = userRepository.countByCreatedAtBetween(firstDay.atStartOfDay(), lastDay.atTime(LocalTime.MAX));
+            yearlyMonthlyTrend.add(new DailyJoinCountDto(i + "월", count));
         }
 
         UserStatisticsResponse response = UserStatisticsResponse.builder()
@@ -66,11 +87,12 @@ public class AdminStatisticsService {
                 .monthJoinCount(monthCount)
                 .yearJoinCount(yearCount)
                 .weeklyTrend(weeklyTrend)
+                .monthlyWeeklyTrend(monthlyWeeklyTrend)
+                .yearlyMonthlyTrend(yearlyMonthlyTrend)
                 .build();
 
         return new RsData<>("200", "유저 통계를 조회했습니다.", response);
     }
-
     /**
      * 전체 통계를 조회합니다.
      */
