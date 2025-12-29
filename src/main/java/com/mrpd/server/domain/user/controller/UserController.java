@@ -2,6 +2,7 @@ package com.mrpd.server.domain.user.controller;
 
 import com.mrpd.server.domain.user.dto.request.*;
 import com.mrpd.server.domain.user.dto.response.UserDetailResponse;
+import com.mrpd.server.domain.user.dto.response.UserStatsResponse;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
@@ -214,6 +215,15 @@ public class UserController {
         userService.deleteUserByUser(securityUser.getId(), request.getPassword());
 
         return new RsData<>("200", "회원 탈퇴가 완료되었습니다.");
+    }
+
+    /**
+     * 내 활동 통계 조회 (작성 글 수, 댓글 수, 좋아요 수)
+     */
+    @Operation(summary = "내 활동 통계 조회", description = "로그인한 사용자의 작성 글, 댓글, 좋아요 개수를 반환합니다.")
+    @GetMapping("/me/stats")
+    public RsData<UserStatsResponse> getMyStats(@CurrentUser SecurityUser user) {
+        return userService.getUserStats(user.getId());
     }
 
 }

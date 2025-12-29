@@ -23,4 +23,6 @@ public interface PostLikeRepository extends JpaRepository<PostLike, Long> {
     boolean existsByPostIdAndUserIdAndIsActiveTrue(Long postId, Long userId);
 
     long countByPostIdAndIsActiveTrue(Long postId);
+
+    long countByUserIdAndIsActiveTrue(Long userId);
 }

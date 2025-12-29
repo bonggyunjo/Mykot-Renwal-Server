@@ -117,6 +117,8 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/*/users/check-id").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/*/users/check-email").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/*/users/me").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/*/users/me/stats").authenticated()
+
 
                         // 이메일 인증
                         .requestMatchers(HttpMethod.POST, "/api/*/auth/request-code").permitAll()

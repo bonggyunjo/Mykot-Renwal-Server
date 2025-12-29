@@ -31,4 +31,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     @Query("SELECT p FROM Post p JOIN FETCH p.user ORDER BY (p.viewCount) DESC")
     List<Post> findRealTimePopularPosts();
+
+    // 특정 유저가 작성한 게시글 개수 조회
+    long countByUserId(Long userId);
 }

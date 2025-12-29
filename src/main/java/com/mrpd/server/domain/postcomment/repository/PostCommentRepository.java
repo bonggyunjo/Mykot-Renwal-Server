@@ -18,4 +18,5 @@ public interface PostCommentRepository extends JpaRepository<PostComment, Long> 
 
     List<PostComment> findByPostIdOrderByCreatedAtDesc(Long postId);
     List<PostComment> findTop3ByPostIdOrderByCreatedAtDesc(Long postId);
+    long countByUserId(Long userId);
 }

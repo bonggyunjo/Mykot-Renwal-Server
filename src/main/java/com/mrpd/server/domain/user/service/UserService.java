@@ -3,6 +3,9 @@ package com.mrpd.server.domain.user.service;
 
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
+import com.mrpd.server.domain.post.repository.PostRepository;
+import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
+import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
 import com.mrpd.server.domain.user.dto.response.*;
 import com.mrpd.server.domain.verification.service.VerificationService;
 import com.mrpd.server.domain.user.dto.request.FindAccountIdRequest;
@@ -46,6 +49,9 @@ public class UserService {
     private final LoginHistoryService loginHistoryService;
     private final FileStorageService fileStorageService;
     private final VerificationService verificationService;
+    private final PostRepository postRepository;
+    private final PostCommentRepository postCommentRepository;
+    private final PostLikeRepository postLikeRepository;
 
 
     // 아이디 중복 확인
@@ -409,6 +415,27 @@ public class UserService {
 
         // 4. 탈퇴 처리 (Soft Delete + Masking)
         user.withdraw(); // 엔티티에 만든 메서드 호출
+    }
+
+    /**
+     * 내 활동 통계 조회
+     */
+    @Transactional(readOnly = true)
+    public RsData<UserStatsResponse> getUserStats(Long userId) {
+
+        // 1. 각 리포지토리에서 countByUserId 메서드를 호출 (없으면 리포지토리에 추가 필요)
+        long postCount = postRepository.countByUserId(userId);
+        long commentCount = postCommentRepository.countByUserId(userId);
+        // "좋아요 한 글"의 개수 (isActive=true 인 것만)
+        long likeCount = postLikeRepository.countByUserIdAndIsActiveTrue(userId);
+
+        UserStatsResponse response = UserStatsResponse.builder()
+                .postCount(postCount)
+                .commentCount(commentCount)
+                .likeCount(likeCount)
+                .build();
+
+        return new RsData<>("200", "나의 활동 통계를 조회했습니다.", response);
     }
 
 }
