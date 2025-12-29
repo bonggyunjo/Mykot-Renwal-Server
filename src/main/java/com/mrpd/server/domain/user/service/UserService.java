@@ -125,13 +125,12 @@ public class UserService {
             throw new BusinessLogicException(ExceptionCode.INCORRECT_PASSWORD);
         }
 
-        String accessToken = tokenService.makeAuthCookies(user,response);
+        tokenService.makeAuthCookies(user, response);
 
         LoginResponse loginResponse = LoginResponse.builder()
                 .id(user.getId())
                 .accountId(user.getAccountId())
                 .nickname(user.getNickname())
-                .accessToken(accessToken)
                 .build();
 
         // 6. 성공 로그 및 응답 반환

@@ -13,5 +13,4 @@ public class LoginResponse {
     private Long id;
     private String accountId;
     private String nickname;
-    private String accessToken; // 프론트엔드 전달용 토큰
 }
