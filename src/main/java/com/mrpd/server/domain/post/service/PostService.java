@@ -15,7 +15,7 @@ import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -303,5 +303,92 @@ public class PostService {
                 throw new BusinessLogicException(ExceptionCode.PROFANITY_DETECTED);
             }
         }
+    }
+
+    /**
+     * 내가 쓴 게시글 목록 조회
+     */
+    @Transactional(readOnly = true)
+    public RsData<PostPageResponse> getMyPosts(int page, int size, Long userId) {
+
+        // 1. 최신순 정렬 페이징 객체 생성
+        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+
+        // 2. DB에서 내 글만 조회
+        Page<Post> postPage = postRepository.findAllByUserId(userId, pageable);
+
+        // 3. DTO로 변환 (Post -> PostSummaryResponse)
+        List<PostSummaryResponse> postList = postPage.getContent().stream()
+                .map(post -> {
+                    // 좋아요/북마크 여부 확인
+                    boolean isBookmarked = bookMarkRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), userId);
+                    boolean isLiked = postLikeRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), userId);
+                    long likeCount = postLikeRepository.countByPostIdAndIsActiveTrue(post.getId());
+
+                    return PostSummaryResponse.builder()
+                            .id(post.getId())
+                            .title(post.getTitle())
+                            .author(post.getUser().getNickname())
+                            .createdAt(post.getCreatedAt())
+                            .content(post.getContent())
+                            .category(post.getCategory())
+                            .categoryName(post.getCategory() != null ? post.getCategory().getName() : "일반")
+                            .recentComments(postCommentService.getTop3PostComment(post.getId())) // 댓글 미리보기
+                            .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
+                            .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
+                            .isBookmarked(isBookmarked)
+                            .isLiked(isLiked)
+                            .viewCount(post.getViewCount())
+                            .likeCount(likeCount)
+                            .build();
+                })
+                .toList();
+
+        // 4. 페이지 정보와 함께 응답 DTO 생성
+        PostPageResponse response = PostPageResponse.builder()
+                .posts(postList)
+                .currentPage(postPage.getNumber() + 1)
+                .totalPages(postPage.getTotalPages())
+                .totalElements(postPage.getTotalElements())
+                .isFirst(postPage.isFirst())
+                .isLast(postPage.isLast())
+                .build();
+
+        return new RsData<>("200", "내가 쓴 글 목록을 조회했습니다.", response);
+    }
+
+    @Transactional(readOnly = true)
+    public RsData<PostPageResponse> getLikedPosts(int page, int size, Long userId) {
+        Pageable pageable = PageRequest.of(page - 1, size);
+
+        // 1. 내가 좋아요 한 게시글들 가져오기
+        Page<Post> postPage = postLikeRepository.findAllPostByUserId(userId, pageable);
+
+        // 2. 엔티티를 PostSummaryResponse DTO로 변환
+        List<PostSummaryResponse> postDtos = postPage.getContent().stream()
+                .map(post -> PostSummaryResponse.builder()
+                        .id(post.getId())
+                        .title(post.getTitle())
+                        .author(post.getUser().getNickname())
+                        .createdAt(post.getCreatedAt())
+                        .categoryName(post.getCategory() != null ? post.getCategory().name() : "일반")
+                        .likeCount(post.getLikeCount())
+                        .viewCount(post.getViewCount())
+                        .isLiked(true)
+                        .build()
+                )
+                .toList();
+
+        // 3. PostPageResponse record의 빌더를 사용하여 모든 필드 채우기
+        PostPageResponse response = PostPageResponse.builder()
+                .posts(postDtos)
+                .currentPage(page)                     // 현재 페이지 (1부터 시작)
+                .totalPages(postPage.getTotalPages())   // 전체 페이지 수
+                .totalElements(postPage.getTotalElements()) // 전체 게시글 수 (long)
+                .isFirst(postPage.isFirst())            // 첫 페이지 여부
+                .isLast(postPage.isLast())              // 마지막 페이지 여부
+                .build();
+
+        return new RsData<>("200", "좋아요 한 글 조회 성공", response);
     }
 }

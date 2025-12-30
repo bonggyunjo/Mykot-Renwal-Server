@@ -34,4 +34,6 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     // 특정 유저가 작성한 게시글 개수 조회
     long countByUserId(Long userId);
+    // 특정 유저가 쓴 글 목록 조회 (페이징 포함)
+    Page<Post> findAllByUserId(Long userId, Pageable pageable);
 }

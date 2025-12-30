@@ -274,4 +274,26 @@ public class PostController {
     public RsData<List<PostSummaryResponse>> getPopularPosts() {
         return postService.getPopularPosts();
     }
+
+    /**
+     * 내가 쓴 게시글 목록 조회
+     */
+    @Operation(summary = "내가 쓴 글 조회", description = "로그인한 사용자가 작성한 게시글 목록을 조회합니다.")
+    @GetMapping("/me") // 최종 주소: /api/v1/post/me
+    public RsData<PostPageResponse> getMyPosts(
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size,
+            @CurrentUser SecurityUser user) {
+
+        return postService.getMyPosts(page, size, user.getId());
+    }
+
+    @Operation(summary = "좋아요 한 글 조회", description = "사용자가 좋아요를 누른 게시글 목록을 조회합니다.")
+    @GetMapping("/like/me") // 최종 주소: /api/v1/post/like/me
+    public RsData<PostPageResponse> getLikedPosts(
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size,
+            @CurrentUser SecurityUser user) {
+        return postService.getLikedPosts(page, size, user.getId());
+    }
 }

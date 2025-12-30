@@ -3,7 +3,11 @@ package com.mrpd.server.domain.postlike.repository;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.postlike.entity.PostLike;
 import com.mrpd.server.domain.user.entity.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -25,4 +29,6 @@ public interface PostLikeRepository extends JpaRepository<PostLike, Long> {
     long countByPostIdAndIsActiveTrue(Long postId);
 
     long countByUserIdAndIsActiveTrue(Long userId);
+    @Query("SELECT l.post FROM PostLike l WHERE l.user.id = :userId AND l.isActive = true ORDER BY l.createdAt DESC")
+    Page<Post> findAllPostByUserId(@Param("userId") Long userId, Pageable pageable);
 }
