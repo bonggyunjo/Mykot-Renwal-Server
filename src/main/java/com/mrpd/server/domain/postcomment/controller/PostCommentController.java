@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.postcomment.controller;
 
 import com.mrpd.server.domain.postcomment.dto.request.CreateCommentRequest;
+import com.mrpd.server.domain.postcomment.dto.response.MyCommentResponse;
 import com.mrpd.server.domain.postcomment.dto.response.PostCommentSummaryResponse;
 import com.mrpd.server.domain.postcomment.service.PostCommentService;
 import com.mrpd.server.global.rsdata.RsData;
@@ -15,6 +16,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -213,5 +215,15 @@ public class PostCommentController {
             @PathVariable("postId") Long postId) {
         List<PostCommentSummaryResponse> comments = postCommentService.getTop3PostComment(postId);
         return new RsData<>("200", "최신 댓글 3개를 조회하였습니다.", comments);
+    }
+
+    @Operation(summary = "내가 쓴 댓글 조회")
+    @GetMapping("comment/me") // 최종 주소: /api/v1/post/comment/me
+    public RsData<Page<MyCommentResponse>> getMyComments(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @CurrentUser SecurityUser user) {
+
+        return postCommentService.getMyComments(user.getId(), page, size);
     }
 }

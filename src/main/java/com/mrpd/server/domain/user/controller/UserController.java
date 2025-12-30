@@ -4,6 +4,7 @@ import com.mrpd.server.domain.loginhistory.entity.LoginStatus;
 import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
 import com.mrpd.server.domain.user.dto.request.*;
 import com.mrpd.server.domain.user.dto.response.UserDetailResponse;
+import com.mrpd.server.domain.user.dto.response.UserStatsResponse;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
@@ -198,6 +199,7 @@ public class UserController {
     public RsData<?> changePassword(@RequestBody @Valid ChangePasswordRequest request,
                                     @CurrentUser SecurityUser user) {
 
+        // UserService의 updatePassword 메서드 호출 (이전에 드린 코드)
         return userService.updatePassword(
                 user.getId(),
                 request.getCurrentPassword(),
@@ -215,7 +217,7 @@ public class UserController {
         }
         return ResponseEntity.ok().build();
     }
-  
+
      /** 회원탈퇴 API
      * 비밀번호를 검증한 후, 회원 탈퇴를 진행합니다.
      */
@@ -228,4 +230,14 @@ public class UserController {
 
         return new RsData<>("200", "회원 탈퇴가 완료되었습니다.");
     }
+
+    /**
+     * 내 활동 통계 조회 (작성 글 수, 댓글 수, 좋아요 수)
+     */
+    @Operation(summary = "내 활동 통계 조회", description = "로그인한 사용자의 작성 글, 댓글, 좋아요 개수를 반환합니다.")
+    @GetMapping("/me/stats")
+    public RsData<UserStatsResponse> getMyStats(@CurrentUser SecurityUser user) {
+        return userService.getUserStats(user.getId());
+    }
+
 }
