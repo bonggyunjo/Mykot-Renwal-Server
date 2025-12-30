@@ -36,6 +36,15 @@ public class UserStatisticsResponse {
     private List<DailyJoinCountDto> weeklyTrend;
     private List<DailyJoinCountDto> monthlyWeeklyTrend;
     private List<DailyJoinCountDto> yearlyMonthlyTrend;
+
+    @Schema(description = "일간 활성 이용자 수(DAU)", example = "150")
+    private long dau;
+
+    @Schema(description = "월간 활성 이용자 수(MAU)", example = "1200")
+    private long mau;
+
+    @Schema(description = "평균 체류 시간 (초)", example = "450.5")
+    private Double averageStayDuration;
 }
 
 

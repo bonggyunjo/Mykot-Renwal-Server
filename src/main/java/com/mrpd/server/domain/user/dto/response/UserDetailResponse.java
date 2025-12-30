@@ -51,5 +51,8 @@ public class UserDetailResponse {
 
     /** 언어 필드 */
     private String language;
+
+    /** 총 누적 이용 시간 (초 단위 또는 포맷팅된 문자열) */
+    private Long totalStayDuration;
 }
 

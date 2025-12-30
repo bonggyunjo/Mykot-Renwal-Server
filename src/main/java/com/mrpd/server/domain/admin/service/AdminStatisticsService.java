@@ -7,6 +7,7 @@ import com.mrpd.server.domain.admin.dto.response.UserStatisticsResponse;
 import com.mrpd.server.domain.benefitpartner.repository.BenefitPartnerRepository;
 import com.mrpd.server.domain.expert.repository.ExpertRepository;
 import com.mrpd.server.domain.joboffer.repository.JobOfferRepository;
+import com.mrpd.server.domain.loginhistory.repository.LoginHistoryRepository;
 import com.mrpd.server.domain.user.dto.response.UserListResponse;
 import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
@@ -34,9 +35,10 @@ public class AdminStatisticsService {
     private final ExpertRepository expertRepository;
     private final JobOfferRepository jobOfferRepository;
     private final BenefitPartnerRepository benefitPartnerRepository;
+    private final LoginHistoryRepository loginHistoryRepository;
 
     /**
-     * 유저 통계를 조회합니다. (일간/월간/연간 가입자 및 7일 추이 포함)
+     * 유저 통계를 조회합니다. (일간/월간/연간 가입자 및 활성 이용자 통계 포함)
      */
     public RsData<UserStatisticsResponse> getUserStatistics() {
         LocalDateTime now = LocalDateTime.now();
@@ -79,6 +81,12 @@ public class AdminStatisticsService {
             yearlyMonthlyTrend.add(new DailyJoinCountDto(i + "월", count));
         }
 
+        long dau = loginHistoryRepository.countDistinctUserByLoggedAtBetween(today.atStartOfDay(), now);
+
+        long mau = loginHistoryRepository.countDistinctUserByLoggedAtBetween(today.withDayOfMonth(1).atStartOfDay(), now);
+
+        Double avgStay = loginHistoryRepository.getAverageStayDuration();
+
         UserStatisticsResponse response = UserStatisticsResponse.builder()
                 .totalUsers(userRepository.count())
                 .adminCount(userRepository.countByRole(Role.ADMIN))
@@ -86,6 +94,9 @@ public class AdminStatisticsService {
                 .todayJoinCount(todayCount)
                 .monthJoinCount(monthCount)
                 .yearJoinCount(yearCount)
+                .dau(dau)
+                .mau(mau)
+                .averageStayDuration(avgStay != null ? avgStay : 0.0)
                 .weeklyTrend(weeklyTrend)
                 .monthlyWeeklyTrend(monthlyWeeklyTrend)
                 .yearlyMonthlyTrend(yearlyMonthlyTrend)
@@ -203,4 +214,6 @@ public class AdminStatisticsService {
 
         return new RsData<>("200", period + " 가입자 목록을 조회했습니다.", response);
     }
+
+
 }
