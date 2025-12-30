@@ -20,4 +20,5 @@ public class UserListResponse {
     private String phoneNum;
     private String role;
     private String language;
+    private Long totalStayDuration;
 }

@@ -114,6 +114,7 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/*/users/logout").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/*/users/find-account-id").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/*/users/me").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/*/users/heartbeat").authenticated()
                         .requestMatchers(HttpMethod.PATCH,"/api/*/users/*").hasAnyRole("USER","ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/*/users/password").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/*/users/check-nickname").permitAll()
