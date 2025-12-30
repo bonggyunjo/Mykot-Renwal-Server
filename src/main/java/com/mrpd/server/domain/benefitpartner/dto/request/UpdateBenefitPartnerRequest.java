@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.benefitpartner.dto.request;
 
+import com.mrpd.server.domain.benefitpartner.entity.PartnerCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 
@@ -13,37 +14,26 @@ import lombok.Getter;
 @Schema(description = "혜택 파트너 정보 수정 요청")
 @Getter
 public class UpdateBenefitPartnerRequest {
-
-    /** 상호명 */
-    @Schema(description = "상호명", example = "맛있는 식당")
     private String businessName;
-
-    /** 대표자 명 */
-    @Schema(description = "대표자 명", example = "홍길동")
+    private String storeTagline;
     private String ceoName;
+    private PartnerCategory category;
 
-    /** 업체 카테고리 */
-    @Schema(description = "업체 카테고리", example = "음식점")
-    private String category;
+    // 주소 필드
+    private String city;
+    private String district;
+    private String roadAddress;
+    private String detailAddress;
 
-    /** 지역 및 주소 */
-    @Schema(description = "지역 및 주소", example = "서울시 강남구 테헤란로 123")
-    private String address;
-
-    /** 연락처 */
-    @Schema(description = "연락처", example = "02-1234-5678")
     private String contact;
 
-    /** 제공 혜택 내용 */
-    @Schema(description = "제공 혜택 내용", example = "회원 10% 할인")
+    // 교통 정보
+    private String subwayInfo;
+    private String busInfo;
+    private String parkingInfo;
+
     private String benefit;
-
-    /** 영업 시간 */
-    @Schema(description = "영업 시간", example = "월-일 11:00-22:00")
     private String hours;
-
-    /** 가게 사진 경로 */
-    @Schema(description = "가게 사진 경로", example = "/images/restaurant.jpg")
     private String photo;
 }
 

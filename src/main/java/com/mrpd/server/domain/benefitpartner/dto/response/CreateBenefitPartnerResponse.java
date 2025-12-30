@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.benefitpartner.dto.response;
 
+import com.mrpd.server.domain.benefitpartner.entity.PartnerCategory;
 import com.mrpd.server.global.Status;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
@@ -32,8 +33,12 @@ public class CreateBenefitPartnerResponse {
     private String ceoName;
 
     /** 업체 카테고리 */
-    @Schema(description = "업체 카테고리", example = "음식점")
-    private String category;
+    @Schema(description = "업체 카테고리", example = "FOOD")
+    private PartnerCategory category;
+
+    /** 주소 정보 추가 (생성 확인용) */
+    @Schema(description = "도로명 주소", example = "김해대로 123")
+    private String roadAddress;
 
     /** 승인 상태 */
     @Schema(description = "승인 상태", example = "PENDING")
