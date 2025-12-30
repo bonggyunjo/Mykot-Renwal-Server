@@ -1,4 +1,4 @@
-package com.mrpd.server.domain.benefitpartner.entity;
+package com.mrpd.server.domain.friends.entity;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

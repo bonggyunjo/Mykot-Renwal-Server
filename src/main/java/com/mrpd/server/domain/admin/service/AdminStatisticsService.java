@@ -4,7 +4,7 @@ import com.mrpd.server.domain.admin.dto.response.DailyJoinCountDto;
 import com.mrpd.server.domain.admin.dto.response.OverallStatisticsResponse;
 import com.mrpd.server.domain.admin.dto.response.StatusStatisticsResponse;
 import com.mrpd.server.domain.admin.dto.response.UserStatisticsResponse;
-import com.mrpd.server.domain.benefitpartner.repository.BenefitPartnerRepository;
+import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
 import com.mrpd.server.domain.expert.repository.ExpertRepository;
 import com.mrpd.server.domain.joboffer.repository.JobOfferRepository;
 import com.mrpd.server.domain.loginhistory.repository.LoginHistoryRepository;

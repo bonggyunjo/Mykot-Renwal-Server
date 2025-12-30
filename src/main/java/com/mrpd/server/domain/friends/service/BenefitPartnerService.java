@@ -1,12 +1,12 @@
-package com.mrpd.server.domain.benefitpartner.service;
+package com.mrpd.server.domain.friends.service;
 
-import com.mrpd.server.domain.benefitpartner.dto.request.CreateBenefitPartnerRequest;
-import com.mrpd.server.domain.benefitpartner.dto.request.UpdateBenefitPartnerRequest;
-import com.mrpd.server.domain.benefitpartner.dto.response.BenefitPartnerDetailResponse;
-import com.mrpd.server.domain.benefitpartner.dto.response.CreateBenefitPartnerResponse;
-import com.mrpd.server.domain.benefitpartner.entity.BenefitPartner;
-import com.mrpd.server.domain.benefitpartner.mapper.BenefitPartnerMapper;
-import com.mrpd.server.domain.benefitpartner.repository.BenefitPartnerRepository;
+import com.mrpd.server.domain.friends.dto.request.CreateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
+import com.mrpd.server.domain.friends.dto.response.CreateBenefitPartnerResponse;
+import com.mrpd.server.domain.friends.entity.BenefitPartner;
+import com.mrpd.server.domain.friends.mapper.BenefitPartnerMapper;
+import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;

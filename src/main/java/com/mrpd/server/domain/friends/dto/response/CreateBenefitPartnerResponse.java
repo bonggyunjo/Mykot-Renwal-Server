@@ -1,6 +1,6 @@
-package com.mrpd.server.domain.benefitpartner.dto.response;
+package com.mrpd.server.domain.friends.dto.response;
 
-import com.mrpd.server.domain.benefitpartner.entity.PartnerCategory;
+import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import com.mrpd.server.global.Status;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;

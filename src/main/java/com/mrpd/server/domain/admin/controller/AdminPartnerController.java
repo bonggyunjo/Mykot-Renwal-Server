@@ -1,7 +1,7 @@
 package com.mrpd.server.domain.admin.controller;
 
 import com.mrpd.server.domain.admin.service.AdminPartnerService;
-import com.mrpd.server.domain.benefitpartner.dto.request.UpdateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.rsdata.RsData;
 import io.swagger.v3.oas.annotations.Operation;

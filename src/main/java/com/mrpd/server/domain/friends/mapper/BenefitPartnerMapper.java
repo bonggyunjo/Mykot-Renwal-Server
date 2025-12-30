@@ -1,11 +1,11 @@
-package com.mrpd.server.domain.benefitpartner.mapper;
+package com.mrpd.server.domain.friends.mapper;
 
-import com.mrpd.server.domain.benefitpartner.dto.request.CreateBenefitPartnerRequest;
-import com.mrpd.server.domain.benefitpartner.dto.request.UpdateBenefitPartnerRequest;
-import com.mrpd.server.domain.benefitpartner.dto.response.BenefitPartnerDetailResponse;
-import com.mrpd.server.domain.benefitpartner.dto.response.CreateBenefitPartnerResponse;
-import com.mrpd.server.domain.benefitpartner.entity.BenefitPartner;
-import com.mrpd.server.domain.benefitpartner.entity.PartnerMenu;
+import com.mrpd.server.domain.friends.dto.request.CreateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
+import com.mrpd.server.domain.friends.dto.response.CreateBenefitPartnerResponse;
+import com.mrpd.server.domain.friends.entity.BenefitPartner;
+import com.mrpd.server.domain.friends.entity.PartnerMenu;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;

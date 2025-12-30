@@ -1,4 +1,4 @@
-package com.mrpd.server.domain.benefitpartner.entity;
+package com.mrpd.server.domain.friends.entity;
 
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.Status;
@@ -12,7 +12,7 @@ import java.util.List;
 @Entity
 @Getter
 @Setter
-@Table(name="partner")
+@Table(name="friends")
 @NoArgsConstructor
 @SuperBuilder
 public class BenefitPartner extends BaseEntity {

@@ -1,12 +1,11 @@
-package com.mrpd.server.domain.benefitpartner.repository;
+package com.mrpd.server.domain.friends.repository;
 
-import com.mrpd.server.domain.benefitpartner.entity.BenefitPartner;
+import com.mrpd.server.domain.friends.entity.BenefitPartner;
 import com.mrpd.server.global.Status;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * 혜택 파트너(BenefitPartner) 엔티티에 대한 데이터베이스 접근을 처리하는 리포지토리 인터페이스

@@ -1,6 +1,6 @@
-package com.mrpd.server.domain.benefitpartner.dto.request;
+package com.mrpd.server.domain.friends.dto.request;
 
-import com.mrpd.server.domain.benefitpartner.entity.PartnerCategory;
+import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

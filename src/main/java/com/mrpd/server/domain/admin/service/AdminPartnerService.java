@@ -1,8 +1,8 @@
 package com.mrpd.server.domain.admin.service;
 
-import com.mrpd.server.domain.benefitpartner.dto.request.UpdateBenefitPartnerRequest;
-import com.mrpd.server.domain.benefitpartner.dto.response.BenefitPartnerDetailResponse;
-import com.mrpd.server.domain.benefitpartner.service.BenefitPartnerService;
+import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
+import com.mrpd.server.domain.friends.service.BenefitPartnerService;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.rsdata.RsData;
 import lombok.RequiredArgsConstructor;

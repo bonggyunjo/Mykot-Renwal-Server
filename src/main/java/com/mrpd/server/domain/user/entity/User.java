@@ -1,7 +1,7 @@
 package com.mrpd.server.domain.user.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.mrpd.server.domain.benefitpartner.entity.BenefitPartner;
+import com.mrpd.server.domain.friends.entity.BenefitPartner;
 import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.domain.expert.entity.Expert;
 import com.mrpd.server.domain.joboffer.entity.JobOffer;
