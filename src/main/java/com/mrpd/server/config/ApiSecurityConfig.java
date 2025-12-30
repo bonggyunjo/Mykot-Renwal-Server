@@ -72,6 +72,10 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/*/expert/*").hasAnyRole("USER","ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/*/expert/*").hasAnyRole("USER","ADMIN")
 
+                        //서포터즈
+                        .requestMatchers(HttpMethod.POST, "/api/*/supporters/apply").authenticated() // 로그인한 유저만 신청 가능
+                        .requestMatchers("/api/*/admin/supporters/**").hasRole("ADMIN")           // 관리자만 심사 가능
+
                         // 게시글
                         .requestMatchers(HttpMethod.GET, "/api/*/post/*").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/*/post/*").hasAnyRole("USER","ADMIN")
