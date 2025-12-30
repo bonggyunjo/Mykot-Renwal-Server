@@ -216,7 +216,7 @@ public class UserController {
         return ResponseEntity.ok().build();
     }
   
-     * 회원탈퇴 API
+     /** 회원탈퇴 API
      * 비밀번호를 검증한 후, 회원 탈퇴를 진행합니다.
      */
     @DeleteMapping("/me")
