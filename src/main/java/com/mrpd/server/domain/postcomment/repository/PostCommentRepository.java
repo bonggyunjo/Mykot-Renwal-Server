@@ -1,7 +1,11 @@
 package com.mrpd.server.domain.postcomment.repository;
 
 import com.mrpd.server.domain.postcomment.entity.PostComment;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -18,4 +22,8 @@ public interface PostCommentRepository extends JpaRepository<PostComment, Long> 
 
     List<PostComment> findByPostIdOrderByCreatedAtDesc(Long postId);
     List<PostComment> findTop3ByPostIdOrderByCreatedAtDesc(Long postId);
+    long countByUserId(Long userId);
+    // 내가 쓴 댓글 조회 (페이징 + 최신순)
+    @Query("SELECT c FROM PostComment c JOIN FETCH c.post WHERE c.user.id = :userId ORDER BY c.createdAt DESC")
+    Page<PostComment> findAllByUserId(@Param("userId") Long userId, Pageable pageable);
 }

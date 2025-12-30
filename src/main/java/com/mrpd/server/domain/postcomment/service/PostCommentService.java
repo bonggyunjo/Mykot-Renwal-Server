@@ -3,6 +3,7 @@ package com.mrpd.server.domain.postcomment.service;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.postcomment.dto.request.CreateCommentRequest;
+import com.mrpd.server.domain.postcomment.dto.response.MyCommentResponse;
 import com.mrpd.server.domain.postcomment.dto.response.PostCommentSummaryResponse;
 import com.mrpd.server.domain.postcomment.entity.PostComment;
 import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
@@ -10,7 +11,10 @@ import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
-import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -196,5 +200,29 @@ public class PostCommentService {
      */
     private boolean isOwner(PostComment postComment, Long userId){
         return postComment.getUser().getId().equals(userId);
+    }
+
+    /**
+     * 내가 쓴 댓글 목록 조회
+     */
+    @Transactional(readOnly = true)
+    public RsData<Page<MyCommentResponse>> getMyComments(Long userId, int page, int size) {
+        Pageable pageable = PageRequest.of(page - 1, size);
+
+        // Repository 호출
+        Page<PostComment> commentPage = postCommentRepository.findAllByUserId(userId, pageable);
+
+        // Entity -> DTO 변환
+        Page<MyCommentResponse> dtoPage = commentPage.map(comment ->
+                MyCommentResponse.builder()
+                        .id(comment.getId())
+                        .comment(comment.getComment())
+                        .createdAt(comment.getCreatedAt())
+                        .postId(comment.getPost().getId())        // 게시글 ID (이동용)
+                        .postTitle(comment.getPost().getTitle())  // 게시글 제목 (표시용)
+                        .build()
+        );
+
+        return new RsData<>("200", "내 댓글 조회 성공", dtoPage);
     }
 }

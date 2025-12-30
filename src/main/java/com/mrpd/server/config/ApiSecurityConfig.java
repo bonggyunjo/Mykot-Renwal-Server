@@ -77,6 +77,9 @@ public class ApiSecurityConfig {
                         .requestMatchers("/api/*/admin/supporters/**").hasRole("ADMIN")           // 관리자만 심사 가능
 
                         // 게시글
+                        .requestMatchers(HttpMethod.GET, "/api/*/post/me").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/*/post/comment/me").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/*/post/like/me").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/*/post/*").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/*/post/*").hasAnyRole("USER","ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/*/post/*").hasAnyRole("USER","ADMIN")
@@ -122,6 +125,8 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/*/users/check-id").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/*/users/check-email").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/*/users/me").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/*/users/me/stats").authenticated()
+
 
                         // 이메일 인증
                         .requestMatchers(HttpMethod.POST, "/api/*/auth/request-code").permitAll()
