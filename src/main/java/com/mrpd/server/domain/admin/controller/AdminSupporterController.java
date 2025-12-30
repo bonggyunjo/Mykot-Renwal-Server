@@ -27,8 +27,10 @@ public class AdminSupporterController {
      * 전체 서포터즈 신청 목록 조회
      */
     @GetMapping
-    public RsData<List<SupporterResponse>> getAllApplications() {
-        List<SupporterResponse> applications = supporterService.getAllApplications();
+    public RsData<List<SupporterResponse>> getAllApplications(
+            @RequestParam(required = false) Status status) {
+
+        List<SupporterResponse> applications = supporterService.getAllApplications(status);
         return new RsData<>("200", "신청 목록 조회 성공", applications);
     }
 

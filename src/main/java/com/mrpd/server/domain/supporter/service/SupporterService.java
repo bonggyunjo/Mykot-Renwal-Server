@@ -43,8 +43,16 @@ public class SupporterService {
         supporterRepository.save(supporter);
     }
 
-    public List<SupporterResponse> getAllApplications() {
-        return supporterRepository.findAll().stream()
+    public List<SupporterResponse> getAllApplications(Status status) {
+        List<Supporter> supporters;
+
+        if (status != null) {
+            supporters = supporterRepository.findAllByStatusOrderByCreatedAtDesc(status);
+        } else {
+            supporters = supporterRepository.findAll();
+        }
+
+        return supporters.stream()
                 .map(supporterMapper::toResponse)
                 .collect(Collectors.toList());
     }

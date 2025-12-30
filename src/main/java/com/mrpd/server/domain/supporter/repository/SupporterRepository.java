@@ -15,5 +15,5 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
     /**
      관리자가 심사하기 위해 특정 상태(예: PENDING)의 신청서만 모아보기
      */
-    List<Supporter> findAllByStatus(Status status);
+    List<Supporter> findAllByStatusOrderByCreatedAtDesc(Status status);
 }
