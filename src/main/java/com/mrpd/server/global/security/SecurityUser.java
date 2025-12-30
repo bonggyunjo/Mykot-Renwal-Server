@@ -21,6 +21,7 @@ public class SecurityUser extends User implements OAuth2User {
     private final long id;
     private Map<String, Object> attributes;
     private final String email;
+    private final String provider;
 
     /**
      * 일반 로그인 시 사용하는 생성자
@@ -36,6 +37,7 @@ public class SecurityUser extends User implements OAuth2User {
         super(username, password, authorities);
         this.id = id;
         this.email = email;
+        this.provider = "EMAIL";
     }
 
     /**
@@ -50,11 +52,12 @@ public class SecurityUser extends User implements OAuth2User {
      */
     public SecurityUser(long id, String email, String username, String password,
                         Collection<? extends GrantedAuthority> authorities,
-                        Map<String, Object> attributes) {
+                        Map<String, Object> attributes, String provider) {
         super(username, password, authorities);
         this.id = id;
         this.email = email;
         this.attributes = attributes;
+        this.provider = provider;
     }
 
     /**

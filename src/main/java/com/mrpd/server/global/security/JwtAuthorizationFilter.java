@@ -74,6 +74,12 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
             return;
         }
+
+        if (request.getMethod().equals("GET") && requestURI.startsWith("/api/v1/post")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String accessToken = _getCookie("accessToken");
         // accessToken 검증 or refreshToken 발급
         if (!accessToken.isBlank()) {
@@ -82,7 +88,19 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             // 토큰이 만료되었거나 만료 5분 전이면 재발급
             if (!authService.validationToken(accessToken) || authService.isTokenExpiringSoon(accessToken)) {
                 String refreshToken = _getCookie("refreshToken");
+
+                if (refreshToken == null || refreshToken.isBlank()) {
+                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Refresh Token is missing");
+                    return;
+                }
+
                 RsData<String> rs = authService.refreshAccessToken(refreshToken);
+
+                if (rs.getStatusCode() >= 400) {
+                    resp.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Refresh Token is invalid");
+                    return;
+                }
+
                 newAccessToken = rs.getData();
                 _addHeaderCookie("accessToken", newAccessToken);
             }

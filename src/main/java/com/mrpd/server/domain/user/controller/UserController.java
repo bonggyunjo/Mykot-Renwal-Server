@@ -17,11 +17,14 @@ import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * 사용자(User) 관련 API를 제공하는 컨트롤러
@@ -107,10 +110,44 @@ public class UserController {
         return userService.getUserDetail(user.getId());
     }
 
+    @Value("${spring.security.oauth2.client.registration.kakao.client-id}")
+    private String kakaoClientId;
+    @Value("${custom.dev.frontUrl}")
+    private String frontendUrl;
     @PostMapping("/logout")
     @Operation(summary = "로그아웃", description = "로그인 상태를 종료하고 토큰 쿠키를 제거합니다.")
-    public RsData<?> logout(HttpServletRequest request, HttpServletResponse response) {
-        return userService.logout(request, response);
+    public RsData<?> logout(HttpServletRequest request,
+                            HttpServletResponse response,
+                            @AuthenticationPrincipal SecurityUser user) {
+
+        // 1. 서비스 로그아웃 (쿠키 삭제, DB 처리 등)
+        userService.logout(request, response);
+
+        // 2. 소셜 로그아웃 URL 생성
+        String socialLogoutUrl = null;
+
+        // user가 null이 아니고(로그인 상태), Provider 정보를 가지고 있다면 확인
+        if (user != null) {
+            // SecurityUser에 추가한 getProvider() 메서드 사용
+            String provider = user.getProvider();
+
+            if ("KAKAO".equals(provider)) {
+                // 카카오: 전용 로그아웃 URL 생성
+                socialLogoutUrl = "https://kauth.kakao.com/oauth/logout"
+                        + "?client_id=" + kakaoClientId
+                        + "&logout_redirect_uri=" + frontendUrl;
+
+            } else if ("GOOGLE".equals(provider)) {
+                // 구글: 별도 리다이렉트 없음 (null 유지)
+                socialLogoutUrl = null;
+            }
+        }
+
+        // 3. 응답 반환
+        Map<String, Object> data = new HashMap<>();
+        data.put("socialLogoutUrl", socialLogoutUrl);
+
+        return new RsData<>("200", "로그아웃 되었습니다.", data);
     }
 
     @PatchMapping(value = "/me", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -177,5 +214,18 @@ public class UserController {
             loginHistoryService.updateActivityByUserId(user.getId());
         }
         return ResponseEntity.ok().build();
+    }
+  
+     * 회원탈퇴 API
+     * 비밀번호를 검증한 후, 회원 탈퇴를 진행합니다.
+     */
+    @DeleteMapping("/me")
+    @Operation(summary = "회원 탈퇴", description = "사용자가 직접 회원 탈퇴를 진행합니다.")
+    public RsData<Void> deleteUserByUser(@AuthenticationPrincipal SecurityUser securityUser,
+                                         @RequestBody UserDeleteRequest request) {
+
+        userService.deleteUserByUser(securityUser.getId(), request.getPassword());
+
+        return new RsData<>("200", "회원 탈퇴가 완료되었습니다.");
     }
 }

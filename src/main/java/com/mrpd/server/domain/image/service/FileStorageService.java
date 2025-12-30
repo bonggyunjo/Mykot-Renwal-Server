@@ -341,6 +341,15 @@ public class FileStorageService {
     }
 
     /**
+     * 프로필 이미지를 삭제합니다.
+     * @param filename 삭제할 파일명 (예: user123.jpg)
+     */
+    public void deleteProfileImage(String filename) {
+        // profileUploadPath 경로에서 파일을 찾아서 삭제합니다.
+        deleteFile(filename, profileUploadPath);
+    }
+
+    /**
      * 이미지 파일을 삭제합니다.
      */
     public void deleteImage(String filePath) {
