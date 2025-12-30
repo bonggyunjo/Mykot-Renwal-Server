@@ -40,4 +40,9 @@ public class SupporterRequest {
     지원 동기
      */
     @NotBlank private String motivation;
+
+    /**
+     지원자가 서포터즈 신청을 체크했는지 여부
+     */
+    private Boolean isApplyingForSupporter;
 }

@@ -103,4 +103,7 @@ public class Supporter extends BaseEntity {
     private Status status = Status.PENDING; // 기본값: 심사 대기 (pending)
 
     private String adminComment; // 반려 사유 또는 심사 메모
+
+    @Builder.Default
+    private boolean officialSupporter = false; // 'is'를 제거하세요.
 }

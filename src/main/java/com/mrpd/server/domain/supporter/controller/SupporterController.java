@@ -1,16 +1,17 @@
 package com.mrpd.server.domain.supporter.controller;
 
 import com.mrpd.server.domain.supporter.dto.SupporterRequest;
+import com.mrpd.server.domain.supporter.dto.SupporterResponse;
 import com.mrpd.server.domain.supporter.service.SupporterService;
+import com.mrpd.server.global.Status;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/supporters")
@@ -23,5 +24,15 @@ public class SupporterController {
         supporterService.apply(user.getId(), request);
 
         return new RsData<>("200", "서포터즈 신청이 완료되었습니다.");
+    }
+
+    /**
+     * 메인 페이지 로컬 메이트 목록 조회 (로그인 불필요)
+     * status가 APPROVED인 데이터만 반환
+     */
+    @GetMapping("/mates")
+    public RsData<List<SupporterResponse>> getApprovedMates() {
+        List<SupporterResponse> mates = supporterService.getAllApplications(Status.APPROVED);
+        return new RsData<>("200", "로컬 메이트 목록 조회 성공", mates);
     }
 }

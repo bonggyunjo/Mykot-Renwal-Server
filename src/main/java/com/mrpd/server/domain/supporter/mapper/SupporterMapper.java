@@ -12,6 +12,7 @@ public interface SupporterMapper {
     @Mapping(target = "birthDate", expression = "java(java.time.LocalDate.parse(request.getBirthDate()))")
     @Mapping(target = "user", ignore = true)
     @Mapping(target = "status", ignore = true)
+    @Mapping(target = "officialSupporter", ignore = true)
     Supporter toEntity(SupporterRequest request);
 
     SupporterResponse toResponse(Supporter supporter);

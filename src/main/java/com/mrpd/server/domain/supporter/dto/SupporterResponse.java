@@ -25,4 +25,5 @@ public class SupporterResponse {
     private Status status;
     private String adminComment;
     private LocalDateTime createdAt;
+    private boolean isOfficialSupporter;
 }
