@@ -1,5 +1,7 @@
 package com.mrpd.server.domain.user.controller;
 
+import com.mrpd.server.domain.loginhistory.entity.LoginStatus;
+import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
 import com.mrpd.server.domain.user.dto.request.*;
 import com.mrpd.server.domain.user.dto.response.UserDetailResponse;
 import com.mrpd.server.domain.user.service.UserService;
@@ -11,12 +13,15 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
 
 /**
  * 사용자(User) 관련 API를 제공하는 컨트롤러
@@ -33,6 +38,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final UserService userService;
+    private final LoginHistoryService loginHistoryService;
 
     // 1. 아이디 중복 확인
     @GetMapping("/check-id")
@@ -155,7 +161,6 @@ public class UserController {
     public RsData<?> changePassword(@RequestBody @Valid ChangePasswordRequest request,
                                     @CurrentUser SecurityUser user) {
 
-        // UserService의 updatePassword 메서드 호출 (이전에 드린 코드)
         return userService.updatePassword(
                 user.getId(),
                 request.getCurrentPassword(),
@@ -163,4 +168,14 @@ public class UserController {
         );
     }
 
+    /**
+     * 유저 ID를 받아 마지막 활동 시간과 체류 시간을 업데이트합니다.
+     */
+    @PostMapping("/heartbeat")
+    public ResponseEntity<Void> heartbeat(@CurrentUser SecurityUser user) {
+        if (user != null) {
+            loginHistoryService.updateActivityByUserId(user.getId());
+        }
+        return ResponseEntity.ok().build();
+    }
 }

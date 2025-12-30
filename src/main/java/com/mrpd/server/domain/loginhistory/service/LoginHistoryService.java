@@ -133,5 +133,22 @@ public class LoginHistoryService {
 
         return new RsData<>("200", "전체 로그인 이력을 조회했습니다.", histories);
     }
+
+    /**
+     * 유저 ID를 받아 마지막 활동 시간과 체류 시간을 업데이트합니다.
+     */
+    @Transactional
+    public void updateActivityByUserId(Long userId) {
+        loginHistoryRepository.findFirstByUserIdAndLoginStatusOrderByLoggedAtDesc(userId, LoginStatus.SUCCESS)
+                .ifPresent(history -> {
+                    LocalDateTime now = LocalDateTime.now();
+                    history.setLastActivityAt(now);
+
+                    if (history.getLoggedAt() != null) {
+                        long seconds = java.time.Duration.between(history.getLoggedAt(), now).getSeconds();
+                        history.setStayDuration(seconds);
+                    }
+                });
+    }
 }
 

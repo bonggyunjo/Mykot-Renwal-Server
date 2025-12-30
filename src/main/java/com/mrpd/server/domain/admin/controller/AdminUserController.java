@@ -65,4 +65,6 @@ public class AdminUserController {
             @RequestParam(defaultValue = "10") int size) {
         return adminUserService.getUserLoginHistory(userId, page, size);
     }
+
+
 }
