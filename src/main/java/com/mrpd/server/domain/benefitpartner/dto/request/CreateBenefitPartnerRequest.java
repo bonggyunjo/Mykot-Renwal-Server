@@ -1,8 +1,12 @@
 package com.mrpd.server.domain.benefitpartner.dto.request;
 
+import com.mrpd.server.domain.benefitpartner.entity.PartnerCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
+
+import java.util.List;
 
 /**
  * 혜택 파트너 정보 생성을 위한 요청 DTO
@@ -15,43 +19,50 @@ import lombok.Getter;
 @Getter
 public class CreateBenefitPartnerRequest {
 
-    /** 상호명 */
-    @Schema(description = "상호명", example = "맛있는 식당", required = true)
     @NotBlank(message = "상호명은 필수입니다.")
     private String businessName;
 
-    /** 대표자 명 */
-    @Schema(description = "대표자 명", example = "홍길동", required = true)
+    private String storeTagline; // 매장 어필 문구
+
     @NotBlank(message = "대표자 명은 필수입니다.")
     private String ceoName;
 
-    /** 업체 카테고리 */
-    @Schema(description = "업체 카테고리", example = "음식점", required = true)
-    @NotBlank(message = "업체 카테고리는 필수입니다.")
-    private String category;
+    @NotNull(message = "업체 카테고리는 필수입니다.")
+    private PartnerCategory category; // String -> Enum 변경
 
-    /** 지역 및 주소 */
-    @Schema(description = "지역 및 주소", example = "서울시 강남구 테헤란로 123", required = true)
-    @NotBlank(message = "지역 및 주소는 필수입니다.")
-    private String address;
+    // 주소 세분화
+    @NotBlank(message = "시/도는 필수입니다.")
+    private String city;
+    @NotBlank(message = "구/군은 필수입니다.")
+    private String district;
+    @NotBlank(message = "기본 주소는 필수입니다.")
+    private String roadAddress;
+    private String detailAddress;
 
-    /** 연락처 */
-    @Schema(description = "연락처", example = "02-1234-5678", required = true)
     @NotBlank(message = "연락처는 필수입니다.")
     private String contact;
 
-    /** 제공 혜택 내용 */
-    @Schema(description = "제공 혜택 내용", example = "회원 10% 할인", required = true)
-    @NotBlank(message = "제공 혜택 내용은 필수입니다.")
-    private String benefit;
+    // 교통 및 주차 정보 (Step 3)
+    private String subwayInfo;
+    private String busInfo;
+    private String parkingInfo;
 
-    /** 영업 시간 */
-    @Schema(description = "영업 시간", example = "월-일 11:00-22:00", required = true)
-    @NotBlank(message = "영업 시간은 필수입니다.")
+    private String benefit; // 제공 혜택
     private String hours;
-
-    /** 가게 사진 경로 */
-    @Schema(description = "가게 사진 경로", example = "/images/restaurant.jpg")
     private String photo;
+
+    // 메뉴 리스트 추가 (Step 5)
+    private List<MenuRequest> menus;
+
+    @Getter
+    public static class MenuRequest {
+        private String menuName;
+        private Long price;
+        private String menuDescription;
+        private String menuPhoto;
+        private boolean isHalal;
+        private boolean isVegan;
+        private int spicyLevel;
+    }
 }
 

@@ -5,6 +5,7 @@ import com.mrpd.server.domain.benefitpartner.dto.request.UpdateBenefitPartnerReq
 import com.mrpd.server.domain.benefitpartner.dto.response.BenefitPartnerDetailResponse;
 import com.mrpd.server.domain.benefitpartner.dto.response.CreateBenefitPartnerResponse;
 import com.mrpd.server.domain.benefitpartner.entity.BenefitPartner;
+import com.mrpd.server.domain.benefitpartner.entity.PartnerMenu;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -62,6 +63,18 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "modifiedAt", ignore = true)
     @Mapping(target = "status", ignore = true)
+    @Mapping(target = "menus", ignore = true)
     void updateEntity(UpdateBenefitPartnerRequest request, @MappingTarget BenefitPartner benefitPartner);
+
+    // MenuRequest DTO -> PartnerMenu 엔티티 변환
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "benefitPartner", ignore = true) // 서비스 단에서 설정 권장
+    @Mapping(target = "isHalal", source = "halal")
+    @Mapping(target = "isVegan", source = "vegan")
+    PartnerMenu toMenuEntity(CreateBenefitPartnerRequest.MenuRequest menuRequest);
+
+    @Mapping(target = "isHalal", source = "halal")
+    @Mapping(target = "isVegan", source = "vegan")
+    BenefitPartnerDetailResponse.MenuResponse toMenuResponseDto(PartnerMenu partnerMenu);
 }
 
