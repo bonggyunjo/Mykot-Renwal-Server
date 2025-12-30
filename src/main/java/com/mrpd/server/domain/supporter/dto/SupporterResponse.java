@@ -11,8 +11,18 @@ public class SupporterResponse {
     private Long id;
     private String name;
     private String university;
+    private String major;
     private String email;
+    private String phoneNumber;
     private String nationality;
+    private String visaType;
+    private List<String> offlineSkills;
+    private List<String> onlineSkills;
+    private List<String> snsChannels;
+    private String snsUrl;
+    private String followerCount;
+    private String motivation;
     private Status status;
+    private String adminComment;
     private LocalDateTime createdAt;
 }
