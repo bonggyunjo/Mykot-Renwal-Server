@@ -5,6 +5,7 @@ import com.mrpd.server.domain.supporter.dto.SupporterResponse;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.mapper.SupporterMapper;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
+import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.Status;
@@ -42,7 +43,6 @@ public class SupporterService {
         supporterRepository.save(supporter);
     }
 
-    // 관리자용 전체 목록 조회 로직 추가
     public List<SupporterResponse> getAllApplications() {
         return supporterRepository.findAll().stream()
                 .map(supporterMapper::toResponse)
@@ -56,5 +56,10 @@ public class SupporterService {
 
         supporter.setStatus(status);
         supporter.setAdminComment(comment);
+
+        if (status == Status.APPROVED) {
+            User user = supporter.getUser();
+            user.setRole(Role.SUPPORTER);
+        }
     }
 }

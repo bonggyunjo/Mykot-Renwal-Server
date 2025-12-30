@@ -14,7 +14,9 @@ public enum Role {
     /** 관리자 권한 */
     ADMIN("admin"),
     /** 일반 사용자 권한 */
-    USER("user");
+    USER("user"),
+
+    SUPPORTER("supporter");
 
     private final String value;
 
