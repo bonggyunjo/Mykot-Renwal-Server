@@ -538,4 +538,13 @@ public class FileStorageService {
             throw new BusinessLogicException(ExceptionCode.FILE_SAVE_FAILED);
         }
     }
+
+    /**
+     * 매장 및 메뉴 이미지의 전체 URL을 생성합니다.
+     * @param path DB에 저장된 상대 경로 (예: 2026/01/마이콧_메뉴_abcd.jpg)
+     */
+    public String getFriendsImageUrl(String path) {
+        // "images" 세그먼트를 사용하여 URL을 빌드합니다.
+        return buildFileUrl(path, "images");
+    }
 }

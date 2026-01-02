@@ -42,6 +42,19 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         String requestURI = request.getRequestURI();
 
+        String method = request.getMethod();
+
+        // GET 요청이면서 프랜즈 API인 경우 Public으로 간주
+        if (method.equals("GET") && requestURI.startsWith("/api/v1/friends")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        if (method.equals("GET") && requestURI.startsWith("/api/v1/files/images")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         // 1. Swagger 및 Public 엔드포인트 건너뛰기 로직 (기존과 동일)
         if (isPublicUri(requestURI)) {
             filterChain.doFilter(request, response);

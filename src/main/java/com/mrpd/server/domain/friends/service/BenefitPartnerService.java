@@ -108,7 +108,12 @@ public class BenefitPartnerService {
         List<BenefitPartner> benefitPartners = benefitPartnerRepository.findAllByStatus(Status.APPROVED);
 
         List<BenefitPartnerDetailResponse> response = benefitPartners.stream()
-                .map(benefitPartnerMapper::toDetailDto)
+                .map(partner -> {
+                    BenefitPartnerDetailResponse dto = benefitPartnerMapper.toDetailDto(partner);
+                    // 여기서 방금 만든 메서드를 호출하여 URL을 완성합니다.
+                    dto.setPhoto(fileStorageService.getFriendsImageUrl(partner.getPhoto()));
+                    return dto;
+                })
                 .collect(Collectors.toList());
 
         return new RsData<>("200", "베네핏 파트너 목록을 조회했습니다.", response);
