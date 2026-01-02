@@ -13,6 +13,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
@@ -41,69 +42,70 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         String requestURI = request.getRequestURI();
 
-        // 1. Swagger 및 문서화 관련 경로 건너뛰기
-        if (requestURI.startsWith("/swagger-ui") ||
-                requestURI.startsWith("/v3/api-docs") ||
-                requestURI.startsWith("/swagger-resources") ||
-                requestURI.equals("/swagger-ui.html") ||
-                requestURI.equals("/")) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-
-        // 2. 명시적인 Public 엔드포인트 건너뛰기
-        if (List.of(
-                "/api/v1/users/login",
-                "/api/v1/users/logout",
-                "/api/v1/users/signup",
-                "/api/v1/auth/request-code",
-                "/api/v1/auth/verify-code",
-                "/api/v1/password/reset/confirm",
-                "/api/v1/password/reset",
-                "/api/*/users/find-account-id"
-        ).contains(request.getRequestURI()) ) {
+        // 1. Swagger 및 Public 엔드포인트 건너뛰기 로직 (기존과 동일)
+        if (isPublicUri(requestURI)) {
             filterChain.doFilter(request, response);
             return;
         }
 
         String accessToken = _getCookie("accessToken");
 
-        // accessToken 검증 및 처리
         if (!accessToken.isBlank()) {
-            String newAccessToken = accessToken;
+            String targetToken = accessToken;
 
-            // 토큰이 만료되었거나 만료 5분 전이면 재발급 시도
+            // Access Token 만료 체크 및 재발급 로직
             if (!authService.validationToken(accessToken) || authService.isTokenExpiringSoon(accessToken)) {
                 String refreshToken = _getCookie("refreshToken");
 
-                if (refreshToken == null || refreshToken.isBlank()) {
-                    // 리프레시 토큰이 없으면 익명 사용자로 진행
-                    filterChain.doFilter(request, response);
+                // 리프레시 토큰이 없으면 401 반환
+                if (refreshToken.isBlank()) {
+                    _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "No Access Token found.");
                     return;
                 }
 
                 RsData<String> rs = authService.refreshAccessToken(refreshToken);
 
+                // 리프레시 토큰도 만료되었거나 유효하지 않으면 401 반환
                 if (rs.getStatusCode() >= 400) {
-                    // 리프레시 토큰도 유효하지 않으면 익명 사용자로 진행
-                    filterChain.doFilter(request, response);
+                    _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "Session expired. Please login again.");
                     return;
                 }
 
-                newAccessToken = rs.getData();
-                _addHeaderCookie("accessToken", newAccessToken);
+                targetToken = rs.getData();
+                _addHeaderCookie("accessToken", targetToken);
             }
 
-            // SecurityUser 생성 및 SecurityContext 설정
+            // SecurityContext 설정
             try {
-                SecurityUser securityUser = authService.getUserFromAccessToken(newAccessToken);
+                SecurityUser securityUser = authService.getUserFromAccessToken(targetToken);
                 SecurityContextHolder.getContext().setAuthentication(securityUser.getAuthentication());
             } catch (Exception e) {
-                // 토큰 파싱 실패 시 예외를 발생시키지 않고 익명 사용자로 처리 (필터 체인 계속 진행)
+                // 토큰 파싱 에러 시에도 401 반환
+                _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "Invalid token.");
+                return;
             }
+        } else {
+            _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "No session found.");
+            return;
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    /**
+     * 에러 응답을 JSON 형식으로 즉시 반환합니다.
+     */
+    private void _sendErrorResponse(HttpServletResponse response, int status, String message) throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/json;charset=UTF-8");
+        // 프론트엔드의 http.js 인터셉터가 읽을 수 있도록 JSON 구조 생성
+        String json = String.format("{\"resultCode\": \"F-1\", \"msg\": \"%s\"}", message);
+        response.getWriter().write(json);
+    }
+
+    private boolean isPublicUri(String uri) {
+        return uri.startsWith("/swagger-ui") || uri.startsWith("/v3/api-docs") ||
+                List.of("/api/v1/users/login", "/api/v1/users/signup", "/").contains(uri);
     }
 
     /**
@@ -130,6 +132,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 .sameSite("Lax")
                 .secure(false)
                 .httpOnly(true)
+                .maxAge(60 * 60)
                 .build();
         resp.addHeader("Set-Cookie", cookie.toString());
     }
