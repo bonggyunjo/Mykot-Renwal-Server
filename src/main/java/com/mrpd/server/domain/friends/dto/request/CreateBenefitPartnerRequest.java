@@ -24,9 +24,6 @@ public class CreateBenefitPartnerRequest {
 
     private String storeTagline; // 매장 어필 문구
 
-    @NotBlank(message = "대표자 명은 필수입니다.")
-    private String ceoName;
-
     @NotNull(message = "업체 카테고리는 필수입니다.")
     private PartnerCategory category; // String -> Enum 변경
 
@@ -38,9 +35,6 @@ public class CreateBenefitPartnerRequest {
     @NotBlank(message = "기본 주소는 필수입니다.")
     private String roadAddress;
     private String detailAddress;
-
-    @NotBlank(message = "연락처는 필수입니다.")
-    private String contact;
 
     // 교통 및 주차 정보 (Step 3)
     private String subwayInfo;

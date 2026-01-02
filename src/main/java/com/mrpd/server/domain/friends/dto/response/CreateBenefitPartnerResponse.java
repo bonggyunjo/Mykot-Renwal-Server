@@ -28,10 +28,6 @@ public class CreateBenefitPartnerResponse {
     @Schema(description = "상호명", example = "맛있는 식당")
     private String businessName;
 
-    /** 대표자 명 */
-    @Schema(description = "대표자 명", example = "홍길동")
-    private String ceoName;
-
     /** 업체 카테고리 */
     @Schema(description = "업체 카테고리", example = "FOOD")
     private PartnerCategory category;

@@ -27,9 +27,6 @@ public class BenefitPartner extends BaseEntity {
     @Column(name = "store_tagline")
     private String storeTagline;
 
-    @Column(name = "ceo_name", nullable = false)
-    private String ceoName;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false)
     private PartnerCategory category;
@@ -38,9 +35,6 @@ public class BenefitPartner extends BaseEntity {
     private String district;
     private String roadAddress;
     private String detailAddress;
-
-    @Column(name = "contact", nullable = false)
-    private String contact;
 
     private String subwayInfo;
     private String busInfo;

@@ -17,7 +17,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 /**
  * 프랜즈 관련 API를 제공하는 컨트롤러
@@ -61,13 +66,19 @@ public class BenefitPartnerController {
                     description = "사용자를 찾을 수 없음"
             )
     })
-    @PostMapping
-    public RsData<?> createBenefitPartner(
-            @Valid @RequestBody CreateBenefitPartnerRequest request,
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<RsData<CreateBenefitPartnerResponse>> createBenefitPartner(
+            @RequestPart("request") @Valid CreateBenefitPartnerRequest request,
+            @RequestPart(value = "mainImage", required = false) MultipartFile mainImage,
+            @RequestPart(value = "menuImages", required = false) List<MultipartFile> menuImages,
             @CurrentUser SecurityUser user) {
-        return benefitPartnerService.createBenefitPartner(request, user.getId());
-    }
 
+        // 서비스 메서드 호출 (서비스 단에서도 MultipartFile을 받도록 파라미터 수정이 필요합니다)
+        RsData<CreateBenefitPartnerResponse> response = benefitPartnerService.createBenefitPartner(
+                request, mainImage, menuImages, user.getId());
+
+        return ResponseEntity.status(201).body(response);
+    }
     /**
      * 승인된 모든 프랜즈 정보를 조회합니다.
      * Status가 APPROVED인 프랜즈만 조회됩니다.

@@ -16,7 +16,6 @@ import lombok.Getter;
 public class UpdateBenefitPartnerRequest {
     private String businessName;
     private String storeTagline;
-    private String ceoName;
     private PartnerCategory category;
 
     // 주소 필드
@@ -24,8 +23,6 @@ public class UpdateBenefitPartnerRequest {
     private String district;
     private String roadAddress;
     private String detailAddress;
-
-    private String contact;
 
     // 교통 정보
     private String subwayInfo;

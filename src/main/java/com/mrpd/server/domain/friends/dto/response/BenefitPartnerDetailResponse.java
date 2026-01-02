@@ -21,7 +21,6 @@ public class BenefitPartnerDetailResponse {
     private Long id;
     private String businessName;
     private String storeTagline;
-    private String ceoName;
     private PartnerCategory category; // Enum 응답
 
     // 주소 정보
@@ -30,7 +29,6 @@ public class BenefitPartnerDetailResponse {
     private String roadAddress;
     private String detailAddress;
 
-    private String contact;
     private String subwayInfo;
     private String busInfo;
     private String parkingInfo;

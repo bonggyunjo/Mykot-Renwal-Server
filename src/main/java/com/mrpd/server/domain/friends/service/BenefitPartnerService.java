@@ -18,6 +18,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -49,29 +50,51 @@ public class BenefitPartnerService {
      * @throws BusinessLogicException 사용자를 찾을 수 없는 경우
      */
     @Transactional
-    public RsData<CreateBenefitPartnerResponse> createBenefitPartner(CreateBenefitPartnerRequest request, Long userId) {
-        // 1. 사용자 정보 조회
-        User user = userService.findById(userId);
+    public RsData<CreateBenefitPartnerResponse> createBenefitPartner(
+            CreateBenefitPartnerRequest request,
+            MultipartFile mainImage,
+            List<MultipartFile> menuImages,
+            Long userId) {
 
-        // 2. DTO를 엔티티로 변환
+        // 1. 엔티티 변환 (먼저 수행하여 참조를 준비합니다)
+        // 클래스명을 Friends에서 BenefitPartner로 변경하세요.
         BenefitPartner benefitPartner = benefitPartnerMapper.toEntity(request);
+        benefitPartner.setUser(userService.findById(userId));
 
-        // 3. 연관관계 설정 (사용자)
-        benefitPartner.setUser(user);
+        // 2. 메인 대표 이미지 저장 및 경로 설정
+        if (mainImage != null && !mainImage.isEmpty()) {
+            String mainPhotoPath = fileStorageService.saveFriendsImage(
+                    mainImage, request.getBusinessName(), "대표이미지");
+            // 엔티티에 직접 경로를 세팅합니다.
+            benefitPartner.setPhoto(mainPhotoPath);
+        }
 
-        // 4. [중요] 메뉴 연관관계 설정 (부모 엔티티 참조 주입)
-        // Mapper가 생성한 PartnerMenu 객체들은 부모(benefitPartner) 정보가 없는 상태입니다.
+        // 3. 메뉴 이미지 매칭 및 저장
+        // request.getMenus()와 menuImages 리스트를 순회하며 저장합니다.
+        if (request.getMenus() != null && menuImages != null) {
+            for (int i = 0; i < request.getMenus().size(); i++) {
+                if (i < menuImages.size() && !menuImages.get(i).isEmpty()) {
+                    String menuPath = fileStorageService.saveFriendsImage(
+                            menuImages.get(i),
+                            request.getBusinessName(),
+                            request.getMenus().get(i).getMenuName()
+                    );
+                    // 엔티티 리스트 내의 각 메뉴 객체에 경로를 설정합니다.
+                    benefitPartner.getMenus().get(i).setMenuPhoto(menuPath);
+                }
+            }
+        }
+
+        // 4. 연관관계 편의 설정 (자식에게 부모 참조 주입)
         if (benefitPartner.getMenus() != null) {
             benefitPartner.getMenus().forEach(menu -> menu.setBenefitPartner(benefitPartner));
         }
 
-        // 5. BenefitPartner 엔티티 저장 (Cascade 옵션으로 메뉴도 자동 저장됨)
+        // 5. 저장 및 응답 변환
         BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
-
-        // 6. 엔티티를 응답 DTO로 변환
         CreateBenefitPartnerResponse response = benefitPartnerMapper.toCreateBenefitPartnerDto(saved);
 
-        return new RsData<>("201", "베네핏 파트너 정보가 등록되었습니다.", response);
+        return new RsData<>("201", "마이콧 프렌즈 정보가 등록되었습니다.", response);
     }
 
     /**
