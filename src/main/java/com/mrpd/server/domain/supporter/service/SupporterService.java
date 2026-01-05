@@ -2,8 +2,10 @@ package com.mrpd.server.domain.supporter.service;
 
 import com.mrpd.server.domain.supporter.dto.SupporterRequest;
 import com.mrpd.server.domain.supporter.dto.SupporterResponse;
+import com.mrpd.server.domain.supporter.entity.Category;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.mapper.SupporterMapper;
+import com.mrpd.server.domain.supporter.repository.CategoryRepository;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
@@ -25,6 +27,7 @@ public class SupporterService {
 
     private final SupporterRepository supporterRepository;
     private final UserRepository userRepository;
+    private final CategoryRepository categoryRepository;
     private final SupporterMapper supporterMapper;
 
     /**
@@ -32,7 +35,6 @@ public class SupporterService {
      */
     @Transactional
     public void apply(Long userId, SupporterRequest request) {
-        // 1. 중복 신청 확인 (이미 대기 중인 신청이 있거나 이미 승인된 메이트인지 확인)
         if (supporterRepository.existsByUserIdAndStatus(userId, Status.PENDING)) {
             throw new BusinessLogicException(ExceptionCode.ALREADY_APPLIED_SUPPORTER);
         }
@@ -43,6 +45,12 @@ public class SupporterService {
         Supporter supporter = supporterMapper.toEntity(request);
         supporter.setUser(user);
 
+        if (request.getCategoryIds() != null && !request.getCategoryIds().isEmpty()) {
+            List<Category> categories = categoryRepository.findAllById(request.getCategoryIds());
+            supporter.setCategories(categories);
+        }
+
+        // 상태 설정
         if (request.getIsApplyingForSupporter() != null && request.getIsApplyingForSupporter()) {
             supporter.setStatus(Status.PENDING);
             supporter.setOfficialSupporter(true);
@@ -55,8 +63,7 @@ public class SupporterService {
     }
 
     /**
-     * 관리자용/유저용 목록 조회
-     * status=APPROVED로 호출 시 메인 페이지 로컬 메이트 목록으로 활용 가능
+     * 목록 조회 (APPROVED 상태 등)
      */
     public List<SupporterResponse> getAllApplications(Status status) {
         List<Supporter> supporters;
@@ -73,7 +80,7 @@ public class SupporterService {
     }
 
     /**
-     * 관리자 심사 처리 (서포터즈 신청건 전용)
+     * 관리자 심사 처리
      */
     @Transactional
     public void evaluate(Long id, Status status, String comment) {
@@ -88,5 +95,13 @@ public class SupporterService {
             user.setRole(Role.SUPPORTER);
             supporter.setOfficialSupporter(true);
         }
+    }
+    /**
+     * 모든 카테고리 목록을 조회하여 DTO로 반환
+     */
+    public List<SupporterResponse.CategoryDto> getAllCategories() {
+        return categoryRepository.findAll().stream()
+                .map(supporterMapper::toCategoryDto)
+                .collect(Collectors.toList());
     }
 }

@@ -27,4 +27,14 @@ public class SupporterResponse {
     private String adminComment;
     private LocalDateTime createdAt;
     private boolean isOfficialSupporter;
+
+    private List<CategoryDto> categories;
+
+    @Getter @Setter
+    public static class CategoryDto {
+        private Long id;
+        private String name;
+        private String icon;
+        private String code;
+    }
 }

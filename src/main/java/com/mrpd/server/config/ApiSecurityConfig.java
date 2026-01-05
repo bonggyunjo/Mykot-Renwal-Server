@@ -76,6 +76,7 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/*/supporters/apply").authenticated()
                         .requestMatchers("/api/*/admin/supporters/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/supporters/mates").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/*/supporters/categories").permitAll()
 
                         // 게시글
                         .requestMatchers(HttpMethod.GET, "/api/*/post/me").authenticated()

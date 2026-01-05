@@ -35,4 +35,13 @@ public class SupporterController {
         List<SupporterResponse> mates = supporterService.getAllApplications(Status.APPROVED);
         return new RsData<>("200", "로컬 메이트 목록 조회 성공", mates);
     }
+
+    /**
+     * 등록 폼이나 필터 바에서 사용할 전체 카테고리 목록 조회
+     */
+    @GetMapping("/categories")
+    public RsData<List<SupporterResponse.CategoryDto>> getCategories() {
+        List<SupporterResponse.CategoryDto> categories = supporterService.getAllCategories();
+        return new RsData<>("200", "카테고리 목록 조회 성공", categories);
+    }
 }

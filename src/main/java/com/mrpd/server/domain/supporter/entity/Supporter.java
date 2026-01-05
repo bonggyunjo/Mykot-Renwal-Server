@@ -100,10 +100,17 @@ public class Supporter extends BaseEntity {
      */
     @Enumerated(EnumType.STRING)
     @Builder.Default
-    private Status status = Status.PENDING; // 기본값: 심사 대기 (pending)
+    private Status status = Status.PENDING;
 
-    private String adminComment; // 반려 사유 또는 심사 메모
+    private String adminComment;
 
     @Builder.Default
-    private boolean officialSupporter = false; // 'is'를 제거하세요.
+    private boolean officialSupporter = false;
+    @ManyToMany
+    @JoinTable(
+            name = "supporter_category_map",
+            joinColumns = @JoinColumn(name = "supporter_id"),
+            inverseJoinColumns = @JoinColumn(name = "category_id")
+    )
+    private List<Category> categories = new ArrayList<>();
 }

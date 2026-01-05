@@ -45,4 +45,6 @@ public class SupporterRequest {
      지원자가 서포터즈 신청을 체크했는지 여부
      */
     private Boolean isApplyingForSupporter;
+
+    private List<Long> categoryIds;
 }

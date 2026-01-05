@@ -2,6 +2,7 @@ package com.mrpd.server.domain.supporter.mapper;
 
 import com.mrpd.server.domain.supporter.dto.SupporterRequest;
 import com.mrpd.server.domain.supporter.dto.SupporterResponse;
+import com.mrpd.server.domain.supporter.entity.Category;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -16,4 +17,6 @@ public interface SupporterMapper {
     Supporter toEntity(SupporterRequest request);
 
     SupporterResponse toResponse(Supporter supporter);
+
+    SupporterResponse.CategoryDto toCategoryDto(Category category);
 }
