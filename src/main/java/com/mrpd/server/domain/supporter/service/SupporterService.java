@@ -104,4 +104,21 @@ public class SupporterService {
                 .map(supporterMapper::toCategoryDto)
                 .collect(Collectors.toList());
     }
+
+    /**
+     * 국가 및 이름 검색
+     */
+    public List<SupporterResponse> getAllApplications(Status status, String search) {
+        List<Supporter> supporters;
+
+        if (search != null && !search.trim().isEmpty()) {
+            supporters = supporterRepository.findApprovedMatesWithSearch(status, search);
+        } else {
+            supporters = supporterRepository.findAllByStatusOrderByCreatedAtDesc(status);
+        }
+
+        return supporters.stream()
+                .map(supporterMapper::toResponse)
+                .collect(Collectors.toList());
+    }
 }

@@ -4,6 +4,8 @@ import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.global.Status;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
 import java.util.List;
 
 public interface SupporterRepository extends JpaRepository<Supporter, Long> {
@@ -33,4 +35,13 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
     @Override
     @EntityGraph(attributePaths = {"categories"})
     List<Supporter> findAll();
+
+    /**
+     * 국가 및 이름 검색
+     */
+    @EntityGraph(attributePaths = {"categories"})
+    @Query("SELECT s FROM Supporter s WHERE s.status = :status " +
+            "AND (LOWER(s.name) LIKE LOWER(CONCAT('%', :search, '%')) " +
+            "OR LOWER(s.nationality) LIKE LOWER(CONCAT('%', :search, '%')))")
+    List<Supporter> findApprovedMatesWithSearch(Status status, String search);
 }
