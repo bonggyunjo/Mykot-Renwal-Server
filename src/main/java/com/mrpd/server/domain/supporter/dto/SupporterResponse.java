@@ -10,6 +10,7 @@ import java.util.List;
 public class SupporterResponse {
     private Long id;
     private String name;
+    private String gender;
     private String university;
     private String major;
     private String email;
