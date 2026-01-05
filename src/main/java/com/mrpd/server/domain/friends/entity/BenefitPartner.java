@@ -31,8 +31,19 @@ public class BenefitPartner extends BaseEntity {
     @Column(name = "category", nullable = false)
     private PartnerCategory category;
 
+    @Column(name = "contactNumber", nullable = false)
+    private String contactNumber;
+
+    @Column(name = "businessHours", nullable = false)
+    private String businessHours;
+    private String offDays;
+    private String breakTime;
+
+    @Column(name = "city", nullable = false)
     private String city;
+    @Column(name = "district", nullable = false)
     private String district;
+    @Column(name = "roadAddress", nullable = false)
     private String roadAddress;
     private String detailAddress;
 
@@ -42,9 +53,6 @@ public class BenefitPartner extends BaseEntity {
 
     @Column(name = "benefit")
     private String benefit;
-
-    @Column(name = "hours")
-    private String hours;
 
     @Column(name = "photo")
     private String photo;

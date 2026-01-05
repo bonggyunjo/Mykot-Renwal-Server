@@ -24,6 +24,11 @@ public class UpdateBenefitPartnerRequest {
     private String roadAddress;
     private String detailAddress;
 
+    private String contactNumber;
+    private String businessHours;
+    private String breakTime;
+    private String offDays;
+
     // 교통 정보
     private String subwayInfo;
     private String busInfo;

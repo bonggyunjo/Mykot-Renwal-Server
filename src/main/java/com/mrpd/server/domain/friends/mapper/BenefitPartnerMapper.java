@@ -75,6 +75,7 @@ public interface BenefitPartnerMapper {
 
     @Mapping(target = "isHalal", source = "halal")
     @Mapping(target = "isVegan", source = "vegan")
+    @Mapping(target = "photo", source = "menuPhoto")
     BenefitPartnerDetailResponse.MenuResponse toMenuResponseDto(PartnerMenu partnerMenu);
 }
 

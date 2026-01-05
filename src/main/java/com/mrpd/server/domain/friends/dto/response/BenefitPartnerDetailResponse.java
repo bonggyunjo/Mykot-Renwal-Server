@@ -23,6 +23,11 @@ public class BenefitPartnerDetailResponse {
     private String storeTagline;
     private PartnerCategory category; // Enum 응답
 
+    private String businessHours;
+    private String offDays;
+    private String breakTime;
+    private String contactNumber;
+
     // 주소 정보
     private String city;
     private String district;
@@ -46,6 +51,7 @@ public class BenefitPartnerDetailResponse {
         private String menuName;
         private Long price;
         private String menuDescription;
+        private String photo;
         private boolean isHalal;
         private boolean isVegan;
         private int spicyLevel;

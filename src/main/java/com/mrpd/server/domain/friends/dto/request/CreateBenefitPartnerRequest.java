@@ -25,7 +25,14 @@ public class CreateBenefitPartnerRequest {
     private String storeTagline; // 매장 어필 문구
 
     @NotNull(message = "업체 카테고리는 필수입니다.")
-    private PartnerCategory category; // String -> Enum 변경
+    private PartnerCategory category;
+
+    @NotBlank(message = "영업시간은 필수입니다.")
+    private String businessHours;
+    private String offDays;
+    private String breakTime;
+    @NotBlank(message = "연락처는 필수입니다.")
+    private String contactNumber;
 
     // 주소 세분화
     @NotBlank(message = "시/도는 필수입니다.")

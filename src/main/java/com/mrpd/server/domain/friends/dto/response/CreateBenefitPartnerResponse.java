@@ -43,5 +43,9 @@ public class CreateBenefitPartnerResponse {
     /** 생성 일시 */
     @Schema(description = "생성 일시", example = "2024-01-01T00:00:00")
     private LocalDateTime createdAt;
+
+    private String contactNumber;
+    private String businessHours;
+    private String photo;
 }
 

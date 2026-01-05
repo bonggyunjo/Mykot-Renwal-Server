@@ -134,6 +134,16 @@ public class BenefitPartnerService {
 
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(benefitPartner);
 
+        response.setPhoto(fileStorageService.getFriendsImageUrl(benefitPartner.getPhoto()));
+
+        // 각 메뉴 이미지 URL 변환
+        if (response.getMenus() != null) {
+            for (int i = 0; i < benefitPartner.getMenus().size(); i++) {
+                String menuPhotoPath = benefitPartner.getMenus().get(i).getMenuPhoto();
+                response.getMenus().get(i).setPhoto(fileStorageService.getFriendsImageUrl(menuPhotoPath));
+            }
+        }
+
         return new RsData<>("200", "베네핏 파트너 정보를 조회했습니다.", response);
     }
 
