@@ -1,12 +1,15 @@
 package com.mrpd.server.global.exeption;
 
 import com.mrpd.server.global.rsdata.RsData;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.converter.HttpMessageNotWritableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 import java.util.Objects;
 
@@ -48,6 +51,50 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(new RsData<>(String.valueOf(HttpStatus.BAD_REQUEST.value()), errorMessage));
+    }
+
+    /**
+     *
+     * - HandlerMethodValidationException 발생 시 호출 (비속어 체크 등 제약 조건 위반)
+     * - 메서드 인자(@RequestParam, @PathVariable 등)의 검증 오류 메시지를 추출하여 반환
+     */
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<RsData<Void>> handleHandlerMethodValidationException(HandlerMethodValidationException ex) {
+        String errorMessage = ex.getAllErrors().stream()
+                .map(org.springframework.context.MessageSourceResolvable::getDefaultMessage)
+                .findFirst()
+                .orElse("입력 값이 올바르지 않습니다.");
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new RsData<>(String.valueOf(HttpStatus.BAD_REQUEST.value()), errorMessage));
+    }
+
+    /**
+     * 제약 조건 위반 예외 처리
+     *
+     * - 주로 컨트롤러 파라미터(@RequestParam 등) 검증 실패 시 호출
+     * - 비속어 필터링이 파라미터에 걸려있을 경우 상세 메시지 반환
+     */
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<RsData<?>> handleConstraintViolationException(ConstraintViolationException ex) {
+        String errorMessage = ex.getConstraintViolations().iterator().next().getMessage();
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new RsData<>(String.valueOf(HttpStatus.BAD_REQUEST.value()), errorMessage));
+    }
+
+    /**
+     * JSON 파싱 및 데이터 형식 오류 처리
+     *
+     * - 요청 데이터 형식이 올바르지 않거나 JSON 파싱에 실패할 경우 호출
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<RsData<?>> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new RsData<>(String.valueOf(HttpStatus.BAD_REQUEST.value()), "요청 데이터 형식이 올바르지 않습니다."));
     }
 
     /**
