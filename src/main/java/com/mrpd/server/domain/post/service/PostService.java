@@ -63,12 +63,19 @@ public class PostService {
 
         PostCategory category = (request.getCategory() != null) ? request.getCategory() : PostCategory.GENERAL;
 
+        if (userId == null) {
+            throw new BusinessLogicException(ExceptionCode.UNAUTHORIZED_USER);
+        }
+
         try {
             Post saved = postRepository.save(Post.builder()
                     .user(userService.findById(userId))
                     .title(request.getTitle())
                     .content(request.getContent())
                     .category(category)
+                    .rating(request.getRating()) // 별점 저장
+                    .friendsId(request.getFriendsId()) // 매장 ID 저장
+                    .isShared(request.isShared()) // 커뮤니티 노출 여부 저장
                     .imagePaths(imagePaths != null ? imagePaths : new ArrayList<>())
                     .videoPaths(videoPaths != null ? videoPaths : new ArrayList<>())
                     .build());
@@ -78,6 +85,8 @@ public class PostService {
                     .title(saved.getTitle())
                     .id(saved.getId())
                     .createdAt(saved.getCreatedAt())
+                    .rating(saved.getRating())
+                    .friendsId(saved.getFriendsId())
                     .imageUrls(fileStorageService.getImageUrls(saved.getImagePaths()))
                     .videoUrls(fileStorageService.getVideoUrls(saved.getVideoPaths()))
                     .build();
@@ -97,10 +106,8 @@ public class PostService {
      */
     @Transactional
     public RsData<PostPageResponse> getAllPosts(int page, int size, Long currentUserId, String keyword, PostCategory category) {
-        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "createdAt"));
-
-        Page<Post> postPage;
-
+        Pageable pageable = PageRequest.of(page - 1, 10, Sort.by("createdAt").descending());
+        Page<Post> postPage = postRepository.findByIsSharedTrue(pageable);
         if (category != null) {
             if (keyword != null && !keyword.trim().isEmpty()) {
                 postPage = postRepository.findByCategoryAndKeyword(category, keyword, pageable);
@@ -126,12 +133,26 @@ public class PostService {
                         isLiked = postLikeRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), currentUserId);
                     }
 
+                    String profilePath = post.getUser().getProfile();
+                    String fullProfileUrl = null;
+                    if (profilePath != null && !profilePath.isEmpty()) {
+                        List<String> urls = fileStorageService.getImageUrls(List.of(profilePath));
+                        if (!urls.isEmpty()) {
+                            fullProfileUrl = urls.get(0);
+                        }
+                    }
+
                     return PostSummaryResponse.builder()
                             .id(post.getId())
+                            .userId(post.getUser().getId())
                             .title(post.getTitle())
                             .author(post.getUser().getNickname())
+                            .authorProfile(fullProfileUrl)
                             .createdAt(post.getCreatedAt())
                             .content(post.getContent())
+                            .rating(post.getRating())
+                            .friendsId(post.getFriendsId())
+                            .isShared(post.isShared())
                             .category(post.getCategory())
                             .categoryName(post.getCategory() != null ? post.getCategory().getName() : "일반")
                             .recentComments(postCommentService.getTop3PostComment(post.getId()))
@@ -174,8 +195,12 @@ public class PostService {
             isLiked = postLikeRepository.existsByPostIdAndUserIdAndIsActiveTrue(postId, currentUserId);
         }
 
+        String fullProfileUrl = fileStorageService.getProfileImageUrl(post.getUser().getProfile());
+
         PostSummaryResponse response = PostSummaryResponse.builder()
                 .author(post.getUser().getNickname())
+                .authorProfile(fullProfileUrl)
+                .userId(post.getUser().getId())
                 .createdAt(post.getCreatedAt())
                 .id(postId)
                 .title(post.getTitle())
@@ -228,7 +253,7 @@ public class PostService {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
 
-        PostCategory category = (request.getCategory() != null) ? request.getCategory() : PostCategory.GENERAL;
+        PostCategory category = (request.getCategory() != null) ? request.getCategory() : post.getCategory();
 
         List<String> newImagePaths = fileStorageService.saveImages(request.getImages());
         List<String> newVideoPaths = fileStorageService.saveVideos(request.getVideos());
@@ -241,6 +266,14 @@ public class PostService {
             post.setTitle(request.getTitle());
 
             post.setCategory(category);
+            post.setShared(request.isShared());
+
+            if (request.getFriendsId() != null) {
+                post.setFriendsId(request.getFriendsId()); // 여기서 DB에 friends_id가 들어갑니다.
+            }
+            if (request.getRating() != null) {
+                post.setRating(request.getRating());
+            }
 
             post.setImagePaths(newImagePaths);
             post.setVideoPaths(newVideoPaths);
@@ -253,6 +286,8 @@ public class PostService {
                     .createdAt(post.getCreatedAt())
                     .title(post.getTitle())
                     .content(post.getContent())
+                    .rating(post.getRating())
+                    .friendsId(post.getFriendsId())
                     .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
                     .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
                     .build();
@@ -325,10 +360,13 @@ public class PostService {
                     boolean isLiked = postLikeRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), userId);
                     long likeCount = postLikeRepository.countByPostIdAndIsActiveTrue(post.getId());
 
+                    String fullProfileUrl = fileStorageService.getProfileImageUrl(post.getUser().getProfile());
+
                     return PostSummaryResponse.builder()
                             .id(post.getId())
                             .title(post.getTitle())
                             .author(post.getUser().getNickname())
+                            .authorProfile(fullProfileUrl)
                             .createdAt(post.getCreatedAt())
                             .content(post.getContent())
                             .category(post.getCategory())
@@ -390,5 +428,46 @@ public class PostService {
                 .build();
 
         return new RsData<>("200", "좋아요 한 글 조회 성공", response);
+    }
+
+    /**
+     * 특정 매장(BenefitPartner)에 작성된 리뷰 목록을 조회합니다.
+     */
+    @Transactional(readOnly = true)
+    public RsData<List<PostSummaryResponse>> getReviewsByPartner(Long partnerId) {
+        List<Post> reviews = postRepository.findAllByFriendsIdAndCategoryOrderByCreatedAtDesc(partnerId, PostCategory.REVIEW);
+
+        List<PostSummaryResponse> response = reviews.stream()
+                .map(post -> {
+                    String profilePath = post.getUser().getProfile();
+                    String fullProfileUrl = fileStorageService.getProfileImageUrl(profilePath);
+
+                    return PostSummaryResponse.builder()
+                            .id(post.getId())
+                            .userId(post.getUser().getId())
+                            .author(post.getUser().getNickname())
+                            .authorProfile(fullProfileUrl)
+                            .content(post.getContent())
+                            .rating(post.getRating())
+                            .createdAt(post.getCreatedAt())
+                            .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
+                            .build();
+                })
+                .toList();
+
+        return new RsData<>("200", "매장 리뷰 목록을 조회했습니다.", response);
+    }
+    /**
+     * 특정 매장의 평균 별점을 계산합니다.
+     */
+    public double getAverageRating(Long friendsId) {
+        List<Post> reviews = postRepository.findAllByFriendsIdAndCategoryOrderByCreatedAtDesc(friendsId, PostCategory.REVIEW);
+        if (reviews.isEmpty()) return 0.0;
+
+        double sum = reviews.stream()
+                .mapToInt(post -> post.getRating() != null ? post.getRating() : 0)
+                .sum();
+
+        return Math.round((sum / reviews.size()) * 10) / 10.0; // 소수점 첫째자리까지 반올림
     }
 }

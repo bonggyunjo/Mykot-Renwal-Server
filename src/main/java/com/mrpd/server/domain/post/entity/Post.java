@@ -80,4 +80,16 @@ public class Post extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false, length = 20)
     private PostCategory category;
+
+    /** 리뷰 별점 (1~5) - REVIEW 카테고리일 때만 사용 */
+    @Column(name = "rating")
+    private Integer rating;
+
+    /** 리뷰 대상 베네핏 파트너 ID - REVIEW 카테고리일 때만 사용 */
+    @Column(name = "friends_id")
+    private Long friendsId;
+
+    /** 커뮤니티(글로벌 라운지) 동시 노출 여부 */
+    @Column(name = "is_shared", nullable = false)
+    private boolean isShared = true;
 }

@@ -5,6 +5,8 @@ import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
 import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
 import com.mrpd.server.domain.friends.dto.response.CreateBenefitPartnerResponse;
 import com.mrpd.server.domain.friends.service.BenefitPartnerService;
+import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
+import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
@@ -38,6 +40,7 @@ import java.util.List;
 public class BenefitPartnerController {
 
     private final BenefitPartnerService benefitPartnerService;
+    private final PostService postService;
 
     /**
      * 새로운 프랜즈 정보를 생성합니다.
@@ -165,10 +168,11 @@ public class BenefitPartnerController {
     public RsData<?> updateBenefitPartner(
             @Parameter(description = "프랜즈 ID", required = true, example = "1")
             @PathVariable("partnerId") Long partnerId,
-            @Valid @RequestBody UpdateBenefitPartnerRequest request,
+            @Valid @RequestPart("request") UpdateBenefitPartnerRequest request,
+            @RequestPart(value = "mainImage", required = false) MultipartFile mainImage,
+            @RequestPart(value = "menuImages", required = false) List<MultipartFile> menuImages,
             @CurrentUser SecurityUser user) {
-        return benefitPartnerService.updateBenefitPartner(partnerId, request, user.getId());
-    }
+        return benefitPartnerService.updateBenefitPartner(partnerId, request, mainImage, menuImages, user.getId());    }
 
     /**
      * 프랜즈 정보를 삭제합니다.
@@ -201,5 +205,15 @@ public class BenefitPartnerController {
             @PathVariable("partnerId") Long partnerId,
             @CurrentUser SecurityUser user) {
         return benefitPartnerService.deleteBenefitPartner(partnerId, user.getId());
+    }
+
+    /**
+     * 특정 매장에 등록된 리뷰 목록을 조회합니다.
+     */
+    @Operation(summary = "매장별 리뷰 조회", description = "특정 매장에 작성된 리뷰 목록을 가져옵니다.")
+    @GetMapping("/{partnerId}/reviews") // 경로를 파트너 ID 하위로 잡는 것이 관례입니다.
+    public RsData<List<PostSummaryResponse>> getPartnerReviews(@PathVariable Long partnerId) {
+        // PostService를 주입받아 사용하거나, 파트너 서비스에서 포스트 리포지토리를 호출해야 합니다.
+        return postService.getReviewsByPartner(partnerId);
     }
 }

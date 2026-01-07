@@ -82,7 +82,7 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/*/post/me").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/*/post/comment/me").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/*/post/like/me").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/*/post/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/*/post/**").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/*/post/*").hasAnyRole("USER","ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/*/post/*").hasAnyRole("USER","ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/*/post").hasAnyRole("USER","ADMIN")
@@ -106,6 +106,7 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.POST,"/api/*/post/*/like").hasAnyRole("USER","ADMIN")
 
                         // 파일
+                        .requestMatchers(HttpMethod.GET, "/api/v1/files/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/*/files/videos/*/*/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/*/files/images/*/*/*").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/*/files/expert-documents/*/*/*").permitAll()

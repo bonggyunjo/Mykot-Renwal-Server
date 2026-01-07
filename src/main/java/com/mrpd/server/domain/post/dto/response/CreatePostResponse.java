@@ -34,4 +34,7 @@ public class CreatePostResponse {
 
     /** 게시글 동영상 URL 목록 */
     private List<String> videoUrls;
+
+    private Integer rating;
+    private Long friendsId;
 }

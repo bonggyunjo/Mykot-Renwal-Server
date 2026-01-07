@@ -525,8 +525,7 @@ public class FileStorageService {
 
             // 완전 중복을 피하기 위해 뒤에 4자리 UUID를 붙이는 것이 안전합니다.
             String shortUuid = UUID.randomUUID().toString().substring(0, 4);
-            String filename = String.format("%s_%s_%s.%s", sanitizedStore, sanitizedItem, shortUuid, extension);
-
+            String filename = UUID.randomUUID().toString() + "." + extension;
             // 3. 파일 저장
             Path filePath = datePath.resolve(filename);
             Files.copy(file.getInputStream(), filePath);

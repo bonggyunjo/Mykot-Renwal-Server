@@ -207,12 +207,14 @@ public class FileController {
                 throw new BusinessLogicException(ExceptionCode.FILE_NOT_FOUND);
             }
 
+            String encodedFileName = org.springframework.web.util.UriUtils.encode(filename, java.nio.charset.StandardCharsets.UTF_8);
+
             // Content-Type 결정
             MediaType mediaType = determineMediaType(filename, isImage);
 
             return ResponseEntity.ok()
                     .contentType(mediaType)
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + encodedFileName + "\"")
                     .body(resource);
 
         } catch (BusinessLogicException e) {
@@ -247,12 +249,14 @@ public class FileController {
                 throw new BusinessLogicException(ExceptionCode.FILE_NOT_FOUND);
             }
 
+            String encodedFileName = org.springframework.web.util.UriUtils.encode(filename, java.nio.charset.StandardCharsets.UTF_8);
+
             // Content-Type 결정
             MediaType mediaType = determineMediaType(filename, true);
 
             return ResponseEntity.ok()
                     .contentType(mediaType)
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + encodedFileName + "\"")
                     .body(resource);
 
         } catch (BusinessLogicException e) {

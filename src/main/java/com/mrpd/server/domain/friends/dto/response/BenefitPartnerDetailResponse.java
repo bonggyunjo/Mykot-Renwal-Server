@@ -3,8 +3,10 @@ package com.mrpd.server.domain.friends.dto.response;
 import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import com.mrpd.server.global.Status;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
@@ -17,6 +19,8 @@ import java.util.List;
 @Schema(description = "혜택 파트너 상세 정보 응답")
 @Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class BenefitPartnerDetailResponse {
     private Long id;
     private String businessName;
@@ -40,6 +44,10 @@ public class BenefitPartnerDetailResponse {
     private String benefit;
     private String photo;
     private Status status;
+    private Double rating;
+
+    @Schema(description = "등록자 ID")
+    private Long userId;
 
     // 메뉴 정보 포함
     private List<MenuResponse> menus;

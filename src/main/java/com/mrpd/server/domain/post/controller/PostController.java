@@ -17,6 +17,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -75,25 +76,13 @@ public class PostController {
     })
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public RsData<CreatePostResponse> createPost(
-            @Parameter(description = "게시글 제목", required = true)
-            @RequestParam("title") @NotBlank @NoProfanity(message = "제목에 부적절한 단어가 포함되어 있습니다.") String title,
-            @Parameter(description = "게시글 내용", required = true)
-            @RequestParam("content") @NotBlank @NoProfanity(message = "내용에 부적절한 단어가 포함되어 있습니다.") String content,
-            @Parameter(description = "카테고리 (QNA: 질문/답변, DAILY: 일상공유, INFO: 정보공유, REVIEW: 프렌즈 후기)", required = false)
-            @RequestParam(value = "category", required = false) PostCategory category,
-            @Parameter(description = "이미지 파일 목록 (선택사항)")
+            @Valid @RequestPart("request") CreatePostRequest request, // 📌 @Valid 추가 및 단일 DTO로 수신
             @RequestPart(value = "images", required = false) List<MultipartFile> images,
-            @Parameter(description = "동영상 파일 목록 (선택사항)")
             @RequestPart(value = "videos", required = false) List<MultipartFile> videos,
             @CurrentUser SecurityUser user) {
 
-        CreatePostRequest request = CreatePostRequest.builder()
-                .title(title)
-                .content(content)
-                .category(category)
-                .images(images)
-                .videos(videos)
-                .build();
+        request.setImages(images);
+        request.setVideos(videos);
 
         return postService.createPost(request, user.getId());
     }
@@ -207,27 +196,14 @@ public class PostController {
     })
     @PutMapping(value = "/{postId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public RsData<?> modPost(
-            @Parameter(description = "게시글 ID", required = true, example = "1")
             @PathVariable("postId") Long postId,
-            @Parameter(description = "게시글 제목", required = true)
-            @RequestPart("title") @NotBlank @NoProfanity(message = "제목에 부적절한 단어가 포함되어 있습니다.") String title,
-            @Parameter(description = "게시글 내용", required = true)
-            @RequestPart("content") @NotBlank @NoProfanity(message = "내용에 부적절한 단어가 포함되어 있습니다.") String content,
-            @Parameter(description = "카테고리", required = false)
-            @RequestPart(value = "category", required = false) PostCategory category,
-            @Parameter(description = "이미지 파일 목록 (선택사항, 기존 이미지는 삭제됨)")
+            @Valid @RequestPart("request") CreatePostRequest request,
             @RequestPart(value = "images", required = false) List<MultipartFile> images,
-            @Parameter(description = "동영상 파일 목록 (선택사항, 기존 동영상은 삭제됨)")
             @RequestPart(value = "videos", required = false) List<MultipartFile> videos,
             @CurrentUser SecurityUser user) {
 
-        CreatePostRequest request = CreatePostRequest.builder()
-                .title(title)
-                .content(content)
-                .category(category)
-                .images(images)
-                .videos(videos)
-                .build();
+        request.setImages(images);
+        request.setVideos(videos);
 
         return postService.modPost(postId, user.getId(), request);
     }
