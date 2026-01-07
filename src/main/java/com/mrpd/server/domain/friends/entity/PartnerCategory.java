@@ -7,10 +7,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum PartnerCategory {
     FOOD("맛집/카페"),
-    SHOPPING("쇼핑/마켓"),
+    RETAIL("쇼핑/마켓"),
     MEDICAL("의료/건강"),
-    BEAUTY("뷰티/서비스"),
-    EDU("교육/행정");
+    SERVICE("서비스/예약"),
+    INFO("교육/정보");
 
     private final String description;
 }
