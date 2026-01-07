@@ -1,13 +1,15 @@
-package com.mrpd.server.domain.benefitpartner.service;
+package com.mrpd.server.domain.friends.service;
 
-import com.mrpd.server.domain.benefitpartner.dto.request.CreateBenefitPartnerRequest;
-import com.mrpd.server.domain.benefitpartner.dto.request.UpdateBenefitPartnerRequest;
-import com.mrpd.server.domain.benefitpartner.dto.response.BenefitPartnerDetailResponse;
-import com.mrpd.server.domain.benefitpartner.dto.response.CreateBenefitPartnerResponse;
-import com.mrpd.server.domain.benefitpartner.entity.BenefitPartner;
-import com.mrpd.server.domain.benefitpartner.mapper.BenefitPartnerMapper;
-import com.mrpd.server.domain.benefitpartner.repository.BenefitPartnerRepository;
+import com.mrpd.server.domain.friends.dto.request.CreateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
+import com.mrpd.server.domain.friends.dto.response.CreateBenefitPartnerResponse;
+import com.mrpd.server.domain.friends.entity.BenefitPartner;
+import com.mrpd.server.domain.friends.entity.PartnerMenu;
+import com.mrpd.server.domain.friends.mapper.BenefitPartnerMapper;
+import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
+import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.Status;
@@ -18,7 +20,9 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.awt.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -38,6 +42,7 @@ public class BenefitPartnerService {
     private final UserService userService;
     private final BenefitPartnerMapper benefitPartnerMapper;
     private final FileStorageService fileStorageService;
+    private final PostService postService;
 
     /**
      * 새로운 베네핏 파트너 정보를 생성합니다.
@@ -49,29 +54,51 @@ public class BenefitPartnerService {
      * @throws BusinessLogicException 사용자를 찾을 수 없는 경우
      */
     @Transactional
-    public RsData<CreateBenefitPartnerResponse> createBenefitPartner(CreateBenefitPartnerRequest request, Long userId) {
-        // 1. 사용자 정보 조회
-        User user = userService.findById(userId);
+    public RsData<CreateBenefitPartnerResponse> createBenefitPartner(
+            CreateBenefitPartnerRequest request,
+            MultipartFile mainImage,
+            List<MultipartFile> menuImages,
+            Long userId) {
 
-        // 2. DTO를 엔티티로 변환
+        // 1. 엔티티 변환 (먼저 수행하여 참조를 준비합니다)
+        // 클래스명을 Friends에서 BenefitPartner로 변경하세요.
         BenefitPartner benefitPartner = benefitPartnerMapper.toEntity(request);
+        benefitPartner.setUser(userService.findById(userId));
 
-        // 3. 연관관계 설정 (사용자)
-        benefitPartner.setUser(user);
+        // 2. 메인 대표 이미지 저장 및 경로 설정
+        if (mainImage != null && !mainImage.isEmpty()) {
+            String mainPhotoPath = fileStorageService.saveFriendsImage(
+                    mainImage, request.getBusinessName(), "대표이미지");
+            // 엔티티에 직접 경로를 세팅합니다.
+            benefitPartner.setPhoto(mainPhotoPath);
+        }
 
-        // 4. [중요] 메뉴 연관관계 설정 (부모 엔티티 참조 주입)
-        // Mapper가 생성한 PartnerMenu 객체들은 부모(benefitPartner) 정보가 없는 상태입니다.
+        // 3. 메뉴 이미지 매칭 및 저장
+        // request.getMenus()와 menuImages 리스트를 순회하며 저장합니다.
+        if (request.getMenus() != null && menuImages != null) {
+            for (int i = 0; i < request.getMenus().size(); i++) {
+                if (i < menuImages.size() && !menuImages.get(i).isEmpty()) {
+                    String menuPath = fileStorageService.saveFriendsImage(
+                            menuImages.get(i),
+                            request.getBusinessName(),
+                            request.getMenus().get(i).getMenuName()
+                    );
+                    // 엔티티 리스트 내의 각 메뉴 객체에 경로를 설정합니다.
+                    benefitPartner.getMenus().get(i).setMenuPhoto(menuPath);
+                }
+            }
+        }
+
+        // 4. 연관관계 편의 설정 (자식에게 부모 참조 주입)
         if (benefitPartner.getMenus() != null) {
             benefitPartner.getMenus().forEach(menu -> menu.setBenefitPartner(benefitPartner));
         }
 
-        // 5. BenefitPartner 엔티티 저장 (Cascade 옵션으로 메뉴도 자동 저장됨)
+        // 5. 저장 및 응답 변환
         BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
-
-        // 6. 엔티티를 응답 DTO로 변환
         CreateBenefitPartnerResponse response = benefitPartnerMapper.toCreateBenefitPartnerDto(saved);
 
-        return new RsData<>("201", "베네핏 파트너 정보가 등록되었습니다.", response);
+        return new RsData<>("201", "마이콧 프렌즈 정보가 등록되었습니다.", response);
     }
 
     /**
@@ -85,7 +112,13 @@ public class BenefitPartnerService {
         List<BenefitPartner> benefitPartners = benefitPartnerRepository.findAllByStatus(Status.APPROVED);
 
         List<BenefitPartnerDetailResponse> response = benefitPartners.stream()
-                .map(benefitPartnerMapper::toDetailDto)
+                .map(partner -> {
+                    BenefitPartnerDetailResponse dto = benefitPartnerMapper.toDetailDto(partner);
+                    double avgRating = postService.getAverageRating(partner.getId());
+                    dto.setRating(avgRating);
+                    dto.setPhoto(fileStorageService.getFriendsImageUrl(partner.getPhoto()));
+                    return dto;
+                })
                 .collect(Collectors.toList());
 
         return new RsData<>("200", "베네핏 파트너 목록을 조회했습니다.", response);
@@ -105,6 +138,19 @@ public class BenefitPartnerService {
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(benefitPartner);
+        response.setUserId(benefitPartner.getUser().getId());
+        response.setPhoto(fileStorageService.getFriendsImageUrl(benefitPartner.getPhoto()));
+
+        double avgRating = postService.getAverageRating(partnerId);
+        response.setRating(avgRating);
+
+        // 각 메뉴 이미지 URL 변환
+        if (response.getMenus() != null) {
+            for (int i = 0; i < benefitPartner.getMenus().size(); i++) {
+                String menuPhotoPath = benefitPartner.getMenus().get(i).getMenuPhoto();
+                response.getMenus().get(i).setPhoto(fileStorageService.getFriendsImageUrl(menuPhotoPath));
+            }
+        }
 
         return new RsData<>("200", "베네핏 파트너 정보를 조회했습니다.", response);
     }
@@ -121,26 +167,100 @@ public class BenefitPartnerService {
      * @throws BusinessLogicException 베네핏 파트너를 찾을 수 없거나, 작성자가 아닌 경우
      */
     @Transactional
-    public RsData<BenefitPartnerDetailResponse> updateBenefitPartner(Long partnerId, UpdateBenefitPartnerRequest request, Long userId) {
-        // 1. 베네핏 파트너 정보 조회
+    public RsData<BenefitPartnerDetailResponse> updateBenefitPartner(
+            Long partnerId,
+            UpdateBenefitPartnerRequest request,
+            MultipartFile mainImage,
+            List<MultipartFile> menuImages,
+            Long userId) {
+
         BenefitPartner benefitPartner = benefitPartnerRepository.findById(partnerId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
-        // 2. 작성자 확인
         if (!benefitPartner.getUser().getId().equals(userId)) {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
 
-        // 3. DTO의 정보를 엔티티에 업데이트 (mapper 사용)
+        if (mainImage != null && !mainImage.isEmpty()) {
+            fileStorageService.deleteImage(benefitPartner.getPhoto());
+            String newPath = fileStorageService.saveFriendsImage(mainImage, request.getBusinessName(), "대표이미지");
+            benefitPartner.setPhoto(newPath);
+        }
+
+        List<PartnerMenu> existingMenus = benefitPartner.getMenus();
+        List<UpdateBenefitPartnerRequest.MenuRequest> menuRequests = request.getMenus();
+
+        List<Long> requestMenuIds = menuRequests.stream()
+                .map(UpdateBenefitPartnerRequest.MenuRequest::getMenuId)
+                .filter(id -> id != null)
+                .toList();
+        existingMenus.removeIf(menu -> !requestMenuIds.contains(menu.getId()));
+
+        int imageIdx = 0;
+        for (UpdateBenefitPartnerRequest.MenuRequest menuDto : menuRequests) {
+            if (menuDto.getMenuId() != null) {
+                PartnerMenu targetMenu = existingMenus.stream()
+                        .filter(m -> m.getId().equals(menuDto.getMenuId()))
+                        .findFirst()
+                        .orElse(null);
+
+                if (targetMenu != null) {
+                    targetMenu.setMenuName(menuDto.getMenuName());
+                    targetMenu.setPrice(menuDto.getPrice());
+                    targetMenu.setMenuDescription(menuDto.getMenuDescription());
+                    targetMenu.setHalal(menuDto.isHalal());
+                    targetMenu.setVegan(menuDto.isVegan());
+                    targetMenu.setSpicyLevel(menuDto.getSpicyLevel());
+
+                    if (menuDto.isPhotoDeleted()) {
+                        fileStorageService.deleteImage(targetMenu.getMenuPhoto());
+                        targetMenu.setMenuPhoto(null);
+                    }
+
+                    if (menuDto.isHasNewPhoto() && menuImages != null && imageIdx < menuImages.size()) {
+                        fileStorageService.deleteImage(targetMenu.getMenuPhoto());
+                        String path = fileStorageService.saveFriendsImage(menuImages.get(imageIdx++), request.getBusinessName(), menuDto.getMenuName());
+                        targetMenu.setMenuPhoto(path);
+                    }
+                }
+            } else {
+                PartnerMenu newMenu = new PartnerMenu();
+                newMenu.setMenuName(menuDto.getMenuName());
+                newMenu.setPrice(menuDto.getPrice());
+                newMenu.setMenuDescription(menuDto.getMenuDescription());
+                newMenu.setHalal(menuDto.isHalal());
+                newMenu.setVegan(menuDto.isVegan());
+                newMenu.setSpicyLevel(menuDto.getSpicyLevel());
+
+                if (menuDto.isHasNewPhoto() && menuImages != null && imageIdx < menuImages.size()) {
+                    String path = fileStorageService.saveFriendsImage(menuImages.get(imageIdx++), request.getBusinessName(), menuDto.getMenuName());
+                    newMenu.setMenuPhoto(path);
+                }
+                newMenu.setBenefitPartner(benefitPartner);
+                existingMenus.add(newMenu);
+            }
+        }
+
         benefitPartnerMapper.updateEntity(request, benefitPartner);
 
-        // 4. 업데이트된 엔티티 저장
         BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
-
-        // 5. 엔티티를 응답 DTO로 변환 (mapper 사용)
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(saved);
 
-        return new RsData<>("200", "베네핏 파트너 정보가 수정되었습니다.", response);
+        response.setPhoto(fileStorageService.getFriendsImageUrl(saved.getPhoto()));
+
+        if (response.getMenus() != null) {
+            for (int i = 0; i < saved.getMenus().size(); i++) {
+                String menuPhotoPath = saved.getMenus().get(i).getMenuPhoto();
+                if (menuPhotoPath != null && !menuPhotoPath.isEmpty()) {
+                    response.getMenus().get(i).setPhoto(fileStorageService.getFriendsImageUrl(menuPhotoPath));
+                } else {
+                    response.getMenus().get(i).setPhoto(null);
+                }
+            }
+        }
+
+        response.setUserId(saved.getUser().getId());
+        return new RsData<>("200", "정보가 성공적으로 수정되었습니다.", response);
     }
 
     /**

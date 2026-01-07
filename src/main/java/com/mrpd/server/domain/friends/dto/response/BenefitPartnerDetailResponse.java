@@ -1,10 +1,12 @@
-package com.mrpd.server.domain.benefitpartner.dto.response;
+package com.mrpd.server.domain.friends.dto.response;
 
-import com.mrpd.server.domain.benefitpartner.entity.PartnerCategory;
+import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import com.mrpd.server.global.Status;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
@@ -17,12 +19,18 @@ import java.util.List;
 @Schema(description = "혜택 파트너 상세 정보 응답")
 @Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class BenefitPartnerDetailResponse {
     private Long id;
     private String businessName;
     private String storeTagline;
-    private String ceoName;
     private PartnerCategory category; // Enum 응답
+
+    private String businessHours;
+    private String offDays;
+    private String breakTime;
+    private String contactNumber;
 
     // 주소 정보
     private String city;
@@ -30,13 +38,16 @@ public class BenefitPartnerDetailResponse {
     private String roadAddress;
     private String detailAddress;
 
-    private String contact;
     private String subwayInfo;
     private String busInfo;
     private String parkingInfo;
     private String benefit;
     private String photo;
     private Status status;
+    private Double rating;
+
+    @Schema(description = "등록자 ID")
+    private Long userId;
 
     // 메뉴 정보 포함
     private List<MenuResponse> menus;
@@ -48,6 +59,7 @@ public class BenefitPartnerDetailResponse {
         private String menuName;
         private Long price;
         private String menuDescription;
+        private String photo;
         private boolean isHalal;
         private boolean isVegan;
         private int spicyLevel;

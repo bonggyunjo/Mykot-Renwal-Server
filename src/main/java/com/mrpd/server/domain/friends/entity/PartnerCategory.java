@@ -1,4 +1,4 @@
-package com.mrpd.server.domain.benefitpartner.entity;
+package com.mrpd.server.domain.friends.entity;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -7,8 +7,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum PartnerCategory {
     FOOD("맛집/카페"),
-    LIFE("생활/편의"),
-    MEDICAL("의료/뷰티"),
+    SHOPPING("쇼핑/마켓"),
+    MEDICAL("의료/건강"),
+    BEAUTY("뷰티/서비스"),
     EDU("교육/행정");
 
     private final String description;

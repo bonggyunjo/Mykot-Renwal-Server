@@ -1,4 +1,4 @@
-package com.mrpd.server.domain.benefitpartner.entity;
+package com.mrpd.server.domain.friends.entity;
 
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.Status;
@@ -12,7 +12,7 @@ import java.util.List;
 @Entity
 @Getter
 @Setter
-@Table(name="partner")
+@Table(name="friends")
 @NoArgsConstructor
 @SuperBuilder
 public class BenefitPartner extends BaseEntity {
@@ -27,20 +27,25 @@ public class BenefitPartner extends BaseEntity {
     @Column(name = "store_tagline")
     private String storeTagline;
 
-    @Column(name = "ceo_name", nullable = false)
-    private String ceoName;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false)
     private PartnerCategory category;
 
+    @Column(name = "contactNumber", nullable = false)
+    private String contactNumber;
+
+    @Column(name = "businessHours", nullable = false)
+    private String businessHours;
+    private String offDays;
+    private String breakTime;
+
+    @Column(name = "city", nullable = false)
     private String city;
+    @Column(name = "district", nullable = false)
     private String district;
+    @Column(name = "roadAddress", nullable = false)
     private String roadAddress;
     private String detailAddress;
-
-    @Column(name = "contact", nullable = false)
-    private String contact;
 
     private String subwayInfo;
     private String busInfo;
@@ -48,9 +53,6 @@ public class BenefitPartner extends BaseEntity {
 
     @Column(name = "benefit")
     private String benefit;
-
-    @Column(name = "hours")
-    private String hours;
 
     @Column(name = "photo")
     private String photo;

@@ -1,6 +1,6 @@
-package com.mrpd.server.domain.benefitpartner.dto.request;
+package com.mrpd.server.domain.friends.dto.request;
 
-import com.mrpd.server.domain.benefitpartner.entity.PartnerCategory;
+import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -24,11 +24,15 @@ public class CreateBenefitPartnerRequest {
 
     private String storeTagline; // 매장 어필 문구
 
-    @NotBlank(message = "대표자 명은 필수입니다.")
-    private String ceoName;
-
     @NotNull(message = "업체 카테고리는 필수입니다.")
-    private PartnerCategory category; // String -> Enum 변경
+    private PartnerCategory category;
+
+    @NotBlank(message = "영업시간은 필수입니다.")
+    private String businessHours;
+    private String offDays;
+    private String breakTime;
+    @NotBlank(message = "연락처는 필수입니다.")
+    private String contactNumber;
 
     // 주소 세분화
     @NotBlank(message = "시/도는 필수입니다.")
@@ -38,9 +42,6 @@ public class CreateBenefitPartnerRequest {
     @NotBlank(message = "기본 주소는 필수입니다.")
     private String roadAddress;
     private String detailAddress;
-
-    @NotBlank(message = "연락처는 필수입니다.")
-    private String contact;
 
     // 교통 및 주차 정보 (Step 3)
     private String subwayInfo;

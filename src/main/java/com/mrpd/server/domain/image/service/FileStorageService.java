@@ -290,9 +290,13 @@ public class FileStorageService {
      * 파일 확장자를 추출합니다.
      */
     private String getFileExtension(String filename) {
+        if (filename == null) return "png"; //
+
         int lastDotIndex = filename.lastIndexOf('.');
+
+        // 마침표가 없거나(-1), 파일명의 마지막이 마침표인 경우를 체크합니다.
         if (lastDotIndex == -1 || lastDotIndex == filename.length() - 1) {
-            throw new BusinessLogicException(ExceptionCode.FILE_EXTENSION_INVALID);
+            return "png"; // 기본 확장자를 반환하여 에러를 방지합니다.
         }
         return filename.substring(lastDotIndex + 1);
     }
@@ -301,8 +305,20 @@ public class FileStorageService {
      * 파일명에서 위험한 문자를 제거합니다.
      */
     private String sanitizeFilename(String filename) {
-        // 확장자 제거
-        String nameWithoutExt = filename.substring(0, filename.lastIndexOf('.'));
+        if (filename == null || filename.isEmpty()) return "unknown"; //
+
+        // 확장자가 포함된 전체 파일명이 들어올 경우를 대비해 마침표 위치를 찾습니다.
+        int lastDotIndex = filename.lastIndexOf('.');
+        String nameWithoutExt;
+
+        if (lastDotIndex != -1) {
+            // 마침표가 있는 경우 그 앞부분만 추출합니다.
+            nameWithoutExt = filename.substring(0, lastDotIndex);
+        } else {
+            // 마침표가 없는 경우 전체를 파일명으로 사용합니다.
+            nameWithoutExt = filename;
+        }
+
         // 위험한 문자 제거 (경로 조작 방지)
         return nameWithoutExt.replaceAll("[^a-zA-Z0-9가-힣._-]", "_");
     }
@@ -476,5 +492,58 @@ public class FileStorageService {
 
         return String.format("http://%s:%s/api/v1/files/%s/%s/%s/%s",
                 serverAddress, serverPort, typeSegment, year, month, filename);
+    }
+
+    /**
+     * 마이콧 프렌즈 매장 이미지 및 메뉴 이미지를 저장합니다.
+     * 파일명 형식: 매장명_메뉴명.확장자 (예: 마이콧식당_비빔밥.jpg)
+     *
+     * @param file 업로드할 이미지 파일
+     * @param storeName 매장명
+     * @param itemName 메뉴명 또는 "대표이미지"
+     * @return 저장된 파일의 상대 경로 (YYYY/MM/파일명)
+     */
+    public String saveFriendsImage(MultipartFile file, String storeName, String itemName) {
+        validateFile(file, ALLOWED_IMAGE_EXTENSIONS, "이미지");
+
+        try {
+            // 1. 저장 디렉토리 생성 (YYYY/MM)
+            LocalDate now = LocalDate.now();
+            String dateDir = now.format(DateTimeFormatter.ofPattern("yyyy/MM"));
+            Path datePath = Paths.get(imageUploadPath, dateDir);
+
+            if (!Files.exists(datePath)) {
+                Files.createDirectories(datePath);
+            }
+
+            // 2. 파일명 생성: 매장명_메뉴명.확장자 (위험문자 제거 및 중복 방지용 UUID 살짝 추가 권장)
+            String extension = getFileExtension(file.getOriginalFilename());
+
+            // 매장명과 메뉴명에서 특수문자 제거
+            String sanitizedStore = sanitizeFilename(storeName);
+            String sanitizedItem = sanitizeFilename(itemName);
+
+            // 완전 중복을 피하기 위해 뒤에 4자리 UUID를 붙이는 것이 안전합니다.
+            String shortUuid = UUID.randomUUID().toString().substring(0, 4);
+            String filename = UUID.randomUUID().toString() + "." + extension;
+            // 3. 파일 저장
+            Path filePath = datePath.resolve(filename);
+            Files.copy(file.getInputStream(), filePath);
+
+            return dateDir + "/" + filename;
+
+        } catch (IOException e) {
+            log.error("프렌즈 이미지 저장 실패: {}", e.getMessage(), e);
+            throw new BusinessLogicException(ExceptionCode.FILE_SAVE_FAILED);
+        }
+    }
+
+    /**
+     * 매장 및 메뉴 이미지의 전체 URL을 생성합니다.
+     * @param path DB에 저장된 상대 경로 (예: 2026/01/마이콧_메뉴_abcd.jpg)
+     */
+    public String getFriendsImageUrl(String path) {
+        // "images" 세그먼트를 사용하여 URL을 빌드합니다.
+        return buildFileUrl(path, "images");
     }
 }

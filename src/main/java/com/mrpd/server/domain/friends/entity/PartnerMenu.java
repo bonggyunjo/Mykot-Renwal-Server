@@ -1,9 +1,10 @@
-package com.mrpd.server.domain.benefitpartner.entity;
+package com.mrpd.server.domain.friends.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
+@Table(name = "friends_menu")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -16,7 +17,7 @@ public class PartnerMenu {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "partner_id")
+    @JoinColumn(name = "friends_id")
     private BenefitPartner benefitPartner;
 
     private String menuName;

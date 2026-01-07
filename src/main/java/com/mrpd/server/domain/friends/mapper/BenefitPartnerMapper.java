@@ -1,11 +1,11 @@
-package com.mrpd.server.domain.benefitpartner.mapper;
+package com.mrpd.server.domain.friends.mapper;
 
-import com.mrpd.server.domain.benefitpartner.dto.request.CreateBenefitPartnerRequest;
-import com.mrpd.server.domain.benefitpartner.dto.request.UpdateBenefitPartnerRequest;
-import com.mrpd.server.domain.benefitpartner.dto.response.BenefitPartnerDetailResponse;
-import com.mrpd.server.domain.benefitpartner.dto.response.CreateBenefitPartnerResponse;
-import com.mrpd.server.domain.benefitpartner.entity.BenefitPartner;
-import com.mrpd.server.domain.benefitpartner.entity.PartnerMenu;
+import com.mrpd.server.domain.friends.dto.request.CreateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
+import com.mrpd.server.domain.friends.dto.response.CreateBenefitPartnerResponse;
+import com.mrpd.server.domain.friends.entity.BenefitPartner;
+import com.mrpd.server.domain.friends.entity.PartnerMenu;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -34,6 +34,8 @@ public interface BenefitPartnerMapper {
      * @param benefitPartner 변환할 베네핏 파트너 엔티티
      * @return 상세 응답 DTO
      */
+    @Mapping(source = "user.id", target = "userId")
+    @Mapping(target = "rating", ignore = true)
     BenefitPartnerDetailResponse toDetailDto(BenefitPartner benefitPartner);
 
     /**
@@ -64,6 +66,7 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "modifiedAt", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "menus", ignore = true)
+    @Mapping(target = "photo", ignore = true)
     void updateEntity(UpdateBenefitPartnerRequest request, @MappingTarget BenefitPartner benefitPartner);
 
     // MenuRequest DTO -> PartnerMenu 엔티티 변환
@@ -75,6 +78,7 @@ public interface BenefitPartnerMapper {
 
     @Mapping(target = "isHalal", source = "halal")
     @Mapping(target = "isVegan", source = "vegan")
+    @Mapping(target = "photo", source = "menuPhoto")
     BenefitPartnerDetailResponse.MenuResponse toMenuResponseDto(PartnerMenu partnerMenu);
 }
 

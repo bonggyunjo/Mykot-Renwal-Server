@@ -1,6 +1,6 @@
-package com.mrpd.server.domain.benefitpartner.dto.response;
+package com.mrpd.server.domain.friends.dto.response;
 
-import com.mrpd.server.domain.benefitpartner.entity.PartnerCategory;
+import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import com.mrpd.server.global.Status;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
@@ -28,10 +28,6 @@ public class CreateBenefitPartnerResponse {
     @Schema(description = "상호명", example = "맛있는 식당")
     private String businessName;
 
-    /** 대표자 명 */
-    @Schema(description = "대표자 명", example = "홍길동")
-    private String ceoName;
-
     /** 업체 카테고리 */
     @Schema(description = "업체 카테고리", example = "FOOD")
     private PartnerCategory category;
@@ -47,5 +43,9 @@ public class CreateBenefitPartnerResponse {
     /** 생성 일시 */
     @Schema(description = "생성 일시", example = "2024-01-01T00:00:00")
     private LocalDateTime createdAt;
+
+    private String contactNumber;
+    private String businessHours;
+    private String photo;
 }
 

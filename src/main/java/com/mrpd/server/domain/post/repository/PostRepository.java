@@ -36,4 +36,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     long countByUserId(Long userId);
     // 특정 유저가 쓴 글 목록 조회 (페이징 포함)
     Page<Post> findAllByUserId(Long userId, Pageable pageable);
+
+    List<Post> findAllByFriendsIdAndCategoryOrderByCreatedAtDesc(Long friendsId, PostCategory category);
+    Page<Post> findByIsSharedTrue(Pageable pageable);
 }

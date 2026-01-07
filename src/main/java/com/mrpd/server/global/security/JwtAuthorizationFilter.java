@@ -33,33 +33,54 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) {
 
         String requestURI = request.getRequestURI();
+        String method = request.getMethod();
+        String accessToken = _getCookie("accessToken"); // 쿠키에서 토큰 먼저 확인
 
-        if (isPublicUri(requestURI)) {
-            filterChain.doFilter(request, response);
-            return;
-        }
+        // 1. 비로그인 허용 경로(Public)인지 확인
+        boolean isResourceAccess = method.equals("GET") && (
+                requestURI.startsWith("/api/v1/files") ||
+                        requestURI.startsWith("/api/v1/friends") ||
+                        requestURI.startsWith("/api/v1/post")
+        );
+        boolean isPublic = isPublicUri(requestURI) || isResourceAccess;
 
-        String accessToken = _getCookie("accessToken");
-
+        // 2. 토큰이 아예 없는 경우
         if (accessToken.isBlank()) {
-            filterChain.doFilter(request, response);
-            return;
+            if (isPublic) {
+                // Public 경로라면 인증 정보 없이 통과 (비로그인 조회 허용)
+                filterChain.doFilter(request, response);
+                return;
+            } else {
+                // 인증이 필요한 경로인데 토큰이 없으면 차단
+                _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "No session found.");
+                return;
+            }
         }
 
+        // 3. 토큰이 존재하는 경우 (Public 경로라도 인증 정보를 설정하기 위해 검증 진행)
         String targetToken = accessToken;
 
+        // Access Token 만료 체크 및 재발급 로직 (기존과 동일)
         if (!authService.validationToken(accessToken) || authService.isTokenExpiringSoon(accessToken)) {
             String refreshToken = _getCookie("refreshToken");
 
             if (refreshToken.isBlank()) {
+                if (isPublic) {
+                    // 토큰 갱신 실패해도 Public 경로는 통과시켜줌
+                    filterChain.doFilter(request, response);
+                    return;
+                }
                 _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "No Access Token found.");
                 return;
             }
 
             RsData<String> rs = authService.refreshAccessToken(refreshToken);
-
             if (rs.getStatusCode() >= 400) {
-                _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "Session expired. Please login again.");
+                if (isPublic) {
+                    filterChain.doFilter(request, response);
+                    return;
+                }
+                _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "Session expired.");
                 return;
             }
 
@@ -67,12 +88,15 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             _addHeaderCookie("accessToken", targetToken);
         }
 
+        // 4. SecurityContext에 유저 정보 설정 (이제 Public 경로에서도 유저 정보를 알 수 있음!)
         try {
             SecurityUser securityUser = authService.getUserFromAccessToken(targetToken);
             SecurityContextHolder.getContext().setAuthentication(securityUser.getAuthentication());
         } catch (Exception e) {
-            _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "Invalid token.");
-            return;
+            if (!isPublic) {
+                _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "Invalid token.");
+                return;
+            }
         }
 
         filterChain.doFilter(request, response);
@@ -84,6 +108,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     private void _sendErrorResponse(HttpServletResponse response, int status, String message) throws IOException {
         response.setStatus(status);
         response.setContentType("application/json;charset=UTF-8");
+        // 프론트엔드의 http.js 인터셉터가 읽을 수 있도록 JSON 구조 생성
         String json = String.format("{\"resultCode\": \"F-1\", \"msg\": \"%s\"}", message);
         response.getWriter().write(json);
     }

@@ -27,8 +27,10 @@ public class PostSummaryResponse {
     /** 게시글 제목 */
     private String title;
 
+    private Long userId;
     /** 작성자 닉네임 */
     private String author;
+    private String authorProfile;
 
     /** 생성 일시 */
     private LocalDateTime createdAt;
@@ -64,4 +66,13 @@ public class PostSummaryResponse {
     private boolean isLiked;
 
     private long viewCount;
+
+    /** 리뷰 별점 (1~5) */
+    private Integer rating;
+
+    /** 리뷰 대상 매장 ID */
+    private Long friendsId;
+
+    /** 커뮤니티 노출 여부 */
+    private boolean isShared;
 }
