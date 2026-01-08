@@ -50,12 +50,11 @@ public class SupporterService {
             supporter.setCategories(categories);
         }
 
-        // 상태 설정
+        supporter.setStatus(Status.PENDING);
+
         if (request.getIsApplyingForSupporter() != null && request.getIsApplyingForSupporter()) {
-            supporter.setStatus(Status.PENDING);
             supporter.setOfficialSupporter(true);
         } else {
-            supporter.setStatus(Status.APPROVED);
             supporter.setOfficialSupporter(false);
         }
 
@@ -92,8 +91,10 @@ public class SupporterService {
 
         if (status == Status.APPROVED) {
             User user = supporter.getUser();
-            user.setRole(Role.SUPPORTER);
-            supporter.setOfficialSupporter(true);
+
+            if (supporter.isOfficialSupporter()) {
+                user.setRole(Role.SUPPORTER);
+            }
         }
     }
     /**
