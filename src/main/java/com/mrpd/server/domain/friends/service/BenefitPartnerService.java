@@ -5,6 +5,7 @@ import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
 import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
 import com.mrpd.server.domain.friends.dto.response.CreateBenefitPartnerResponse;
 import com.mrpd.server.domain.friends.entity.BenefitPartner;
+import com.mrpd.server.domain.friends.entity.FriendsImage;
 import com.mrpd.server.domain.friends.entity.PartnerMenu;
 import com.mrpd.server.domain.friends.mapper.BenefitPartnerMapper;
 import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
@@ -58,10 +59,10 @@ public class BenefitPartnerService {
             CreateBenefitPartnerRequest request,
             MultipartFile mainImage,
             List<MultipartFile> menuImages,
+            List<MultipartFile> detailImages,
             Long userId) {
 
-        // 1. 엔티티 변환 (먼저 수행하여 참조를 준비합니다)
-        // 클래스명을 Friends에서 BenefitPartner로 변경하세요.
+        // 1. 엔티티 변환 (BenefitPartner 생성)
         BenefitPartner benefitPartner = benefitPartnerMapper.toEntity(request);
         benefitPartner.setUser(userService.findById(userId));
 
@@ -69,12 +70,10 @@ public class BenefitPartnerService {
         if (mainImage != null && !mainImage.isEmpty()) {
             String mainPhotoPath = fileStorageService.saveFriendsImage(
                     mainImage, request.getBusinessName(), "대표이미지");
-            // 엔티티에 직접 경로를 세팅합니다.
             benefitPartner.setPhoto(mainPhotoPath);
         }
 
         // 3. 메뉴 이미지 매칭 및 저장
-        // request.getMenus()와 menuImages 리스트를 순회하며 저장합니다.
         if (request.getMenus() != null && menuImages != null) {
             for (int i = 0; i < request.getMenus().size(); i++) {
                 if (i < menuImages.size() && !menuImages.get(i).isEmpty()) {
@@ -83,18 +82,31 @@ public class BenefitPartnerService {
                             request.getBusinessName(),
                             request.getMenus().get(i).getMenuName()
                     );
-                    // 엔티티 리스트 내의 각 메뉴 객체에 경로를 설정합니다.
                     benefitPartner.getMenus().get(i).setMenuPhoto(menuPath);
                 }
             }
         }
 
-        // 4. 연관관계 편의 설정 (자식에게 부모 참조 주입)
+        //  4. 상세 이미지 저장 로직 추가
+        if (detailImages != null && !detailImages.isEmpty()) {
+            // 이전에 만든 다중 저장 메서드 호출
+            List<String> detailPaths = fileStorageService.saveFriendsImages(detailImages, request.getBusinessName());
+
+            for (String path : detailPaths) {
+                FriendsImage friendsImage = FriendsImage.builder()
+                        .imagePath(path)
+                        .benefitPartner(benefitPartner) // 연관관계 설정
+                        .build();
+                benefitPartner.addImage(friendsImage); // 편의 메서드로 리스트에 추가
+            }
+        }
+
+        // 5. 연관관계 편의 설정 (자식에게 부모 참조 주입)
         if (benefitPartner.getMenus() != null) {
             benefitPartner.getMenus().forEach(menu -> menu.setBenefitPartner(benefitPartner));
         }
 
-        // 5. 저장 및 응답 변환
+        // 6. 저장 및 응답 변환
         BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
         CreateBenefitPartnerResponse response = benefitPartnerMapper.toCreateBenefitPartnerDto(saved);
 
@@ -138,6 +150,18 @@ public class BenefitPartnerService {
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(benefitPartner);
+
+        if (benefitPartner.getImages() != null) {
+            response.setImages(benefitPartner.getImages().stream()
+                    .map(img -> {
+                        BenefitPartnerDetailResponse.FriendsImageResponse imageDto = new BenefitPartnerDetailResponse.FriendsImageResponse();
+                        imageDto.setId(img.getId());
+                        // 상대 경로를 Full URL로 변환
+                        imageDto.setImagePath(fileStorageService.getFriendsImageUrl(img.getImagePath()));
+                        return imageDto;
+                    }).collect(Collectors.toList()));
+        }
+
         response.setUserId(benefitPartner.getUser().getId());
         response.setPhoto(fileStorageService.getFriendsImageUrl(benefitPartner.getPhoto()));
 

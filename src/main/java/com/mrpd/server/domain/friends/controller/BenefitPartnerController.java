@@ -73,12 +73,13 @@ public class BenefitPartnerController {
     public ResponseEntity<RsData<CreateBenefitPartnerResponse>> createBenefitPartner(
             @RequestPart("request") @Valid CreateBenefitPartnerRequest request,
             @RequestPart(value = "mainImage", required = false) MultipartFile mainImage,
+            @RequestPart(value = "detailImages", required = false) List<MultipartFile> detailImages,
             @RequestPart(value = "menuImages", required = false) List<MultipartFile> menuImages,
             @CurrentUser SecurityUser user) {
 
         // 서비스 메서드 호출 (서비스 단에서도 MultipartFile을 받도록 파라미터 수정이 필요합니다)
         RsData<CreateBenefitPartnerResponse> response = benefitPartnerService.createBenefitPartner(
-                request, mainImage, menuImages, user.getId());
+                request, mainImage, menuImages, detailImages, user.getId());
 
         return ResponseEntity.status(201).body(response);
     }

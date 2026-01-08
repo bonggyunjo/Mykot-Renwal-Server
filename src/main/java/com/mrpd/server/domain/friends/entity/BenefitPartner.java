@@ -54,8 +54,14 @@ public class BenefitPartner extends BaseEntity {
     @Column(name = "benefit")
     private String benefit;
 
-    @Column(name = "photo")
+    // 매장 대표이미지
+    @Column(name = "photo", nullable = false)
     private String photo;
+
+    // 추가할 상세이미지
+    @OneToMany(mappedBy = "benefitPartner", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<FriendsImage> images = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
@@ -65,4 +71,11 @@ public class BenefitPartner extends BaseEntity {
     @OneToMany(mappedBy = "benefitPartner", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<PartnerMenu> menus = new ArrayList<>();
+
+    public void addImage(FriendsImage image) {
+        this.images.add(image);
+        if (image.getBenefitPartner() != this) {
+            image.setBenefitPartner(this);
+        }
+    }
 }

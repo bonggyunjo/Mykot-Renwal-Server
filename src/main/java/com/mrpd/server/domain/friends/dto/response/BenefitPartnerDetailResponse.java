@@ -3,10 +3,7 @@ package com.mrpd.server.domain.friends.dto.response;
 import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import com.mrpd.server.global.Status;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.List;
 
@@ -43,6 +40,14 @@ public class BenefitPartnerDetailResponse {
     private String parkingInfo;
     private String benefit;
     private String photo;
+    private List<FriendsImageResponse> images;
+    @Getter
+    @Setter
+    public static class FriendsImageResponse {
+        private Long id;
+        private String imagePath;
+    }
+
     private Status status;
     private Double rating;
 

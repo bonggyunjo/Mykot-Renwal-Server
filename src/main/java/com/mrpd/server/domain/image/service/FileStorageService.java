@@ -539,6 +539,29 @@ public class FileStorageService {
     }
 
     /**
+     * 매장의 상세 이미지들을 일괄 저장합니다.
+     * * @param files 업로드할 이미지 파일 리스트
+     * @param storeName 매장명 (파일명 생성용)
+     * @return 저장된 파일들의 상대 경로 리스트
+     */
+    public List<String> saveFriendsImages(List<MultipartFile> files, String storeName) {
+        if (files == null || files.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        List<String> savedPaths = new ArrayList<>();
+        for (int i = 0; i < files.size(); i++) {
+            MultipartFile file = files.get(i);
+            if (!file.isEmpty()) {
+                // 상세 이미지임을 표시하기 위해 "상세_" + 순번을 넘김
+                String path = saveFriendsImage(file, storeName, "상세_" + (i + 1));
+                savedPaths.add(path);
+            }
+        }
+        return savedPaths;
+    }
+
+    /**
      * 매장 및 메뉴 이미지의 전체 URL을 생성합니다.
      * @param path DB에 저장된 상대 경로 (예: 2026/01/마이콧_메뉴_abcd.jpg)
      */
