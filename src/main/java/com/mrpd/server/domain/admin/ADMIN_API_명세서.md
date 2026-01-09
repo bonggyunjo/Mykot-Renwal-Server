@@ -352,6 +352,65 @@
 **인증**: JWT 토큰 + ADMIN 역할 필요
 
 ---
+## 6. 서포터즈 API
+
+### 6.1 전체 서포터즈 신청 목록 조회
+
+등록된 모든 서포터즈 및 로컬 메이트의 신청 내역을 조회합니다.
+
+**HTTP Method**: `GET`  
+**URL**: `/api/v1/admin/supporters`  
+**권한**: 관리자(`ROLE_ADMIN`) 
+
+**응답 예시**:
+```json
+{
+  "resultCode": "200",
+  "msg": "신청 목록 조회 성공",
+  "data": [
+    {
+      "id": 1,
+      "name": "Jane Doe",
+      "gender": "female",
+      "university": "서울대학교",
+      "major": "경영학",
+      "email": "jane@example.com",
+      "phoneNumber": "010-1234-5678",
+      "nationality": "USA",
+      "visaType": "D-2",
+      "snsChannels": ["Instagram", "YouTube"],
+      "followerCount": "1500",
+      "status": "PENDING",
+      "isOfficialSupporter": true,
+      "createdAt": "2026-01-09T15:30:00",
+      "categories": [
+        { "id": 1, "name": "K-Food" }
+      ]
+    }
+  ]
+}
+```
+
+### 6.2 서포터즈 심사 (승인/거절)
+
+특정  사용자의 서포터즈 신청 건에 대해 승인 또는 거절 처리를 수행합니다. 
+
+심사 결과 상태와 함께 관리자 코멘트를 남길 수 있습니다.
+
+**HTTP Method**: `PATCH`  
+**URL**: `/api/v1/admin/supporters/{id}/evaluate`  
+**권한**: 관리자(`ROLE_ADMIN`)
+
+**응답 예시**
+```json
+{
+"resultCode": "200",
+"msg": "심사 결과가 성공적으로 반영되었습니다.",
+"data": null
+}
+```
+
+---
 
 ## 에러 코드
 
