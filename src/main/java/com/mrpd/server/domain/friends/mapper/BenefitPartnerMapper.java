@@ -52,6 +52,10 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "modifiedAt", ignore = true)
     @Mapping(target = "status", ignore = true)
+    @Mapping(target = "images", ignore = true)
+    @Mapping(target = "googleReviews", ignore = true)
+    @Mapping(target = "googleRating", ignore = true)
+    @Mapping(target = "googleReviewCount", ignore = true)
     BenefitPartner toEntity(CreateBenefitPartnerRequest request);
 
     /**
@@ -67,6 +71,10 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "menus", ignore = true)
     @Mapping(target = "photo", ignore = true)
+    @Mapping(target = "images", ignore = true)
+    @Mapping(target = "googleReviews", ignore = true)
+    @Mapping(target = "googleRating", ignore = true)
+    @Mapping(target = "googleReviewCount", ignore = true)
     void updateEntity(UpdateBenefitPartnerRequest request, @MappingTarget BenefitPartner benefitPartner);
 
     // MenuRequest DTO -> PartnerMenu 엔티티 변환

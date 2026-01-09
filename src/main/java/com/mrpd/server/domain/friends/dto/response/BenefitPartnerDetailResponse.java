@@ -69,5 +69,8 @@ public class BenefitPartnerDetailResponse {
         private boolean isVegan;
         private int spicyLevel;
     }
+
+    private String googleRating;
+    private String googleReviewCount;
 }
 

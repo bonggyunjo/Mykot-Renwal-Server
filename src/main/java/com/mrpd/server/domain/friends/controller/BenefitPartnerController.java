@@ -2,8 +2,10 @@ package com.mrpd.server.domain.friends.controller;
 
 import com.mrpd.server.domain.friends.dto.request.CreateBenefitPartnerRequest;
 import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.request.UpdateGoogleReviewRequest;
 import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
 import com.mrpd.server.domain.friends.dto.response.CreateBenefitPartnerResponse;
+import com.mrpd.server.domain.friends.entity.GoogleReviews;
 import com.mrpd.server.domain.friends.service.BenefitPartnerService;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.service.PostService;
@@ -217,4 +219,24 @@ public class BenefitPartnerController {
         // PostService를 주입받아 사용하거나, 파트너 서비스에서 포스트 리포지토리를 호출해야 합니다.
         return postService.getReviewsByPartner(partnerId);
     }
+
+    /**
+     * 파이썬 크롤러로부터 구글 리뷰 데이터를 받아 갱신합니다.
+     */
+    @PostMapping("/{id}/google-reviews")
+    public RsData<?> updateGoogleReviews(
+            @PathVariable Long id,
+            @RequestBody @Valid UpdateGoogleReviewRequest request) {
+
+        benefitPartnerService.updateGoogleReviews(id, request);
+
+        return new RsData<>("200", "구글 리뷰가 최신 상태로 갱신되었습니다.", null);
+    }
+    @GetMapping("/{partnerId}/google-reviews")
+    public ResponseEntity<?> getGoogleReviews(@PathVariable Long partnerId) {
+        // 📌 여기서 service가 null이거나, 리턴값이 null일 때 500 에러가 날 수 있습니다.
+        List<UpdateGoogleReviewRequest.GoogleReviewItem> reviews = benefitPartnerService.getGoogleReviews(partnerId);
+        return ResponseEntity.ok(new RsData<>("200", "구글 리뷰 조회를 성공하였습니다.", reviews));
+    }
+
 }

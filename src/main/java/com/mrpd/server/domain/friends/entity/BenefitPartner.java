@@ -78,4 +78,20 @@ public class BenefitPartner extends BaseEntity {
             image.setBenefitPartner(this);
         }
     }
+
+    @OneToMany(mappedBy = "benefitPartner", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<GoogleReviews> googleReviews = new ArrayList<>();
+
+    // 편의 메서드
+    public void addGoogleReview(GoogleReviews review) {
+        this.googleReviews.add(review);
+        review.setBenefitPartner(this);
+    }
+
+    @Column(name = "google_rating")
+    private String googleRating;
+
+    @Column(name = "google_review_count")
+    private String googleReviewCount;
 }

@@ -2,13 +2,16 @@ package com.mrpd.server.domain.friends.service;
 
 import com.mrpd.server.domain.friends.dto.request.CreateBenefitPartnerRequest;
 import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.request.UpdateGoogleReviewRequest;
 import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
 import com.mrpd.server.domain.friends.dto.response.CreateBenefitPartnerResponse;
 import com.mrpd.server.domain.friends.entity.BenefitPartner;
 import com.mrpd.server.domain.friends.entity.FriendsImage;
+import com.mrpd.server.domain.friends.entity.GoogleReviews;
 import com.mrpd.server.domain.friends.entity.PartnerMenu;
 import com.mrpd.server.domain.friends.mapper.BenefitPartnerMapper;
 import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
+import com.mrpd.server.domain.friends.repository.GoogleReviewsRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.user.entity.User;
@@ -44,6 +47,7 @@ public class BenefitPartnerService {
     private final BenefitPartnerMapper benefitPartnerMapper;
     private final FileStorageService fileStorageService;
     private final PostService postService;
+    private final GoogleReviewsRepository googleReviewsRepository;
 
     /**
      * 새로운 베네핏 파트너 정보를 생성합니다.
@@ -416,5 +420,57 @@ public class BenefitPartnerService {
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(benefitPartner);
 
         return new RsData<>("200", "베네핏 파트너 정보를 조회했습니다.", response);
+    }
+
+    /**
+     * 구글 리뷰 갱신 로직
+     */
+    @Transactional
+    public void updateGoogleReviews(Long partnerId, UpdateGoogleReviewRequest request) {
+        // 1. 해당 매장 찾기
+        BenefitPartner partner = benefitPartnerRepository.findById(partnerId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
+
+        // 2. 평점 및 리뷰 수 업데이트 (Friends 테이블 반영)
+        partner.setGoogleRating(request.getRating());
+        partner.setGoogleReviewCount(request.getReviewCount());
+
+        // 3. 기존 구글 리뷰 삭제
+        partner.getGoogleReviews().clear();
+
+        // 4. 새 리뷰 데이터 추가 (GoogleReviews 테이블 반영)
+        if (request.getReviews() != null) {
+            for (UpdateGoogleReviewRequest.GoogleReviewItem item : request.getReviews()) {
+                GoogleReviews googleReview = GoogleReviews.builder()
+                        .author(item.getAuthor())
+                        .rating(item.getRating())
+                        .content(item.getContent())
+                        .wroteAt(item.getWroteAt())
+                        .benefitPartner(partner)
+                        .build();
+                partner.addGoogleReview(googleReview);
+            }
+        }
+
+        // 5. 변경 사항 저장 (Dirty Checking으로 인해 update 쿼리 발생)
+        benefitPartnerRepository.save(partner);
+    }
+    /**
+     * 구글 리뷰 조회 로직
+     */
+    public List<UpdateGoogleReviewRequest.GoogleReviewItem> getGoogleReviews(Long partnerId) {
+        // 📌 2. reviewRepository 대신 googleReviewsRepository를 사용합니다.
+        // findByBenefitPartnerId 메서드를 통해 해당 매장의 리뷰만 가져옵니다.
+        return googleReviewsRepository.findByBenefitPartnerId(partnerId)
+                .stream()
+                .map(review -> {
+                    UpdateGoogleReviewRequest.GoogleReviewItem item = new UpdateGoogleReviewRequest.GoogleReviewItem();
+                    item.setAuthor(review.getAuthor());
+                    item.setRating(review.getRating());
+                    item.setContent(review.getContent());
+                    item.setWroteAt(review.getWroteAt());
+                    return item;
+                })
+                .collect(Collectors.toList());
     }
 }
