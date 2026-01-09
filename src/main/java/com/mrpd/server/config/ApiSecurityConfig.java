@@ -89,6 +89,7 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/*/post").permitAll()
 
                         // 베네핏 파트너
+                        .requestMatchers(HttpMethod.POST, "/api/*/friends/*/google-reviews").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/*/friends/**").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/*/friends/**").hasAnyRole("USER","ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/*/friends/**").hasAnyRole("USER","ADMIN")
