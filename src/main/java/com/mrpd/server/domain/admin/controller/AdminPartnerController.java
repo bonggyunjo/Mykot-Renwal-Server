@@ -27,16 +27,19 @@ public class AdminPartnerController {
             @PathVariable Long partnerId,
             @Parameter(description = "변경할 상태 (PENDING, APPROVED, REJECTED, SUSPENDED)", required = true)
             @RequestParam String status,
-            @RequestParam(required = false) String reason) {
+            @RequestParam(required = false) String reason,
+            @RequestParam(required = false) String category) {
         Status newStatus = Status.fromValue(status);
-        return adminPartnerService.changePartnerStatus(partnerId, newStatus, reason);
+        return adminPartnerService.changePartnerStatus(partnerId, newStatus, reason, category);
     }
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "베네핏 파트너 목록 조회", description = "등록된 모든 베네핏 파트너 정보를 조회합니다.")
-    public RsData<?> getPartnerList() {
-        return adminPartnerService.getPartnerList();
+    public RsData<?> getPartnerList(
+            @RequestParam(value = "status", required = false) Status status) {
+
+        return adminPartnerService.getPartnerList(status);
     }
 
     @GetMapping("/{partnerId}")

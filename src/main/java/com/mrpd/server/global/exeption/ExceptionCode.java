@@ -41,7 +41,8 @@ public enum ExceptionCode {
     PASSWORD_MISMATCH(400, "비밀번호가 일치하지 않습니다."),
     SUPPORTER_APPLICATION_NOT_FOUND(404, "해당 아이디의 서포터즈 신청 정보를 찾을 수 없습니다."),
     ALREADY_APPLIED_SUPPORTER(409, "이미 대기 중이거나 승인된 서포터즈 신청서가 있습니다."),
-    UNAUTHORIZED_USER( 401, "로그인하지 않은 유저입니다.")
+    UNAUTHORIZED_USER( 401, "로그인하지 않은 유저입니다."),
+    CATEGORY_NOT_FOUND(404,"올바르지 않은 카테고리입니다.")
     ;
 
     @Getter

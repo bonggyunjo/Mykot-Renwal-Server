@@ -75,5 +75,6 @@ public class BenefitPartnerDetailResponse {
     private String googleReviewCount;
 
     private LocalDateTime createdAt;
+    private String rejectionReason;
 }
 

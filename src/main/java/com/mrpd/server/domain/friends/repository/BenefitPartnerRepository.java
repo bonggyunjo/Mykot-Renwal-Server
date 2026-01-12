@@ -44,4 +44,6 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
 
     @Query("SELECT DISTINCT p FROM BenefitPartner p LEFT JOIN FETCH p.images")
     List<BenefitPartner> findAllWithImages();
+
+    List<BenefitPartner> findByStatus(Status status);
 }
