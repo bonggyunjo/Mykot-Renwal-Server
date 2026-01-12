@@ -5,6 +5,7 @@ import com.mrpd.server.global.Status;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -72,5 +73,8 @@ public class BenefitPartnerDetailResponse {
 
     private String googleRating;
     private String googleReviewCount;
+
+    private LocalDateTime createdAt;
+    private String rejectionReason;
 }
 

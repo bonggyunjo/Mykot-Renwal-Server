@@ -3,6 +3,7 @@ package com.mrpd.server.domain.friends.repository;
 import com.mrpd.server.domain.friends.entity.BenefitPartner;
 import com.mrpd.server.global.Status;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -40,4 +41,9 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
      * @return 해당 상태의 혜택 파트너 목록
      */
     List<BenefitPartner> findAllByStatus(Status status);
+
+    @Query("SELECT DISTINCT p FROM BenefitPartner p LEFT JOIN FETCH p.images")
+    List<BenefitPartner> findAllWithImages();
+
+    List<BenefitPartner> findByStatus(Status status);
 }
