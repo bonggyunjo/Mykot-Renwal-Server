@@ -2,7 +2,9 @@ package com.mrpd.server.domain.admin.service;
 
 import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
 import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
+import com.mrpd.server.domain.friends.mapper.BenefitPartnerMapper;
 import com.mrpd.server.domain.friends.service.BenefitPartnerService;
+import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.rsdata.RsData;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +17,8 @@ import java.util.List;
 public class AdminPartnerService {
 
     private final BenefitPartnerService benefitPartnerService;
+    private final FileStorageService fileStorageService;
+    private final BenefitPartnerMapper benefitPartnerMapper;
 
     /**
      * 관리자 전용: 모든 상태의 베네핏 파트너 목록 조회

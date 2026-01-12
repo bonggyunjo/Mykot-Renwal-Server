@@ -14,7 +14,6 @@ import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
 import com.mrpd.server.domain.friends.repository.GoogleReviewsRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.post.service.PostService;
-import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
@@ -26,7 +25,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.awt.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -398,10 +396,40 @@ public class BenefitPartnerService {
         List<BenefitPartner> benefitPartners = benefitPartnerRepository.findAll();
 
         List<BenefitPartnerDetailResponse> response = benefitPartners.stream()
-                .map(benefitPartnerMapper::toDetailDto)
+                .map(partner -> {
+                    BenefitPartnerDetailResponse dto = benefitPartnerMapper.toDetailDto(partner);
+
+                    return convertPathsToUrls(dto);
+                })
                 .collect(Collectors.toList());
 
         return new RsData<>("200", "베네핏 파트너 목록을 조회했습니다.", response);
+    }
+
+    private BenefitPartnerDetailResponse convertPathsToUrls(BenefitPartnerDetailResponse dto) {
+        // 1. 대표 이미지
+        if (dto.getPhoto() != null) {
+            dto.setPhoto(fileStorageService.getFriendsImageUrl(dto.getPhoto()));
+        }
+
+        // 2. 상세 이미지 리스트 (images)
+        if (dto.getImages() != null && !dto.getImages().isEmpty()) {
+            dto.getImages().forEach(img -> {
+                if (img.getImagePath() != null) {
+                    img.setImagePath(fileStorageService.getFriendsImageUrl(img.getImagePath()));
+                }
+            });
+        }
+
+        // 3. 메뉴 이미지 리스트
+        if (dto.getMenus() != null && !dto.getMenus().isEmpty()) {
+            dto.getMenus().forEach(menu -> {
+                if (menu.getPhoto() != null) {
+                    menu.setPhoto(fileStorageService.getFriendsImageUrl(menu.getPhoto()));
+                }
+            });
+        }
+        return dto;
     }
 
     /**
