@@ -298,12 +298,18 @@ public class BenefitPartnerService {
      * @throws BusinessLogicException 베네핏 파트너를 찾을 수 없는 경우
      */
     @Transactional
-    public RsData<BenefitPartnerDetailResponse> changeStatus(Long partnerId, Status newStatus) {
+    public RsData<BenefitPartnerDetailResponse> changeStatus(Long partnerId, Status status, String reason) {
         BenefitPartner benefitPartner = benefitPartnerRepository.findById(partnerId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
         // 상태 변경
-        benefitPartner.setStatus(newStatus);
+        benefitPartner.setStatus(status);
+
+        if (status == Status.REJECTED) {
+            benefitPartner.setRejectionReason(reason);
+        } else if (status == Status.APPROVED) {
+            benefitPartner.setRejectionReason(null);
+        }
 
         // 응답 생성
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(benefitPartner);

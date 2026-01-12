@@ -26,9 +26,10 @@ public class AdminPartnerController {
             @Parameter(description = "베네핏 파트너 ID", required = true)
             @PathVariable Long partnerId,
             @Parameter(description = "변경할 상태 (PENDING, APPROVED, REJECTED, SUSPENDED)", required = true)
-            @RequestParam String status) {
+            @RequestParam String status,
+            @RequestParam(required = false) String reason) {
         Status newStatus = Status.fromValue(status);
-        return adminPartnerService.changePartnerStatus(partnerId, newStatus);
+        return adminPartnerService.changePartnerStatus(partnerId, newStatus, reason);
     }
 
     @GetMapping

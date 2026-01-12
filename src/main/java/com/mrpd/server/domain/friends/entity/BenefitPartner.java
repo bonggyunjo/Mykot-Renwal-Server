@@ -94,4 +94,8 @@ public class BenefitPartner extends BaseEntity {
 
     @Column(name = "google_review_count")
     private String googleReviewCount;
+
+    @Column(length = 1000)
+    private String rejectionReason; // 반려 사유 저장 컬럼
+
 }

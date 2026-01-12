@@ -40,8 +40,8 @@ public class AdminPartnerService {
      * 관리자 전용: 베네핏 파트너 상태 변경
      * 권한 체크는 컨트롤러에서 @PreAuthorize로 처리
      */
-    public RsData<BenefitPartnerDetailResponse> changePartnerStatus(Long partnerId, Status newStatus) {
-        return benefitPartnerService.changeStatus(partnerId, newStatus);
+    public RsData<BenefitPartnerDetailResponse> changePartnerStatus(Long partnerId, Status status, String reason) {
+        return benefitPartnerService.changeStatus(partnerId, status, reason);
     }
 
     /**
