@@ -75,7 +75,7 @@ public class PostService {
                     .category(category)
                     .rating(request.getRating()) // 별점 저장
                     .friendsId(request.getFriendsId()) // 매장 ID 저장
-                    .isShared(request.isShared()) // 커뮤니티 노출 여부 저장
+                    .isShared(true)
                     .imagePaths(imagePaths != null ? imagePaths : new ArrayList<>())
                     .videoPaths(videoPaths != null ? videoPaths : new ArrayList<>())
                     .build());
