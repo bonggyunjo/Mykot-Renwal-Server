@@ -3,7 +3,11 @@ package com.mrpd.server.domain.bookmark.repository;
 import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.user.entity.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -21,4 +25,8 @@ public interface BookMarkRepository extends JpaRepository<BookMark, Long> {
     Optional<BookMark> findByPostAndUser(Post post, User user);
 
     boolean existsByPostIdAndUserIdAndIsActiveTrue(Long id, Long currentUserId);
+
+    @Query("SELECT b FROM BookMark b JOIN FETCH b.post p JOIN FETCH p.user " +
+            "WHERE b.user.id = :userId AND b.isActive = true ORDER BY b.id DESC")
+    Page<BookMark> findActiveByUserId(@Param("userId") Long userId, Pageable pageable);
 }
