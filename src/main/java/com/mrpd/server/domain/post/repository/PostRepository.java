@@ -38,5 +38,4 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     Page<Post> findAllByUserId(Long userId, Pageable pageable);
 
     List<Post> findAllByFriendsIdAndCategoryOrderByCreatedAtDesc(Long friendsId, PostCategory category);
-    Page<Post> findByIsSharedTrue(Pageable pageable);
 }
