@@ -75,7 +75,6 @@ public class PostService {
                     .category(category)
                     .rating(request.getRating()) // 별점 저장
                     .friendsId(request.getFriendsId()) // 매장 ID 저장
-                    .isShared(request.isShared()) // 커뮤니티 노출 여부 저장
                     .imagePaths(imagePaths != null ? imagePaths : new ArrayList<>())
                     .videoPaths(videoPaths != null ? videoPaths : new ArrayList<>())
                     .build());
@@ -103,11 +102,14 @@ public class PostService {
 
     /**
      * 등록된 모든 게시글을 페이지네이션 및 카테고리별로 조회합니다.
+     *
      */
-    @Transactional
+    @Transactional(readOnly = true)
     public RsData<PostPageResponse> getAllPosts(int page, int size, Long currentUserId, String keyword, PostCategory category) {
         Pageable pageable = PageRequest.of(page - 1, 10, Sort.by("createdAt").descending());
-        Page<Post> postPage = postRepository.findByIsSharedTrue(pageable);
+
+        Page<Post> postPage;
+
         if (category != null) {
             if (keyword != null && !keyword.trim().isEmpty()) {
                 postPage = postRepository.findByCategoryAndKeyword(category, keyword, pageable);
@@ -134,13 +136,7 @@ public class PostService {
                     }
 
                     String profilePath = post.getUser().getProfile();
-                    String fullProfileUrl = null;
-                    if (profilePath != null && !profilePath.isEmpty()) {
-                        List<String> urls = fileStorageService.getImageUrls(List.of(profilePath));
-                        if (!urls.isEmpty()) {
-                            fullProfileUrl = urls.get(0);
-                        }
-                    }
+                    String fullProfileUrl = fileStorageService.getProfileImageUrl(profilePath);
 
                     return PostSummaryResponse.builder()
                             .id(post.getId())
@@ -152,7 +148,6 @@ public class PostService {
                             .content(post.getContent())
                             .rating(post.getRating())
                             .friendsId(post.getFriendsId())
-                            .isShared(post.isShared())
                             .category(post.getCategory())
                             .categoryName(post.getCategory() != null ? post.getCategory().getName() : "일반")
                             .recentComments(postCommentService.getTop3PostComment(post.getId()))
