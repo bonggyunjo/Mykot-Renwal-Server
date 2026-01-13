@@ -46,4 +46,6 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
     List<BenefitPartner> findAllWithImages();
 
     List<BenefitPartner> findByStatus(Status status);
+
+    List<BenefitPartner> findAllByUserIdOrderByCreatedAtDesc(Long userId);
 }

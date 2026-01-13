@@ -5,6 +5,7 @@ import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
 import com.mrpd.server.domain.friends.dto.request.UpdateGoogleReviewRequest;
 import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
 import com.mrpd.server.domain.friends.dto.response.CreateBenefitPartnerResponse;
+import com.mrpd.server.domain.friends.dto.response.MyFriendsResponse;
 import com.mrpd.server.domain.friends.entity.*;
 import com.mrpd.server.domain.friends.mapper.BenefitPartnerMapper;
 import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
@@ -16,8 +17,8 @@ import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -150,15 +151,21 @@ public class BenefitPartnerService {
 
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(benefitPartner);
 
-        if (benefitPartner.getImages() != null) {
-            response.setImages(benefitPartner.getImages().stream()
+        if (response.getImages() != null) {
+            response.getImages().forEach(img ->
+                    img.setImagePath(fileStorageService.getFriendsImageUrl(img.getImagePath()))
+            );
+        }
+
+        if (benefitPartner.getImages() != null && !benefitPartner.getImages().isEmpty()) {
+            List<BenefitPartnerDetailResponse.FriendsImageResponse> images = benefitPartner.getImages().stream()
                     .map(img -> {
                         BenefitPartnerDetailResponse.FriendsImageResponse imageDto = new BenefitPartnerDetailResponse.FriendsImageResponse();
                         imageDto.setId(img.getId());
-                        // 상대 경로를 Full URL로 변환
                         imageDto.setImagePath(fileStorageService.getFriendsImageUrl(img.getImagePath()));
                         return imageDto;
-                    }).collect(Collectors.toList()));
+                    }).collect(Collectors.toList());
+            response.setImages(images); // DTO에 명시적으로 다시 세팅
         }
 
         response.setUserId(benefitPartner.getUser().getId());
@@ -168,10 +175,13 @@ public class BenefitPartnerService {
         response.setRating(avgRating);
 
         // 각 메뉴 이미지 URL 변환
-        if (response.getMenus() != null) {
+        if (response.getMenus() != null && !benefitPartner.getMenus().isEmpty()) {
             for (int i = 0; i < benefitPartner.getMenus().size(); i++) {
                 String menuPhotoPath = benefitPartner.getMenus().get(i).getMenuPhoto();
-                response.getMenus().get(i).setPhoto(fileStorageService.getFriendsImageUrl(menuPhotoPath));
+                // response.getMenus()의 개수와 benefitPartner.getMenus()의 개수가 맞는지 확인 필요
+                if (i < response.getMenus().size()) {
+                    response.getMenus().get(i).setPhoto(fileStorageService.getFriendsImageUrl(menuPhotoPath));
+                }
             }
         }
 
@@ -535,5 +545,39 @@ public class BenefitPartnerService {
                     return item;
                 })
                 .collect(Collectors.toList());
+    }
+    /**
+     * 특정 사용자가 등록한 매장 목록을 조회합니다. (마이페이지용)
+     * 이미지 경로 보정 및 반려 사유를 포함하여 반환합니다.
+     *
+     * @param userId 현재 로그인한 사용자의 ID
+     * @return 사용자의 매장 신청 내역 리스트
+     */
+    @Transactional(readOnly = true)
+    public RsData<List<MyFriendsResponse>> getMyStores(Long userId) {
+        // 1. Repository를 통해 해당 사용자의 매장 신청 내역을 최신순으로 조회합니다.
+        //에 정의된 메서드 사용
+        List<BenefitPartner> stores = benefitPartnerRepository.findAllByUserIdOrderByCreatedAtDesc(userId);
+
+        // 2. 스트림을 사용하여 DTO 변환 및 이미지 경로 보정을 진행합니다.
+        List<MyFriendsResponse> response = stores.stream()
+                .map(store -> {
+                    // 기존에 구현된 fileStorageService.getFriendsImageUrl을 사용하여
+                    // DB의 상대 경로를 브라우저에서 접근 가능한 Full URL로 변환합니다.
+                    String fullPath = fileStorageService.getFriendsImageUrl(store.getPhoto());
+
+                    return MyFriendsResponse.builder()
+                            .id(store.getId())
+                            .businessName(store.getBusinessName())
+                            .roadAddress(store.getRoadAddress())
+                            .photo(fullPath)
+                            .status(store.getStatus().name()) // Enum을 문자열로 변환
+                            .rejectionReason(store.getRejectionReason()) // 반려 사유 포함
+                            .createdAt(store.getCreatedAt())
+                            .build();
+                })
+                .collect(Collectors.toList());
+
+        return new RsData<>("200", "내 매장 목록을 조회했습니다.", response);
     }
 }
