@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.bookmark.service;
 
+import com.mrpd.server.domain.bookmark.dto.response.MyBookmarkResponse;
 import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.domain.bookmark.repository.BookMarkRepository;
 import com.mrpd.server.domain.post.entity.Post;
@@ -9,6 +10,8 @@ import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -71,5 +74,14 @@ public class BookMarkService {
             bookMarkRepository.save(newBookMark);
             return new RsData<>("200", "북마크를 추가했습니다.");
         }
+    }
+
+    @Transactional
+    public RsData<MyBookmarkResponse> getMyBookmarks(Long userId, Pageable pageable) {
+        // 1. 활성 북마크 페이징 조회
+        Page<BookMark> bookmarkPage = bookMarkRepository.findActiveByUserId(userId, pageable);
+
+        // 2. DTO 응답 객체 생성 및 반환
+        return new RsData<>("200", "북마크 목록 조회 성공", MyBookmarkResponse.of(bookmarkPage));
     }
 }

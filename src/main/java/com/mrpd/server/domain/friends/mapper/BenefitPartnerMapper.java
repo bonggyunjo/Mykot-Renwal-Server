@@ -5,6 +5,7 @@ import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
 import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
 import com.mrpd.server.domain.friends.dto.response.CreateBenefitPartnerResponse;
 import com.mrpd.server.domain.friends.entity.BenefitPartner;
+import com.mrpd.server.domain.friends.entity.FriendsImage;
 import com.mrpd.server.domain.friends.entity.PartnerMenu;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -36,7 +37,10 @@ public interface BenefitPartnerMapper {
      */
     @Mapping(source = "user.id", target = "userId")
     @Mapping(target = "rating", ignore = true)
+    @Mapping(target = "images", source = "images")
     BenefitPartnerDetailResponse toDetailDto(BenefitPartner benefitPartner);
+
+    BenefitPartnerDetailResponse.FriendsImageResponse toImageResponseDto(FriendsImage image);
 
     /**
      * CreateBenefitPartnerRequest DTO를 BenefitPartner 엔티티로 변환합니다.
@@ -56,6 +60,7 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "googleReviews", ignore = true)
     @Mapping(target = "googleRating", ignore = true)
     @Mapping(target = "googleReviewCount", ignore = true)
+    @Mapping(target = "rejectionReason", ignore = true)
     BenefitPartner toEntity(CreateBenefitPartnerRequest request);
 
     /**
@@ -75,6 +80,7 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "googleReviews", ignore = true)
     @Mapping(target = "googleRating", ignore = true)
     @Mapping(target = "googleReviewCount", ignore = true)
+    @Mapping(target = "rejectionReason", ignore = true)
     void updateEntity(UpdateBenefitPartnerRequest request, @MappingTarget BenefitPartner benefitPartner);
 
     // MenuRequest DTO -> PartnerMenu 엔티티 변환

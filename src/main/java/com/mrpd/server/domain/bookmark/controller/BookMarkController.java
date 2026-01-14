@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.bookmark.controller;
 
+import com.mrpd.server.domain.bookmark.dto.response.MyBookmarkResponse;
 import com.mrpd.server.domain.bookmark.service.BookMarkService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
@@ -10,10 +11,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 북마크(BookMark) 관련 HTTP 요청을 처리하는 컨트롤러 클래스
@@ -66,6 +66,17 @@ public class BookMarkController {
             @CurrentUser SecurityUser securityUser){
 
         return bookMarkService.toggleBookMark(postId, securityUser.getId());
+    }
+
+    @Operation(summary = "내 북마크 목록 조회", description = "내가 북마크한 게시글들을 페이징하여 조회합니다.")
+    @GetMapping("/me/bookmarks") // GET /api/v1/post/me/bookmarks
+    public RsData<MyBookmarkResponse> getMyBookmarks(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @CurrentUser SecurityUser securityUser) {
+
+        Pageable pageable = PageRequest.of(page - 1, size);
+        return bookMarkService.getMyBookmarks(securityUser.getId(), pageable);
     }
 
 }

@@ -5,6 +5,7 @@ import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
 import com.mrpd.server.domain.friends.dto.request.UpdateGoogleReviewRequest;
 import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
 import com.mrpd.server.domain.friends.dto.response.CreateBenefitPartnerResponse;
+import com.mrpd.server.domain.friends.dto.response.MyFriendsResponse;
 import com.mrpd.server.domain.friends.entity.GoogleReviews;
 import com.mrpd.server.domain.friends.service.BenefitPartnerService;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
@@ -237,6 +238,31 @@ public class BenefitPartnerController {
         // 📌 여기서 service가 null이거나, 리턴값이 null일 때 500 에러가 날 수 있습니다.
         List<UpdateGoogleReviewRequest.GoogleReviewItem> reviews = benefitPartnerService.getGoogleReviews(partnerId);
         return ResponseEntity.ok(new RsData<>("200", "구글 리뷰 조회를 성공하였습니다.", reviews));
+    }
+
+    /**
+     * 마이페이지: 현재 로그인한 사용자가 등록한 매장 목록을 조회합니다.
+     * 본인의 데이터만 조회할 수 있으며, 최신순으로 정렬됩니다.
+     *
+     * @param user 현재 인증된 사용자 정보 (@CurrentUser 활용)
+     * @return 사용자의 매장 신청 내역 리스트 (RsData)
+     */
+    @Operation(
+            summary = "내 매장 목록 조회 (마이페이지)",
+            description = "현재 로그인한 사용자가 등록한 매장 목록을 조회합니다. 상태 및 반려 사유를 포함합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "내 매장 목록 조회 성공",
+                    content = @Content(schema = @Schema(implementation = MyFriendsResponse.class))
+            )
+    })
+    @GetMapping("/my-list")
+    public ResponseEntity<RsData<List<MyFriendsResponse>>> getMyStores(
+            @CurrentUser SecurityUser user) {
+        RsData<List<MyFriendsResponse>> response = benefitPartnerService.getMyStores(user.getId());
+        return ResponseEntity.ok(response);
     }
 
 }
