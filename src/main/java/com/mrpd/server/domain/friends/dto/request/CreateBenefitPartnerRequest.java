@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.friends.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -21,8 +22,7 @@ public class CreateBenefitPartnerRequest {
 
     @NotBlank(message = "상호명은 필수입니다.")
     private String businessName;
-
-    private String storeTagline; // 매장 어필 문구
+    private String storeTagline;
 
     @NotNull(message = "업체 카테고리는 필수입니다.")
     private PartnerCategory category;
@@ -34,7 +34,6 @@ public class CreateBenefitPartnerRequest {
     @NotBlank(message = "연락처는 필수입니다.")
     private String contactNumber;
 
-    // 주소 세분화
     @NotBlank(message = "시/도는 필수입니다.")
     private String city;
     @NotBlank(message = "구/군은 필수입니다.")
@@ -43,16 +42,13 @@ public class CreateBenefitPartnerRequest {
     private String roadAddress;
     private String detailAddress;
 
-    // 교통 및 주차 정보 (Step 3)
     private String subwayInfo;
     private String busInfo;
     private String parkingInfo;
-
-    private String benefit; // 제공 혜택
+    private String benefit;
     private String hours;
     private String photo;
 
-    // 메뉴 리스트 추가 (Step 5)
     private List<MenuRequest> menus;
 
     @Getter
@@ -61,9 +57,13 @@ public class CreateBenefitPartnerRequest {
         private Long price;
         private String menuDescription;
         private String menuPhoto;
+        @JsonProperty("isHalal")
         private boolean isHalal;
+        @JsonProperty("isVegan")
         private boolean isVegan;
         private int spicyLevel;
+        @JsonProperty("hasNewPhoto")
+        private boolean hasNewPhoto;
     }
 }
 
