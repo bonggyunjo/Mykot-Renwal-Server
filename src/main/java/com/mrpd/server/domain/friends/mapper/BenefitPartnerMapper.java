@@ -88,11 +88,13 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "benefitPartner", ignore = true) // 서비스 단에서 설정 권장
     @Mapping(target = "isHalal", source = "halal")
     @Mapping(target = "isVegan", source = "vegan")
+    @Mapping(target = "isMain", source = "main")
     PartnerMenu toMenuEntity(CreateBenefitPartnerRequest.MenuRequest menuRequest);
 
     @Mapping(target = "isHalal", source = "halal")
     @Mapping(target = "isVegan", source = "vegan")
     @Mapping(target = "photo", source = "menuPhoto")
+    @Mapping(target = "isMain", source = "main")
     BenefitPartnerDetailResponse.MenuResponse toMenuResponseDto(PartnerMenu partnerMenu);
 }
 

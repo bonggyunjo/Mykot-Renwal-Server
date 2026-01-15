@@ -276,6 +276,7 @@ public class BenefitPartnerService {
                             menu.setHalal(menuDto.isHalal());
                             menu.setVegan(menuDto.isVegan());
                             menu.setSpicyLevel(menuDto.getSpicyLevel());
+                            menu.setMain(menuDto.isMain());
 
                             if (menuDto.isPhotoDeleted()) {
                                 fileStorageService.deleteImage(menu.getMenuPhoto());
@@ -303,6 +304,7 @@ public class BenefitPartnerService {
                 newMenu.setHalal(menuDto.isHalal());
                 newMenu.setVegan(menuDto.isVegan());
                 newMenu.setSpicyLevel(menuDto.getSpicyLevel());
+                newMenu.setMain(menuDto.isMain());
 
                 if (menuDto.isHasNewPhoto() && menuImages != null && imageIdx[0] < menuImages.size()) {
                     String path = fileStorageService.saveFriendsImage(menuImages.get(imageIdx[0]++), request.getBusinessName(), menuDto.getMenuName());

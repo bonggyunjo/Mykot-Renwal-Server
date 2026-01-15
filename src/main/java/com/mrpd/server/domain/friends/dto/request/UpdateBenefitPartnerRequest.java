@@ -54,5 +54,7 @@ public class UpdateBenefitPartnerRequest {
         @JsonProperty("isPhotoDeleted")
         private boolean isPhotoDeleted;
         private boolean hasNewPhoto;
+        @JsonProperty("isMain")
+        private boolean isMain;
     }
 }

@@ -64,6 +64,7 @@ public class CreateBenefitPartnerRequest {
         private int spicyLevel;
         @JsonProperty("hasNewPhoto")
         private boolean hasNewPhoto;
+        private boolean isMain;
     }
 }
 
