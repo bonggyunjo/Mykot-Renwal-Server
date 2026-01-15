@@ -34,6 +34,9 @@ public class UpdateBenefitPartnerRequest {
 
     private List<MenuRequest> menus;
 
+    private String photo;
+    private List<Long> deletedPhotoIds;
+
     @Getter
     @Setter
     public static class MenuRequest {

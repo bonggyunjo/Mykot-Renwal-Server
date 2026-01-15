@@ -9,6 +9,7 @@ import com.mrpd.server.domain.friends.dto.response.MyFriendsResponse;
 import com.mrpd.server.domain.friends.entity.*;
 import com.mrpd.server.domain.friends.mapper.BenefitPartnerMapper;
 import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
+import com.mrpd.server.domain.friends.repository.FriendsImageRepository;
 import com.mrpd.server.domain.friends.repository.GoogleReviewsRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.post.service.PostService;
@@ -17,6 +18,7 @@ import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.extern.slf4j.Slf4j;
@@ -45,6 +47,7 @@ public class BenefitPartnerService {
     private final FileStorageService fileStorageService;
     private final PostService postService;
     private final GoogleReviewsRepository googleReviewsRepository;
+    private final FriendsImageRepository friendsImageRepository;
 
     /**
      * 새로운 베네핏 파트너 정보를 생성합니다.
@@ -216,10 +219,18 @@ public class BenefitPartnerService {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
 
+        String oldPhotoPath = benefitPartner.getPhoto();
+
         if (mainImage != null && !mainImage.isEmpty()) {
-            fileStorageService.deleteImage(benefitPartner.getPhoto());
-            String newPath = fileStorageService.saveFriendsImage(mainImage, request.getBusinessName(), "대표이미지");
+            if (oldPhotoPath != null) {
+                saveAsDetailImage(benefitPartner, oldPhotoPath); // 상세 이미지 테이블로 이동
+            }
+
+            String newPath = fileStorageService.saveFriendsImage(mainImage, request.getBusinessName(), "main");
             benefitPartner.setPhoto(newPath);
+        } else if (request.getPhoto() != null) {
+            String relativePath = request.getPhoto().substring(request.getPhoto().indexOf("images/") + 7);
+            benefitPartner.setPhoto(relativePath);
         }
 
         if (detailImages != null && !detailImages.isEmpty()) {
@@ -230,6 +241,16 @@ public class BenefitPartnerService {
                         .benefitPartner(benefitPartner)
                         .build();
                 benefitPartner.getImages().add(friendsImage);
+            }
+        }
+
+        if (request.getDeletedPhotoIds() != null && !request.getDeletedPhotoIds().isEmpty()) {
+            for (Long photoId : request.getDeletedPhotoIds()) {
+                FriendsImage image = friendsImageRepository.findById(photoId)
+                        .orElseThrow(() -> new EntityNotFoundException("이미지를 찾을 수 없습니다."));
+                fileStorageService.deleteImage(image.getImagePath());
+                benefitPartner.getImages().remove(image);
+                friendsImageRepository.delete(image);
             }
         }
 
@@ -316,6 +337,20 @@ public class BenefitPartnerService {
         response.setUserId(saved.getUser().getId());
         return new RsData<>("200", "정보가 성공적으로 수정되었습니다.", response);
     }
+
+    private void saveAsDetailImage(BenefitPartner partner, String path) {
+        boolean exists = partner.getImages().stream()
+                .anyMatch(img -> img.getImagePath().equals(path));
+
+        if (!exists) {
+            FriendsImage backupImg = FriendsImage.builder()
+                    .imagePath(path)
+                    .benefitPartner(partner)
+                    .build();
+            partner.getImages().add(backupImg);
+        }
+    }
+
 
     /**
      * 베네핏 파트너의 상태를 변경합니다.
