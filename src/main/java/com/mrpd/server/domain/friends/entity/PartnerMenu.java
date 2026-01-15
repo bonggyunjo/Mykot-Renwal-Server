@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.friends.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -25,7 +26,15 @@ public class PartnerMenu {
     private String menuDescription;
     private String menuPhoto;
 
+    @Column(name = "is_halal")
     private boolean isHalal;
+    @Column(name = "is_vegan")
     private boolean isVegan;
     private int spicyLevel;
+
+    @Column(nullable = false)
+    private boolean isMain;
+    public void updateIsMain(boolean isMain) {
+        this.isMain = isMain;
+    }
 }

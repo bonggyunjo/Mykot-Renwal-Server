@@ -10,7 +10,7 @@ import java.util.List;
 
 @Schema(description = "혜택 파트너 정보 수정 요청")
 @Getter
-@Setter // 서비스에서 매퍼와 함께 사용하기 위해 Setter가 필요할 수 있습니다.
+@Setter
 public class UpdateBenefitPartnerRequest {
     private String businessName;
     private String storeTagline;
@@ -34,6 +34,9 @@ public class UpdateBenefitPartnerRequest {
 
     private List<MenuRequest> menus;
 
+    private String photo;
+    private List<Long> deletedPhotoIds;
+
     @Getter
     @Setter
     public static class MenuRequest {
@@ -43,11 +46,15 @@ public class UpdateBenefitPartnerRequest {
         private String menuName;
         private Long price;
         private String menuDescription;
+        @JsonProperty("isHalal")
         private boolean isHalal;
+        @JsonProperty("isVegan")
         private boolean isVegan;
         private int spicyLevel;
         @JsonProperty("isPhotoDeleted")
         private boolean isPhotoDeleted;
         private boolean hasNewPhoto;
+        @JsonProperty("isMain")
+        private boolean isMain;
     }
 }

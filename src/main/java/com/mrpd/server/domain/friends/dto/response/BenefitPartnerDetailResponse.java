@@ -69,6 +69,7 @@ public class BenefitPartnerDetailResponse {
         private boolean isHalal;
         private boolean isVegan;
         private int spicyLevel;
+        private  boolean isMain;
     }
 
     private String googleRating;

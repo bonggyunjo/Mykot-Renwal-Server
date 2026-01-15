@@ -54,11 +54,9 @@ public class BenefitPartner extends BaseEntity {
     @Column(name = "benefit")
     private String benefit;
 
-    // 매장 대표이미지
     @Column(name = "photo", nullable = false)
     private String photo;
 
-    // 추가할 상세이미지
     @OneToMany(mappedBy = "benefitPartner", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<FriendsImage> images = new ArrayList<>();
@@ -83,7 +81,6 @@ public class BenefitPartner extends BaseEntity {
     @Builder.Default
     private List<GoogleReviews> googleReviews = new ArrayList<>();
 
-    // 편의 메서드
     public void addGoogleReview(GoogleReviews review) {
         this.googleReviews.add(review);
         review.setBenefitPartner(this);
@@ -96,6 +93,6 @@ public class BenefitPartner extends BaseEntity {
     private String googleReviewCount;
 
     @Column(columnDefinition = "TEXT")
-    private String rejectionReason; // 반려 사유 저장 컬럼
+    private String rejectionReason;
 
 }
