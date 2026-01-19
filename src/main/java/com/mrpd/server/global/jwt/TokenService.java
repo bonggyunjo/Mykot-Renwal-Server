@@ -141,12 +141,31 @@ public class TokenService {
         Cookie[] cookies = httpServletRequest.getCookies();
         if(cookies!=null){
             for(Cookie cookie : cookies){
-                if("accessToken".equals(cookie.getName())){
+                if("refreshToken".equals(cookie.getName())){
                     return cookie.getValue();
                 }
             }
         }
 
         return null;
+    }
+
+    public void extendSessionIfNecessary(User user, HttpServletResponse response) {
+        String refreshToken = getTokenFromRequest();
+
+        if (refreshToken == null || !jwtProvider.verify(refreshToken)) return;
+
+        long remainingSeconds = jwtProvider.getRemainingSeconds(refreshToken);
+
+        if (remainingSeconds > 0 && remainingSeconds <= 1200) {
+            String newAccessToken = jwtProvider.genAccessToken(user);
+            String newRefreshToken = jwtProvider.genRefreshToken(user);
+
+            user.setRefreshToken(newRefreshToken);
+            userRepository.save(user);
+
+            setCookie(response, "accessToken", newAccessToken);
+            setCookie(response, "refreshToken", newRefreshToken);
+        }
     }
 }

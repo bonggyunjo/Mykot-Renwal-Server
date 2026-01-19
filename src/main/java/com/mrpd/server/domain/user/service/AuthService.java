@@ -5,13 +5,16 @@ import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.jwt.JwtProvider;
+import com.mrpd.server.global.jwt.TokenService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.SecurityUser;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -29,6 +32,7 @@ public class AuthService {
 
     private final JwtProvider jwtProvider;
     private final UserRepository userRepository;
+    private final TokenService tokenService;
 
     /**
      * JWT 토큰의 유효성을 검사합니다.
@@ -103,5 +107,13 @@ public class AuthService {
         long remainingSeconds = jwtProvider.getRemainingSeconds(accessToken);
         // 5분 = 300초 이내에 만료되면 true
         return remainingSeconds > 0 && remainingSeconds <= 300;
+    }
+
+    @Transactional
+    public void extendUserSession(Long userId, HttpServletResponse response) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
+
+        tokenService.extendSessionIfNecessary(user, response);
     }
 }

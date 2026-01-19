@@ -5,6 +5,7 @@ import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
 import com.mrpd.server.domain.user.dto.request.*;
 import com.mrpd.server.domain.user.dto.response.UserDetailResponse;
 import com.mrpd.server.domain.user.dto.response.UserStatsResponse;
+import com.mrpd.server.domain.user.service.AuthService;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
@@ -43,6 +44,7 @@ public class UserController {
 
     private final UserService userService;
     private final LoginHistoryService loginHistoryService;
+    private final AuthService authService;
 
     // 1. 아이디 중복 확인
     @GetMapping("/check-id")
@@ -238,6 +240,23 @@ public class UserController {
     @GetMapping("/me/stats")
     public RsData<UserStatsResponse> getMyStats(@CurrentUser SecurityUser user) {
         return userService.getUserStats(user.getId());
+    }
+
+    /**
+     * 사용자의 활동을 감지하여 토큰 세션을 연장합니다.
+     * 리프레시 토큰의 남은 시간이 특정 시간 이하일 경우 새 쿠키를 발급합니다.
+     */
+    @PostMapping("/extend-session")
+    @Operation(summary = "세션 연장", description = "사용자 활동 감지 시 토큰 만료 시간을 확인하여 연장합니다.")
+    public ResponseEntity<RsData<Void>> extendSession(@CurrentUser SecurityUser user, HttpServletResponse response) {
+        if (user != null) {
+            authService.extendUserSession(user.getId(), response);
+
+            loginHistoryService.updateActivityByUserId(user.getId());
+
+            return ResponseEntity.ok(new RsData<>("200", "세션이 확인/연장되었습니다."));
+        }
+        return ResponseEntity.status(401).build();
     }
 
 }
