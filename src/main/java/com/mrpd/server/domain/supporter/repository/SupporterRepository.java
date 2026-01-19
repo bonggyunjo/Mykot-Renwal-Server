@@ -23,13 +23,6 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
     List<Supporter> findAllByStatusOrderByCreatedAtDesc(Status status);
 
     /**
-     * [기능 고도화] 특정 카테고리에 속한 승인된 메이트만 필터링 조회
-     * 프론트엔드에서 카테고리 탭을 클릭했을 때 사용됩니다.
-     */
-    @EntityGraph(attributePaths = {"categories"})
-    List<Supporter> findAllByStatusAndCategories_Id(Status status, Long categoryId);
-
-    /**
      * 전체 조회가 필요할 경우를 대비한 Fetch Join 버전
      */
     @Override
