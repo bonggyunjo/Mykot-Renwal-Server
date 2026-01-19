@@ -217,13 +217,28 @@ public class PostCommentController {
         return new RsData<>("200", "최신 댓글 3개를 조회하였습니다.", comments);
     }
 
-    @Operation(summary = "내가 쓴 댓글 조회")
-    @GetMapping("comment/me") // 최종 주소: /api/v1/post/comment/me
+    @Operation(
+            summary = "내가 쓴 댓글 조회",
+            description = "현재 로그인한 사용자가 작성한 모든 댓글 목록을 페이지네이션으로 조회합니다."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "조회 성공",
+                    content = @Content(schema = @Schema(implementation = MyCommentResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "인증되지 않은 사용자"
+            )
+    })
+    @GetMapping("comment/me")
     public RsData<Page<MyCommentResponse>> getMyComments(
+            @Parameter(description = "페이지 번호 (1부터 시작)", example = "1")
             @RequestParam(defaultValue = "1") int page,
+            @Parameter(description = "한 페이지당 출력 개수", example = "10")
             @RequestParam(defaultValue = "10") int size,
             @CurrentUser SecurityUser user) {
-
         return postCommentService.getMyComments(user.getId(), page, size);
     }
 }
