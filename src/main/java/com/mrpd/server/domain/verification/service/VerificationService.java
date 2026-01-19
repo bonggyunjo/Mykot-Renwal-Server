@@ -1,6 +1,5 @@
 package com.mrpd.server.domain.verification.service;
 
-
 import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
@@ -50,17 +49,15 @@ public class VerificationService {
     public RsData<?> sendVerificationCode(String email) {
 
         if (!userRepository.existsByEmail(email)) {
-            throw new BusinessLogicException(ExceptionCode.USER_NOT_FOUND); // "가입되지 않은 이메일입니다" 에러 발생
+            throw new BusinessLogicException(ExceptionCode.USER_NOT_FOUND);
         }
 
         String code = createCode();
         String key = KEY_PREFIX + email;
 
-        // 1. Redis에 코드 저장 (5분 TTL)
         stringRedisTemplate.opsForValue().set(key, code, CODE_EXPIRATION);
         log.info("인증 코드 Redis 저장: Key={}, Value={}", key, code);
 
-        // 2. 이메일 발송
         String subject = "[인증] 요청하신 인증 코드입니다.";
         String text = "인증 코드: " + code + "\n본 인증 코드는 5분간 유효합니다.";
 
@@ -78,17 +75,14 @@ public class VerificationService {
         String key = KEY_PREFIX + email;
         String redisCode = stringRedisTemplate.opsForValue().get(key);
 
-        // 1순위: 코드 만료 또는 부재 (get 결과가 null)
         if (redisCode == null) {
             throw new BusinessLogicException(ExceptionCode.CODE_EXPIRED);
         }
 
-        // 2순위: 코드 불일치
         if (!redisCode.equals(code)) {
             throw new BusinessLogicException(ExceptionCode.CODE_MISMATCH);
         }
-
-        // 3순위: 인증 성공 (코드 재사용 방지를 위해 즉시 삭제)
+        
         stringRedisTemplate.delete(key); //
         return new RsData<>("201", "인증되었습니다.");
     }

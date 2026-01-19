@@ -12,7 +12,10 @@ import lombok.Getter;
  * - 500(Server Error): 서버 내부 에러가 발생할 경우 발생되는 코
  */
 public enum ExceptionCode {
-    // 대충 중복은 409, 없는 리소스 요청이면 404, 인증 실패 401, 권한 없음 403
+    /**
+     * 중복은 409, 없는 리소스 요청이면 404, 인증 실패 401, 권한 없음 403
+     */
+
     USER_NOT_FOUND(401, "유저를 찾을 수 없습니다."),
     USER_ALREADY_EXISTS(409, "이미 사용 중인 계정 ID입니다."),
     EMAIL_ALREADY_EXISTS(409, "이미 가입된 이메일입니다."),

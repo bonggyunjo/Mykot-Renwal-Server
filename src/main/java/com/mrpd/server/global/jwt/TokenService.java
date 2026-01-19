@@ -48,10 +48,9 @@ public class TokenService {
         String refreshToken = jwtProvider.genRefreshToken(user);
 
         user.setRefreshToken(refreshToken);
-//        userRepository.save(user);
 
         setCookie(response, "accessToken", accessToken);
-        setCookie(response, "refreshToken", refreshToken); // refreshToken도 함께
+        setCookie(response, "refreshToken", refreshToken);
         return accessToken;
     }
 
@@ -134,10 +133,9 @@ public class TokenService {
     private String getTokenFromRequest() {
         String authorization = httpServletRequest.getHeader("Authorization");
         if (StringUtils.hasText(authorization) && authorization.startsWith("Bearer ")) {
-            return authorization.substring(7); // "Bearer " 뒤의 토큰 값 추출
+            return authorization.substring(7);
         }
 
-        //쿠키에 있는지 확인
         Cookie[] cookies = httpServletRequest.getCookies();
         if(cookies!=null){
             for(Cookie cookie : cookies){
