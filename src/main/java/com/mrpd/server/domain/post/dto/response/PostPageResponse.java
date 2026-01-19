@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.post.dto.response;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 
 import java.util.List;
@@ -12,17 +13,24 @@ import java.util.List;
  * @version 1.0.0
  */
 @Builder
+@Schema(description = "게시글 목록 페이징 응답 데이터")
 public record PostPageResponse(
-        /** 게시글 목록 */
+
+        @Schema(description = "게시글 요약 정보 목록")
         List<PostSummaryResponse> posts,
-        /** 현재 페이지 번호 (1부터 시작) */
+
+        @Schema(description = "현재 페이지 번호 (1부터 시작)", example = "1")
         int currentPage,
-        /** 전체 페이지 수 */
+
+        @Schema(description = "전체 페이지 수", example = "10")
         int totalPages,
-        /** 전체 게시글 개수 */
+
+        @Schema(description = "전체 게시글 개수", example = "95")
         long totalElements,
-        /** 첫 페이지 여부 */
+
+        @Schema(description = "첫 페이지 여부", example = "true")
         boolean isFirst,
-        /** 마지막 페이지 여부 */
+
+        @Schema(description = "마지막 페이지 여부", example = "false")
         boolean isLast
 ) {}

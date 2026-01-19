@@ -1,9 +1,11 @@
 package com.mrpd.server.domain.user.dto.request;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 
+@Schema(description = "비밀번호 변경 요청")
 @Data
 public class ChangePasswordRequest {
 

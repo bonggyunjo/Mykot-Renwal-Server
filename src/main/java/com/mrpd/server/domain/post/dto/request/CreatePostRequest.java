@@ -2,6 +2,7 @@ package com.mrpd.server.domain.post.dto.request;
 
 import com.mrpd.server.domain.post.entity.PostCategory;
 import com.mrpd.server.global.validation.NoProfanity;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -20,25 +21,34 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Schema(description = "게시글 생성 및 수정 요청 데이터")
 public class CreatePostRequest {
 
+    @Schema(description = "게시글 제목", example = "창원 가로수길 맛집 추천합니다!")
     @NotBlank(message = "제목은 필수 입력 값입니다.")
     @NoProfanity(message = "제목에 부적절한 단어가 포함되어 있습니다.")
     private String title;
 
+    @Schema(description = "게시글 내용", example = "오늘 다녀왔는데 분위기도 좋고 서비스도 친절해서 너무 좋았어요.")
     @NotBlank(message = "내용은 필수 입력 값입니다.")
     @NoProfanity(message = "내용에 부적절한 단어가 포함되어 있습니다.")
     private String content;
 
+    @Schema(description = "게시글 카테고리 (QNA, DAILY, INFO, REVIEW)", example = "REVIEW")
     private PostCategory category;
 
+    @Schema(description = "첨부 이미지 파일 목록 (MultipartFile)")
     private List<MultipartFile> images;
+
+    @Schema(description = "첨부 동영상 파일 목록 (MultipartFile)")
     private List<MultipartFile> videos;
 
-    /** 리뷰 작성 시 필수 데이터 */
+    @Schema(description = "리뷰 별점 (1~5 사이 정수, 리뷰 카테고리일 경우 필수)", example = "5")
     private Integer rating;
+
+    @Schema(description = "연관 혜택 파트너(Friends) ID", example = "10")
     private Long friendsId;
 
-    /** 커뮤니티 동시 등록 체크박스 값 */
+    @Schema(description = "커뮤니티 동시 등록 여부", example = "true")
     private boolean isShared;
 }

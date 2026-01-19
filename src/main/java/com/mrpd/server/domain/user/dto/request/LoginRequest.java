@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.user.dto.request;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -7,9 +8,13 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
+@Schema(description = "로그인 요청 데이터")
 public class LoginRequest {
 
+    @Schema(description = "사용자 로그인 아이디", example = "mrpd123")
     private String accountId;
+
+    @Schema(description = "사용자 비밀번호", example = "password123!")
     private String password;
 
 }

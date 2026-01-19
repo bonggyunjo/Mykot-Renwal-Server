@@ -8,52 +8,100 @@ import lombok.Setter;
 
 import java.util.List;
 
-@Schema(description = "혜택 파트너 정보 수정 요청")
+@Schema(description = "혜택 파트너 정보 수정 요청 데이터")
 @Getter
 @Setter
 public class UpdateBenefitPartnerRequest {
+
+    @Schema(description = "상호명", example = "마이콧 식당 창원점")
     private String businessName;
+
+    @Schema(description = "가게 한 줄 소개", example = "창원 최고의 할랄 푸드 전문점입니다.")
     private String storeTagline;
+
+    @Schema(description = "카테고리 (RESTAURANT, CAFE, MART, SALON, ETC)", example = "RESTAURANT")
     private PartnerCategory category;
 
+    @Schema(description = "도시 (시/도)", example = "경상남도")
     private String city;
+
+    @Schema(description = "구/군", example = "창원시 의창구")
     private String district;
+
+    @Schema(description = "도로명 주소", example = "사화로 123")
     private String roadAddress;
+
+    @Schema(description = "상세 주소", example = "2층 201호")
     private String detailAddress;
 
+    @Schema(description = "연락처", example = "010-1234-5678")
     private String contactNumber;
+
+    @Schema(description = "영업 시간", example = "매일 10:00 ~ 22:00")
     private String businessHours;
+
+    @Schema(description = "브레이크 타임", example = "15:00 ~ 17:00")
     private String breakTime;
+
+    @Schema(description = "휴무일", example = "매주 일요일")
     private String offDays;
 
+    @Schema(description = "지하철 정보", example = "창원역 1번 출구 도보 5분")
     private String subwayInfo;
+
+    @Schema(description = "버스 정보", example = "10번, 20번 버스 창원시청 하차")
     private String busInfo;
+
+    @Schema(description = "주차 정보", example = "건물 지하 주차장 이용 가능 (2시간 무료)")
     private String parkingInfo;
 
+    @Schema(description = "제공 혜택 내용", example = "메인 메뉴 주문 시 음료수 1캔 무료 증정")
     private String benefit;
 
+    @Schema(description = "수정/추가할 메뉴 목록")
     private List<MenuRequest> menus;
 
+    @Schema(description = "메인 사진 (파일명 또는 URL)", example = "store_main.jpg")
     private String photo;
+
+    @Schema(description = "삭제할 기존 사진 ID 목록", example = "[10, 11, 12]")
     private List<Long> deletedPhotoIds;
 
     @Getter
     @Setter
+    @Schema(description = "메뉴 수정/생성 요청 데이터")
     public static class MenuRequest {
-        @Schema(description = "메뉴 ID (기존 메뉴 수정 시 필수, 새 메뉴 추가 시 null)")
+        @Schema(description = "메뉴 ID (기존 메뉴 수정 시 필수, 새 메뉴 추가 시 null)", example = "1")
         private Long menuId;
 
+        @Schema(description = "메뉴 이름", example = "할랄 치킨 커리")
         private String menuName;
+
+        @Schema(description = "가격", example = "15000")
         private Long price;
+
+        @Schema(description = "메뉴 상세 설명", example = "신선한 할랄 닭고기와 인도 전통 향신료로 만든 커리")
         private String menuDescription;
+
+        @Schema(description = "할랄 음식 여부", example = "true")
         @JsonProperty("isHalal")
         private boolean isHalal;
+
+        @Schema(description = "비건 음식 여부", example = "false")
         @JsonProperty("isVegan")
         private boolean isVegan;
+
+        @Schema(description = "맵기 단계 (0: 안매움 ~ 3: 아주매움)", example = "2")
         private int spicyLevel;
+
+        @Schema(description = "기존 메뉴 사진 삭제 여부", example = "false")
         @JsonProperty("isPhotoDeleted")
         private boolean isPhotoDeleted;
+
+        @Schema(description = "새로운 메뉴 사진 첨부 여부", example = "true")
         private boolean hasNewPhoto;
+
+        @Schema(description = "대표 메뉴 여부", example = "true")
         @JsonProperty("isMain")
         private boolean isMain;
     }

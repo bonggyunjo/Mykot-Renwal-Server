@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.user.dto.request;
 
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -13,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Getter
 @Setter
 @NoArgsConstructor
+@Schema(description = "회원가입 요청 데이터")
 public class UserCreateRequest {
 
     @NotBlank(message = "아이디는 필수 입력 값입니다.")
