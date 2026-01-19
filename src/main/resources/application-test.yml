@@ -39,7 +39,7 @@ file:
       document: ${file.upload.dir}/expert/document
 
 server:
-  port: 0  # 랜덤 포트 사용
+  port: 0
 
 logging:
   level:

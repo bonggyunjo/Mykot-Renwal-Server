@@ -6,7 +6,7 @@ server:
 
 spring:
   session:
-    store-type: none  # Spring Session ????
+    store-type: none
   security:
     oauth2:
       client:
@@ -19,8 +19,8 @@ spring:
             authorization-grant-type: authorization_code
             redirect-uri: "${custom.site.backUrl}/{action}/oauth2/code/{registrationId}"
           kakao:
-            client-id: ON_SECRET # 발급 받은 Client ID
-            client-secret: ON_SECRET # 발급 받은 Client Secret
+            client-id: ON_SECRET
+            client-secret: ON_SECRET
             client-authentication-method: client_secret_post
             authorization-grant-type: authorization_code
             scope: # https://developers.kakao.com/docs/latest/ko/kakaologin/common#user-info
@@ -34,7 +34,7 @@ spring:
             authorization-uri: https://kauth.kakao.com/oauth/authorize
             token-uri: https://kauth.kakao.com/oauth/token
             user-info-uri: https://kapi.kakao.com/v2/user/me
-            user-name-attribute: id # 유저 정보 조회 시 반환되는 최상위 필드명으로 해야 한다.
+            user-name-attribute: id
   output:
     ansi:
       enabled: ALWAYS
@@ -76,7 +76,7 @@ custom:
 
 file:
   upload:
-    dir: ${custom.user.home}/uploads  # 또는 절대 경로: C:/uploads
+    dir: ${custom.user.home}/uploads
     post:
       image: ${file.upload.dir}/post/images
       video: ${file.upload.dir}/post/videos
