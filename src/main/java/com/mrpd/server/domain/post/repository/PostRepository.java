@@ -32,9 +32,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     @Query("SELECT p FROM Post p JOIN FETCH p.user ORDER BY (p.viewCount) DESC")
     List<Post> findRealTimePopularPosts();
 
-    // 특정 유저가 작성한 게시글 개수 조회
     long countByUserId(Long userId);
-    // 특정 유저가 쓴 글 목록 조회 (페이징 포함)
     Page<Post> findAllByUserId(Long userId, Pageable pageable);
 
     List<Post> findAllByFriendsIdAndCategoryOrderByCreatedAtDesc(Long friendsId, PostCategory category);

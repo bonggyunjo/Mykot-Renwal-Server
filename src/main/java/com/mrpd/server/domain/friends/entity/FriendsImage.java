@@ -19,7 +19,6 @@ public class FriendsImage {
     @Column(nullable = false)
     private String imagePath;
 
-    // Friends 엔티티와 다대일(N:1) 관계 설정
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "friends_id")
     private BenefitPartner benefitPartner;

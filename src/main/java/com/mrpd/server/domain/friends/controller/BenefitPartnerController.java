@@ -6,7 +6,6 @@ import com.mrpd.server.domain.friends.dto.request.UpdateGoogleReviewRequest;
 import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
 import com.mrpd.server.domain.friends.dto.response.CreateBenefitPartnerResponse;
 import com.mrpd.server.domain.friends.dto.response.MyFriendsResponse;
-import com.mrpd.server.domain.friends.entity.GoogleReviews;
 import com.mrpd.server.domain.friends.service.BenefitPartnerService;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.service.PostService;
@@ -80,17 +79,14 @@ public class BenefitPartnerController {
             @RequestPart(value = "menuImages", required = false) List<MultipartFile> menuImages,
             @CurrentUser SecurityUser user) {
 
-        // 서비스 메서드 호출 (서비스 단에서도 MultipartFile을 받도록 파라미터 수정이 필요합니다)
         RsData<CreateBenefitPartnerResponse> response = benefitPartnerService.createBenefitPartner(
                 request, mainImage, menuImages, detailImages, user.getId());
 
         return ResponseEntity.status(201).body(response);
     }
+
     /**
      * 승인된 모든 프랜즈 정보를 조회합니다.
-     * Status가 APPROVED인 프랜즈만 조회됩니다.
-     *
-     * @return 승인된 프랜즈 상세 정보 리스트
      */
     @Operation(
             summary = "프랜즈 목록 조회",
@@ -108,13 +104,9 @@ public class BenefitPartnerController {
 
     /**
      * 특정 프랜즈의 상세 정보를 조회합니다.
-     * Status에 상관없이 모든 상태의 프랜즈를 조회할 수 있습니다.
-     *
-     * @param partnerId 조회할 프랜즈 ID
-     * @return 프랜즈 상세 정보 응답 데이터
      */
     @Operation(
-            summary = "프랜즈상세 조회",
+            summary = "프랜즈 상세 조회",
             description = "프랜즈 ID를 기준으로 상세 정보를 조회합니다. Status에 상관없이 모든 상태의 프랜즈를 조회할 수 있습니다."
     )
     @ApiResponses(value = {
@@ -137,16 +129,9 @@ public class BenefitPartnerController {
 
     /**
      * 특정 프랜즈 정보를 수정합니다.
-     * 작성자만 수정할 수 있으며, 작성자가 아닌 경우 403 Forbidden 오류가 발생합니다.
-     * Status에 상관없이 모든 상태의 프랜즈를 수정할 수 있습니다.
-     *
-     * @param partnerId 수정할 프랜즈의 ID
-     * @param request 프랜즈 정보 수정 요청 데이터
-     * @param user 현재 인증된 사용자 정보 (작성자 확인용)
-     * @return 수정된 프랜즈 상세 정보 응답 데이터
      */
     @Operation(
-            summary = "프랜즈정보 수정",
+            summary = "프랜즈 정보 수정",
             description = "기존 프랜즈 정보의 내용을 수정합니다. 작성자만 수정 가능하며, Status에 상관없이 모든 상태의 프랜즈를 수정할 수 있습니다."
     )
     @ApiResponses(value = {
@@ -162,10 +147,6 @@ public class BenefitPartnerController {
             @ApiResponse(
                     responseCode = "404",
                     description = "프랜즈 정보를 찾을 수 없음"
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "잘못된 요청 데이터"
             )
     })
     @PutMapping("/{partnerId}")
@@ -178,14 +159,11 @@ public class BenefitPartnerController {
             @RequestPart(value = "menuImages", required = false) List<MultipartFile> menuImages,
             @CurrentUser SecurityUser user) {
         return benefitPartnerService.updateBenefitPartner(partnerId, request, mainImage, detailImages,
-                menuImages, user.getId());    }
+                menuImages, user.getId());
+    }
 
     /**
      * 프랜즈 정보를 삭제합니다.
-     *
-     * @param partnerId 삭제할 프랜즈 ID
-     * @param user 현재 인증된 사용자 정보
-     * @return 삭제 성공 응답
      */
     @Operation(
             summary = "프랜즈 정보 삭제",
@@ -217,37 +195,37 @@ public class BenefitPartnerController {
      * 특정 매장에 등록된 리뷰 목록을 조회합니다.
      */
     @Operation(summary = "매장별 리뷰 조회", description = "특정 매장에 작성된 리뷰 목록을 가져옵니다.")
-    @GetMapping("/{partnerId}/reviews") // 경로를 파트너 ID 하위로 잡는 것이 관례입니다.
+    @GetMapping("/{partnerId}/reviews")
     public RsData<List<PostSummaryResponse>> getPartnerReviews(@PathVariable Long partnerId) {
-        // PostService를 주입받아 사용하거나, 파트너 서비스에서 포스트 리포지토리를 호출해야 합니다.
         return postService.getReviewsByPartner(partnerId);
     }
 
     /**
      * 파이썬 크롤러로부터 구글 리뷰 데이터를 받아 갱신합니다.
      */
+    @Operation(summary = "구글 리뷰 갱신", description = "외부 크롤러로부터 수집된 구글 리뷰 데이터를 받아 매장 정보를 최신 상태로 갱신합니다.")
     @PostMapping("/{id}/google-reviews")
     public RsData<?> updateGoogleReviews(
-            @PathVariable Long id,
+            @Parameter(description = "프랜즈 ID", required = true) @PathVariable Long id,
             @RequestBody @Valid UpdateGoogleReviewRequest request) {
 
         benefitPartnerService.updateGoogleReviews(id, request);
-
         return new RsData<>("200", "구글 리뷰가 최신 상태로 갱신되었습니다.", null);
     }
+
+    /**
+     * 구글 리뷰 목록을 조회합니다.
+     */
+    @Operation(summary = "구글 리뷰 조회", description = "특정 매장에 등록된 구글 리뷰 목록을 조회합니다.")
     @GetMapping("/{partnerId}/google-reviews")
-    public ResponseEntity<?> getGoogleReviews(@PathVariable Long partnerId) {
-        // 📌 여기서 service가 null이거나, 리턴값이 null일 때 500 에러가 날 수 있습니다.
+    public ResponseEntity<?> getGoogleReviews(
+            @Parameter(description = "프랜즈 ID", required = true) @PathVariable Long partnerId) {
         List<UpdateGoogleReviewRequest.GoogleReviewItem> reviews = benefitPartnerService.getGoogleReviews(partnerId);
         return ResponseEntity.ok(new RsData<>("200", "구글 리뷰 조회를 성공하였습니다.", reviews));
     }
 
     /**
      * 마이페이지: 현재 로그인한 사용자가 등록한 매장 목록을 조회합니다.
-     * 본인의 데이터만 조회할 수 있으며, 최신순으로 정렬됩니다.
-     *
-     * @param user 현재 인증된 사용자 정보 (@CurrentUser 활용)
-     * @return 사용자의 매장 신청 내역 리스트 (RsData)
      */
     @Operation(
             summary = "내 매장 목록 조회 (마이페이지)",
@@ -266,5 +244,4 @@ public class BenefitPartnerController {
         RsData<List<MyFriendsResponse>> response = benefitPartnerService.getMyStores(user.getId());
         return ResponseEntity.ok(response);
     }
-
 }

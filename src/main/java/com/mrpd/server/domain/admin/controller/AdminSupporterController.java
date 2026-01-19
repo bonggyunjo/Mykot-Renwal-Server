@@ -4,6 +4,8 @@ import com.mrpd.server.domain.supporter.dto.SupporterResponse;
 import com.mrpd.server.domain.supporter.service.SupporterService;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.rsdata.RsData;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -15,6 +17,7 @@ import java.util.List;
 /**
  * 관리자 전용 서포터즈 관리 컨트롤러
  */
+@Tag(name = "Admin - Supporter API", description = "관리자 전용 서포터즈 신청 관리 및 심사 API")
 @RestController
 @RequestMapping("/api/v1/admin/supporters")
 @RequiredArgsConstructor
@@ -26,6 +29,7 @@ public class AdminSupporterController {
     /**
      * 전체 서포터즈 신청 목록 조회
      */
+    @Operation(summary = "전체 서포터즈 신청 목록 조회", description = "서포터즈 신청 목록을 조회합니다. 상태(Status) 값을 필터로 사용할 수 있습니다.")
     @GetMapping
     public RsData<List<SupporterResponse>> getAllApplications(
             @RequestParam(required = false) Status status) {
@@ -37,6 +41,7 @@ public class AdminSupporterController {
     /**
      * 서포터즈 심사 (승인/거절)
      */
+    @Operation(summary = "서포터즈 심사 (승인/거절)", description = "특정 서포터즈 신청건에 대해 승인 또는 거절 처리를 하고 심사평을 남깁니다.")
     @PatchMapping("/{id}/evaluate")
     public RsData<Void> evaluate(@PathVariable Long id, @RequestBody EvaluationRequest request) {
         supporterService.evaluate(id, request.getStatus(), request.getComment());

@@ -13,10 +13,7 @@ public class RedisCleanUpRunner implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        /**
-         서버 시작 시 Redis의 모든 데이터를 비웁니다 (세션 불일치 에러 해결용)
-         */
         connectionFactory.getConnection().serverCommands().flushAll();
-        System.out.println("🚀 [Redis] 기존 세션 데이터가 성공적으로 초기화되었습니다.");
+        System.out.println("Redis 기존 세션 데이터가 성공적으로 초기화되었습니다.");
     }
 }
