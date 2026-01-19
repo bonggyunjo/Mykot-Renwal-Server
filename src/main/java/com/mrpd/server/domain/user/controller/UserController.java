@@ -12,6 +12,8 @@ import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -246,8 +248,13 @@ public class UserController {
      * 사용자의 활동을 감지하여 토큰 세션을 연장합니다.
      * 리프레시 토큰의 남은 시간이 특정 시간 이하일 경우 새 쿠키를 발급합니다.
      */
+    @Tag(name="토큰 세션 연장 API", description = "사용자의 활동을 감지하여 토큰 세션 연장 API")
+    @Operation(summary = "세션 유효 기간 연장", description = "사용자 활동 감지 시 호출되며, 리프레시 토큰의 만료 임계치(20분 전) 도달 시 새로운 토큰 쿠키를 발급합니다.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "세션이 확인되었으며, 필요시 쿠키가 갱신되었습니다."),
+            @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자입니다. (로그인 필요)")
+    })
     @PostMapping("/extend-session")
-    @Operation(summary = "세션 연장", description = "사용자 활동 감지 시 토큰 만료 시간을 확인하여 연장합니다.")
     public ResponseEntity<RsData<Void>> extendSession(@CurrentUser SecurityUser user, HttpServletResponse response) {
         if (user != null) {
             authService.extendUserSession(user.getId(), response);
