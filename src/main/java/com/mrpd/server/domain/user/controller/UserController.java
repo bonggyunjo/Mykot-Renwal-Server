@@ -134,7 +134,7 @@ public class UserController {
             // SecurityUser에 추가한 getProvider() 메서드 사용
             String provider = user.getProvider();
 
-            if ("KAKAO".equals(provider)) {
+            if ("KAKAO".equalsIgnoreCase(provider)) {
                 // 카카오: 전용 로그아웃 URL 생성
                 socialLogoutUrl = "https://kauth.kakao.com/oauth/logout"
                         + "?client_id=" + kakaoClientId

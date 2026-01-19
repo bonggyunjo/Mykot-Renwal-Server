@@ -82,13 +82,17 @@ public class AuthService {
         String username = payloadBody.get("username").toString();
         String email = payloadBody.get("email").toString();
 
+        String provider = payloadBody.get("provider") != null
+                ? payloadBody.get("provider").toString()
+                : "EMAIL";
+
         String role = payloadBody.get("role").toString(); // "ADMIN"
 
         List<GrantedAuthority> authorities = List.of(
                 new SimpleGrantedAuthority("ROLE_" + role) // Spring Security 표준 prefix
         );
 
-        return new SecurityUser(id, email, username, "", authorities);
+        return new SecurityUser(id, email, username, "", provider, authorities);
     }
 
     /**
