@@ -55,9 +55,14 @@ public class ApiSecurityConfig {
     @Order(1)
     public SecurityFilterChain apifilterChain(HttpSecurity http) throws Exception {
         http
-                .securityMatcher("/api/**")  // /api/** 경로에만 적용
+                .securityMatcher("/api/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                 .authorizeHttpRequests(authorizeRequests -> authorizeRequests
 
+                        .requestMatchers(
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html"
+                        ).permitAll()
                         // 구인 정보
                         .requestMatchers(HttpMethod.GET, "/api/*/job-offer/*").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/*/job-offer/*").hasAnyRole("USER","ADMIN")
