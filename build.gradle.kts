@@ -25,10 +25,14 @@ openApi {
         args.add("--spring.mail.port=25")
         args.add("--spring.mail.username=test")
         args.add("--spring.mail.password=test")
-
         args.add("--spring.mail.properties.mail.smtp.auth=true")
         args.add("--spring.mail.properties.mail.smtp.starttls.enable=true")
         args.add("--spring.mail.properties.mail.smtp.starttls.required=true")
+        args.add("--spring.mail.properties.mail.smtp.connectiontimeout=5000")
+        args.add("--spring.mail.properties.mail.smtp.timeout=5000")
+        args.add("--spring.mail.properties.mail.smtp.writetimeout=5000")
+        args.add("--spring.mail.properties.mail.smtp.ssl.enable=false")
+        args.add("--spring.mail.properties.mail.smtp.ssl.trust=localhost")
     }
 }
 
