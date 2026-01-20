@@ -32,12 +32,12 @@ public class SecurityUser extends User implements OAuth2User {
      * @param password 비밀번호 (보통 빈 문자열)
      * @param authorities 사용자 권한 목록
      */
-    public SecurityUser(long id, String email, String username, String password,
+    public SecurityUser(long id, String email, String username, String password, String provider,
                         Collection<? extends GrantedAuthority> authorities) {
         super(username, password, authorities);
         this.id = id;
         this.email = email;
-        this.provider = "EMAIL";
+        this.provider = provider;
     }
 
     /**
