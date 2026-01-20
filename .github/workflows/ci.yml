@@ -30,11 +30,9 @@ jobs:
           mkdir -p src/main/resources
           echo "$SECRET_CONTENT" > src/main/resources/application-secret.yml
 
-      # ✅ 1. 2>&1을 추가하여 표준 에러(경고문)까지 로그 파일에 모두 저장
       - name: Build with Gradle
         run: ./gradlew build -x test --info --console=plain 2>&1 | tee build_output.log
 
-      # ✅ 2. 로그 파일에서 경고 추출 (패턴 단순화)
       - name: Extract Warnings
         if: always()
         run: |
@@ -44,26 +42,24 @@ jobs:
           # 실제 경고 메시지 상세 추출
           grep -i "warning:" build_output.log | sed 's/.*warning: //g' | sort | uniq | head -n 10 > warnings_summary.txt
 
-      # ✅ 3. 빌드 결과 요약 생성
       - name: Generate Build Summary
         if: always()
         run: |
-          echo "### 🏗️ MRPD Backend 빌드 리포트" >> $GITHUB_STEP_SUMMARY
+          echo "### 빌드 결과" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "| 항목 | 상태 및 결과 |" >> $GITHUB_STEP_SUMMARY
           echo "| :--- | :--- |" >> $GITHUB_STEP_SUMMARY
-          echo "| **빌드 상태** | ${{ job.status == 'success' && '✅ 성공' || '❌ 실패' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| **경고(Warnings)** | ⚠️ 총 ${{ env.WARNING_COUNT }}건 발견 |" >> $GITHUB_STEP_SUMMARY
-          echo "| **테스트** | ⏩ 건너뜀 (-x test) |" >> $GITHUB_STEP_SUMMARY
+          echo "| **빌드 상태** | ${{ job.status == 'success' && '성공' || '실패' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **경고(Warnings)** | 총 ${{ env.WARNING_COUNT }}건 발견 |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
           if [ "${{ env.WARNING_COUNT }}" -ne "0" ]; then
-            echo "#### 🔍 확인된 경고 상세" >> $GITHUB_STEP_SUMMARY
+            echo "#### 경고 내용 요약" >> $GITHUB_STEP_SUMMARY
             echo '```text' >> $GITHUB_STEP_SUMMARY
             cat warnings_summary.txt >> $GITHUB_STEP_SUMMARY
             echo '```' >> $GITHUB_STEP_SUMMARY
           else
-            echo "🎉 **현재 코드에는 수정이 필요한 경고가 없습니다.**" >> $GITHUB_STEP_SUMMARY
+            echo "**현재 코드에는 수정이 필요한 경고가 없습니다.**" >> $GITHUB_STEP_SUMMARY
           fi
 
       - name: Upload Test Report
