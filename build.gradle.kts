@@ -3,11 +3,20 @@ plugins {
     id("org.springframework.boot") version "3.5.6"
     id("io.spring.dependency-management") version "1.1.7"
     id("com.diffplug.spotless") version "7.0.2"
+    id("org.springdoc.openapi-gradle-plugin") version "1.9.0"
 }
 
 group = "com.mrpd"
 version = "0.0.1-SNAPSHOT"
 description = "Demo project for Spring Boot"
+
+openApi {
+    outputDir.set(layout.buildDirectory.dir("api-spec"))
+    outputFileName.set("openapi.json")
+    customBootRun {
+        args.add("--spring.profiles.active=openapi")
+    }
+}
 
 spotless {
     java {
