@@ -20,8 +20,11 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     Page<Post> findByCategory(PostCategory category, Pageable pageable);
 
     /** 카테고리 내 키워드 검색 (페이징) 특정 카테고리(예: 일상공유) 안에서만 검색 결과가 나오도록 필터링합니다. */
-    @Query(
-            "SELECT p FROM Post p WHERE p.category = :category AND (p.title LIKE %:keyword% OR p.content LIKE %:keyword%)")
+    @Query("SELECT p FROM Post p WHERE (" +
+            "p.category != 'REVIEW' OR " +
+            "(p.category = 'REVIEW' AND p.friendsId IS NULL) OR " +
+            "(p.category = 'REVIEW' AND p.friendsId IS NOT NULL AND p.isShared = true)) " +
+            "AND (p.title LIKE %:keyword% OR p.content LIKE %:keyword%)")
     Page<Post> findByCategoryAndKeyword(
             @Param("category") PostCategory category,
             @Param("keyword") String keyword,
@@ -36,4 +39,12 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     List<Post> findAllByFriendsIdAndCategoryOrderByCreatedAtDesc(
             Long friendsId, PostCategory category);
+
+    @Query("SELECT p FROM Post p WHERE " +
+            "p.category != 'REVIEW' OR " +
+            "(p.category = 'REVIEW' AND p.friendsId IS NULL) OR " +
+            "(p.category = 'REVIEW' AND p.friendsId IS NOT NULL AND p.isShared = true)")
+    Page<Post> findAllCommunityPosts(Pageable pageable);
+
+    Page<Post> findAllByIsSharedTrueAndCategory(PostCategory category, Pageable pageable);
 }

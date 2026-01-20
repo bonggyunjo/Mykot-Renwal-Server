@@ -55,8 +55,17 @@ public class PostService {
         List<String> imagePaths = fileStorageService.saveImages(request.getImages());
         List<String> videoPaths = fileStorageService.saveVideos(request.getVideos());
 
-        PostCategory category =
-                (request.getCategory() != null) ? request.getCategory() : PostCategory.GENERAL;
+        PostCategory category;
+        if (request.getFriendsId() != null) {
+            category = PostCategory.REVIEW;
+        } else {
+            category = (request.getCategory() != null) ? request.getCategory() : PostCategory.GENERAL;
+        }
+
+        boolean isShared = request.isShared();
+        if (category != PostCategory.REVIEW) {
+            isShared = true;
+        }
 
         if (userId == null) {
             throw new BusinessLogicException(ExceptionCode.UNAUTHORIZED_USER);
@@ -72,6 +81,7 @@ public class PostService {
                                     .category(category)
                                     .rating(request.getRating())
                                     .friendsId(request.getFriendsId())
+                                    .isShared(isShared)
                                     .imagePaths(imagePaths != null ? imagePaths : new ArrayList<>())
                                     .videoPaths(videoPaths != null ? videoPaths : new ArrayList<>())
                                     .build());
@@ -110,7 +120,11 @@ public class PostService {
             if (keyword != null && !keyword.trim().isEmpty()) {
                 postPage = postRepository.findByCategoryAndKeyword(category, keyword, pageable);
             } else {
-                postPage = postRepository.findByCategory(category, pageable);
+                if (category == PostCategory.REVIEW) {
+                    postPage = postRepository.findAllByIsSharedTrueAndCategory(category, pageable);
+                } else {
+                    postPage = postRepository.findByCategory(category, pageable);
+                }
             }
         } else {
             if (keyword != null && !keyword.trim().isEmpty()) {
@@ -118,7 +132,7 @@ public class PostService {
                         postRepository.findByTitleContainingOrContentContaining(
                                 keyword, keyword, pageable);
             } else {
-                postPage = postRepository.findAll(pageable);
+                postPage = postRepository.findAllCommunityPosts(pageable);
             }
         }
 
@@ -157,6 +171,7 @@ public class PostService {
                                             .content(post.getContent())
                                             .rating(post.getRating())
                                             .friendsId(post.getFriendsId())
+                                            .isShared(post.isShared())
                                             .category(post.getCategory())
                                             .categoryName(
                                                     post.getCategory() != null
@@ -518,6 +533,7 @@ public class PostService {
                                             .authorProfile(fullProfileUrl)
                                             .content(post.getContent())
                                             .rating(post.getRating())
+                                            .isShared(post.isShared())
                                             .createdAt(post.getCreatedAt())
                                             .imageUrls(
                                                     fileStorageService.getImageUrls(
