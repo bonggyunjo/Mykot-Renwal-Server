@@ -2,7 +2,6 @@ name: Java CI with Gradle
 
 on:
   push:
-    # 따옴표 형식을 교정했습니다.
     branches: [ "main", "develop", "feat/*", "refactor/*", "fix/*", "chore/*", "docs/*", "test/*" ]
   pull_request:
     branches: [ "main", "develop" ]
@@ -29,12 +28,86 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Create application-secret.yml
+      - name: Create application-openapi.yml for Swagger
         env:
-          SECRET_CONTENT: ${{ secrets.APPLICATION_SECRET }}
+          JWT_KEY: ${{ secrets.JWT_SECRET_KEY }}
+          MAIL_USER: ${{ secrets.MAIL_USERNAME }}
+          MAIL_PW: ${{ secrets.MAIL_PASSWORD }}
+          G_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          G_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          K_ID: ${{ secrets.KAKAO_CLIENT_ID }}
+          K_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
         run: |
           mkdir -p src/main/resources
-          echo "$SECRET_CONTENT" > src/main/resources/application-secret.yml
+          cat <<EOF > src/main/resources/application-openapi.yml
+          server:
+            port: 8080
+          
+          spring:
+            profiles:
+              active: openapi
+            datasource:
+              url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
+              driver-class-name: org.h2.Driver
+              username: sa
+              password:
+            jpa:
+              hibernate:
+                ddl-auto: create-drop
+            sql:
+              init:
+                mode: never
+            session:
+              store-type: none
+            mail:
+              host: smtp.naver.com
+              port: 465
+              username: "$MAIL_USER"
+              password: "$MAIL_PW"
+              properties:
+                mail:
+                  smtp:
+                    auth: true
+                    ssl: { enable: true, trust: smtp.naver.com }
+                    connectiontimeout: 5000
+                    timeout: 5000
+                    writetimeout: 5000
+            security:
+              oauth2:
+                client:
+                  registration:
+                    google:
+                      clientId: "$G_ID"
+                      clientSecret: "$G_SECRET"
+                      scope: [profile, email]
+                    kakao:
+                      clientId: "$K_ID"
+                      clientSecret: "$K_SECRET"
+                      scope: [profile_nickname, profile_image, account_email]
+
+          custom:
+            jwt:
+              secretKey: "$JWT_KEY"
+            accessToken:
+              expirationSeconds: 3600
+            mail:
+              username: "$MAIL_USER"
+              password: "$MAIL_PW"
+            site:
+              backUrl: "http://localhost:8080"
+            user:
+              home: "/tmp"
+
+          file:
+            upload:
+              dir: "/tmp/uploads"
+              post: { image: "/tmp/post/images", video: "/tmp/post/videos" }
+              user: { profile: "/tmp/user/profile" }
+              expert: { document: "/tmp/expert/document" }
+          
+          app:
+            data: { initialize: false }
+          EOF
 
       - name: Apply Spotless (Auto Formatting)
         id: spotless_apply
@@ -85,8 +158,7 @@ jobs:
           echo "| :--- | :--- |" >> $GITHUB_STEP_SUMMARY
           echo "| **코드 스타일** | 자동 수정 및 반영 완료 |" >> $GITHUB_STEP_SUMMARY
           echo "| **빌드 상태** | ${{ job.status == 'success' && '성공' || '실패' }} |" >> $GITHUB_STEP_SUMMARY
-          # 요약 리포트에 문서 배포 여부도 추가하면 좋습니다.
-          echo "| **API 문서 배포** | ${{ github.ref == 'refs/heads/develop' && '✅ 완료' || '➖ 스킵' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **API 문서 배포** | ${{ (job.status == 'success' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')) && '✅ 완료' || '➖ 스킵' }} |" >> $GITHUB_STEP_SUMMARY
           echo "| **발견된 경고** | 총 ${{ env.WARNING_COUNT || 0 }}건 |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
