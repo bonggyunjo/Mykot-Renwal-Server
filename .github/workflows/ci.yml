@@ -33,14 +33,15 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew build -x test --info | tee build_output.log
 
-      - name: Count and Detail Warnings
+      - name: Extract Warnings
         if: always()
         run: |
-          # 경고 개수 추출 (숫자만 남기도록 처리)
-          RAW_COUNT=$(grep -ci "warning:" build_output.log || echo "0")
-          echo "WARNING_COUNT=$RAW_COUNT" >> "$GITHUB_ENV"
+          # 1. 경고 개수 계산 (공백 제거를 위해 xargs 사용)
+          COUNT=$(grep -ci "warning:" build_output.log || echo "0")
+          CLEAN_COUNT=$(echo $COUNT | xargs)
+          echo "WARNING_COUNT=$CLEAN_COUNT" >> $GITHUB_ENV
           
-          # 경고 상세 내용 추출 (경로 제거 및 중복 제거)
+          # 2. 경고 상세 추출
           grep -i "warning:" build_output.log | sed 's/.*warning: //g' | sort | uniq | head -n 10 > warnings_summary.txt
 
       - name: Generate Build Summary
@@ -51,7 +52,7 @@ jobs:
           echo "| 항목 | 상태 및 결과 |" >> $GITHUB_STEP_SUMMARY
           echo "| :--- | :--- |" >> $GITHUB_STEP_SUMMARY
           echo "| **빌드 상태** | ${{ job.status == 'success' && '✅ 성공' || '❌ 실패' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| **경고(Warnings)** | ⚠️ 총 ${{ env.WARNING_COUNT || 0 }}건 발견 |" >> $GITHUB_STEP_SUMMARY
+          echo "| **경고(Warnings)** | ⚠️ 총 ${{ env.WARNING_COUNT }}건 발견 |" >> $GITHUB_STEP_SUMMARY
           echo "| **테스트** | ⏩ 건너뜀 (-x test) |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
