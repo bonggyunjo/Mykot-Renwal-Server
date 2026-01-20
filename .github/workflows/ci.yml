@@ -13,6 +13,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    services:
+      redis:
+        image: redis
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,8 +39,6 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      # ✅ [Step 1] Swagger 추출을 위한 통합 설정 파일 생성
-      # 이 파일 안에서는 'spring.profiles.active: openapi'를 절대 쓰면 안 됩니다.
       - name: Create application-openapi.yml for Swagger
         env:
           JWT_KEY: ${{ secrets.JWT_SECRET_KEY }}
@@ -54,11 +63,13 @@ jobs:
             jpa:
               hibernate:
                 ddl-auto: "create-drop"
-            sql:
-              init:
-                mode: never
             session:
               store-type: "none"
+            # Redis 설정 (위에서 띄운 서비스 연결)
+            data:
+              redis:
+                host: localhost
+                port: 6379
             mail:
               host: "smtp.naver.com"
               port: 465
@@ -100,17 +111,12 @@ jobs:
           file:
             upload:
               dir: "/tmp/uploads"
-              post:
-                image: "/tmp/post/images"
-                video: "/tmp/post/videos"
-              user:
-                profile: "/tmp/user/profile"
-              expert:
-                document: "/tmp/expert/document"
+              post: { image: "/tmp/post/images", video: "/tmp/post/videos" }
+              user: { profile: "/tmp/user/profile" }
+              expert: { document: "/tmp/expert/document" }
 
           app:
-            data:
-              initialize: false
+            data: { initialize: false }
           EOF
 
       - name: Apply Spotless (Auto Formatting)
