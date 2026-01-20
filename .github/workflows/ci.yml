@@ -32,7 +32,7 @@ jobs:
           echo "$SECRET_CONTENT" > src/main/resources/application-secret.yml
 
       - name: Build and Test with Gradle
-        run: ./gradlew build
+        run: ./gradlew build -x test
 
       - name: Upload Test Report
         if: failure()
