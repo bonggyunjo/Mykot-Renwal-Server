@@ -6,7 +6,6 @@ on:
   pull_request:
     branches: [ "main", "develop" ]
 
-# ✅ 커밋 권한 부여 (자동 커밋을 위해 필요)
 permissions:
   contents: write
 
@@ -17,7 +16,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # 자동 커밋을 위해 토큰 권한 확인
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up JDK 17
@@ -37,12 +35,10 @@ jobs:
           mkdir -p src/main/resources
           echo "$SECRET_CONTENT" > src/main/resources/application-secret.yml
 
-      # ✅ 1. 체크 대신 'Apply'를 실행하여 코드를 자동 수정합니다.
       - name: Apply Spotless (Auto Formatting)
         id: spotless_apply
         run: ./gradlew spotlessApply
 
-      # ✅ 2. 수정된 파일이 있다면 자동으로 커밋하고 Push 합니다.
       - name: Commit and Push changes
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
@@ -67,17 +63,17 @@ jobs:
       - name: Generate Build Summary
         if: always()
         run: |
-          echo "### 🏗️ MRPD Backend 빌드 리포트" >> $GITHUB_STEP_SUMMARY
+          echo "### 빌드 결과" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "| 항목 | 결과 |" >> $GITHUB_STEP_SUMMARY
           echo "| :--- | :--- |" >> $GITHUB_STEP_SUMMARY
-          echo "| **코드 스타일** | ✅ 자동 수정 및 반영 완료 |" >> $GITHUB_STEP_SUMMARY
-          echo "| **빌드 상태** | ${{ job.status == 'success' && '✅ 성공' || '❌ 실패' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| **발견된 경고** | ⚠️ 총 ${{ env.WARNING_COUNT || 0 }}건 |" >> $GITHUB_STEP_SUMMARY
+          echo "| **코드 스타일** | 자동 수정 및 반영 완료 |" >> $GITHUB_STEP_SUMMARY
+          echo "| **빌드 상태** | ${{ job.status == 'success' && '성공' || '실패' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **발견된 경고** | 총 ${{ env.WARNING_COUNT || 0 }}건 |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
           if [ -s warnings_summary.txt ]; then
-            echo "#### 🔍 주요 경고 내용 요약" >> $GITHUB_STEP_SUMMARY
+            echo "#### 주요 경고 내용 요약" >> $GITHUB_STEP_SUMMARY
             echo '```text' >> $GITHUB_STEP_SUMMARY
             cat warnings_summary.txt >> $GITHUB_STEP_SUMMARY
             echo '```' >> $GITHUB_STEP_SUMMARY
