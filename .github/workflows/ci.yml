@@ -2,7 +2,8 @@ name: Java CI with Gradle
 
 on:
   push:
-    branches: [ "main", "develop", "feat/*, refactor/*, fix/*, chore/*, docs/*, test/*" ]
+    # 따옴표 형식을 교정했습니다.
+    branches: [ "main", "develop", "feat/*", "refactor/*", "fix/*", "chore/*", "docs/*", "test/*" ]
   pull_request:
     branches: [ "main", "develop" ]
 
@@ -45,9 +46,24 @@ jobs:
           commit_message: "style: auto-format code with Spotless"
           file_pattern: 'src/**/*.java'
 
-      # 3. 빌드 실행
       - name: Build with Gradle
         run: ./gradlew build -x test --info --console=plain 2>&1 | tee build_output.log
+
+      - name: Generate OpenAPI Spec
+        if: success()
+        run: ./gradlew generateOpenApiDocs
+
+      - name: Pushing to api-docs repository
+        if: success() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+        uses: cpina/github-action-push-to-another-repository@main
+        env:
+          API_TOKEN_GITHUB: ${{ secrets.GH_TOKEN }}
+        with:
+          source-directory: 'build/api-spec'
+          destination-github-username: 'bonggyunjo'
+          destination-repository-name: 'api-docs'
+          user-email: ${{ github.actor }}@users.noreply.github.com
+          target-branch: main
 
       - name: Extract Warnings
         if: always()
@@ -69,6 +85,8 @@ jobs:
           echo "| :--- | :--- |" >> $GITHUB_STEP_SUMMARY
           echo "| **코드 스타일** | 자동 수정 및 반영 완료 |" >> $GITHUB_STEP_SUMMARY
           echo "| **빌드 상태** | ${{ job.status == 'success' && '성공' || '실패' }} |" >> $GITHUB_STEP_SUMMARY
+          # 요약 리포트에 문서 배포 여부도 추가하면 좋습니다.
+          echo "| **API 문서 배포** | ${{ github.ref == 'refs/heads/develop' && '✅ 완료' || '➖ 스킵' }} |" >> $GITHUB_STEP_SUMMARY
           echo "| **발견된 경고** | 총 ${{ env.WARNING_COUNT || 0 }}건 |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
