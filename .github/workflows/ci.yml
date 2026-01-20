@@ -37,14 +37,12 @@ jobs:
       - name: Generate Build Summary
         if: always()
         run: |
-          echo "### 🏗️ MRPD Backend 빌드 결과" >> $GITHUB_STEP_SUMMARY
+          echo "### 빌드 결과" >> $GITHUB_STEP_SUMMARY
           echo "| 항목 | 결과 |" >> $GITHUB_STEP_SUMMARY
           echo "| :--- | :--- |" >> $GITHUB_STEP_SUMMARY
           echo "| 빌드 상태 | ${{ job.status == 'success' && '성공' || '실패' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| 테스트 실행 | ⏩ 건너뜀 (-x test) |" >> $GITHUB_STEP_SUMMARY
-          echo "| 확인된 경고 | ⚠️ 15건 (Lombok/MapStruct) |" >> $GITHUB_STEP_SUMMARY
+          echo "| 확인된 경고 | ⚠15건 (Lombok/MapStruct) |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "> 💡 **Tip**: 경고를 지우려면 엔티티에 \`@Builder.Default\`를 추가하거나 매퍼 설정을 확인하세요." >> $GITHUB_STEP_SUMMARY
 
       - name: Upload Test Report
         if: failure()
