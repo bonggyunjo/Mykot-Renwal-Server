@@ -28,6 +28,8 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      # ✅ [Step 1] Swagger 추출을 위한 통합 설정 파일 생성
+      # 이 파일 안에서는 'spring.profiles.active: openapi'를 절대 쓰면 안 됩니다.
       - name: Create application-openapi.yml for Swagger
         env:
           JWT_KEY: ${{ secrets.JWT_SECRET_KEY }}
@@ -42,55 +44,54 @@ jobs:
           cat <<EOF > src/main/resources/application-openapi.yml
           server:
             port: 8080
-          
+
           spring:
             datasource:
-              url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
-              driver-class-name: org.h2.Driver
-              username: sa
-              password:
+              url: "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1"
+              driver-class-name: "org.h2.Driver"
+              username: "sa"
+              password: ""
             jpa:
               hibernate:
-                ddl-auto: create-drop
+                ddl-auto: "create-drop"
             sql:
               init:
                 mode: never
             session:
-              store-type: none
+              store-type: "none"
             mail:
-              host: smtp.naver.com
+              host: "smtp.naver.com"
               port: 465
-              username: "$MAIL_USER"
-              password: "$MAIL_PW"
+              username: "${MAIL_USER}"
+              password: "${MAIL_PW}"
               properties:
-                mail:
-                  smtp:
-                    auth: true
-                    ssl: { enable: true, trust: smtp.naver.com }
-                    connectiontimeout: 5000
-                    timeout: 5000
-                    writetimeout: 5000
+                mail.smtp.auth: true
+                mail.smtp.starttls.enable: true
+                mail.smtp.starttls.required: true
+                mail.smtp.connectiontimeout: 5000
+                mail.smtp.timeout: 5000
+                mail.smtp.writetimeout: 5000
+                mail.smtp.ssl.enable: true
+                mail.smtp.ssl.trust: "smtp.naver.com"
             security:
               oauth2:
                 client:
                   registration:
                     google:
-                      clientId: "$G_ID"
-                      clientSecret: "$G_SECRET"
-                      scope: [profile, email]
+                      clientId: "${G_ID}"
+                      clientSecret: "${G_SECRET}"
                     kakao:
-                      clientId: "$K_ID"
-                      clientSecret: "$K_SECRET"
-                      scope: [profile_nickname, profile_image, account_email]
+                      clientId: "${K_ID}"
+                      clientSecret: "${K_SECRET}"
 
           custom:
             jwt:
-              secretKey: "$JWT_KEY"
+              secretKey: "${JWT_KEY}"
             accessToken:
               expirationSeconds: 3600
             mail:
-              username: "$MAIL_USER"
-              password: "$MAIL_PW"
+              username: "${MAIL_USER}"
+              password: "${MAIL_PW}"
             site:
               backUrl: "http://localhost:8080"
             user:
@@ -99,12 +100,17 @@ jobs:
           file:
             upload:
               dir: "/tmp/uploads"
-              post: { image: "/tmp/post/images", video: "/tmp/post/videos" }
-              user: { profile: "/tmp/user/profile" }
-              expert: { document: "/tmp/expert/document" }
-          
+              post:
+                image: "/tmp/post/images"
+                video: "/tmp/post/videos"
+              user:
+                profile: "/tmp/user/profile"
+              expert:
+                document: "/tmp/expert/document"
+
           app:
-            data: { initialize: false }
+            data:
+              initialize: false
           EOF
 
       - name: Apply Spotless (Auto Formatting)
