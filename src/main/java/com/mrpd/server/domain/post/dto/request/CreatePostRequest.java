@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.post.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mrpd.server.domain.post.entity.PostCategory;
 import com.mrpd.server.global.validation.NoProfanity;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -48,5 +49,9 @@ public class CreatePostRequest {
     private Long friendsId;
 
     @Schema(description = "커뮤니티 동시 등록 여부", example = "true")
+    @JsonProperty("isShared")
     private boolean isShared;
+
+    @Schema(description = "기존 게시글 이미지")
+    private List<String> keepImageUrls;
 }

@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.post.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -40,4 +41,8 @@ public class CreatePostResponse {
 
     @Schema(description = "연관 혜택 파트너(Friends) ID", example = "10")
     private Long friendsId;
+
+    @Schema(description = "커뮤니티 동시 등록 여부", example = "true")
+    @JsonProperty("isShared")
+    private boolean isShared;
 }
