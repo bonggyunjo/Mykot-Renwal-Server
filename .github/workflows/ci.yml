@@ -25,9 +25,11 @@ jobs:
         run: chmod +x gradlew
 
       - name: Create application-secret.yml
+        env:
+          SECRET_CONTENT: ${{ secrets.APPLICATION_SECRET }}
         run: |
           mkdir -p src/main/resources
-          echo "${{ secrets.APPLICATION_SECRET }}" > src/main/resources/application-secret.yml
+          echo "$SECRET_CONTENT" > src/main/resources/application-secret.yml
 
       - name: Build and Test with Gradle
         run: ./gradlew build
