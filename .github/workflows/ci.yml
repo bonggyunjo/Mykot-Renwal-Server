@@ -143,7 +143,7 @@ jobs:
           API_TOKEN_GITHUB: ${{ secrets.GH_TOKEN }}
         with:
           source-directory: 'build/api-spec'
-          destination-github-username: 'bonggyunjo'
+          destination-github-username: 'Mykot-Renwal'
           destination-repository-name: 'api-docs'
           user-email: ${{ github.actor }}@users.noreply.github.com
           target-branch: master
