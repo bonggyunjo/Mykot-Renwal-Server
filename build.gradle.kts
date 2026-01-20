@@ -10,6 +10,8 @@ group = "com.mrpd"
 version = "0.0.1-SNAPSHOT"
 description = "Demo project for Spring Boot"
 
+// ... build.gradle.kts 파일의 openApi 블록 ...
+
 openApi {
     outputDir.set(layout.buildDirectory.dir("api-spec"))
     outputFileName.set("openapi.json")
@@ -23,6 +25,10 @@ openApi {
         args.add("--spring.mail.port=25")
         args.add("--spring.mail.username=test")
         args.add("--spring.mail.password=test")
+
+        args.add("--spring.mail.properties.mail.smtp.auth=true")
+        args.add("--spring.mail.properties.mail.smtp.starttls.enable=true")
+        args.add("--spring.mail.properties.mail.smtp.starttls.required=true")
     }
 }
 
