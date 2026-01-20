@@ -30,23 +30,21 @@ jobs:
           mkdir -p src/main/resources
           echo "$SECRET_CONTENT" > src/main/resources/application-secret.yml
 
-      # 1. --console=plain을 추가하여 특수문자를 제거한 순수 텍스트 로그 생성
+      # ✅ 1. 2>&1을 추가하여 표준 에러(경고문)까지 로그 파일에 모두 저장
       - name: Build with Gradle
-        run: ./gradlew build -x test --info --console=plain | tee build_output.log
+        run: ./gradlew build -x test --info --console=plain 2>&1 | tee build_output.log
 
-      # 2. 경고 개수 및 상세 내용 추출 (더 정교한 패턴 사용)
+      # ✅ 2. 로그 파일에서 경고 추출 (패턴 단순화)
       - name: Extract Warnings
         if: always()
         run: |
-          # 'warning:' 문구가 포함된 라인만 추출하여 개수 계산
-          # wc -l을 사용하여 더 확실하게 숫자를 뽑아냅니다.
-          COUNT=$(grep -i ": warning:" build_output.log | wc -l | xargs)
+          COUNT=$(grep -ic "warning:" build_output.log || echo "0")
           echo "WARNING_COUNT=$COUNT" >> $GITHUB_ENV
           
-          # 실제 경고 메시지 본문만 추출 (경로 제외)
-          grep -i ": warning:" build_output.log | sed 's/.*warning: //g' | sort | uniq | head -n 10 > warnings_summary.txt
+          # 실제 경고 메시지 상세 추출
+          grep -i "warning:" build_output.log | sed 's/.*warning: //g' | sort | uniq | head -n 10 > warnings_summary.txt
 
-      # 3. 요약 리포트 생성
+      # ✅ 3. 빌드 결과 요약 생성
       - name: Generate Build Summary
         if: always()
         run: |
@@ -59,14 +57,13 @@ jobs:
           echo "| **테스트** | ⏩ 건너뜀 (-x test) |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
-          # 파일 크기가 0보다 크면 경고 내용 출력
-          if [ -s warnings_summary.txt ]; then
-            echo "#### 🔍 주요 경고 메시지 (상위 10개)" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ env.WARNING_COUNT }}" -ne "0" ]; then
+            echo "#### 🔍 확인된 경고 상세" >> $GITHUB_STEP_SUMMARY
             echo '```text' >> $GITHUB_STEP_SUMMARY
             cat warnings_summary.txt >> $GITHUB_STEP_SUMMARY
             echo '```' >> $GITHUB_STEP_SUMMARY
           else
-            echo "🎉 **축하합니다! 현재 코드에는 경고가 없습니다.**" >> $GITHUB_STEP_SUMMARY
+            echo "🎉 **현재 코드에는 수정이 필요한 경고가 없습니다.**" >> $GITHUB_STEP_SUMMARY
           fi
 
       - name: Upload Test Report
