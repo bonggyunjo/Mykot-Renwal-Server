@@ -49,4 +49,6 @@ public class CreatePostRequest {
 
     @Schema(description = "커뮤니티 동시 등록 여부", example = "true")
     private boolean isShared;
+
+    private List<String> keepImageUrls;
 }

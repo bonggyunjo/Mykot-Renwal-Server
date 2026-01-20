@@ -21,6 +21,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -209,7 +210,12 @@ public class PostController {
                     @PathVariable("postId")
                     Long postId,
             @CurrentUser SecurityUser user) {
-        return postService.deletePost(postId, user.getId());
+        String role = user.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .filter(auth -> auth.equals("ROLE_ADMIN") || auth.equals("ADMIN"))
+                .findFirst()
+                .orElse("USER");
+        return postService.deletePost(postId, user.getId(), role);
     }
 
     @Operation(summary = "인기 게시글 조회", description = "조회수나 좋아요가 높은 상위 인기 게시글 목록을 조회합니다.")
