@@ -1,14 +1,14 @@
 package com.mrpd.server.global.security;
 
-import org.springframework.security.crypto.password.PasswordEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
  * SHA256 해시 알고리즘을 사용하는 비밀번호 인코더
  *
- * <p>요구사항에 따라 SHA256 해시 암호화를 적용합니다.</p>
+ * <p>요구사항에 따라 SHA256 해시 암호화를 적용합니다.
  */
 public class Sha256PasswordEncoder implements PasswordEncoder {
 

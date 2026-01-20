@@ -2,12 +2,10 @@ package com.mrpd.server.domain.joboffer.entity;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-
 import java.util.Arrays;
 
 /**
- * 근무 형태를 나타내는 열거형
- * 정규직, 계약직, 파트타임, 인턴 등의 근무 형태를 정의합니다.
+ * 근무 형태를 나타내는 열거형 정규직, 계약직, 파트타임, 인턴 등의 근무 형태를 정의합니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -57,8 +55,7 @@ public enum WorkType {
     }
 
     /**
-     * 문자열 값으로부터 WorkType을 찾아 반환합니다.
-     * 대소문자를 구분하지 않으며, value 또는 displayName으로 검색 가능합니다.
+     * 문자열 값으로부터 WorkType을 찾아 반환합니다. 대소문자를 구분하지 않으며, value 또는 displayName으로 검색 가능합니다.
      *
      * @param value 변환할 문자열 값
      * @return 해당하는 WorkType enum 값
@@ -67,10 +64,10 @@ public enum WorkType {
     @JsonCreator
     public static WorkType fromValue(String value) {
         return Arrays.stream(values())
-                .filter(type ->
-                        type.value.equalsIgnoreCase(value) ||
-                                type.displayName.equalsIgnoreCase(value)
-                )
+                .filter(
+                        type ->
+                                type.value.equalsIgnoreCase(value)
+                                        || type.displayName.equalsIgnoreCase(value))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Invalid WorkType: " + value));
     }

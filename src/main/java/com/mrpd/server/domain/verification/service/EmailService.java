@@ -16,22 +16,16 @@ public class EmailService {
 
     private final JavaMailSender emailSender;
 
-
     @Value("${custom.mail.username}")
     private String fromEmail;
 
-
-    public void sendEmail(String toEmail,
-                          String title,
-                          String text) {
+    public void sendEmail(String toEmail, String title, String text) {
         SimpleMailMessage emailForm = createEmailForm(toEmail, title, text);
 
         emailSender.send(emailForm);
     }
 
-    private SimpleMailMessage createEmailForm(String toEmail,
-                                              String title,
-                                              String text) {
+    private SimpleMailMessage createEmailForm(String toEmail, String title, String text) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(fromEmail);
         message.setTo(toEmail);

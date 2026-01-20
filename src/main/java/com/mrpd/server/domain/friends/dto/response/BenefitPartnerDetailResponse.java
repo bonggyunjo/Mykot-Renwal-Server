@@ -3,10 +3,9 @@ package com.mrpd.server.domain.friends.dto.response;
 import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import com.mrpd.server.global.Status;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-
 import java.time.LocalDateTime;
 import java.util.List;
+import lombok.*;
 
 /**
  * 혜택 파트너 상세 정보를 반환하는 DTO
@@ -42,6 +41,7 @@ public class BenefitPartnerDetailResponse {
     private String benefit;
     private String photo;
     private List<FriendsImageResponse> images;
+
     @Getter
     @Setter
     public static class FriendsImageResponse {
@@ -69,7 +69,7 @@ public class BenefitPartnerDetailResponse {
         private boolean isHalal;
         private boolean isVegan;
         private int spicyLevel;
-        private  boolean isMain;
+        private boolean isMain;
     }
 
     private String googleRating;
@@ -78,4 +78,3 @@ public class BenefitPartnerDetailResponse {
     private LocalDateTime createdAt;
     private String rejectionReason;
 }
-

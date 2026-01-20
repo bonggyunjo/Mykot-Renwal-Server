@@ -15,7 +15,9 @@ import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -24,14 +26,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
-/**
- * 게시글(Post) 관련 비즈니스 로직을 처리하는 서비스 클래스
- */
+/** 게시글(Post) 관련 비즈니스 로직을 처리하는 서비스 클래스 */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -43,52 +40,53 @@ public class PostService {
     private final BookMarkRepository bookMarkRepository;
     private final PostLikeRepository postLikeRepository;
 
-    private static final List<String> PROFANITY_WORDS = Arrays.asList(
-            "fuck", "shit", "ㅅㅂ", "ㅂㅅ", "ㄲㅈ", "개새끼", "좆", "븅신",
-            "미친", "자살", "ㅈㅇ", "ㄱㅅ", "보지", "섹스", "야동", "AV",
-            "김치녀", "한남충", "틀딱", "장애인", "흑인", "게이",
-            "바카라", "토토", "먹튀", "카지노", "대마", "성매매"
-    );
+    private static final List<String> PROFANITY_WORDS =
+            Arrays.asList(
+                    "fuck", "shit", "ㅅㅂ", "ㅂㅅ", "ㄲㅈ", "개새끼", "좆", "븅신", "미친", "자살", "ㅈㅇ", "ㄱㅅ",
+                    "보지", "섹스", "야동", "AV", "김치녀", "한남충", "틀딱", "장애인", "흑인", "게이", "바카라", "토토",
+                    "먹튀", "카지노", "대마", "성매매");
 
-    /**
-     * 새로운 게시글을 생성합니다. (카테고리 저장 로직 추가)
-     */
+    /** 새로운 게시글을 생성합니다. (카테고리 저장 로직 추가) */
     @Transactional
-    public RsData<CreatePostResponse> createPost(CreatePostRequest request, Long userId){
+    public RsData<CreatePostResponse> createPost(CreatePostRequest request, Long userId) {
         validateProfanity(request.getTitle(), "제목");
         validateProfanity(request.getContent(), "내용");
 
         List<String> imagePaths = fileStorageService.saveImages(request.getImages());
         List<String> videoPaths = fileStorageService.saveVideos(request.getVideos());
 
-        PostCategory category = (request.getCategory() != null) ? request.getCategory() : PostCategory.GENERAL;
+        PostCategory category =
+                (request.getCategory() != null) ? request.getCategory() : PostCategory.GENERAL;
 
         if (userId == null) {
             throw new BusinessLogicException(ExceptionCode.UNAUTHORIZED_USER);
         }
 
         try {
-            Post saved = postRepository.save(Post.builder()
-                    .user(userService.findById(userId))
-                    .title(request.getTitle())
-                    .content(request.getContent())
-                    .category(category)
-                    .rating(request.getRating())
-                    .friendsId(request.getFriendsId())
-                    .imagePaths(imagePaths != null ? imagePaths : new ArrayList<>())
-                    .videoPaths(videoPaths != null ? videoPaths : new ArrayList<>())
-                    .build());
+            Post saved =
+                    postRepository.save(
+                            Post.builder()
+                                    .user(userService.findById(userId))
+                                    .title(request.getTitle())
+                                    .content(request.getContent())
+                                    .category(category)
+                                    .rating(request.getRating())
+                                    .friendsId(request.getFriendsId())
+                                    .imagePaths(imagePaths != null ? imagePaths : new ArrayList<>())
+                                    .videoPaths(videoPaths != null ? videoPaths : new ArrayList<>())
+                                    .build());
 
-            CreatePostResponse response = CreatePostResponse.builder()
-                    .content(saved.getContent())
-                    .title(saved.getTitle())
-                    .id(saved.getId())
-                    .createdAt(saved.getCreatedAt())
-                    .rating(saved.getRating())
-                    .friendsId(saved.getFriendsId())
-                    .imageUrls(fileStorageService.getImageUrls(saved.getImagePaths()))
-                    .videoUrls(fileStorageService.getVideoUrls(saved.getVideoPaths()))
-                    .build();
+            CreatePostResponse response =
+                    CreatePostResponse.builder()
+                            .content(saved.getContent())
+                            .title(saved.getTitle())
+                            .id(saved.getId())
+                            .createdAt(saved.getCreatedAt())
+                            .rating(saved.getRating())
+                            .friendsId(saved.getFriendsId())
+                            .imageUrls(fileStorageService.getImageUrls(saved.getImagePaths()))
+                            .videoUrls(fileStorageService.getVideoUrls(saved.getVideoPaths()))
+                            .build();
 
             return new RsData<>("201", "게시글이 생성되었습니다.", response);
 
@@ -100,12 +98,10 @@ public class PostService {
         }
     }
 
-    /**
-     * 등록된 모든 게시글을 페이지네이션 및 카테고리별로 조회합니다.
-     *
-     */
+    /** 등록된 모든 게시글을 페이지네이션 및 카테고리별로 조회합니다. */
     @Transactional(readOnly = true)
-    public RsData<PostPageResponse> getAllPosts(int page, int size, Long currentUserId, String keyword, PostCategory category) {
+    public RsData<PostPageResponse> getAllPosts(
+            int page, int size, Long currentUserId, String keyword, PostCategory category) {
         Pageable pageable = PageRequest.of(page - 1, 10, Sort.by("createdAt").descending());
 
         Page<Post> postPage;
@@ -118,64 +114,85 @@ public class PostService {
             }
         } else {
             if (keyword != null && !keyword.trim().isEmpty()) {
-                postPage = postRepository.findByTitleContainingOrContentContaining(keyword, keyword, pageable);
+                postPage =
+                        postRepository.findByTitleContainingOrContentContaining(
+                                keyword, keyword, pageable);
             } else {
                 postPage = postRepository.findAll(pageable);
             }
         }
 
-        List<PostSummaryResponse> postList = postPage.getContent().stream()
-                .map(post -> {
-                    boolean isBookmarked = false;
-                    boolean isLiked = false;
-                    long likeCount = postLikeRepository.countByPostIdAndIsActiveTrue(post.getId());
+        List<PostSummaryResponse> postList =
+                postPage.getContent().stream()
+                        .map(
+                                post -> {
+                                    boolean isBookmarked = false;
+                                    boolean isLiked = false;
+                                    long likeCount =
+                                            postLikeRepository.countByPostIdAndIsActiveTrue(
+                                                    post.getId());
 
-                    if (currentUserId != null) {
-                        isBookmarked = bookMarkRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), currentUserId);
-                        isLiked = postLikeRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), currentUserId);
-                    }
+                                    if (currentUserId != null) {
+                                        isBookmarked =
+                                                bookMarkRepository
+                                                        .existsByPostIdAndUserIdAndIsActiveTrue(
+                                                                post.getId(), currentUserId);
+                                        isLiked =
+                                                postLikeRepository
+                                                        .existsByPostIdAndUserIdAndIsActiveTrue(
+                                                                post.getId(), currentUserId);
+                                    }
 
-                    String profilePath = post.getUser().getProfile();
-                    String fullProfileUrl = fileStorageService.getProfileImageUrl(profilePath);
+                                    String profilePath = post.getUser().getProfile();
+                                    String fullProfileUrl =
+                                            fileStorageService.getProfileImageUrl(profilePath);
 
-                    return PostSummaryResponse.builder()
-                            .id(post.getId())
-                            .userId(post.getUser().getId())
-                            .title(post.getTitle())
-                            .author(post.getUser().getNickname())
-                            .authorProfile(fullProfileUrl)
-                            .createdAt(post.getCreatedAt())
-                            .content(post.getContent())
-                            .rating(post.getRating())
-                            .friendsId(post.getFriendsId())
-                            .category(post.getCategory())
-                            .categoryName(post.getCategory() != null ? post.getCategory().getName() : "일반")
-                            .recentComments(postCommentService.getTop3PostComment(post.getId()))
-                            .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
-                            .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
-                            .isBookmarked(isBookmarked)
-                            .isLiked(isLiked)
-                            .viewCount(post.getViewCount())
-                            .likeCount(likeCount)
-                            .build();
-                })
-                .toList();
+                                    return PostSummaryResponse.builder()
+                                            .id(post.getId())
+                                            .userId(post.getUser().getId())
+                                            .title(post.getTitle())
+                                            .author(post.getUser().getNickname())
+                                            .authorProfile(fullProfileUrl)
+                                            .createdAt(post.getCreatedAt())
+                                            .content(post.getContent())
+                                            .rating(post.getRating())
+                                            .friendsId(post.getFriendsId())
+                                            .category(post.getCategory())
+                                            .categoryName(
+                                                    post.getCategory() != null
+                                                            ? post.getCategory().getName()
+                                                            : "일반")
+                                            .recentComments(
+                                                    postCommentService.getTop3PostComment(
+                                                            post.getId()))
+                                            .imageUrls(
+                                                    fileStorageService.getImageUrls(
+                                                            post.getImagePaths()))
+                                            .videoUrls(
+                                                    fileStorageService.getVideoUrls(
+                                                            post.getVideoPaths()))
+                                            .isBookmarked(isBookmarked)
+                                            .isLiked(isLiked)
+                                            .viewCount(post.getViewCount())
+                                            .likeCount(likeCount)
+                                            .build();
+                                })
+                        .toList();
 
-        PostPageResponse response = PostPageResponse.builder()
-                .posts(postList)
-                .currentPage(postPage.getNumber() + 1)
-                .totalPages(postPage.getTotalPages())
-                .totalElements(postPage.getTotalElements())
-                .isFirst(postPage.isFirst())
-                .isLast(postPage.isLast())
-                .build();
+        PostPageResponse response =
+                PostPageResponse.builder()
+                        .posts(postList)
+                        .currentPage(postPage.getNumber() + 1)
+                        .totalPages(postPage.getTotalPages())
+                        .totalElements(postPage.getTotalElements())
+                        .isFirst(postPage.isFirst())
+                        .isLast(postPage.isLast())
+                        .build();
 
         return new RsData<>("200", "게시글 목록을 조회했습니다.", response);
     }
 
-    /**
-     * 특정 게시글의 상세 내용을 조회합니다.
-     */
+    /** 특정 게시글의 상세 내용을 조회합니다. */
     @Transactional
     public RsData<?> getPostById(Long postId, Long currentUserId) {
         Post post = findById(postId);
@@ -186,69 +203,84 @@ public class PostService {
         long likeCount = postLikeRepository.countByPostIdAndIsActiveTrue(postId);
 
         if (currentUserId != null) {
-            isBookmarked = bookMarkRepository.existsByPostIdAndUserIdAndIsActiveTrue(postId, currentUserId);
-            isLiked = postLikeRepository.existsByPostIdAndUserIdAndIsActiveTrue(postId, currentUserId);
+            isBookmarked =
+                    bookMarkRepository.existsByPostIdAndUserIdAndIsActiveTrue(
+                            postId, currentUserId);
+            isLiked =
+                    postLikeRepository.existsByPostIdAndUserIdAndIsActiveTrue(
+                            postId, currentUserId);
         }
 
         String fullProfileUrl = fileStorageService.getProfileImageUrl(post.getUser().getProfile());
 
-        PostSummaryResponse response = PostSummaryResponse.builder()
-                .author(post.getUser().getNickname())
-                .authorProfile(fullProfileUrl)
-                .userId(post.getUser().getId())
-                .createdAt(post.getCreatedAt())
-                .id(postId)
-                .title(post.getTitle())
-                .content(post.getContent())
-                .category(post.getCategory())
-                .categoryName(post.getCategory() != null ? post.getCategory().getName() : "일반")
-                .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
-                .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
-                .isBookmarked(isBookmarked)
-                .isLiked(isLiked)
-                .likeCount(likeCount)
-                .viewCount(post.getViewCount())
-                .build();
+        PostSummaryResponse response =
+                PostSummaryResponse.builder()
+                        .author(post.getUser().getNickname())
+                        .authorProfile(fullProfileUrl)
+                        .userId(post.getUser().getId())
+                        .createdAt(post.getCreatedAt())
+                        .id(postId)
+                        .title(post.getTitle())
+                        .content(post.getContent())
+                        .category(post.getCategory())
+                        .categoryName(
+                                post.getCategory() != null ? post.getCategory().getName() : "일반")
+                        .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
+                        .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
+                        .isBookmarked(isBookmarked)
+                        .isLiked(isLiked)
+                        .likeCount(likeCount)
+                        .viewCount(post.getViewCount())
+                        .build();
 
         return new RsData<>("200", "게시글을 조회했습니다.", response);
     }
 
-    /**
-     * 인기글 조회 로직
-     */
+    /** 인기글 조회 로직 */
     @Transactional
     public RsData<List<PostSummaryResponse>> getPopularPosts() {
         List<Post> popularPosts = postRepository.findRealTimePopularPosts();
 
-        return new RsData<>("200", "인기글 조회 성공",
+        return new RsData<>(
+                "200",
+                "인기글 조회 성공",
                 popularPosts.stream()
                         .limit(5)
-                        .map(post -> PostSummaryResponse.builder()
-                                .id(post.getId())
-                                .title(post.getTitle())
-                                .likeCount(postLikeRepository.countByPostIdAndIsActiveTrue(post.getId()))
-                                .viewCount(post.getViewCount())
-                                .author(post.getUser() != null ? post.getUser().getNickname() : "알 수 없음")
-                                .createdAt(post.getCreatedAt())
-                                .category(post.getCategory())
-                                .categoryName(post.getCategory() != null ? post.getCategory().getName() : "일반")
-                                .build())
-                        .toList()
-        );
+                        .map(
+                                post ->
+                                        PostSummaryResponse.builder()
+                                                .id(post.getId())
+                                                .title(post.getTitle())
+                                                .likeCount(
+                                                        postLikeRepository
+                                                                .countByPostIdAndIsActiveTrue(
+                                                                        post.getId()))
+                                                .viewCount(post.getViewCount())
+                                                .author(
+                                                        post.getUser() != null
+                                                                ? post.getUser().getNickname()
+                                                                : "알 수 없음")
+                                                .createdAt(post.getCreatedAt())
+                                                .category(post.getCategory())
+                                                .categoryName(
+                                                        post.getCategory() != null
+                                                                ? post.getCategory().getName()
+                                                                : "일반")
+                                                .build())
+                        .toList());
     }
 
-    /**
-     * 특정 게시글을 수정합니다. (카테고리 수정 로직 추가)
-     */
+    /** 특정 게시글을 수정합니다. (카테고리 수정 로직 추가) */
     @Transactional
-    public RsData<?> modPost(Long postId, Long userId, CreatePostRequest request){
+    public RsData<?> modPost(Long postId, Long userId, CreatePostRequest request) {
         Post post = findById(postId);
 
-        if(!isOwner(post, userId)){
+        if (!isOwner(post, userId)) {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
 
-        PostCategory category = (request.getCategory() != null) ? request.getCategory() : post.getCategory();
+        PostCategory category =
+                (request.getCategory() != null) ? request.getCategory() : post.getCategory();
 
         List<String> newImagePaths = fileStorageService.saveImages(request.getImages());
         List<String> newVideoPaths = fileStorageService.saveVideos(request.getVideos());
@@ -276,16 +308,17 @@ public class PostService {
             fileStorageService.deleteImages(oldImagePaths);
             fileStorageService.deleteVideos(oldVideoPaths);
 
-            CreatePostResponse response = CreatePostResponse.builder()
-                    .id(postId)
-                    .createdAt(post.getCreatedAt())
-                    .title(post.getTitle())
-                    .content(post.getContent())
-                    .rating(post.getRating())
-                    .friendsId(post.getFriendsId())
-                    .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
-                    .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
-                    .build();
+            CreatePostResponse response =
+                    CreatePostResponse.builder()
+                            .id(postId)
+                            .createdAt(post.getCreatedAt())
+                            .title(post.getTitle())
+                            .content(post.getContent())
+                            .rating(post.getRating())
+                            .friendsId(post.getFriendsId())
+                            .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
+                            .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
+                            .build();
 
             return new RsData<>("200", "게시글이 수정되었습니다.", response);
 
@@ -296,31 +329,29 @@ public class PostService {
         }
     }
 
-
-    /**
-     * 특정 게시글을 삭제합니다.
-     */
+    /** 특정 게시글을 삭제합니다. */
     @Transactional
-    public ResponseEntity<Void> deletePost(Long postId, Long userId){
+    public ResponseEntity<Void> deletePost(Long postId, Long userId) {
         Post post = findById(postId);
 
-        if(isOwner(post, userId)){
+        if (isOwner(post, userId)) {
             fileStorageService.deleteImages(post.getImagePaths());
             fileStorageService.deleteVideos(post.getVideoPaths());
 
             postRepository.delete(post);
             return ResponseEntity.noContent().build();
-        }else{
+        } else {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
     }
 
-    public Post findById(Long postId){
-        return postRepository.findById(postId)
+    public Post findById(Long postId) {
+        return postRepository
+                .findById(postId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POST_NOT_FOUND));
     }
 
-    private boolean isOwner(Post post, Long userId){
+    private boolean isOwner(Post post, Long userId) {
         return post.getUser().getId().equals(userId);
     }
 
@@ -335,52 +366,73 @@ public class PostService {
         }
     }
 
-    /**
-     * 내가 쓴 게시글 목록 조회
-     */
+    /** 내가 쓴 게시글 목록 조회 */
     @Transactional(readOnly = true)
     public RsData<PostPageResponse> getMyPosts(int page, int size, Long userId) {
 
-        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Pageable pageable =
+                PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         Page<Post> postPage = postRepository.findAllByUserId(userId, pageable);
 
-        List<PostSummaryResponse> postList = postPage.getContent().stream()
-                .map(post -> {
-                    boolean isBookmarked = bookMarkRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), userId);
-                    boolean isLiked = postLikeRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), userId);
-                    long likeCount = postLikeRepository.countByPostIdAndIsActiveTrue(post.getId());
+        List<PostSummaryResponse> postList =
+                postPage.getContent().stream()
+                        .map(
+                                post -> {
+                                    boolean isBookmarked =
+                                            bookMarkRepository
+                                                    .existsByPostIdAndUserIdAndIsActiveTrue(
+                                                            post.getId(), userId);
+                                    boolean isLiked =
+                                            postLikeRepository
+                                                    .existsByPostIdAndUserIdAndIsActiveTrue(
+                                                            post.getId(), userId);
+                                    long likeCount =
+                                            postLikeRepository.countByPostIdAndIsActiveTrue(
+                                                    post.getId());
 
-                    String fullProfileUrl = fileStorageService.getProfileImageUrl(post.getUser().getProfile());
+                                    String fullProfileUrl =
+                                            fileStorageService.getProfileImageUrl(
+                                                    post.getUser().getProfile());
 
-                    return PostSummaryResponse.builder()
-                            .id(post.getId())
-                            .title(post.getTitle())
-                            .author(post.getUser().getNickname())
-                            .authorProfile(fullProfileUrl)
-                            .createdAt(post.getCreatedAt())
-                            .content(post.getContent())
-                            .category(post.getCategory())
-                            .categoryName(post.getCategory() != null ? post.getCategory().getName() : "일반")
-                            .recentComments(postCommentService.getTop3PostComment(post.getId()))
-                            .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
-                            .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
-                            .isBookmarked(isBookmarked)
-                            .isLiked(isLiked)
-                            .viewCount(post.getViewCount())
-                            .likeCount(likeCount)
-                            .build();
-                })
-                .toList();
+                                    return PostSummaryResponse.builder()
+                                            .id(post.getId())
+                                            .title(post.getTitle())
+                                            .author(post.getUser().getNickname())
+                                            .authorProfile(fullProfileUrl)
+                                            .createdAt(post.getCreatedAt())
+                                            .content(post.getContent())
+                                            .category(post.getCategory())
+                                            .categoryName(
+                                                    post.getCategory() != null
+                                                            ? post.getCategory().getName()
+                                                            : "일반")
+                                            .recentComments(
+                                                    postCommentService.getTop3PostComment(
+                                                            post.getId()))
+                                            .imageUrls(
+                                                    fileStorageService.getImageUrls(
+                                                            post.getImagePaths()))
+                                            .videoUrls(
+                                                    fileStorageService.getVideoUrls(
+                                                            post.getVideoPaths()))
+                                            .isBookmarked(isBookmarked)
+                                            .isLiked(isLiked)
+                                            .viewCount(post.getViewCount())
+                                            .likeCount(likeCount)
+                                            .build();
+                                })
+                        .toList();
 
-        PostPageResponse response = PostPageResponse.builder()
-                .posts(postList)
-                .currentPage(postPage.getNumber() + 1)
-                .totalPages(postPage.getTotalPages())
-                .totalElements(postPage.getTotalElements())
-                .isFirst(postPage.isFirst())
-                .isLast(postPage.isLast())
-                .build();
+        PostPageResponse response =
+                PostPageResponse.builder()
+                        .posts(postList)
+                        .currentPage(postPage.getNumber() + 1)
+                        .totalPages(postPage.getTotalPages())
+                        .totalElements(postPage.getTotalElements())
+                        .isFirst(postPage.isFirst())
+                        .isLast(postPage.isLast())
+                        .build();
 
         return new RsData<>("200", "내가 쓴 글 목록을 조회했습니다.", response);
     }
@@ -391,69 +443,82 @@ public class PostService {
 
         Page<Post> postPage = postLikeRepository.findAllPostByUserId(userId, pageable);
 
-        List<PostSummaryResponse> postDtos = postPage.getContent().stream()
-                .map(post -> PostSummaryResponse.builder()
-                        .id(post.getId())
-                        .title(post.getTitle())
-                        .author(post.getUser().getNickname())
-                        .createdAt(post.getCreatedAt())
-                        .categoryName(post.getCategory() != null ? post.getCategory().name() : "일반")
-                        .likeCount(post.getLikeCount())
-                        .viewCount(post.getViewCount())
-                        .isLiked(true)
-                        .build()
-                )
-                .toList();
+        List<PostSummaryResponse> postDtos =
+                postPage.getContent().stream()
+                        .map(
+                                post ->
+                                        PostSummaryResponse.builder()
+                                                .id(post.getId())
+                                                .title(post.getTitle())
+                                                .author(post.getUser().getNickname())
+                                                .createdAt(post.getCreatedAt())
+                                                .categoryName(
+                                                        post.getCategory() != null
+                                                                ? post.getCategory().name()
+                                                                : "일반")
+                                                .likeCount(post.getLikeCount())
+                                                .viewCount(post.getViewCount())
+                                                .isLiked(true)
+                                                .build())
+                        .toList();
 
-        PostPageResponse response = PostPageResponse.builder()
-                .posts(postDtos)
-                .currentPage(page)
-                .totalPages(postPage.getTotalPages())
-                .totalElements(postPage.getTotalElements())
-                .isFirst(postPage.isFirst())
-                .isLast(postPage.isLast())
-                .build();
+        PostPageResponse response =
+                PostPageResponse.builder()
+                        .posts(postDtos)
+                        .currentPage(page)
+                        .totalPages(postPage.getTotalPages())
+                        .totalElements(postPage.getTotalElements())
+                        .isFirst(postPage.isFirst())
+                        .isLast(postPage.isLast())
+                        .build();
 
         return new RsData<>("200", "좋아요 한 글 조회 성공", response);
     }
 
-    /**
-     * 특정 매장(BenefitPartner)에 작성된 리뷰 목록을 조회합니다.
-     */
+    /** 특정 매장(BenefitPartner)에 작성된 리뷰 목록을 조회합니다. */
     @Transactional(readOnly = true)
     public RsData<List<PostSummaryResponse>> getReviewsByPartner(Long partnerId) {
-        List<Post> reviews = postRepository.findAllByFriendsIdAndCategoryOrderByCreatedAtDesc(partnerId, PostCategory.REVIEW);
+        List<Post> reviews =
+                postRepository.findAllByFriendsIdAndCategoryOrderByCreatedAtDesc(
+                        partnerId, PostCategory.REVIEW);
 
-        List<PostSummaryResponse> response = reviews.stream()
-                .map(post -> {
-                    String profilePath = post.getUser().getProfile();
-                    String fullProfileUrl = fileStorageService.getProfileImageUrl(profilePath);
+        List<PostSummaryResponse> response =
+                reviews.stream()
+                        .map(
+                                post -> {
+                                    String profilePath = post.getUser().getProfile();
+                                    String fullProfileUrl =
+                                            fileStorageService.getProfileImageUrl(profilePath);
 
-                    return PostSummaryResponse.builder()
-                            .id(post.getId())
-                            .userId(post.getUser().getId())
-                            .author(post.getUser().getNickname())
-                            .authorProfile(fullProfileUrl)
-                            .content(post.getContent())
-                            .rating(post.getRating())
-                            .createdAt(post.getCreatedAt())
-                            .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
-                            .build();
-                })
-                .toList();
+                                    return PostSummaryResponse.builder()
+                                            .id(post.getId())
+                                            .userId(post.getUser().getId())
+                                            .author(post.getUser().getNickname())
+                                            .authorProfile(fullProfileUrl)
+                                            .content(post.getContent())
+                                            .rating(post.getRating())
+                                            .createdAt(post.getCreatedAt())
+                                            .imageUrls(
+                                                    fileStorageService.getImageUrls(
+                                                            post.getImagePaths()))
+                                            .build();
+                                })
+                        .toList();
 
         return new RsData<>("200", "매장 리뷰 목록을 조회했습니다.", response);
     }
-    /**
-     * 특정 매장의 평균 별점을 계산합니다.
-     */
+
+    /** 특정 매장의 평균 별점을 계산합니다. */
     public double getAverageRating(Long friendsId) {
-        List<Post> reviews = postRepository.findAllByFriendsIdAndCategoryOrderByCreatedAtDesc(friendsId, PostCategory.REVIEW);
+        List<Post> reviews =
+                postRepository.findAllByFriendsIdAndCategoryOrderByCreatedAtDesc(
+                        friendsId, PostCategory.REVIEW);
         if (reviews.isEmpty()) return 0.0;
 
-        double sum = reviews.stream()
-                .mapToInt(post -> post.getRating() != null ? post.getRating() : 0)
-                .sum();
+        double sum =
+                reviews.stream()
+                        .mapToInt(post -> post.getRating() != null ? post.getRating() : 0)
+                        .sum();
 
         return Math.round((sum / reviews.size()) * 10) / 10.0;
     }

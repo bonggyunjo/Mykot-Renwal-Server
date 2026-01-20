@@ -2,18 +2,16 @@ package com.mrpd.server.domain.supporter.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
-import java.util.List;
 
 @Getter
 @Setter
 @Schema(description = "서포터즈 지원 신청 요청 데이터")
 public class SupporterRequest {
 
-    /**
-     * 기본 인적 사항
-     */
+    /** 기본 인적 사항 */
     @Schema(description = "성명", example = "홍길동")
     @NotBlank(message = "성명은 필수 입력 값입니다.")
     private String name;
@@ -46,9 +44,7 @@ public class SupporterRequest {
     @NotBlank(message = "이메일은 필수 입력 값입니다.")
     private String email;
 
-    /**
-     * 언어 및 체류
-     */
+    /** 언어 및 체류 */
     @Schema(description = "국적", example = "대한민국")
     @NotBlank(message = "국적은 필수 입력 값입니다.")
     private String nationality;
@@ -64,9 +60,7 @@ public class SupporterRequest {
     @Schema(description = "TOPIK 점수/급수", example = "5급")
     private String topikScore;
 
-    /**
-     * 역량 (중복 선택 가능하므로 List)
-     */
+    /** 역량 (중복 선택 가능하므로 List) */
     @Schema(description = "오프라인 역량 목록", example = "[\"통역\", \"행사지원\"]")
     private List<String> offlineSkills;
 
@@ -85,16 +79,12 @@ public class SupporterRequest {
     @Schema(description = "대표 SNS URL", example = "https://instagram.com/my_id")
     private String snsUrl;
 
-    /**
-     * 지원 동기
-     */
+    /** 지원 동기 */
     @Schema(description = "지원 동기 및 포부", example = "한국 문화를 알리는 서포터즈 활동에 기여하고 싶습니다.")
     @NotBlank(message = "지원 동기는 필수 입력 값입니다.")
     private String motivation;
 
-    /**
-     * 지원자가 서포터즈 신청을 체크했는지 여부
-     */
+    /** 지원자가 서포터즈 신청을 체크했는지 여부 */
     @Schema(description = "서포터즈 신청 체크 여부", example = "true")
     private Boolean isApplyingForSupporter;
 

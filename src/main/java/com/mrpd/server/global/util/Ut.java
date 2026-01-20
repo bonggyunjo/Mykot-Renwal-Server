@@ -19,12 +19,12 @@ import java.util.concurrent.TimeUnit;
  * 유틸리티 클래스
  *
  * <p>다양한 유틸리티 메서드를 제공합니다:
+ *
  * <ul>
- *   <li>JSON과 Map 간 변환</li>
- *   <li>HTTP를 통한 파일 다운로드</li>
- *   <li>시스템 명령어 실행</li>
+ *   <li>JSON과 Map 간 변환
+ *   <li>HTTP를 통한 파일 다운로드
+ *   <li>시스템 명령어 실행
  * </ul>
- * </p>
  */
 public class Ut {
 
@@ -42,9 +42,7 @@ public class Ut {
         return map;
     }
 
-    /**
-     * JSON 관련 유틸리티 메서드를 제공하는 내부 클래스
-     */
+    /** JSON 관련 유틸리티 메서드를 제공하는 내부 클래스 */
     public static class json {
         /**
          * Map을 JSON 문자열로 변환합니다.
@@ -60,6 +58,7 @@ public class Ut {
             }
         }
     }
+
     /**
      * JSON 문자열을 Map으로 변환합니다.
      *
@@ -73,16 +72,15 @@ public class Ut {
             return null;
         }
     }
-    /**
-     * 파일 관련 유틸리티 메서드를 제공하는 내부 클래스
-     */
+
+    /** 파일 관련 유틸리티 메서드를 제공하는 내부 클래스 */
     public static class file {
         /**
          * HTTP를 통해 파일을 다운로드합니다.
          *
          * <p>1. URL에서 파일을 다운로드합니다.<br>
          * 2. Content-Type 헤더를 확인하여 적절한 확장자를 추가합니다.<br>
-         * 3. 지정된 디렉토리에 파일을 저장합니다.</p>
+         * 3. 지정된 디렉토리에 파일을 저장합니다.
          *
          * @param url 다운로드할 파일의 URL
          * @param dirPath 파일을 저장할 디렉토리 경로
@@ -90,26 +88,23 @@ public class Ut {
          */
         public static void downloadByHttp(String url, String dirPath) {
             try {
-                HttpClient client = HttpClient.newBuilder()
-                        .followRedirects(HttpClient.Redirect.NORMAL)
-                        .build();
+                HttpClient client =
+                        HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
 
-                HttpRequest request = HttpRequest.newBuilder()
-                        .uri(URI.create(url))
-                        .GET()
-                        .build();
+                HttpRequest request = HttpRequest.newBuilder().uri(URI.create(url)).GET().build();
 
-                HttpResponse<Void> headResponse = client.send(
-                        HttpRequest.newBuilder(URI.create(url))
-                                .method("HEAD", HttpRequest.BodyPublishers.noBody())
-                                .build(),
-                        HttpResponse.BodyHandlers.discarding()
-                );
+                HttpResponse<Void> headResponse =
+                        client.send(
+                                HttpRequest.newBuilder(URI.create(url))
+                                        .method("HEAD", HttpRequest.BodyPublishers.noBody())
+                                        .build(),
+                                HttpResponse.BodyHandlers.discarding());
 
-                HttpResponse<Path> response = client.send(request,
-                        HttpResponse.BodyHandlers.ofFile(
-                                createTargetPath(url, dirPath, headResponse)
-                        ));
+                HttpResponse<Path> response =
+                        client.send(
+                                request,
+                                HttpResponse.BodyHandlers.ofFile(
+                                        createTargetPath(url, dirPath, headResponse)));
             } catch (IOException | InterruptedException e) {
                 throw new RuntimeException("다운로드 중 오류 발생: " + e.getMessage(), e);
             }
@@ -118,7 +113,7 @@ public class Ut {
         /**
          * 파일 저장 경로를 생성합니다.
          *
-         * <p>디렉토리가 없으면 생성하고, URL과 Content-Type을 기반으로 파일명과 확장자를 결정합니다.</p>
+         * <p>디렉토리가 없으면 생성하고, URL과 Content-Type을 기반으로 파일명과 확장자를 결정합니다.
          *
          * @param url 다운로드한 URL
          * @param dirPath 저장할 디렉토리 경로
@@ -168,36 +163,35 @@ public class Ut {
         private static String getExtensionFromResponse(HttpResponse<?> response) {
             return response.headers()
                     .firstValue("Content-Type")
-                    .map(contentType -> {
-                        return switch (contentType.split(";")[0].trim().toLowerCase()) {
-                            case "application/json" -> ".json";
-                            case "text/plain" -> ".txt";
-                            case "text/html" -> ".html";
-                            case "image/jpeg" -> ".jpg";
-                            case "image/png" -> ".png";
-                            case "application/pdf" -> ".pdf";
-                            case "application/xml" -> ".xml";
-                            case "application/zip" -> ".zip";
-                            default -> "";
-                        };
-                    })
+                    .map(
+                            contentType -> {
+                                return switch (contentType.split(";")[0].trim().toLowerCase()) {
+                                    case "application/json" -> ".json";
+                                    case "text/plain" -> ".txt";
+                                    case "text/html" -> ".html";
+                                    case "image/jpeg" -> ".jpg";
+                                    case "image/png" -> ".png";
+                                    case "application/pdf" -> ".pdf";
+                                    case "application/xml" -> ".xml";
+                                    case "application/zip" -> ".zip";
+                                    default -> "";
+                                };
+                            })
                     .orElse("");
         }
-
     }
 
-    /**
-     * HTTP 요청 관련 유틸리티 메서드를 제공하는 내부 클래스
-     */
+    /** HTTP 요청 관련 유틸리티 메서드를 제공하는 내부 클래스 */
     public static class http {
         /**
          * 클라이언트의 실제 IP 주소를 추출합니다.
          *
-         * <p>프록시나 로드밸런서를 거치는 경우를 고려하여 다음 순서로 IP를 추출합니다:</p>
+         * <p>프록시나 로드밸런서를 거치는 경우를 고려하여 다음 순서로 IP를 추출합니다:
+         *
          * <ol>
-         *   <li>X-Forwarded-For 헤더 확인 (첫 번째 IP)</li>
-         *   <li>X-Real-IP 헤더 확인</li>
-         *   <li>RemoteAddr 사용</li>
+         *   <li>X-Forwarded-For 헤더 확인 (첫 번째 IP)
+         *   <li>X-Real-IP 헤더 확인
+         *   <li>RemoteAddr 사용
          * </ol>
          *
          * @param request HTTP 요청 객체
@@ -205,23 +199,23 @@ public class Ut {
          */
         public static String getClientIp(HttpServletRequest request) {
             String ip = request.getHeader("X-Forwarded-For");
-            
+
             if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
                 ip = request.getHeader("X-Real-IP");
             }
-            
+
             if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
                 ip = request.getHeader("Proxy-Client-IP");
             }
-            
+
             if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
                 ip = request.getHeader("WL-Proxy-Client-IP");
             }
-            
+
             if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
                 ip = request.getHeader("HTTP_CLIENT_IP");
             }
-            
+
             if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
                 ip = request.getHeader("HTTP_X_FORWARDED_FOR");
             }
@@ -239,14 +233,12 @@ public class Ut {
             if (ip == null || ip.isEmpty() || "0:0:0:0:0:0:0:1".equals(ip)) {
                 return "127.0.0.1";
             }
-            
+
             return ip;
         }
     }
 
-    /**
-     * 시스템 명령어 실행 관련 유틸리티 클래스
-     */
+    /** 시스템 명령어 실행 관련 유틸리티 클래스 */
     public static class cmd {
         /**
          * 명령어를 비동기로 실행합니다.
@@ -254,15 +246,17 @@ public class Ut {
          * @param cmd 실행할 PowerShell 명령어
          */
         public static void runAsync(String cmd) {
-            new Thread(() -> {
-                run(cmd);
-            }).start();
+            new Thread(
+                            () -> {
+                                run(cmd);
+                            })
+                    .start();
         }
 
         /**
          * 명령어를 동기로 실행합니다.
          *
-         * <p>PowerShell을 통해 명령어를 실행하며, 최대 1분간 대기합니다.</p>
+         * <p>PowerShell을 통해 명령어를 실행하며, 최대 1분간 대기합니다.
          *
          * @param cmd 실행할 PowerShell 명령어
          */

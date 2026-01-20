@@ -6,6 +6,9 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.springframework.http.ResponseCookie;
@@ -13,14 +16,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.List;
-
-/**
- * JWT 인증/인가 필터
- * 수정한 포인트: 토큰이 없는 경우 401을 내뱉지 않고 SecurityConfig의 permitAll 설정을 따르도록 수정함.
- */
+/** JWT 인증/인가 필터 수정한 포인트: 토큰이 없는 경우 401을 내뱉지 않고 SecurityConfig의 permitAll 설정을 따르도록 수정함. */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthorizationFilter extends OncePerRequestFilter {
@@ -30,17 +26,18 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
     @Override
     @SneakyThrows
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) {
+    protected void doFilterInternal(
+            HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) {
 
         String requestURI = request.getRequestURI();
         String method = request.getMethod();
         String accessToken = _getCookie("accessToken");
 
-        boolean isResourceAccess = method.equals("GET") && (
-                requestURI.startsWith("/api/v1/files") ||
-                        requestURI.startsWith("/api/v1/friends") ||
-                        requestURI.startsWith("/api/v1/post")
-        );
+        boolean isResourceAccess =
+                method.equals("GET")
+                        && (requestURI.startsWith("/api/v1/files")
+                                || requestURI.startsWith("/api/v1/friends")
+                                || requestURI.startsWith("/api/v1/post"));
         boolean isPublic = isPublicUri(requestURI) || isResourceAccess;
 
         if (accessToken.isBlank()) {
@@ -48,14 +45,16 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 filterChain.doFilter(request, response);
                 return;
             } else {
-                _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "No session found.");
+                _sendErrorResponse(
+                        response, HttpServletResponse.SC_UNAUTHORIZED, "No session found.");
                 return;
             }
         }
 
         String targetToken = accessToken;
 
-        if (!authService.validationToken(accessToken) || authService.isTokenExpiringSoon(accessToken)) {
+        if (!authService.validationToken(accessToken)
+                || authService.isTokenExpiringSoon(accessToken)) {
             String refreshToken = _getCookie("refreshToken");
 
             if (refreshToken.isBlank()) {
@@ -63,7 +62,8 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                     filterChain.doFilter(request, response);
                     return;
                 }
-                _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "No Access Token found.");
+                _sendErrorResponse(
+                        response, HttpServletResponse.SC_UNAUTHORIZED, "No Access Token found.");
                 return;
             }
 
@@ -73,7 +73,8 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                     filterChain.doFilter(request, response);
                     return;
                 }
-                _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "Session expired.");
+                _sendErrorResponse(
+                        response, HttpServletResponse.SC_UNAUTHORIZED, "Session expired.");
                 return;
             }
 
@@ -94,28 +95,24 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    /**
-     * 에러 응답을 JSON 형식으로 즉시 반환합니다.
-     */
-    private void _sendErrorResponse(HttpServletResponse response, int status, String message) throws IOException {
+    /** 에러 응답을 JSON 형식으로 즉시 반환합니다. */
+    private void _sendErrorResponse(HttpServletResponse response, int status, String message)
+            throws IOException {
         response.setStatus(status);
         response.setContentType("application/json;charset=UTF-8");
         String json = String.format("{\"resultCode\": \"F-1\", \"msg\": \"%s\"}", message);
         response.getWriter().write(json);
     }
 
-    /**
-     * 필터를 거치지 않을 공개 URI 목록
-     * [수정 포인트] 중복 확인 API들을 목록에 포함시켰습니다.
-     */
+    /** 필터를 거치지 않을 공개 URI 목록 [수정 포인트] 중복 확인 API들을 목록에 포함시켰습니다. */
     private boolean isPublicUri(String uri) {
-        return uri.startsWith("/swagger-ui") ||
-                uri.startsWith("/v3/api-docs") ||
-                uri.contains("/users/check-id") ||
-                uri.contains("/users/check-nickname") ||
-                uri.contains("/users/check-email") ||
-                uri.contains("/google-reviews") ||
-                List.of("/api/v1/users/login", "/api/v1/users/signup", "/").contains(uri);
+        return uri.startsWith("/swagger-ui")
+                || uri.startsWith("/v3/api-docs")
+                || uri.contains("/users/check-id")
+                || uri.contains("/users/check-nickname")
+                || uri.contains("/users/check-email")
+                || uri.contains("/google-reviews")
+                || List.of("/api/v1/users/login", "/api/v1/users/signup", "/").contains(uri);
     }
 
     private String _getCookie(String name) {
@@ -129,13 +126,14 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     }
 
     private void _addHeaderCookie(String tokenName, String token) {
-        ResponseCookie cookie = ResponseCookie.from(tokenName, token)
-                .path("/")
-                .sameSite("Lax")
-                .secure(false)
-                .httpOnly(true)
-                .maxAge(60 * 60)
-                .build();
+        ResponseCookie cookie =
+                ResponseCookie.from(tokenName, token)
+                        .path("/")
+                        .sameSite("Lax")
+                        .secure(false)
+                        .httpOnly(true)
+                        .maxAge(60 * 60)
+                        .build();
         resp.addHeader("Set-Cookie", cookie.toString());
     }
 }

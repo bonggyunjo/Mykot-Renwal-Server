@@ -15,8 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 이메일 인증(Verification) 관련 API를 제공하는 컨트롤러
- * 이메일 인증 코드 발송 및 검증 기능을 처리합니다.
+ * 이메일 인증(Verification) 관련 API를 제공하는 컨트롤러 이메일 인증 코드 발송 및 검증 기능을 처리합니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -31,8 +30,7 @@ public class VerificationController {
     private final VerificationService verificationService;
 
     /**
-     * 인증 코드를 이메일로 발송합니다.
-     * 입력된 이메일 주소로 인증 코드를 발송합니다.
+     * 인증 코드를 이메일로 발송합니다. 입력된 이메일 주소로 인증 코드를 발송합니다.
      *
      * @param requestDto 이메일 주소를 포함한 요청 데이터
      * @return 인증 코드 발송 성공 응답
@@ -44,8 +42,7 @@ public class VerificationController {
     }
 
     /**
-     * 인증 코드를 검증합니다.
-     * 이메일과 인증 코드를 확인하여 유효성을 검증합니다.
+     * 인증 코드를 검증합니다. 이메일과 인증 코드를 확인하여 유효성을 검증합니다.
      *
      * @param requestDto 이메일과 인증 코드를 포함한 요청 데이터
      * @return 인증 코드 검증 성공 응답

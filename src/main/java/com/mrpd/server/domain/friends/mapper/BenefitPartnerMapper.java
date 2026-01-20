@@ -14,7 +14,7 @@ import org.mapstruct.MappingTarget;
 /**
  * 베네핏 파트너(BenefitPartner) 엔티티와 베네핏 파트너 관련 DTO 간의 객체 매핑을 처리하는 MapStruct 인터페이스입니다.
  *
- * <p>베네핏 파트너 정보 생성 요청(DTO)을 엔티티로 변환하거나, 엔티티를 응답(DTO)으로 변환하는 역할을 담당합니다.</p>
+ * <p>베네핏 파트너 정보 생성 요청(DTO)을 엔티티로 변환하거나, 엔티티를 응답(DTO)으로 변환하는 역할을 담당합니다.
  */
 @Mapper(componentModel = "spring")
 public interface BenefitPartnerMapper {
@@ -22,7 +22,7 @@ public interface BenefitPartnerMapper {
     /**
      * BenefitPartner 엔티티를 CreateBenefitPartnerResponse DTO로 변환합니다.
      *
-     * <p>데이터베이스에서 조회된 베네핏 파트너 엔티티 정보를 클라이언트 응답용 DTO로 매핑합니다.</p>
+     * <p>데이터베이스에서 조회된 베네핏 파트너 엔티티 정보를 클라이언트 응답용 DTO로 매핑합니다.
      *
      * @param benefitPartner 변환할 베네핏 파트너 엔티티 객체
      * @return 변환된 {@link CreateBenefitPartnerResponse} DTO 객체
@@ -45,8 +45,8 @@ public interface BenefitPartnerMapper {
     /**
      * CreateBenefitPartnerRequest DTO를 BenefitPartner 엔티티로 변환합니다.
      *
-     * <p>클라이언트의 베네핏 파트너 정보 생성 요청 DTO를 데이터베이스 저장용 엔티티로 매핑합니다.
-     * user 필드는 BenefitPartnerService에서 별도로 설정해야 하므로 매핑에서 제외합니다.</p>
+     * <p>클라이언트의 베네핏 파트너 정보 생성 요청 DTO를 데이터베이스 저장용 엔티티로 매핑합니다. user 필드는 BenefitPartnerService에서 별도로
+     * 설정해야 하므로 매핑에서 제외합니다.
      *
      * @param request 베네핏 파트너 정보 생성 요청 정보를 담은 {@link CreateBenefitPartnerRequest} DTO
      * @return {@link BenefitPartner} 엔티티 객체 (user 필드는 제외)
@@ -81,7 +81,8 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "googleRating", ignore = true)
     @Mapping(target = "googleReviewCount", ignore = true)
     @Mapping(target = "rejectionReason", ignore = true)
-    void updateEntity(UpdateBenefitPartnerRequest request, @MappingTarget BenefitPartner benefitPartner);
+    void updateEntity(
+            UpdateBenefitPartnerRequest request, @MappingTarget BenefitPartner benefitPartner);
 
     // MenuRequest DTO -> PartnerMenu 엔티티 변환
     @Mapping(target = "id", ignore = true)
@@ -97,4 +98,3 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "isMain", source = "main")
     BenefitPartnerDetailResponse.MenuResponse toMenuResponseDto(PartnerMenu partnerMenu);
 }
-

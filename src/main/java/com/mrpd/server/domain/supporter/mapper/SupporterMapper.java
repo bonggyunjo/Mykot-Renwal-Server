@@ -10,7 +10,9 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface SupporterMapper {
 
-    @Mapping(target = "birthDate", expression = "java(java.time.LocalDate.parse(request.getBirthDate()))")
+    @Mapping(
+            target = "birthDate",
+            expression = "java(java.time.LocalDate.parse(request.getBirthDate()))")
     @Mapping(target = "user", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "officialSupporter", ignore = true)

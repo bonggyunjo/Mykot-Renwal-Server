@@ -5,8 +5,7 @@ import jakarta.validation.constraints.Email;
 import lombok.Getter;
 
 /**
- * 구인 정보 생성을 위한 요청 DTO
- * 새로운 구인 정보 등록 시 필요한 모든 정보를 담습니다.
+ * 구인 정보 생성을 위한 요청 DTO 새로운 구인 정보 등록 시 필요한 모든 정보를 담습니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -29,7 +28,11 @@ public class CreateJobOfferRequest {
     private String region;
 
     /** 근무 형태 (fulltime, contract, parttime, intern) */
-    @Schema(description = "근무 형태", example = "fulltime", allowableValues = {"fulltime", "contract", "parttime", "intern"}, required = true)
+    @Schema(
+            description = "근무 형태",
+            example = "fulltime",
+            allowableValues = {"fulltime", "contract", "parttime", "intern"},
+            required = true)
     private String workType;
 
     /** 구인 제목 */
@@ -45,7 +48,10 @@ public class CreateJobOfferRequest {
     private String languageLevel;
 
     /** 구인 상세 내용 */
-    @Schema(description = "구인 상세 내용", example = "3년 이상의 백엔드 개발 경력을 보유한 개발자를 채용합니다.", required = true)
+    @Schema(
+            description = "구인 상세 내용",
+            example = "3년 이상의 백엔드 개발 경력을 보유한 개발자를 채용합니다.",
+            required = true)
     private String content;
 
     /** 지원 이메일 */

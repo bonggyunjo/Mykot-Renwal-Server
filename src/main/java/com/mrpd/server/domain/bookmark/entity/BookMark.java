@@ -8,8 +8,7 @@ import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 /**
- * 북마크 정보를 나타내는 엔티티 클래스
- * 사용자가 특정 구인 정보를 북마크한 기록을 저장합니다.
+ * 북마크 정보를 나타내는 엔티티 클래스 사용자가 특정 구인 정보를 북마크한 기록을 저장합니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -37,18 +36,12 @@ public class BookMark extends BaseEntity {
     @JoinColumn(name = "user_id")
     private User user;
 
-    /**
-     * 북마크를 취소합니다.
-     * isActive를 false로 설정하여 북마크를 비활성화합니다.
-     */
+    /** 북마크를 취소합니다. isActive를 false로 설정하여 북마크를 비활성화합니다. */
     public void cancelBookMark() {
         this.isActive = false;
     }
 
-    /**
-     * 북마크를 재활성화합니다.
-     * isActive를 true로 설정하여 북마크를 다시 활성화합니다.
-     */
+    /** 북마크를 재활성화합니다. isActive를 true로 설정하여 북마크를 다시 활성화합니다. */
     public void reactivateBookMark() {
         this.isActive = true;
     }

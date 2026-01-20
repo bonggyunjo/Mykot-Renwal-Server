@@ -1,15 +1,11 @@
 package com.mrpd.server.domain.postcomment.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDateTime;
 import lombok.Builder;
 import lombok.Getter;
 
-import java.time.LocalDateTime;
-
-/**
- * 댓글 요약 정보 응답 DTO
- * 댓글 목록 조회 및 게시글 조회 시 댓글 정보를 포함할 때 사용됩니다.
- */
+/** 댓글 요약 정보 응답 DTO 댓글 목록 조회 및 게시글 조회 시 댓글 정보를 포함할 때 사용됩니다. */
 @Builder
 @Getter
 @Schema(description = "게시글 댓글 요약 정보 응답 데이터")

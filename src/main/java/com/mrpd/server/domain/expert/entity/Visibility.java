@@ -1,8 +1,7 @@
 package com.mrpd.server.domain.expert.entity;
 
 /**
- * 전문가 정보 공개 여부를 나타내는 열거형
- * 전문가 프로필의 공개 범위를 설정합니다.
+ * 전문가 정보 공개 여부를 나타내는 열거형 전문가 프로필의 공개 범위를 설정합니다.
  *
  * @author MRPD Team
  * @version 1.0.0

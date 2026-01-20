@@ -8,7 +8,7 @@ import lombok.Getter;
 /**
  * REST API 응답을 위한 공통 응답 객체
  *
- * <p>모든 API 응답을 표준화하여 일관된 형식으로 반환합니다.</p>
+ * <p>모든 API 응답을 표준화하여 일관된 형식으로 반환합니다.
  *
  * @param <T> 응답 데이터의 타입
  */
@@ -16,21 +16,13 @@ import lombok.Getter;
 @AllArgsConstructor
 @Getter
 public class RsData<T> {
-    /**
-     * 응답 결과 코드 (예: "200-1")
-     * - 앞부분 숫자: HTTP 상태 코드
-     * - 뒷부분: 서브 코드 (옵션)
-     */
+    /** 응답 결과 코드 (예: "200-1") - 앞부분 숫자: HTTP 상태 코드 - 뒷부분: 서브 코드 (옵션) */
     private String resultCode;
 
-    /**
-     * 응답 메시지
-     */
+    /** 응답 메시지 */
     private String msg;
 
-    /**
-     * 실제 응답 데이터 (제네릭 타입)
-     */
+    /** 실제 응답 데이터 (제네릭 타입) */
     private T data;
 
     /**
@@ -46,7 +38,7 @@ public class RsData<T> {
     /**
      * resultCode에서 HTTP 상태 코드를 추출합니다.
      *
-     * <p>resultCode가 "200-1" 형식인 경우 앞의 "200"을 반환합니다.</p>
+     * <p>resultCode가 "200-1" 형식인 경우 앞의 "200"을 반환합니다.
      *
      * @return HTTP 상태 코드
      */

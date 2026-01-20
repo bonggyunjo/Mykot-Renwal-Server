@@ -3,14 +3,11 @@ package com.mrpd.server.domain.loginhistory.mapper;
 import com.mrpd.server.domain.loginhistory.dto.LoginHistoryPageResponse;
 import com.mrpd.server.domain.loginhistory.dto.LoginHistoryResponse;
 import com.mrpd.server.domain.loginhistory.entity.LoginHistory;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.springframework.data.domain.Page;
 
-import java.util.List;
-
-/**
- * 로그인 이력 엔티티와 DTO 간 변환을 담당하는 MapStruct 매퍼입니다.
- */
+/** 로그인 이력 엔티티와 DTO 간 변환을 담당하는 MapStruct 매퍼입니다. */
 @Mapper(componentModel = "spring")
 public interface LoginHistoryMapper {
 
@@ -51,5 +48,3 @@ public interface LoginHistoryMapper {
                 .build();
     }
 }
-
-

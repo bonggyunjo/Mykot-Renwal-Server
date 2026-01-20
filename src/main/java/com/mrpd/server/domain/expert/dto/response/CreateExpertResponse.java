@@ -4,15 +4,13 @@ import com.mrpd.server.domain.expert.entity.Specialty;
 import com.mrpd.server.domain.expert.entity.Visibility;
 import com.mrpd.server.global.Status;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.Builder;
 import lombok.Data;
 
-import java.time.LocalDateTime;
-import java.util.List;
-
 /**
- * 전문가 정보 생성 후 응답으로 반환하는 DTO
- * 생성된 전문가 정보의 주요 필드를 포함합니다.
+ * 전문가 정보 생성 후 응답으로 반환하는 DTO 생성된 전문가 정보의 주요 필드를 포함합니다.
  *
  * @author MRPD Team
  * @version 1.0.0
