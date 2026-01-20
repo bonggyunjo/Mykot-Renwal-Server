@@ -59,7 +59,8 @@ public class PostService {
         if (request.getFriendsId() != null) {
             category = PostCategory.REVIEW;
         } else {
-            category = (request.getCategory() != null) ? request.getCategory() : PostCategory.GENERAL;
+            category =
+                    (request.getCategory() != null) ? request.getCategory() : PostCategory.GENERAL;
         }
 
         boolean isShared = request.isShared();
@@ -313,9 +314,8 @@ public class PostService {
                 }
             }
 
-            List<String> pathsToDelete = currentPaths.stream()
-                    .filter(path -> !keptPaths.contains(path))
-                    .toList();
+            List<String> pathsToDelete =
+                    currentPaths.stream().filter(path -> !keptPaths.contains(path)).toList();
             if (!pathsToDelete.isEmpty()) {
                 fileStorageService.deleteImages(pathsToDelete);
             }

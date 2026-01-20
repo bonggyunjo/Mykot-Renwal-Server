@@ -210,11 +210,12 @@ public class PostController {
                     @PathVariable("postId")
                     Long postId,
             @CurrentUser SecurityUser user) {
-        String role = user.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .filter(auth -> auth.equals("ROLE_ADMIN") || auth.equals("ADMIN"))
-                .findFirst()
-                .orElse("USER");
+        String role =
+                user.getAuthorities().stream()
+                        .map(GrantedAuthority::getAuthority)
+                        .filter(auth -> auth.equals("ROLE_ADMIN") || auth.equals("ADMIN"))
+                        .findFirst()
+                        .orElse("USER");
         return postService.deletePost(postId, user.getId(), role);
     }
 
