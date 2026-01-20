@@ -2,12 +2,6 @@ package com.mrpd.server.domain.image.service;
 
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,11 +12,15 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
- * 파일 저장 및 관리 서비스
- * 게시글에 첨부되는 이미지 및 동영상 파일의 저장, 삭제, URL 변환 기능을 제공합니다.
- * 파일은 날짜별 디렉토리(YYYY/MM)에 UUID를 포함한 고유한 파일명으로 저장됩니다.
+ * 파일 저장 및 관리 서비스 게시글에 첨부되는 이미지 및 동영상 파일의 저장, 삭제, URL 변환 기능을 제공합니다. 파일은 날짜별 디렉토리(YYYY/MM)에 UUID를 포함한
+ * 고유한 파일명으로 저장됩니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -50,14 +48,11 @@ public class FileStorageService {
     @Value("${server.address:localhost}")
     private String serverAddress;
 
+    private static final List<String> ALLOWED_IMAGE_EXTENSIONS =
+            List.of("jpg", "jpeg", "png", "gif", "webp", "bmp");
 
-    private static final List<String> ALLOWED_IMAGE_EXTENSIONS = List.of(
-            "jpg", "jpeg", "png", "gif", "webp", "bmp"
-    );
-
-    private static final List<String> ALLOWED_VIDEO_EXTENSIONS = List.of(
-            "mp4", "avi", "mov", "wmv", "flv", "webm", "mkv"
-    );
+    private static final List<String> ALLOWED_VIDEO_EXTENSIONS =
+            List.of("mp4", "avi", "mov", "wmv", "flv", "webm", "mkv");
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -89,8 +84,7 @@ public class FileStorageService {
     }
 
     /**
-     * 프로필 이미지를 account_id를 파일명으로 사용하여 저장합니다.
-     * upload/user/profile 경로에 account_id를 파일명으로 저장합니다.
+     * 프로필 이미지를 account_id를 파일명으로 사용하여 저장합니다. upload/user/profile 경로에 account_id를 파일명으로 저장합니다.
      *
      * @param file 업로드할 프로필 이미지 파일
      * @param accountId 사용자 계정 ID (파일명으로 사용)
@@ -98,7 +92,7 @@ public class FileStorageService {
      */
     public String saveProfileImageByAccountId(MultipartFile file, String accountId) {
         validateFile(file, ALLOWED_IMAGE_EXTENSIONS, "이미지");
-        
+
         try {
             Path directory = Paths.get(profileUploadPath);
 
@@ -114,16 +108,14 @@ public class FileStorageService {
             Path filePath = directory.resolve(filename);
             Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
             return filename;
-            
+
         } catch (IOException e) {
             log.error("프로필 이미지 저장 실패: {}", e.getMessage(), e);
             throw new BusinessLogicException(ExceptionCode.FILE_SAVE_FAILED);
         }
     }
 
-    /**
-     * account_id에서 위험한 문자를 제거합니다.
-     */
+    /** account_id에서 위험한 문자를 제거합니다. */
     private String sanitizeAccountId(String accountId) {
         if (accountId == null || accountId.isEmpty()) {
             throw new BusinessLogicException(ExceptionCode.FILE_NAME_INVALID);
@@ -223,8 +215,12 @@ public class FileStorageService {
 
             String originalFilename = file.getOriginalFilename();
             String extension = getFileExtension(originalFilename);
-            String uniqueFilename = UUID.randomUUID().toString() + "_" +
-                    sanitizeFilename(originalFilename) + "." + extension;
+            String uniqueFilename =
+                    UUID.randomUUID().toString()
+                            + "_"
+                            + sanitizeFilename(originalFilename)
+                            + "."
+                            + extension;
 
             Path filePath = datePath.resolve(uniqueFilename);
             Files.copy(file.getInputStream(), filePath);
@@ -269,9 +265,7 @@ public class FileStorageService {
         }
     }
 
-    /**
-     * 파일 확장자를 추출합니다.
-     */
+    /** 파일 확장자를 추출합니다. */
     private String getFileExtension(String filename) {
         if (filename == null) return "png"; //
 
@@ -283,9 +277,7 @@ public class FileStorageService {
         return filename.substring(lastDotIndex + 1);
     }
 
-    /**
-     * 파일명에서 위험한 문자를 제거합니다.
-     */
+    /** 파일명에서 위험한 문자를 제거합니다. */
     private String sanitizeFilename(String filename) {
         if (filename == null || filename.isEmpty()) return "unknown"; //
 
@@ -302,9 +294,7 @@ public class FileStorageService {
         return nameWithoutExt.replaceAll("[^a-zA-Z0-9가-힣._-]", "_");
     }
 
-    /**
-     * MIME 타입이 유효한지 확인합니다.
-     */
+    /** MIME 타입이 유효한지 확인합니다. */
     private boolean isValidContentType(String contentType, String fileType) {
         if (fileType.equals("이미지")) {
             return contentType != null && contentType.startsWith("image/");
@@ -337,53 +327,43 @@ public class FileStorageService {
 
     /**
      * 프로필 이미지를 삭제합니다.
+     *
      * @param filename 삭제할 파일명 (예: user123.jpg)
      */
     public void deleteProfileImage(String filename) {
         deleteFile(filename, profileUploadPath);
     }
 
-    /**
-     * 이미지 파일을 삭제합니다.
-     */
+    /** 이미지 파일을 삭제합니다. */
     public void deleteImage(String filePath) {
         deleteFile(filePath, imageUploadPath);
     }
 
-    /**
-     * 동영상 파일을 삭제합니다.
-     */
+    /** 동영상 파일을 삭제합니다. */
     public void deleteVideo(String filePath) {
         deleteFile(filePath, videoUploadPath);
     }
 
-    /**
-     * 여러 이미지 파일을 삭제합니다.
-     */
+    /** 여러 이미지 파일을 삭제합니다. */
     public void deleteImages(List<String> filePaths) {
         if (filePaths == null) return;
         filePaths.forEach(this::deleteImage);
     }
 
-    /**
-     * 전문가 증빙 이미지를 삭제합니다.
-     */
+    /** 전문가 증빙 이미지를 삭제합니다. */
     public void deleteExpertDocuments(List<String> filePaths) {
         if (filePaths == null) return;
         filePaths.forEach(path -> deleteFile(path, expertDocumentUploadPath));
     }
 
-    /**
-     * 여러 동영상 파일을 삭제합니다.
-     */
+    /** 여러 동영상 파일을 삭제합니다. */
     public void deleteVideos(List<String> filePaths) {
         if (filePaths == null) return;
         filePaths.forEach(this::deleteVideo);
     }
 
     /**
-     * 상대 경로를 전체 URL로 변환합니다.
-     * 클라이언트가 파일에 접근할 수 있는 HTTP URL을 생성합니다.
+     * 상대 경로를 전체 URL로 변환합니다. 클라이언트가 파일에 접근할 수 있는 HTTP URL을 생성합니다.
      *
      * @param relativePath 상대 경로 (예: 2024/01/uuid_filename.jpg)
      * @param isImage 이미지인지 동영상인지 여부
@@ -425,9 +405,7 @@ public class FileStorageService {
                 .toList();
     }
 
-    /**
-     * 전문가 증빙 이미지 경로를 URL 목록으로 변환합니다.
-     */
+    /** 전문가 증빙 이미지 경로를 URL 목록으로 변환합니다. */
     public List<String> getExpertDocumentUrls(List<String> documentPaths) {
         if (documentPaths == null || documentPaths.isEmpty()) {
             return new ArrayList<>();
@@ -439,8 +417,7 @@ public class FileStorageService {
     }
 
     /**
-     * 프로필 이미지 경로를 전체 URL로 변환합니다.
-     * account_id를 파일명으로 사용하는 프로필 이미지의 URL을 생성합니다.
+     * 프로필 이미지 경로를 전체 URL로 변환합니다. account_id를 파일명으로 사용하는 프로필 이미지의 URL을 생성합니다.
      *
      * @param filename 파일명 (예: user123.jpg)
      * @return 전체 URL (예: http://localhost:8090/api/v1/files/user/profile/user123.jpg)
@@ -449,8 +426,8 @@ public class FileStorageService {
         if (filename == null || filename.isEmpty()) {
             return null;
         }
-        return String.format("http://%s:%s/api/v1/files/user/profile/%s",
-                serverAddress, serverPort, filename);
+        return String.format(
+                "http://%s:%s/api/v1/files/user/profile/%s", serverAddress, serverPort, filename);
     }
 
     private String buildFileUrl(String relativePath, String typeSegment) {
@@ -468,13 +445,13 @@ public class FileStorageService {
         String month = parts[1];
         String filename = parts[2];
 
-        return String.format("http://%s:%s/api/v1/files/%s/%s/%s/%s",
+        return String.format(
+                "http://%s:%s/api/v1/files/%s/%s/%s/%s",
                 serverAddress, serverPort, typeSegment, year, month, filename);
     }
 
     /**
-     * 마이콧 프렌즈 매장 이미지 및 메뉴 이미지를 저장합니다.
-     * 파일명 형식: 매장명_메뉴명.확장자 (예: 마이콧식당_비빔밥.jpg)
+     * 마이콧 프렌즈 매장 이미지 및 메뉴 이미지를 저장합니다. 파일명 형식: 매장명_메뉴명.확장자 (예: 마이콧식당_비빔밥.jpg)
      *
      * @param file 업로드할 이미지 파일
      * @param storeName 매장명
@@ -512,8 +489,8 @@ public class FileStorageService {
     }
 
     /**
-     * 매장의 상세 이미지들을 일괄 저장합니다.
-     * * @param files 업로드할 이미지 파일 리스트
+     * 매장의 상세 이미지들을 일괄 저장합니다. * @param files 업로드할 이미지 파일 리스트
+     *
      * @param storeName 매장명 (파일명 생성용)
      * @return 저장된 파일들의 상대 경로 리스트
      */
@@ -535,6 +512,7 @@ public class FileStorageService {
 
     /**
      * 매장 및 메뉴 이미지의 전체 URL을 생성합니다.
+     *
      * @param path DB에 저장된 상대 경로 (예: 2026/01/마이콧_메뉴_abcd.jpg)
      */
     public String getFriendsImageUrl(String path) {

@@ -2,10 +2,9 @@ package com.mrpd.server.domain.loginhistory.dto;
 
 import com.mrpd.server.domain.loginhistory.entity.LoginStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDateTime;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.time.LocalDateTime;
 
 @Getter
 @Builder
@@ -38,7 +37,4 @@ public class LoginHistoryResponse {
 
     @Schema(description = "마지막 활동 시각")
     private LocalDateTime lastActivityAt;
-
 }
-
-

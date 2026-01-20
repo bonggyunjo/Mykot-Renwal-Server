@@ -4,15 +4,12 @@ import com.mrpd.server.domain.expert.entity.Specialty;
 import com.mrpd.server.domain.expert.entity.Visibility;
 import com.mrpd.server.global.Status;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.Builder;
 import lombok.Data;
 
-import java.time.LocalDateTime;
-import java.util.List;
-
-/**
- * 전문가 상세 정보를 반환하는 DTO
- */
+/** 전문가 상세 정보를 반환하는 DTO */
 @Schema(description = "전문가 상세 정보 응답")
 @Data
 @Builder
@@ -72,4 +69,3 @@ public class ExpertDetailResponse {
     @Schema(description = "수정 일시", example = "2024-01-02T12:00:00")
     private LocalDateTime modifiedAt;
 }
-

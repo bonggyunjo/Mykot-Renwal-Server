@@ -30,8 +30,7 @@ public class AdminExpertController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "전문가 상세 조회", description = "특정 전문가의 상세 정보를 조회합니다.")
     public RsData<?> getExpertDetail(
-            @Parameter(description = "전문가 ID", required = true)
-            @PathVariable Long expertId) {
+            @Parameter(description = "전문가 ID", required = true) @PathVariable Long expertId) {
         return adminExpertService.getExpertDetail(expertId);
     }
 
@@ -39,10 +38,12 @@ public class AdminExpertController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "전문가 상태 변경", description = "관리자가 전문가의 승인 상태를 변경합니다.")
     public RsData<?> changeExpertStatus(
-            @Parameter(description = "전문가 ID", required = true)
-            @PathVariable Long expertId,
-            @Parameter(description = "변경할 상태 (PENDING, APPROVED, REJECTED, SUSPENDED)", required = true)
-            @RequestParam String status) {
+            @Parameter(description = "전문가 ID", required = true) @PathVariable Long expertId,
+            @Parameter(
+                            description = "변경할 상태 (PENDING, APPROVED, REJECTED, SUSPENDED)",
+                            required = true)
+                    @RequestParam
+                    String status) {
         Status newStatus = Status.fromValue(status);
         return adminExpertService.changeExpertStatus(expertId, newStatus);
     }
@@ -51,8 +52,7 @@ public class AdminExpertController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "전문가 정보 수정", description = "관리자가 전문가 정보를 수정합니다.")
     public RsData<?> updateExpert(
-            @Parameter(description = "전문가 ID", required = true)
-            @PathVariable Long expertId,
+            @Parameter(description = "전문가 ID", required = true) @PathVariable Long expertId,
             @RequestBody CreateExpertRequest request) {
         return adminExpertService.updateExpert(expertId, request);
     }
@@ -61,8 +61,7 @@ public class AdminExpertController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "전문가 정보 삭제", description = "관리자가 전문가 정보를 삭제합니다.")
     public RsData<?> deleteExpert(
-            @Parameter(description = "전문가 ID", required = true)
-            @PathVariable Long expertId) {
+            @Parameter(description = "전문가 ID", required = true) @PathVariable Long expertId) {
         return adminExpertService.deleteExpert(expertId);
     }
 }

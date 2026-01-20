@@ -1,16 +1,14 @@
 package com.mrpd.server.domain.joboffer.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDateTime;
 import lombok.Builder;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
-
 /**
- * 구인 정보 생성 후 응답으로 반환하는 DTO
- * 생성된 구인 정보의 주요 필드만 포함합니다.
+ * 구인 정보 생성 후 응답으로 반환하는 DTO 생성된 구인 정보의 주요 필드만 포함합니다.
  *
  * @author MRPD Team
  * @version 1.0.0

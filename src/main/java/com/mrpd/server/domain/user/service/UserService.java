@@ -1,23 +1,20 @@
 package com.mrpd.server.domain.user.service;
 
-
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
-import com.mrpd.server.domain.user.dto.response.*;
-import com.mrpd.server.domain.verification.service.VerificationService;
 import com.mrpd.server.domain.user.dto.request.FindAccountIdRequest;
 import com.mrpd.server.domain.user.dto.request.LoginRequest;
 import com.mrpd.server.domain.user.dto.request.UpdateUserRequest;
 import com.mrpd.server.domain.user.dto.request.UserCreateRequest;
-
 import com.mrpd.server.domain.user.dto.request.UserUpdateRequest;
-
+import com.mrpd.server.domain.user.dto.response.*;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.mapper.UserMapper;
 import com.mrpd.server.domain.user.repository.UserRepository;
+import com.mrpd.server.domain.verification.service.VerificationService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.jwt.TokenService;
@@ -26,6 +23,8 @@ import com.mrpd.server.global.util.Ut;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -33,9 +32,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -53,22 +49,23 @@ public class UserService {
     private final PostCommentRepository postCommentRepository;
     private final PostLikeRepository postLikeRepository;
 
-
     // 아이디 중복 확인
     public boolean isAccountIdAvailable(String accountId) {
         return !userRepository.existsByAccountId(accountId);
     }
+
     // 닉네임 중복 확인
     public boolean isNicknameAvailable(String nickname) {
         return !userRepository.existsByNickname(nickname);
     }
+
     // 이메일 중복 확인
     public boolean isEmailAvailable(String email) {
         return !userRepository.existsByEmail(email);
     }
 
     @Transactional
-    public RsData<?> createUser(UserCreateRequest request, MultipartFile profileImage){
+    public RsData<?> createUser(UserCreateRequest request, MultipartFile profileImage) {
 
         Optional<User> checkedUser = userRepository.findByAccountId(request.getAccountId());
         if (checkedUser.isPresent()) {
@@ -89,7 +86,9 @@ public class UserService {
         }
 
         if (profileImage != null && !profileImage.isEmpty()) {
-            String profilePath = fileStorageService.saveProfileImageByAccountId(profileImage, request.getAccountId());
+            String profilePath =
+                    fileStorageService.saveProfileImageByAccountId(
+                            profileImage, request.getAccountId());
             user.setProfile(profilePath);
         }
 
@@ -97,7 +96,6 @@ public class UserService {
 
         return new RsData<>("200", "성공적으로 회원가입이 완료되었습니다.", userMapper.toUserCreateDto(saveUser));
     }
-
 
     /**
      * 사용자 로그인을 처리합니다.
@@ -108,7 +106,10 @@ public class UserService {
      * @return 로그인 결과 응답 데이터
      */
     @Transactional
-    public RsData<?> login(LoginRequest request, HttpServletResponse response, HttpServletRequest httpServletRequest){
+    public RsData<?> login(
+            LoginRequest request,
+            HttpServletResponse response,
+            HttpServletRequest httpServletRequest) {
 
         // 클라이언트 IP 추출
         String clientIp = Ut.http.getClientIp(httpServletRequest);
@@ -117,34 +118,39 @@ public class UserService {
 
         Optional<User> opUser = userRepository.findByAccountId(request.getAccountId());
 
-        if(opUser.isEmpty()){
-            log.warn("로그인 실패 - 사용자를 찾을 수 없음. AccountId: {}, IP: {}", request.getAccountId(), clientIp);
-            loginHistoryService.recordFailure(request.getAccountId(), clientIp, userAgent, "USER_NOT_FOUND");
+        if (opUser.isEmpty()) {
+            log.warn(
+                    "로그인 실패 - 사용자를 찾을 수 없음. AccountId: {}, IP: {}",
+                    request.getAccountId(),
+                    clientIp);
+            loginHistoryService.recordFailure(
+                    request.getAccountId(), clientIp, userAgent, "USER_NOT_FOUND");
             throw new BusinessLogicException(ExceptionCode.USER_NOT_FOUND);
         }
 
         User user = opUser.get();
 
-        if(!passwordEncoder.matches(request.getPassword(),user.getPassword())){
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             log.warn("로그인 실패 - 비밀번호 불일치. AccountId: {}, IP: {}", request.getAccountId(), clientIp);
-            loginHistoryService.recordFailure(request.getAccountId(), clientIp, userAgent, "INCORRECT_PASSWORD");
+            loginHistoryService.recordFailure(
+                    request.getAccountId(), clientIp, userAgent, "INCORRECT_PASSWORD");
             throw new BusinessLogicException(ExceptionCode.INCORRECT_PASSWORD);
         }
 
         tokenService.makeAuthCookies(user, response);
 
-        LoginResponse loginResponse = LoginResponse.builder()
-                .id(user.getId())
-                .accountId(user.getAccountId())
-                .nickname(user.getNickname())
-                .build();
+        LoginResponse loginResponse =
+                LoginResponse.builder()
+                        .id(user.getId())
+                        .accountId(user.getAccountId())
+                        .nickname(user.getNickname())
+                        .build();
 
         // 6. 성공 로그 및 응답 반환
         log.info("로그인 성공 - AccountId: {}, IP: {}", request.getAccountId(), clientIp);
         loginHistoryService.recordSuccess(user, clientIp, userAgent);
 
         return new RsData<>("200", "로그인하였습니다.", loginResponse);
-
     }
 
     /**
@@ -159,7 +165,8 @@ public class UserService {
         String refreshToken = getCookieValue(request, "refreshToken");
 
         if (StringUtils.hasText(refreshToken)) {
-            userRepository.findByRefreshToken(refreshToken)
+            userRepository
+                    .findByRefreshToken(refreshToken)
                     .ifPresent(user -> user.setRefreshToken(null));
         }
 
@@ -191,7 +198,8 @@ public class UserService {
      * @return 수정 결과
      */
     @Transactional
-    public RsData<?> updateUser(Long userId, UserUpdateRequest request, MultipartFile profileImage) {
+    public RsData<?> updateUser(
+            Long userId, UserUpdateRequest request, MultipartFile profileImage) {
         User user = findById(userId);
 
         userMapper.updateUserFromRequest(request, user);
@@ -206,7 +214,9 @@ public class UserService {
         }
         // 새 이미지가 왔으면 -> 덮어쓰기
         else if (profileImage != null && !profileImage.isEmpty()) {
-            String profilePath = fileStorageService.saveProfileImageByAccountId(profileImage, user.getAccountId());
+            String profilePath =
+                    fileStorageService.saveProfileImageByAccountId(
+                            profileImage, user.getAccountId());
             user.setProfile(profilePath);
         }
 
@@ -215,29 +225,34 @@ public class UserService {
         return new RsData<>("200", "회원 정보가 수정되었습니다.", userMapper.toUserCreateDto(updatedUser));
     }
 
-    public User findById(Long userId){
-        return userRepository.findById(userId)
+    public User findById(Long userId) {
+        return userRepository
+                .findById(userId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
     }
 
-    public RsData<List<UserListResponse>> getUserList(){
+    public RsData<List<UserListResponse>> getUserList() {
 
         List<User> data = userRepository.findAll();
 
-        List<UserListResponse> responses = data.stream().map(
-                user -> UserListResponse.builder()
-                        .nickName(user.getNickname())
-                        .name(user.getName())
-                        .id(user.getId())
-                        .email(user.getEmail())
-                        .role(user.getRole().getValue())
-                        .accountId(user.getAccountId())
-                        .phoneNum(user.getPhone())
-                        .createdAt(user.getCreatedAt())
-                        .language(user.getLanguage())
-                        .build()).toList();
+        List<UserListResponse> responses =
+                data.stream()
+                        .map(
+                                user ->
+                                        UserListResponse.builder()
+                                                .nickName(user.getNickname())
+                                                .name(user.getName())
+                                                .id(user.getId())
+                                                .email(user.getEmail())
+                                                .role(user.getRole().getValue())
+                                                .accountId(user.getAccountId())
+                                                .phoneNum(user.getPhone())
+                                                .createdAt(user.getCreatedAt())
+                                                .language(user.getLanguage())
+                                                .build())
+                        .toList();
 
-        return new RsData<>("200","모든 유저를 조회했습니다.", responses);
+        return new RsData<>("200", "모든 유저를 조회했습니다.", responses);
     }
 
     /**
@@ -251,27 +266,27 @@ public class UserService {
     public RsData<UserDetailResponse> getUserDetail(Long userId) {
         User user = findById(userId);
 
-        UserDetailResponse response = UserDetailResponse.builder()
-                .id(user.getId())
-                .name(user.getName())
-                .accountId(user.getAccountId())
-                .email(user.getEmail())
-                .nickname(user.getNickname())
-                .phone(user.getPhone())
-                .profile(user.getProfile())
-                .role(user.getRole())
-                .ssoProvider(user.getSsoProvider())
-                .createdAt(user.getCreatedAt())
-                .modifiedAt(user.getModifiedAt())
-                .language(user.getLanguage())
-                .build();
+        UserDetailResponse response =
+                UserDetailResponse.builder()
+                        .id(user.getId())
+                        .name(user.getName())
+                        .accountId(user.getAccountId())
+                        .email(user.getEmail())
+                        .nickname(user.getNickname())
+                        .phone(user.getPhone())
+                        .profile(user.getProfile())
+                        .role(user.getRole())
+                        .ssoProvider(user.getSsoProvider())
+                        .createdAt(user.getCreatedAt())
+                        .modifiedAt(user.getModifiedAt())
+                        .language(user.getLanguage())
+                        .build();
 
         return new RsData<>("200", "사용자 정보를 조회했습니다.", response);
     }
 
     /**
-     * 관리자 전용: 사용자 정보를 수정합니다.
-     * 작성자 체크 없이 수정 가능합니다.
+     * 관리자 전용: 사용자 정보를 수정합니다. 작성자 체크 없이 수정 가능합니다.
      *
      * @param userId 수정할 사용자의 ID
      * @param request 사용자 정보 수정 요청 데이터
@@ -304,26 +319,26 @@ public class UserService {
 
         User saved = userRepository.save(user);
 
-        UserDetailResponse response = UserDetailResponse.builder()
-                .id(saved.getId())
-                .accountId(saved.getAccountId())
-                .email(saved.getEmail())
-                .nickname(saved.getNickname())
-                .name(saved.getName())
-                .phone(saved.getPhone())
-                .profile(saved.getProfile())
-                .role(saved.getRole())
-                .ssoProvider(saved.getSsoProvider())
-                .createdAt(saved.getCreatedAt())
-                .modifiedAt(saved.getModifiedAt())
-                .build();
+        UserDetailResponse response =
+                UserDetailResponse.builder()
+                        .id(saved.getId())
+                        .accountId(saved.getAccountId())
+                        .email(saved.getEmail())
+                        .nickname(saved.getNickname())
+                        .name(saved.getName())
+                        .phone(saved.getPhone())
+                        .profile(saved.getProfile())
+                        .role(saved.getRole())
+                        .ssoProvider(saved.getSsoProvider())
+                        .createdAt(saved.getCreatedAt())
+                        .modifiedAt(saved.getModifiedAt())
+                        .build();
 
         return new RsData<>("200", "사용자 정보가 수정되었습니다.", response);
     }
 
     /**
-     * 관리자 전용: 사용자 정보를 삭제합니다.
-     * 작성자 체크 없이 삭제 가능합니다.
+     * 관리자 전용: 사용자 정보를 삭제합니다. 작성자 체크 없이 삭제 가능합니다.
      *
      * @param userId 삭제할 사용자의 ID
      * @return 삭제 성공 응답
@@ -339,8 +354,7 @@ public class UserService {
     }
 
     /**
-     * 이메일 인증을 통해 아이디를 찾습니다.
-     * 이메일로 발송된 인증 코드를 검증한 후, 해당 이메일로 등록된 아이디를 반환합니다.
+     * 이메일 인증을 통해 아이디를 찾습니다. 이메일로 발송된 인증 코드를 검증한 후, 해당 이메일로 등록된 아이디를 반환합니다.
      *
      * @param request 이메일과 인증 코드를 포함한 요청 데이터
      * @return 찾은 아이디 응답 데이터
@@ -353,7 +367,7 @@ public class UserService {
 
         // 2. 이메일로 사용자 조회
         Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
-        
+
         if (userOptional.isEmpty()) {
             throw new BusinessLogicException(ExceptionCode.USER_NOT_FOUND);
         }
@@ -361,9 +375,8 @@ public class UserService {
         User user = userOptional.get();
 
         // 3. 아이디 반환
-        FindAccountIdResponse response = FindAccountIdResponse.builder()
-                .accountId(user.getAccountId())
-                .build();
+        FindAccountIdResponse response =
+                FindAccountIdResponse.builder().accountId(user.getAccountId()).build();
 
         return new RsData<>("200", "아이디를 찾았습니다.", response);
     }
@@ -392,15 +405,15 @@ public class UserService {
         return new RsData<>("200", "비밀번호가 성공적으로 변경되었습니다.");
     }
 
-
-    /**
-     * 사용자가 직접 탈퇴 처리
-     * */
+    /** 사용자가 직접 탈퇴 처리 */
     @Transactional
     public void deleteUserByUser(Long userId, String password) {
         // 1. 사용자 조회
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+        User user =
+                userRepository
+                        .findById(userId)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
         // 2. 비밀번호 검증
         if (!passwordEncoder.matches(password, user.getPassword())) {
@@ -417,9 +430,7 @@ public class UserService {
         user.withdraw(); // 엔티티에 만든 메서드 호출
     }
 
-    /**
-     * 내 활동 통계 조회
-     */
+    /** 내 활동 통계 조회 */
     @Transactional(readOnly = true)
     public RsData<UserStatsResponse> getUserStats(Long userId) {
 
@@ -429,13 +440,13 @@ public class UserService {
         // "좋아요 한 글"의 개수 (isActive=true 인 것만)
         long likeCount = postLikeRepository.countByUserIdAndIsActiveTrue(userId);
 
-        UserStatsResponse response = UserStatsResponse.builder()
-                .postCount(postCount)
-                .commentCount(commentCount)
-                .likeCount(likeCount)
-                .build();
+        UserStatsResponse response =
+                UserStatsResponse.builder()
+                        .postCount(postCount)
+                        .commentCount(commentCount)
+                        .likeCount(likeCount)
+                        .build();
 
         return new RsData<>("200", "나의 활동 통계를 조회했습니다.", response);
     }
-
 }

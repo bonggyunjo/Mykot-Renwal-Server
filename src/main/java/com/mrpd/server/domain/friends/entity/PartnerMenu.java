@@ -27,12 +27,15 @@ public class PartnerMenu {
 
     @Column(name = "is_halal")
     private boolean isHalal;
+
     @Column(name = "is_vegan")
     private boolean isVegan;
+
     private int spicyLevel;
 
     @Column(nullable = false)
     private boolean isMain;
+
     public void updateIsMain(boolean isMain) {
         this.isMain = isMain;
     }

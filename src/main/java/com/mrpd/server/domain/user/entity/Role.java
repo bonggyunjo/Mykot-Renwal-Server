@@ -3,8 +3,7 @@ package com.mrpd.server.domain.user.entity;
 import java.util.Arrays;
 
 /**
- * 사용자 역할을 나타내는 열거형
- * 시스템 내에서 사용자의 권한을 구분하기 위해 사용됩니다.
+ * 사용자 역할을 나타내는 열거형 시스템 내에서 사용자의 권한을 구분하기 위해 사용됩니다.
  *
  * @author MRPD Team
  * @version 1.0.0

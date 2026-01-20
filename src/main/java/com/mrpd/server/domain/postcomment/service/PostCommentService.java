@@ -12,19 +12,17 @@ import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.transaction.annotation.Transactional;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 게시글 댓글(PostComment) 관련 비즈니스 로직을 처리하는 서비스 클래스
- * 게시글 댓글의 생성, 조회, 수정, 삭제 기능을 제공합니다.
+ * 게시글 댓글(PostComment) 관련 비즈니스 로직을 처리하는 서비스 클래스 게시글 댓글의 생성, 조회, 수정, 삭제 기능을 제공합니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -48,13 +46,16 @@ public class PostCommentService {
      * @throws BusinessLogicException 게시글을 찾을 수 없는 경우
      */
     @Transactional
-    public RsData<PostCommentSummaryResponse> createComment(Long postId, Long userId, CreateCommentRequest request){
+    public RsData<PostCommentSummaryResponse> createComment(
+            Long postId, Long userId, CreateCommentRequest request) {
 
-        PostComment saved = postCommentRepository.save(PostComment.builder()
-                        .comment(request.getComment())
-                        .post(findPostById(postId))
-                        .user(userService.findById(userId))
-                .build());
+        PostComment saved =
+                postCommentRepository.save(
+                        PostComment.builder()
+                                .comment(request.getComment())
+                                .post(findPostById(postId))
+                                .user(userService.findById(userId))
+                                .build());
 
         PostCommentSummaryResponse response = PostCommentSummaryResponse.builder()
                 .id(saved.getId())
@@ -64,12 +65,11 @@ public class PostCommentService {
                 .authorProfile(saved.getUser().getProfile())
                 .build();
 
-        return new RsData<>("201","새로운 댓글이 생성되었습니다.", response);
+        return new RsData<>("201", "새로운 댓글이 생성되었습니다.", response);
     }
 
     /**
-     * 특정 댓글을 수정합니다.
-     * 작성자만 수정할 수 있으며, 작성자가 아닌 경우 예외가 발생합니다.
+     * 특정 댓글을 수정합니다. 작성자만 수정할 수 있으며, 작성자가 아닌 경우 예외가 발생합니다.
      *
      * @param postCommentId 수정할 댓글의 ID
      * @param userId 요청한 사용자의 ID (작성자 확인용)
@@ -78,30 +78,31 @@ public class PostCommentService {
      * @throws BusinessLogicException 댓글을 찾을 수 없거나 작성자가 아닌 경우
      */
     @Transactional
-    public RsData<PostCommentSummaryResponse> updateComment(Long postCommentId, Long userId, CreateCommentRequest request){
+    public RsData<PostCommentSummaryResponse> updateComment(
+            Long postCommentId, Long userId, CreateCommentRequest request) {
 
         PostComment postComment = findCommentById(postCommentId);
 
-        if(isOwner(postComment, userId)){
+        if (isOwner(postComment, userId)) {
 
             postComment.setComment(request.getComment());
 
-            PostCommentSummaryResponse response = PostCommentSummaryResponse.builder()
-                    .author(postComment.getUser().getNickname())
-                    .comment(postComment.getComment())
-                    .createdAt(postComment.getCreatedAt())
-                    .id(postComment.getId())
-                    .build();
+            PostCommentSummaryResponse response =
+                    PostCommentSummaryResponse.builder()
+                            .author(postComment.getUser().getNickname())
+                            .comment(postComment.getComment())
+                            .createdAt(postComment.getCreatedAt())
+                            .id(postComment.getId())
+                            .build();
 
-            return new RsData<>("200","댓글이 업데이트 되었습니다.",response);
-        }else {
+            return new RsData<>("200", "댓글이 업데이트 되었습니다.", response);
+        } else {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
     }
 
     /**
-     * 특정 댓글을 삭제합니다.
-     * 작성자만 삭제할 수 있으며, 작성자가 아닌 경우 예외가 발생합니다.
+     * 특정 댓글을 삭제합니다. 작성자만 삭제할 수 있으며, 작성자가 아닌 경우 예외가 발생합니다.
      *
      * @param postCommentId 삭제할 댓글의 ID
      * @param userId 요청한 사용자의 ID (작성자 확인용)
@@ -109,32 +110,32 @@ public class PostCommentService {
      * @throws BusinessLogicException 댓글을 찾을 수 없거나 작성자가 아닌 경우
      */
     @Transactional
-    public ResponseEntity<Void> deleteComment(Long postCommentId, Long userId){
+    public ResponseEntity<Void> deleteComment(Long postCommentId, Long userId) {
 
         PostComment postComment = findCommentById(postCommentId);
 
-        if(isOwner(postComment, userId)){
+        if (isOwner(postComment, userId)) {
 
             postCommentRepository.delete(postComment);
 
             return ResponseEntity.noContent().build();
-        }else{
+        } else {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
     }
 
     /**
-     * 특정 게시글의 모든 댓글을 조회합니다.
-     * 최신순(createdAt DESC)으로 정렬됩니다.
+     * 특정 게시글의 모든 댓글을 조회합니다. 최신순(createdAt DESC)으로 정렬됩니다.
      *
      * @param postId 조회할 게시글의 ID
      * @return 댓글 목록 응답 데이터 (200 상태 코드)
      * @throws BusinessLogicException 게시글을 찾을 수 없는 경우
      */
     @Transactional
-    public RsData<List<PostCommentSummaryResponse>> getAllComment(Long postId){
+    public RsData<List<PostCommentSummaryResponse>> getAllComment(Long postId) {
 
-        List<PostComment> postComments = postCommentRepository.findByPostIdOrderByCreatedAtDesc(postId);
+        List<PostComment> postComments =
+                postCommentRepository.findByPostIdOrderByCreatedAtDesc(postId);
 
         List<PostCommentSummaryResponse> response= postComments.stream().map(
                 postComment -> {
@@ -154,24 +155,26 @@ public class PostCommentService {
     }
 
     /**
-     * 특정 게시글의 최신 댓글 3개를 조회합니다.
-     * 최신순(createdAt DESC)으로 정렬됩니다.
+     * 특정 게시글의 최신 댓글 3개를 조회합니다. 최신순(createdAt DESC)으로 정렬됩니다.
      *
      * @param postId 조회할 게시글의 ID
      * @return 최신 댓글 3개 목록
      */
     @Transactional
-    public List<PostCommentSummaryResponse> getTop3PostComment(Long postId){
+    public List<PostCommentSummaryResponse> getTop3PostComment(Long postId) {
 
-        List<PostComment> postComments = postCommentRepository.findTop3ByPostIdOrderByCreatedAtDesc(postId);
+        List<PostComment> postComments =
+                postCommentRepository.findTop3ByPostIdOrderByCreatedAtDesc(postId);
 
-        return postComments.stream().map(
-                        postComment -> PostCommentSummaryResponse.builder()
-                                .comment(postComment.getComment())
-                                .id(postComment.getId())
-                                .author(postComment.getUser().getNickname())
-                                .createdAt(postComment.getCreatedAt())
-                                .build())
+        return postComments.stream()
+                .map(
+                        postComment ->
+                                PostCommentSummaryResponse.builder()
+                                        .comment(postComment.getComment())
+                                        .id(postComment.getId())
+                                        .author(postComment.getUser().getNickname())
+                                        .createdAt(postComment.getCreatedAt())
+                                        .build())
                 .toList();
     }
 
@@ -182,8 +185,9 @@ public class PostCommentService {
      * @return 조회된 게시글 엔티티
      * @throws BusinessLogicException 게시글을 찾을 수 없는 경우
      */
-    public Post findPostById(Long postId){
-        return postRepository.findById(postId)
+    public Post findPostById(Long postId) {
+        return postRepository
+                .findById(postId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POST_NOT_FOUND));
     }
 
@@ -194,8 +198,9 @@ public class PostCommentService {
      * @return 조회된 댓글 엔티티
      * @throws BusinessLogicException 댓글을 찾을 수 없는 경우
      */
-    public PostComment findCommentById(Long postCommentId){
-        return postCommentRepository.findById(postCommentId)
+    public PostComment findCommentById(Long postCommentId) {
+        return postCommentRepository
+                .findById(postCommentId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POST_NOT_FOUND));
     }
 
@@ -206,13 +211,11 @@ public class PostCommentService {
      * @param userId 확인할 사용자의 ID
      * @return 작성자이면 true, 아니면 false
      */
-    private boolean isOwner(PostComment postComment, Long userId){
+    private boolean isOwner(PostComment postComment, Long userId) {
         return postComment.getUser().getId().equals(userId);
     }
 
-    /**
-     * 내가 쓴 댓글 목록 조회
-     */
+    /** 내가 쓴 댓글 목록 조회 */
     @Transactional(readOnly = true)
     public RsData<Page<MyCommentResponse>> getMyComments(Long userId, int page, int size) {
         Pageable pageable = PageRequest.of(page - 1, size);
@@ -221,15 +224,16 @@ public class PostCommentService {
         Page<PostComment> commentPage = postCommentRepository.findAllByUserId(userId, pageable);
 
         // Entity -> DTO 변환
-        Page<MyCommentResponse> dtoPage = commentPage.map(comment ->
-                MyCommentResponse.builder()
-                        .id(comment.getId())
-                        .comment(comment.getComment())
-                        .createdAt(comment.getCreatedAt())
-                        .postId(comment.getPost().getId())        // 게시글 ID (이동용)
-                        .postTitle(comment.getPost().getTitle())  // 게시글 제목 (표시용)
-                        .build()
-        );
+        Page<MyCommentResponse> dtoPage =
+                commentPage.map(
+                        comment ->
+                                MyCommentResponse.builder()
+                                        .id(comment.getId())
+                                        .comment(comment.getComment())
+                                        .createdAt(comment.getCreatedAt())
+                                        .postId(comment.getPost().getId()) // 게시글 ID (이동용)
+                                        .postTitle(comment.getPost().getTitle()) // 게시글 제목 (표시용)
+                                        .build());
 
         return new RsData<>("200", "내 댓글 조회 성공", dtoPage);
     }

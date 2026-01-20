@@ -6,8 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 
 /**
- * 댓글 생성 요청 DTO
- * 댓글 생성 및 수정 시 사용됩니다.
+ * 댓글 생성 요청 DTO 댓글 생성 및 수정 시 사용됩니다.
  *
  * @author MRPD Team
  * @version 1.0.0

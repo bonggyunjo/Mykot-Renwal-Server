@@ -8,16 +8,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * Spring Security 설정 클래스
  *
- * <p>보안 필터 체인과 비밀번호 인코더를 설정합니다.</p>
+ * <p>보안 필터 체인과 비밀번호 인코더를 설정합니다.
  */
 @RequiredArgsConstructor
 @Configuration
@@ -32,7 +30,7 @@ public class SecurityConfig {
      * Spring Security 필터 체인을 설정합니다.
      *
      * <p>1. CSRF 보호 비활성화 (JWT 사용 시 불필요)<br>
-     * 2. 모든 요청 허용 (JWT 필터에서 인증 처리)</p>
+     * 2. 모든 요청 허용 (JWT 필터에서 인증 처리)
      *
      * @param security HttpSecurity 객체
      * @return SecurityFilterChain
@@ -40,32 +38,28 @@ public class SecurityConfig {
      */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity security) throws Exception {
-        security
-                .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(authz -> authz
-                        .anyRequest().permitAll()
-
-
-                )
+        security.csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(authz -> authz.anyRequest().permitAll())
                 .oauth2Login(
-                        oauth2Login -> oauth2Login
-                                .userInfoEndpoint(userInfo -> userInfo
-                                        .userService(customOAuth2UserService)
-                                )
-                                .successHandler(customOAuth2AuthenticationSuccessHandler)
-                                .authorizationEndpoint(
-                                        authorizationEndpoint ->
-                                                authorizationEndpoint
-                                                        .authorizationRequestResolver(customAuthorizationRequestResolver)
-                                )
-                );
+                        oauth2Login ->
+                                oauth2Login
+                                        .userInfoEndpoint(
+                                                userInfo ->
+                                                        userInfo.userService(
+                                                                customOAuth2UserService))
+                                        .successHandler(customOAuth2AuthenticationSuccessHandler)
+                                        .authorizationEndpoint(
+                                                authorizationEndpoint ->
+                                                        authorizationEndpoint
+                                                                .authorizationRequestResolver(
+                                                                        customAuthorizationRequestResolver)));
         return security.build();
     }
 
     /**
      * 비밀번호 인코더를 빈으로 등록합니다.
      *
-     * <p>SHA256 해시 알고리즘을 사용하여 비밀번호를 암호화합니다.</p>
+     * <p>SHA256 해시 알고리즘을 사용하여 비밀번호를 암호화합니다.
      *
      * @return Sha256PasswordEncoder 인스턴스
      */

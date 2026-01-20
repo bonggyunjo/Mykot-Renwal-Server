@@ -1,10 +1,9 @@
 package com.mrpd.server.domain.loginhistory.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.util.List;
 
 @Getter
 @Builder
@@ -29,5 +28,3 @@ public class LoginHistoryPageResponse {
     @Schema(description = "마지막 페이지 여부")
     private boolean last;
 }
-
-

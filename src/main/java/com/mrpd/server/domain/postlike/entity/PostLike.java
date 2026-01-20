@@ -8,8 +8,7 @@ import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 /**
- * 게시글 좋아요 정보를 나타내는 엔티티 클래스
- * 사용자가 특정 게시글에 좋아요를 누른 기록을 저장합니다.
+ * 게시글 좋아요 정보를 나타내는 엔티티 클래스 사용자가 특정 게시글에 좋아요를 누른 기록을 저장합니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -37,18 +36,12 @@ public class PostLike extends BaseEntity {
     @JoinColumn(name = "user_id")
     private User user;
 
-    /**
-     * 좋아요를 취소합니다.
-     * isActive를 false로 설정하여 좋아요를 비활성화합니다.
-     */
+    /** 좋아요를 취소합니다. isActive를 false로 설정하여 좋아요를 비활성화합니다. */
     public void cancelLike() {
         this.isActive = false;
     }
 
-    /**
-     * 좋아요를 재활성화합니다.
-     * isActive를 true로 설정하여 좋아요를 다시 활성화합니다.
-     */
+    /** 좋아요를 재활성화합니다. isActive를 true로 설정하여 좋아요를 다시 활성화합니다. */
     public void reactivateLike() {
         this.isActive = true;
     }

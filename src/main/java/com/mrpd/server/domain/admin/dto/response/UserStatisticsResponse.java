@@ -1,10 +1,9 @@
 package com.mrpd.server.domain.admin.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.util.List;
 
 /**
  * 유저 통계 정보를 반환하는 DTO

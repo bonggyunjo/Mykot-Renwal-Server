@@ -1,8 +1,7 @@
 package com.mrpd.server.domain.expert.entity;
 
 /**
- * 전문가의 전문 분야를 나타내는 열거형
- * 전문가가 제공하는 서비스의 분야를 구분합니다.
+ * 전문가의 전문 분야를 나타내는 열거형 전문가가 제공하는 서비스의 분야를 구분합니다.
  *
  * @author MRPD Team
  * @version 1.0.0

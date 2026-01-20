@@ -6,16 +6,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-
 /**
- * 전문가 정보 생성을 위한 요청 DTO
- * 새로운 전문가 등록 시 필요한 모든 정보를 담습니다.
+ * 전문가 정보 생성을 위한 요청 DTO 새로운 전문가 등록 시 필요한 모든 정보를 담습니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -86,12 +84,27 @@ public class CreateExpertRequest {
     private String policy;
 
     /** 공개 여부 설정 */
-    @Schema(description = "공개 여부 설정", example = "PUBLIC", allowableValues = {"PUBLIC", "UNLISTED", "PRIVATE"}, required = true)
+    @Schema(
+            description = "공개 여부 설정",
+            example = "PUBLIC",
+            allowableValues = {"PUBLIC", "UNLISTED", "PRIVATE"},
+            required = true)
     @NotNull(message = "공개 여부 설정은 필수입니다.")
     private Visibility visibility;
 
     /** 전문 분야 */
-    @Schema(description = "전문 분야", example = "LAWYER", required = true, allowableValues = {"ADMINISTRATIVE", "LABOL_ATTORNEY", "LAWYER", "TAX_ACCOUNTING", "CONSULTING", "INTERPERTATION"})
+    @Schema(
+            description = "전문 분야",
+            example = "LAWYER",
+            required = true,
+            allowableValues = {
+                "ADMINISTRATIVE",
+                "LABOL_ATTORNEY",
+                "LAWYER",
+                "TAX_ACCOUNTING",
+                "CONSULTING",
+                "INTERPERTATION"
+            })
     @NotNull(message = "전문 분야는 필수입니다.")
     private Specialty specialty;
 }

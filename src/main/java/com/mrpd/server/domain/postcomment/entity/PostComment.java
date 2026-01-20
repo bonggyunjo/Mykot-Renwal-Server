@@ -4,15 +4,13 @@ import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
 /**
- * 게시글 댓글 정보를 나타내는 엔티티 클래스
- * 게시글에 작성된 댓글의 내용 및 작성자 정보를 저장합니다.
+ * 게시글 댓글 정보를 나타내는 엔티티 클래스 게시글에 작성된 댓글의 내용 및 작성자 정보를 저장합니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -22,7 +20,7 @@ import lombok.experimental.SuperBuilder;
 @Setter
 @NoArgsConstructor
 @SuperBuilder
-@Table(name="post_comment")
+@Table(name = "post_comment")
 public class PostComment extends BaseEntity {
 
     /** 댓글 내용 */
