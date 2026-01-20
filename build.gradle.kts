@@ -15,6 +15,7 @@ openApi {
     outputFileName.set("openapi.json")
     customBootRun {
         args.add("--spring.profiles.active=test")
+        args.add("--custom.jwt.secretKey=c3ByaW5nLWJvb3Qtc2VjdXJpdHktand0LWdlbmVyYXRlLXNlY3JldC1rZXktYmFzZTY0LWVuY29kZWQtZm9yLXRlc3Rpbmc=")
     }
 }
 
