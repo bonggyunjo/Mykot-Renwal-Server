@@ -36,7 +36,6 @@ spring:
           writetimeout: 30000
     auth-code-expiration-millis: 1800000
 
-  # Redis
   data:
     redis:
       host: localhost

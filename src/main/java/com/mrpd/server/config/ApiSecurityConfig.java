@@ -55,9 +55,14 @@ public class ApiSecurityConfig {
     @Order(1)
     public SecurityFilterChain apifilterChain(HttpSecurity http) throws Exception {
         http
-                .securityMatcher("/api/**")  // /api/** 경로에만 적용
+                .securityMatcher("/api/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                 .authorizeHttpRequests(authorizeRequests -> authorizeRequests
 
+                        .requestMatchers(
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html"
+                        ).permitAll()
                         // 구인 정보
                         .requestMatchers(HttpMethod.GET, "/api/*/job-offer/*").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/*/job-offer/*").hasAnyRole("USER","ADMIN")
@@ -144,13 +149,13 @@ public class ApiSecurityConfig {
                         .requestMatchers("/api/*/admin/**").hasRole("ADMIN")
 
                 )
-                .csrf(csrf->csrf.disable())  // JWT 사용 시 CSRF 보호 불필요
-                .httpBasic(httpBasic -> httpBasic.disable())  // HTTP Basic 인증 비활성화
-                .cors(cors -> cors.configurationSource(configurationSource()))  // CORS 설정 적용
-                .formLogin(formLogin -> formLogin.disable())  // Form Login 비활성화
-                .sessionManagement(sessionManagement -> sessionManagement.disable())  // 세션 비활성화 (Stateless)
+                .csrf(csrf->csrf.disable())
+                .httpBasic(httpBasic -> httpBasic.disable())
+                .cors(cors -> cors.configurationSource(configurationSource()))
+                .formLogin(formLogin -> formLogin.disable())
+                .sessionManagement(sessionManagement -> sessionManagement.disable())
                 .addFilterBefore(
-                        jwtAuthorizationFilter,  // JWT 필터를 UsernamePasswordAuthenticationFilter 전에 추가
+                        jwtAuthorizationFilter,
                         UsernamePasswordAuthenticationFilter.class
                 );
 
@@ -179,7 +184,6 @@ public class ApiSecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         CorsConfiguration config = new CorsConfiguration();
 
-        // 허용할 Origin 설정
         config.setAllowedOrigins(List.of(
                 "http://localhost:5173"
 

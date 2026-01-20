@@ -73,8 +73,8 @@ public class PostService {
                     .title(request.getTitle())
                     .content(request.getContent())
                     .category(category)
-                    .rating(request.getRating()) // 별점 저장
-                    .friendsId(request.getFriendsId()) // 매장 ID 저장
+                    .rating(request.getRating())
+                    .friendsId(request.getFriendsId())
                     .imagePaths(imagePaths != null ? imagePaths : new ArrayList<>())
                     .videoPaths(videoPaths != null ? videoPaths : new ArrayList<>())
                     .build());
@@ -264,7 +264,7 @@ public class PostService {
             post.setShared(request.isShared());
 
             if (request.getFriendsId() != null) {
-                post.setFriendsId(request.getFriendsId()); // 여기서 DB에 friends_id가 들어갑니다.
+                post.setFriendsId(request.getFriendsId());
             }
             if (request.getRating() != null) {
                 post.setRating(request.getRating());
@@ -341,16 +341,12 @@ public class PostService {
     @Transactional(readOnly = true)
     public RsData<PostPageResponse> getMyPosts(int page, int size, Long userId) {
 
-        // 1. 최신순 정렬 페이징 객체 생성
         Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
-        // 2. DB에서 내 글만 조회
         Page<Post> postPage = postRepository.findAllByUserId(userId, pageable);
 
-        // 3. DTO로 변환 (Post -> PostSummaryResponse)
         List<PostSummaryResponse> postList = postPage.getContent().stream()
                 .map(post -> {
-                    // 좋아요/북마크 여부 확인
                     boolean isBookmarked = bookMarkRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), userId);
                     boolean isLiked = postLikeRepository.existsByPostIdAndUserIdAndIsActiveTrue(post.getId(), userId);
                     long likeCount = postLikeRepository.countByPostIdAndIsActiveTrue(post.getId());
@@ -366,7 +362,7 @@ public class PostService {
                             .content(post.getContent())
                             .category(post.getCategory())
                             .categoryName(post.getCategory() != null ? post.getCategory().getName() : "일반")
-                            .recentComments(postCommentService.getTop3PostComment(post.getId())) // 댓글 미리보기
+                            .recentComments(postCommentService.getTop3PostComment(post.getId()))
                             .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
                             .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
                             .isBookmarked(isBookmarked)
@@ -377,7 +373,6 @@ public class PostService {
                 })
                 .toList();
 
-        // 4. 페이지 정보와 함께 응답 DTO 생성
         PostPageResponse response = PostPageResponse.builder()
                 .posts(postList)
                 .currentPage(postPage.getNumber() + 1)
@@ -394,10 +389,8 @@ public class PostService {
     public RsData<PostPageResponse> getLikedPosts(int page, int size, Long userId) {
         Pageable pageable = PageRequest.of(page - 1, size);
 
-        // 1. 내가 좋아요 한 게시글들 가져오기
         Page<Post> postPage = postLikeRepository.findAllPostByUserId(userId, pageable);
 
-        // 2. 엔티티를 PostSummaryResponse DTO로 변환
         List<PostSummaryResponse> postDtos = postPage.getContent().stream()
                 .map(post -> PostSummaryResponse.builder()
                         .id(post.getId())
@@ -412,14 +405,13 @@ public class PostService {
                 )
                 .toList();
 
-        // 3. PostPageResponse record의 빌더를 사용하여 모든 필드 채우기
         PostPageResponse response = PostPageResponse.builder()
                 .posts(postDtos)
-                .currentPage(page)                     // 현재 페이지 (1부터 시작)
-                .totalPages(postPage.getTotalPages())   // 전체 페이지 수
-                .totalElements(postPage.getTotalElements()) // 전체 게시글 수 (long)
-                .isFirst(postPage.isFirst())            // 첫 페이지 여부
-                .isLast(postPage.isLast())              // 마지막 페이지 여부
+                .currentPage(page)
+                .totalPages(postPage.getTotalPages())
+                .totalElements(postPage.getTotalElements())
+                .isFirst(postPage.isFirst())
+                .isLast(postPage.isLast())
                 .build();
 
         return new RsData<>("200", "좋아요 한 글 조회 성공", response);
@@ -463,6 +455,6 @@ public class PostService {
                 .mapToInt(post -> post.getRating() != null ? post.getRating() : 0)
                 .sum();
 
-        return Math.round((sum / reviews.size()) * 10) / 10.0; // 소수점 첫째자리까지 반올림
+        return Math.round((sum / reviews.size()) * 10) / 10.0;
     }
 }

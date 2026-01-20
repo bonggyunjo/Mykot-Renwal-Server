@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.user.dto.response;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -12,9 +13,9 @@ import lombok.Getter;
  */
 @Getter
 @Builder
+@Schema(description = "아이디 찾기 성공 응답 데이터")
 public class FindAccountIdResponse {
 
-    /** 찾은 아이디 */
+    @Schema(description = "사용자의 계정 아이디 (보안을 위해 일부 마스킹 처리될 수 있음)", example = "mrpd***")
     private String accountId;
 }
-

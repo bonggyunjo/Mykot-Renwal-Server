@@ -9,7 +9,6 @@ import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
-import com.mrpd.server.global.validation.NoProfanity;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -18,7 +17,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -76,7 +74,7 @@ public class PostController {
     })
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public RsData<CreatePostResponse> createPost(
-            @Valid @RequestPart("request") CreatePostRequest request, // 📌 @Valid 추가 및 단일 DTO로 수신
+            @Valid @RequestPart("request") CreatePostRequest request,
             @RequestPart(value = "images", required = false) List<MultipartFile> images,
             @RequestPart(value = "videos", required = false) List<MultipartFile> videos,
             @CurrentUser SecurityUser user) {
@@ -246,16 +244,14 @@ public class PostController {
         return postService.deletePost(postId, user.getId());
     }
 
+    @Operation(summary = "인기 게시글 조회", description = "조회수나 좋아요가 높은 상위 인기 게시글 목록을 조회합니다.")
     @GetMapping("/popular")
     public RsData<List<PostSummaryResponse>> getPopularPosts() {
         return postService.getPopularPosts();
     }
 
-    /**
-     * 내가 쓴 게시글 목록 조회
-     */
     @Operation(summary = "내가 쓴 글 조회", description = "로그인한 사용자가 작성한 게시글 목록을 조회합니다.")
-    @GetMapping("/me") // 최종 주소: /api/v1/post/me
+    @GetMapping("/me")
     public RsData<PostPageResponse> getMyPosts(
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "size", defaultValue = "10") int size,
@@ -265,7 +261,7 @@ public class PostController {
     }
 
     @Operation(summary = "좋아요 한 글 조회", description = "사용자가 좋아요를 누른 게시글 목록을 조회합니다.")
-    @GetMapping("/like/me") // 최종 주소: /api/v1/post/like/me
+    @GetMapping("/like/me")
     public RsData<PostPageResponse> getLikedPosts(
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "size", defaultValue = "10") int size,

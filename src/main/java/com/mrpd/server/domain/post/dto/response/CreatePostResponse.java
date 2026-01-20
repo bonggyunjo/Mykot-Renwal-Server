@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.post.dto.response;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -15,26 +16,30 @@ import java.util.List;
  */
 @Builder
 @Getter
+@Schema(description = "게시글 생성 및 수정 응답 데이터")
 public class CreatePostResponse {
 
-    /** 게시글 ID */
+    @Schema(description = "생성/수정된 게시글의 고유 식별자(ID)", example = "1")
     private Long id;
 
-    /** 게시글 제목 */
+    @Schema(description = "게시글 제목", example = "창원 가로수길 맛집 추천합니다!")
     private String title;
 
-    /** 게시글 내용 */
+    @Schema(description = "게시글 내용", example = "오늘 다녀왔는데 분위기도 좋고 서비스도 친절해서 너무 좋았어요.")
     private String content;
 
-    /** 생성 일시 */
+    @Schema(description = "게시글 생성 일시", example = "2026-01-19T17:00:00")
     private LocalDateTime createdAt;
 
-    /** 게시글 이미지 URL 목록 */
+    @Schema(description = "업로드된 게시글 이미지 URL 목록")
     private List<String> imageUrls;
 
-    /** 게시글 동영상 URL 목록 */
+    @Schema(description = "업로드된 게시글 동영상 URL 목록")
     private List<String> videoUrls;
 
+    @Schema(description = "리뷰 별점 (1~5 사이 정수, 리뷰일 경우 반환)", example = "5")
     private Integer rating;
+
+    @Schema(description = "연관 혜택 파트너(Friends) ID", example = "10")
     private Long friendsId;
 }

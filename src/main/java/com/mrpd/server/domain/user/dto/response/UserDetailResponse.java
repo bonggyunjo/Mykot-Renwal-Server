@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.user.dto.response;
 
 import com.mrpd.server.domain.user.entity.Role;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -8,51 +9,48 @@ import java.time.LocalDateTime;
 
 /**
  * 사용자 상세 정보를 반환하는 DTO
- *
- * @author MRPD Team
- * @version 1.0.0
  */
 @Getter
 @Builder
+@Schema(description = "사용자 상세 정보 응답 데이터")
 public class UserDetailResponse {
 
-    /** 사용자 ID */
+    @Schema(description = "사용자 고유 식별자(ID)", example = "1")
     private Long id;
 
-    /** 로그인 아이디 */
+    @Schema(description = "로그인 아이디", example = "mrpd123")
     private String accountId;
 
-    /** 이메일 주소 */
+    @Schema(description = "이메일 주소", example = "user@example.com")
     private String email;
 
-    /** 닉네임 */
+    @Schema(description = "닉네임", example = "마이콧매니아")
     private String nickname;
 
-    /** 이름 */
+    @Schema(description = "사용자 실명", example = "홍길동")
     private String name;
 
-    /** 전화번호 */
+    @Schema(description = "전화번호 (010-XXXX-XXXX 형식)", example = "010-1234-5678")
     private String phone;
 
-    /** 프로필 이미지 경로 */
+    @Schema(description = "프로필 이미지 URL 경로", example = "https://api.mykot.com/profiles/user1.jpg")
     private String profile;
 
-    /** 사용자 역할 */
+    @Schema(description = "사용자 권한 (USER, ADMIN 등)", example = "USER")
     private Role role;
 
-    /** 소셜 로그인 제공자 */
+    @Schema(description = "소셜 로그인 제공자 (LOCAL, GOOGLE, KAKAO 등)", example = "LOCAL")
     private String ssoProvider;
 
-    /** 생성 일시 */
+    @Schema(description = "계정 생성 일시", example = "2026-01-19T14:00:00")
     private LocalDateTime createdAt;
 
-    /** 수정 일시 */
+    @Schema(description = "마지막 정보 수정 일시", example = "2026-01-19T15:30:00")
     private LocalDateTime modifiedAt;
 
-    /** 언어 필드 */
+    @Schema(description = "사용자 설정 언어 (ko, en, zh-CN 등)", example = "ko")
     private String language;
 
-    /** 총 누적 이용 시간 (초 단위 또는 포맷팅된 문자열) */
+    @Schema(description = "총 누적 이용 시간 (단위: 초)", example = "3600")
     private Long totalStayDuration;
 }
-

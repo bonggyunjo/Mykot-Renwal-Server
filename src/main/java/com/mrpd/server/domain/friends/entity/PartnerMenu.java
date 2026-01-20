@@ -1,6 +1,5 @@
 package com.mrpd.server.domain.friends.entity;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 

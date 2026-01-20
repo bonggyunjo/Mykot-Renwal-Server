@@ -73,14 +73,14 @@ public class CustomAuthorizationRequestResolver implements OAuth2AuthorizationRe
         Map<String, Object> additionalParameters = new HashMap<>(authorizationRequest.getAdditionalParameters());
 
         if (redirectUrl != null && !redirectUrl.isEmpty()) {
-            additionalParameters.put("redirectUrl", redirectUrl); // 추가 파라미터로만 넣음
+            additionalParameters.put("redirectUrl", redirectUrl);
         }
 
         String state = redirectUrl != null && !redirectUrl.isEmpty() ? redirectUrl : authorizationRequest.getState();
 
         return OAuth2AuthorizationRequest.from(authorizationRequest)
                 .additionalParameters(additionalParameters)
-                .state(state)  // 여기서 state에 redirectUrl 넣기
+                .state(state)
                 .build();
     }
 }

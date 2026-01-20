@@ -193,12 +193,10 @@ public class FileController {
      */
     private ResponseEntity<Resource> getFile(String year, String month, String filename, String basePath, boolean isImage) {
         try {
-            // 경로 조작 방지: filename에 ../ 등이 포함되어 있으면 차단
             if (filename.contains("..") || filename.contains("/") || filename.contains("\\")) {
                 throw new BusinessLogicException(ExceptionCode.FILE_NAME_INVALID);
             }
 
-            // 파일 경로 생성
             Path filePath = Paths.get(basePath, year, month, filename);
 
             Resource resource = new FileSystemResource(filePath);
@@ -209,7 +207,6 @@ public class FileController {
 
             String encodedFileName = org.springframework.web.util.UriUtils.encode(filename, java.nio.charset.StandardCharsets.UTF_8);
 
-            // Content-Type 결정
             MediaType mediaType = determineMediaType(filename, isImage);
 
             return ResponseEntity.ok()
@@ -235,12 +232,10 @@ public class FileController {
      */
     private ResponseEntity<Resource> getProfileFile(String filename) {
         try {
-            // 경로 조작 방지: filename에 ../ 등이 포함되어 있으면 차단
             if (filename.contains("..") || filename.contains("/") || filename.contains("\\")) {
                 throw new BusinessLogicException(ExceptionCode.FILE_NAME_INVALID);
             }
 
-            // 파일 경로 생성 (year/month 구조 없이 직접)
             Path filePath = Paths.get(profileUploadPath, filename);
 
             Resource resource = new FileSystemResource(filePath);
@@ -251,7 +246,6 @@ public class FileController {
 
             String encodedFileName = org.springframework.web.util.UriUtils.encode(filename, java.nio.charset.StandardCharsets.UTF_8);
 
-            // Content-Type 결정
             MediaType mediaType = determineMediaType(filename, true);
 
             return ResponseEntity.ok()

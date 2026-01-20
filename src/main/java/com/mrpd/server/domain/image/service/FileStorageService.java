@@ -51,17 +51,14 @@ public class FileStorageService {
     private String serverAddress;
 
 
-    // 허용되는 이미지 확장자
     private static final List<String> ALLOWED_IMAGE_EXTENSIONS = List.of(
             "jpg", "jpeg", "png", "gif", "webp", "bmp"
     );
 
-    // 허용되는 동영상 확장자
     private static final List<String> ALLOWED_VIDEO_EXTENSIONS = List.of(
             "mp4", "avi", "mov", "wmv", "flv", "webm", "mkv"
     );
 
-    // 최대 파일 크기 (10MB)
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
     /**
@@ -103,25 +100,19 @@ public class FileStorageService {
         validateFile(file, ALLOWED_IMAGE_EXTENSIONS, "이미지");
         
         try {
-            // 디렉토리 경로 설정
             Path directory = Paths.get(profileUploadPath);
-            
-            // 디렉토리가 없으면 생성
+
             if (!Files.exists(directory)) {
                 Files.createDirectories(directory);
             }
-            
-            // 파일 확장자 추출
+
             String originalFilename = file.getOriginalFilename();
             String extension = getFileExtension(originalFilename);
-            
-            // 파일명: account_id.확장자
+
             String filename = sanitizeAccountId(accountId) + "." + extension;
-            
-            // 파일 저장
+
             Path filePath = directory.resolve(filename);
             Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-            // 상대 경로 반환 (파일명만 반환)
             return filename;
             
         } catch (IOException e) {
@@ -222,27 +213,22 @@ public class FileStorageService {
      */
     private String saveFile(MultipartFile file, String basePath) {
         try {
-            // 날짜별 디렉토리 생성 (2024/01/)
             LocalDate now = LocalDate.now();
             String dateDir = now.format(DateTimeFormatter.ofPattern("yyyy/MM"));
             Path datePath = Paths.get(basePath, dateDir);
 
-            // 디렉토리가 없으면 생성
             if (!Files.exists(datePath)) {
                 Files.createDirectories(datePath);
             }
 
-            // 고유한 파일명 생성 (UUID + 원본파일명)
             String originalFilename = file.getOriginalFilename();
             String extension = getFileExtension(originalFilename);
             String uniqueFilename = UUID.randomUUID().toString() + "_" +
                     sanitizeFilename(originalFilename) + "." + extension;
 
-            // 파일 저장
             Path filePath = datePath.resolve(uniqueFilename);
             Files.copy(file.getInputStream(), filePath);
 
-            // 상대 경로 반환 (예: 2024/01/uuid_filename.jpg)
             return dateDir + "/" + uniqueFilename;
 
         } catch (IOException e) {
@@ -263,12 +249,10 @@ public class FileStorageService {
             throw new BusinessLogicException(ExceptionCode.FILE_EMPTY);
         }
 
-        // 파일 크기 검증
         if (file.getSize() > MAX_FILE_SIZE) {
             throw new BusinessLogicException(ExceptionCode.FILE_SIZE_EXCEEDED);
         }
 
-        // 확장자 검증
         String originalFilename = file.getOriginalFilename();
         if (originalFilename == null || originalFilename.isEmpty()) {
             throw new BusinessLogicException(ExceptionCode.FILE_NAME_INVALID);
@@ -279,7 +263,6 @@ public class FileStorageService {
             throw new BusinessLogicException(ExceptionCode.FILE_EXTENSION_INVALID);
         }
 
-        // MIME 타입 검증 (선택사항)
         String contentType = file.getContentType();
         if (contentType == null || !isValidContentType(contentType, fileType)) {
             log.warn("의심스러운 MIME 타입: {}", contentType);
@@ -294,7 +277,6 @@ public class FileStorageService {
 
         int lastDotIndex = filename.lastIndexOf('.');
 
-        // 마침표가 없거나(-1), 파일명의 마지막이 마침표인 경우를 체크합니다.
         if (lastDotIndex == -1 || lastDotIndex == filename.length() - 1) {
             return "png"; // 기본 확장자를 반환하여 에러를 방지합니다.
         }
@@ -307,15 +289,12 @@ public class FileStorageService {
     private String sanitizeFilename(String filename) {
         if (filename == null || filename.isEmpty()) return "unknown"; //
 
-        // 확장자가 포함된 전체 파일명이 들어올 경우를 대비해 마침표 위치를 찾습니다.
         int lastDotIndex = filename.lastIndexOf('.');
         String nameWithoutExt;
 
         if (lastDotIndex != -1) {
-            // 마침표가 있는 경우 그 앞부분만 추출합니다.
             nameWithoutExt = filename.substring(0, lastDotIndex);
         } else {
-            // 마침표가 없는 경우 전체를 파일명으로 사용합니다.
             nameWithoutExt = filename;
         }
 
@@ -361,7 +340,6 @@ public class FileStorageService {
      * @param filename 삭제할 파일명 (예: user123.jpg)
      */
     public void deleteProfileImage(String filename) {
-        // profileUploadPath 경로에서 파일을 찾아서 삭제합니다.
         deleteFile(filename, profileUploadPath);
     }
 
@@ -507,7 +485,6 @@ public class FileStorageService {
         validateFile(file, ALLOWED_IMAGE_EXTENSIONS, "이미지");
 
         try {
-            // 1. 저장 디렉토리 생성 (YYYY/MM)
             LocalDate now = LocalDate.now();
             String dateDir = now.format(DateTimeFormatter.ofPattern("yyyy/MM"));
             Path datePath = Paths.get(imageUploadPath, dateDir);
@@ -516,17 +493,13 @@ public class FileStorageService {
                 Files.createDirectories(datePath);
             }
 
-            // 2. 파일명 생성: 매장명_메뉴명.확장자 (위험문자 제거 및 중복 방지용 UUID 살짝 추가 권장)
             String extension = getFileExtension(file.getOriginalFilename());
 
-            // 매장명과 메뉴명에서 특수문자 제거
             String sanitizedStore = sanitizeFilename(storeName);
             String sanitizedItem = sanitizeFilename(itemName);
 
-            // 완전 중복을 피하기 위해 뒤에 4자리 UUID를 붙이는 것이 안전합니다.
             String shortUuid = UUID.randomUUID().toString().substring(0, 4);
             String filename = UUID.randomUUID().toString() + "." + extension;
-            // 3. 파일 저장
             Path filePath = datePath.resolve(filename);
             Files.copy(file.getInputStream(), filePath);
 
@@ -553,7 +526,6 @@ public class FileStorageService {
         for (int i = 0; i < files.size(); i++) {
             MultipartFile file = files.get(i);
             if (!file.isEmpty()) {
-                // 상세 이미지임을 표시하기 위해 "상세_" + 순번을 넘김
                 String path = saveFriendsImage(file, storeName, "상세_" + (i + 1));
                 savedPaths.add(path);
             }
@@ -566,7 +538,6 @@ public class FileStorageService {
      * @param path DB에 저장된 상대 경로 (예: 2026/01/마이콧_메뉴_abcd.jpg)
      */
     public String getFriendsImageUrl(String path) {
-        // "images" 세그먼트를 사용하여 URL을 빌드합니다.
         return buildFileUrl(path, "images");
     }
 }

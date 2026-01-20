@@ -1,6 +1,5 @@
 package com.mrpd.server.global.jwt;
 
-
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.util.Ut;
 import io.jsonwebtoken.Jwts;
@@ -57,7 +56,6 @@ public class JwtProvider {
      * @return 생성된 SecretKey 객체
      */
     private SecretKey _getSecretKey() {
-        // Base64 인코딩 없이 바로 UTF-8로 변환해서 사용
         return Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -71,7 +69,7 @@ public class JwtProvider {
      * @return 생성된 Access Token
      */
     public String genAccessToken(User user) {
-        return genToken(user, accessTokenExpiration); //15분 동안 유효한 토큰 생성
+        return genToken(user, accessTokenExpiration);
     }
 
     /**
@@ -83,7 +81,7 @@ public class JwtProvider {
      * @return 생성된 Refresh Token
      */
     public String genRefreshToken(User user) {
-        return genToken(user, 60 * 60); // 1시간
+        return genToken(user, 60 * 60);
     }
 
     /**
@@ -105,7 +103,7 @@ public class JwtProvider {
         long now = new Date().getTime();
         Date accessTokenExpiresln= new Date(now + seconds * 1000);
         return Jwts.builder()
-                .claim("body", Ut.json.toStr(claims)) // 맵으로 만든애를 json으로 만들어서 body에 담음
+                .claim("body", Ut.json.toStr(claims))
                 .setExpiration(accessTokenExpiresln)
                 .signWith(getSecretKey(), SignatureAlgorithm.HS256)
                 .compact();

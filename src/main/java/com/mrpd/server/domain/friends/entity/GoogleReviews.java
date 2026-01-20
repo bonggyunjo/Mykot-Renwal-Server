@@ -20,7 +20,7 @@ public class GoogleReviews {
     @Column(columnDefinition = "TEXT")
     private String content;
 
-    private String wroteAt; // 구글 원본 날짜 (예: "3일 전")
+    private String wroteAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "friends_id")

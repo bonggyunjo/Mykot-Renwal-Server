@@ -3,7 +3,6 @@ package com.mrpd.server.global.util;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -29,18 +28,15 @@ import java.util.concurrent.TimeUnit;
  */
 public class Ut {
 
-    // 키-값 쌍을 가변 인자로 받아 Map을 생성하는 유틸리티 메서드
-    // 사용 예: mapOf("name", "홍길동", "age", 20)
     public static <K, V> Map<K, V> mapOf(Object... args) {
         Map<K, V> map = new LinkedHashMap<>();
         int size = args.length / 2;
 
-        // 인자를 2개씩 묶어서 키-값 쌍으로 처리
         for (int i = 0; i < size; i++) {
             int keyIndex = i * 2;
             int valueIndex = keyIndex + 1;
-            K key = (K) args[keyIndex];     // 짝수 인덱스는 키로 사용
-            V value = (V) args[valueIndex];  // 홀수 인덱스는 값으로 사용
+            K key = (K) args[keyIndex];
+            V value = (V) args[valueIndex];
             map.put(key, value);
         }
         return map;
@@ -103,7 +99,6 @@ public class Ut {
                         .GET()
                         .build();
 
-                // 먼저 헤더만 가져오기 위한 HEAD 요청
                 HttpResponse<Void> headResponse = client.send(
                         HttpRequest.newBuilder(URI.create(url))
                                 .method("HEAD", HttpRequest.BodyPublishers.noBody())
@@ -111,7 +106,6 @@ public class Ut {
                         HttpResponse.BodyHandlers.discarding()
                 );
 
-                // 실제 파일 다운로드
                 HttpResponse<Path> response = client.send(request,
                         HttpResponse.BodyHandlers.ofFile(
                                 createTargetPath(url, dirPath, headResponse)
@@ -132,7 +126,6 @@ public class Ut {
          * @return 파일 저장 경로
          */
         private static Path createTargetPath(String url, String dirPath, HttpResponse<?> response) {
-            // 디렉토리가 없으면 생성
             Path directory = Path.of(dirPath);
             if (!Files.exists(directory)) {
                 try {
@@ -142,7 +135,6 @@ public class Ut {
                 }
             }
 
-            // 파일명 생성
             String filename = getFilenameFromUrl(url);
             String extension = getExtensionFromResponse(response);
 
@@ -159,12 +151,10 @@ public class Ut {
             try {
                 String path = new URI(url).getPath();
                 String filename = Path.of(path).getFileName().toString();
-                // 확장자 제거
                 return filename.contains(".")
                         ? filename.substring(0, filename.lastIndexOf('.'))
                         : filename;
             } catch (URISyntaxException e) {
-                // URL에서 파일명을 추출할 수 없는 경우 타임스탬프 사용
                 return "download_" + System.currentTimeMillis();
             }
         }
@@ -179,7 +169,6 @@ public class Ut {
             return response.headers()
                     .firstValue("Content-Type")
                     .map(contentType -> {
-                        // MIME 타입에 따른 확장자 매핑
                         return switch (contentType.split(";")[0].trim().toLowerCase()) {
                             case "application/json" -> ".json";
                             case "text/plain" -> ".txt";
@@ -236,21 +225,17 @@ public class Ut {
             if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
                 ip = request.getHeader("HTTP_X_FORWARDED_FOR");
             }
-            
-            // X-Forwarded-For는 여러 IP가 콤마로 구분되어 있을 수 있음 (프록시 체인)
+
             if (ip != null && !ip.isEmpty() && !"unknown".equalsIgnoreCase(ip)) {
-                // 첫 번째 IP를 사용
                 int index = ip.indexOf(',');
                 if (index != -1) {
                     ip = ip.substring(0, index);
                 }
                 return ip.trim();
             }
-            
-            // 모든 헤더에서 찾지 못한 경우 RemoteAddr 사용
+
             ip = request.getRemoteAddr();
-            
-            // localhost인 경우 처리
+
             if (ip == null || ip.isEmpty() || "0:0:0:0:0:0:0:1".equals(ip)) {
                 return "127.0.0.1";
             }

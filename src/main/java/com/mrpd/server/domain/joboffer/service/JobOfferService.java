@@ -60,7 +60,7 @@ public class JobOfferService {
                 .user(user)
                 .status(Status.PENDING)
                 .workType(getWorkTypeFromValue(request.getWorkType()))
-                .viewCount(0) // 조회수 초기값 0으로 명시적 설정
+                .viewCount(0)
                 .build());
 
         CreateJobOfferResponse response = CreateJobOfferResponse.builder()
@@ -115,7 +115,6 @@ public class JobOfferService {
     public RsData<JobOfferDetailResponse> getJobOfferDetail(Long offerId){
         JobOffer jobOffer = getJobOfferByIdOrThrow(offerId);
 
-        // 조회수 증가
         jobOffer.setViewCount(jobOffer.getViewCount() + 1);
 
         JobOfferDetailResponse response = JobOfferDetailResponse.builder()
@@ -285,7 +284,6 @@ public class JobOfferService {
     public RsData<JobOfferDetailResponse> updateJobOfferByAdmin(Long offerId, CreateJobOfferRequest request) {
         JobOffer jobOffer = getJobOfferByIdOrThrow(offerId);
 
-        // 작성자 체크 없이 수정
         jobOffer.setContent(request.getContent());
         jobOffer.setRegion(request.getRegion());
         jobOffer.setTitle(request.getTitle());
@@ -343,8 +341,6 @@ public class JobOfferService {
     @Transactional
     public RsData<JobOfferDetailResponse> getJobOfferDetailForAdmin(Long offerId){
         JobOffer jobOffer = getJobOfferByIdOrThrow(offerId);
-
-        // 조회수 증가 없이 조회
 
         JobOfferDetailResponse response = JobOfferDetailResponse.builder()
                 .id(jobOffer.getId())

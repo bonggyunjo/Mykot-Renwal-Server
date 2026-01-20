@@ -147,7 +147,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<RsData<?>> handleGenericException(Exception ex) {
-        ex.printStackTrace(); // 로그 출력 (운영 환경에서는 로거 사용)
+        ex.printStackTrace();
 
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)

@@ -48,7 +48,7 @@ public class CustomOAuth2AuthenticationSuccessHandler extends SavedRequestAwareA
 
         userRepository.save(user);
 
-        String provider = securityUser.getProvider(); // "GOOGLE" or "KAKAO"
+        String provider = securityUser.getProvider();
 
         boolean isNewUser = false;
 
@@ -56,8 +56,8 @@ public class CustomOAuth2AuthenticationSuccessHandler extends SavedRequestAwareA
             isNewUser = true;
         }
         String targetUrl = UriComponentsBuilder.fromUriString("http://localhost:5173/login-callback")
-                .queryParam("accessToken", accessToken) // 이게 있어야 App.vue가 반응합니다!
-                .queryParam("provider", provider)       // 이것도 필수!
+                .queryParam("accessToken", accessToken)
+                .queryParam("provider", provider)
                 .queryParam("isNewUser", isNewUser)
                 .build()
                 .toUriString();

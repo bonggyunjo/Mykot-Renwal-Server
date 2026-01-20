@@ -33,15 +33,11 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
      */
     @Override
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException{
-        // 1. Spring Security의 기본 loadUser 로직 실행
         OAuth2User oAuth2User = super.loadUser(userRequest);
 
-        // 2. 공급자(google/kakao) 식별
         String registrationId = userRequest.getClientRegistration().getRegistrationId();
 
-        // 3. 공급자별 응답(attributes) 파싱
         OAuth2UserInfo userInfo = OAuth2UserInfoFactory.getOAuth2UserInfo(registrationId, oAuth2User.getAttributes());
-
 
         User user = findOrCreateUser(userInfo,registrationId);
 
@@ -75,25 +71,21 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         User user;
 
         if (userOptional.isPresent()) {
-            // 1. 이미 가입된 회원
             user = userOptional.get();
 
-            // [고려사항] 이미 로컬 회원가입이 된 사용자가 소셜 로그인을 시도하는 경우,
-            // provider 정보를 업데이트하거나 계정 통합(linkage) 로직을 구현할 수 있습니다.
             if (user.getSsoProvider() == null) {
                 user.setSsoProvider(registrationId);
                 userRepository.save(user);
             }
         } else {
-            // 2. 신규 가입
             user = User.builder()
                     .accountId(registrationId + "_" + userInfo.getId())
                     .email(email)
                     .nickname(userInfo.getNickname())
                     .ssoProvider(registrationId)
-                    .role(Role.USER) // 신규 가입 시 기본 권한
+                    .role(Role.USER)
                     .build();
-            userRepository.save(user); //
+            userRepository.save(user);
         }
 
         return user;

@@ -30,42 +30,42 @@ public class Supporter extends BaseEntity {
      * 2. 기본 인적사항 (HTML Step 1)
      */
     @Column(nullable = false)
-    private String name;        // 이름
+    private String name;
 
     @Column(nullable = false)
-    private LocalDate birthDate; // 생년월일
+    private LocalDate birthDate;
 
     @Column(nullable = false)
-    private String gender;      // 성별 (male, female)
+    private String gender;
 
     @Column(nullable = false)
-    private String university;  // 소속 대학교
+    private String university;
 
     @Column(nullable = false)
-    private String major;       // 전공
+    private String major;
 
     @Column(nullable = false)
-    private String address;     // 현재 거주지
+    private String address;
 
     @Column(nullable = false)
-    private String phoneNumber; // 연락처
+    private String phoneNumber;
 
     @Column(nullable = false)
-    private String email;       // 이메일
+    private String email;
 
     /**
      * 3. 언어 및 체류 정보 (HTML Step 2)
      */
     @Column(nullable = false)
-    private String nationality;        // 국적
+    private String nationality;
 
     @Column(nullable = false)
-    private String visaType;           // 체류 비자
+    private String visaType;
 
     @Column(nullable = false)
-    private String communicationAbility; // 실무 소통 능력
+    private String communicationAbility;
 
-    private String topikScore;         // TOPIK 성적
+    private String topikScore;
 
     /**
      * 4. 역량 및 SNS 채널 (HTML Step 3 - 중복 선택 처리)
@@ -73,21 +73,21 @@ public class Supporter extends BaseEntity {
     @ElementCollection
     @CollectionTable(name = "supporter_offline_skills", joinColumns = @JoinColumn(name = "supporter_id"))
     @Column(name = "skill")
-    private List<String> offlineSkills = new ArrayList<>(); // 오프라인 섭외 역량
+    private List<String> offlineSkills = new ArrayList<>();
 
     @ElementCollection
     @CollectionTable(name = "supporter_online_skills", joinColumns = @JoinColumn(name = "supporter_id"))
     @Column(name = "skill")
-    private List<String> onlineSkills = new ArrayList<>();  // 온라인 콘텐츠 역량
+    private List<String> onlineSkills = new ArrayList<>();
 
     @ElementCollection
     @CollectionTable(name = "supporter_sns_channels", joinColumns = @JoinColumn(name = "supporter_id"))
     @Column(name = "channel")
-    private List<String> snsChannels = new ArrayList<>();    // 활동 SNS 채널
+    private List<String> snsChannels = new ArrayList<>();
 
-    private String followerCount;       // 총 팔로워 수
-    private String partTimeExperience;  // 한국 알바 경력
-    private String snsUrl;              // 운영 중인 SNS URL
+    private String followerCount;
+    private String partTimeExperience;
+    private String snsUrl;
 
     /**
      * 5. 지원 동기 및 전략 (HTML Step 4)

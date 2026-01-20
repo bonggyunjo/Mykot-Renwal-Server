@@ -51,10 +51,8 @@ public class ExpertService {
      */
     @Transactional
     public RsData<CreateExpertResponse> createExpert(CreateExpertRequest request, Long userId) {
-        // 1. 사용자 정보 조회
         User user = userService.findById(userId);
 
-        // 2. 이미 전문가로 등록된 사용자라면 예외 처리
         if (expertRepository.findByUserId(userId).isPresent()) {
             throw new BusinessLogicException(ExceptionCode.EXPERT_ALREADY_REGISTERED);
         }
@@ -62,17 +60,13 @@ public class ExpertService {
         List<String> documentPaths = fileStorageService.saveExpertDocuments(request.getDocumentImages());
 
         try {
-            // 3. DTO를 엔티티로 변환 (mapper 사용)
             Expert expert = expertMapper.toEntity(request);
 
-            // 4. 사용자 및 증빙 이미지 설정
             expert.setUser(user);
             expert.setDocumentImages(documentPaths);
 
-            // 5. Expert 엔티티 저장
             Expert saved = expertRepository.save(expert);
 
-            // 6. 엔티티를 응답 DTO로 변환 (mapper 사용)
             CreateExpertResponse response = expertMapper.toCreateExpertDto(saved);
             response.setDocumentImages(fileStorageService.getExpertDocumentUrls(saved.getDocumentImages()));
 
@@ -117,7 +111,6 @@ public class ExpertService {
         Expert expert = expertRepository.findById(expertId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.EXPERT_NOT_FOUND));
 
-        // 승인된 전문가만 조회 가능
         if (expert.getStatus() != Status.APPROVED) {
             throw new BusinessLogicException(ExceptionCode.EXPERT_NOT_APPROVED);
         }
@@ -147,7 +140,6 @@ public class ExpertService {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
 
-        // 승인된 전문가만 수정 가능
         if (expert.getStatus() != Status.APPROVED) {
             throw new BusinessLogicException(ExceptionCode.EXPERT_NOT_APPROVED);
         }
@@ -213,7 +205,6 @@ public class ExpertService {
         Expert expert = expertRepository.findById(expertId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.EXPERT_NOT_FOUND));
 
-        // DTO의 정보를 엔티티에 업데이트
         expert.setName(request.getName());
         expert.setEmail(request.getEmail());
         expert.setPhone(request.getPhone());
@@ -254,7 +245,6 @@ public class ExpertService {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
 
-        // 관련 파일 삭제
         if (expert.getDocumentImages() != null && !expert.getDocumentImages().isEmpty()) {
             fileStorageService.deleteExpertDocuments(expert.getDocumentImages());
         }
@@ -317,7 +307,6 @@ public class ExpertService {
         Expert expert = expertRepository.findById(expertId)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.EXPERT_NOT_FOUND));
 
-        // 관련 파일 삭제
         if (expert.getDocumentImages() != null && !expert.getDocumentImages().isEmpty()) {
             fileStorageService.deleteExpertDocuments(expert.getDocumentImages());
         }

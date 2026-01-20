@@ -1,15 +1,11 @@
 package com.mrpd.server.domain.verification.service;
 
-import com.mrpd.server.global.exeption.BusinessLogicException;
-import com.mrpd.server.global.exeption.ExceptionCode;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -33,7 +29,6 @@ public class EmailService {
         emailSender.send(emailForm);
     }
 
-    // 발신할 이메일 데이터 세팅
     private SimpleMailMessage createEmailForm(String toEmail,
                                               String title,
                                               String text) {

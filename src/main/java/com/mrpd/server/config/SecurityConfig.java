@@ -20,8 +20,8 @@ import org.springframework.security.web.SecurityFilterChain;
  * <p>보안 필터 체인과 비밀번호 인코더를 설정합니다.</p>
  */
 @RequiredArgsConstructor
-@Configuration // 이 클래스가 Spring의 설정 파일임을 나타냅니다.
-@EnableWebSecurity // Spring Security를 활성화합니다.
+@Configuration
+@EnableWebSecurity
 public class SecurityConfig {
 
     private final CustomOAuth2AuthenticationSuccessHandler customOAuth2AuthenticationSuccessHandler;
@@ -43,14 +43,14 @@ public class SecurityConfig {
         security
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authz -> authz
-                        .anyRequest().permitAll()  // 모든 요청 허용
+                        .anyRequest().permitAll()
 
 
                 )
                 .oauth2Login(
                         oauth2Login -> oauth2Login
                                 .userInfoEndpoint(userInfo -> userInfo
-                                        .userService(customOAuth2UserService) // ★ 이 부분이 핵심입니다.
+                                        .userService(customOAuth2UserService)
                                 )
                                 .successHandler(customOAuth2AuthenticationSuccessHandler)
                                 .authorizationEndpoint(

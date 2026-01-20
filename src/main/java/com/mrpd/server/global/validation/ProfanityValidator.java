@@ -25,7 +25,7 @@ public class ProfanityValidator implements ConstraintValidator<NoProfanity, Stri
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
         if (value == null || value.isEmpty()) {
-            return true; // null 체크는 @NotBlank 등으로 처리
+            return true;
         }
 
         String lowerValue = value.toLowerCase();

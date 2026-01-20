@@ -48,7 +48,6 @@ public class PasswordResetService {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
-        // 기존에 발급된 토큰 제거
         passwordResetRepository.deleteAllByUser(user);
 
         PasswordReset passwordReset = passwordResetRepository.save(

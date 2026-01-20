@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.postcomment.dto.response;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -7,10 +8,21 @@ import java.time.LocalDateTime;
 
 @Getter
 @Builder
+@Schema(description = "내 댓글 목록 조회 응답 데이터")
 public class MyCommentResponse {
-    private Long id;            // 댓글 ID
-    private String comment;     // 댓글 내용
-    private LocalDateTime createdAt; // 작성일
-    private Long postId;        // 이동할 게시글 ID
-    private String postTitle;   // 표시할 게시글 제목
+
+    @Schema(description = "댓글 고유 식별자(ID)", example = "101")
+    private Long id;
+
+    @Schema(description = "댓글 내용", example = "좋은 정보 감사합니다!")
+    private String comment;
+
+    @Schema(description = "댓글 작성 일시", example = "2026-01-19T15:30:00")
+    private LocalDateTime createdAt;
+
+    @Schema(description = "해당 댓글이 작성된 게시글 ID", example = "42")
+    private Long postId;
+
+    @Schema(description = "해당 댓글이 작성된 게시글 제목", example = "창원 맛집 리스트 공유합니다.")
+    private String postTitle;
 }
