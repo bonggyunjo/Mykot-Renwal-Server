@@ -2,11 +2,23 @@ plugins {
     id("java")
     id("org.springframework.boot") version "3.5.6"
     id("io.spring.dependency-management") version "1.1.7"
+    id("com.diffplug.spotless") version "7.0.2"
 }
 
 group = "com.mrpd"
 version = "0.0.1-SNAPSHOT"
 description = "Demo project for Spring Boot"
+
+spotless {
+    java {
+        target("src/**/*.java")
+        googleJavaFormat().aosp()
+        importOrder()
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
 
 java {
     toolchain {
