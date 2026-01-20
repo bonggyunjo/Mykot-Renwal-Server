@@ -146,7 +146,7 @@ jobs:
           destination-github-username: 'bonggyunjo'
           destination-repository-name: 'api-docs'
           user-email: ${{ github.actor }}@users.noreply.github.com
-          target-branch: main
+          target-branch: master
 
       - name: Extract Warnings
         if: always()
