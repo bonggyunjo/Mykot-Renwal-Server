@@ -2,7 +2,7 @@ name: Java CI with Gradle
 
 on:
   push:
-    branches: [ "main", "develop", "feat/*" ]
+    branches: [ "main", "develop", "feat/*, refactor/*, fix/*, chore/*, docs/*" ]
   pull_request:
     branches: [ "main", "develop" ]
 
