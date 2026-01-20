@@ -28,15 +28,13 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * 사용자(User) 관련 API를 제공하는 컨트롤러 사용자 회원가입, 로그인, 로그아웃, 정보 수정, 아이디 찾기 기능을 처리합니다.
- *
- * @author MRPD Team
- * @version 1.0.0
+ * 사용자(User) 관련 API를 제공하는 컨트롤러
+ * 사용자 회원가입, 로그인, 로그아웃, 정보 수정, 아이디 찾기 기능을 처리합니다.
  */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/users")
-@Tag(name = "유저 관리 API")
+@Tag(name = "유저 관리 API", description = "회원가입, 로그인, 내 정보 관리 등 유저 관련 서비스를 제공합니다.")
 @Slf4j
 public class UserController {
 
@@ -44,68 +42,61 @@ public class UserController {
     private final LoginHistoryService loginHistoryService;
     private final AuthService authService;
 
-    // 1. 아이디 중복 확인
     @GetMapping("/check-id")
-    public ResponseEntity<RsData<Boolean>> checkIdDuplicate(@RequestParam String accountId) {
+    @Operation(summary = "아이디 중복 확인", description = "입력한 아이디가 이미 존재하는지 확인합니다. 사용 가능하면 true를 반환합니다.")
+    public ResponseEntity<RsData<Boolean>> checkIdDuplicate(
+            @Parameter(description = "체크할 계정 아이디", example = "user123") @RequestParam String accountId) {
         boolean isAvailable = userService.isAccountIdAvailable(accountId);
-
-        if (isAvailable) {
-            return ResponseEntity.ok(new RsData<>("200", "사용 가능한 아이디입니다.", true));
-        } else {
-            // 실패(중복)여도 200 OK에 data=false를 주는 방식이 프론트 처리상 편할 수 있습니다.
-            return ResponseEntity.ok(new RsData<>("200", "이미 사용 중인 아이디입니다.", false));
-        }
+        String msg = isAvailable ? "사용 가능한 아이디입니다." : "이미 사용 중인 아이디입니다.";
+        return ResponseEntity.ok(new RsData<>("200", msg, isAvailable));
     }
 
-    // 2. 닉네임 중복 확인
     @GetMapping("/check-nickname")
-    public ResponseEntity<RsData<Boolean>> checkNicknameDuplicate(@RequestParam String nickname) {
+    @Operation(summary = "닉네임 중복 확인", description = "입력한 닉네임이 이미 존재하는지 확인합니다. 사용 가능하면 true를 반환합니다.")
+    public ResponseEntity<RsData<Boolean>> checkNicknameDuplicate(
+            @Parameter(description = "체크할 닉네임", example = "개발왕") @RequestParam String nickname) {
         boolean isAvailable = userService.isNicknameAvailable(nickname);
-
-        if (isAvailable) {
-            return ResponseEntity.ok(new RsData<>("200", "사용 가능한 닉네임입니다.", true));
-        } else {
-            return ResponseEntity.ok(new RsData<>("200", "이미 사용 중인 닉네임입니다.", false));
-        }
+        String msg = isAvailable ? "사용 가능한 닉네임입니다." : "이미 사용 중인 닉네임입니다.";
+        return ResponseEntity.ok(new RsData<>("200", msg, isAvailable));
     }
 
-    // 3. 이메일 중복 확인
     @GetMapping("/check-email")
-    public ResponseEntity<RsData<Boolean>> checkEmailDuplicate(@RequestParam String email) {
+    @Operation(summary = "이메일 중복 확인", description = "입력한 이메일로 가입된 계정이 있는지 확인합니다. 사용 가능하면 true를 반환합니다.")
+    public ResponseEntity<RsData<Boolean>> checkEmailDuplicate(
+            @Parameter(description = "체크할 이메일", example = "test@example.com") @RequestParam String email) {
         boolean isAvailable = userService.isEmailAvailable(email);
-
-        if (isAvailable) {
-            return ResponseEntity.ok(new RsData<>("200", "사용 가능한 이메일입니다.", true));
-        } else {
-            return ResponseEntity.ok(new RsData<>("200", "이미 가입된 이메일입니다.", false));
-        }
+        String msg = isAvailable ? "사용 가능한 이메일입니다." : "이미 가입된 이메일입니다.";
+        return ResponseEntity.ok(new RsData<>("200", msg, isAvailable));
     }
 
     @PostMapping(value = "/signup", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "유저 생성", description = "유저를 생성하는 로직")
+    @Operation(summary = "회원가입", description = "새로운 유저를 생성합니다. 프로필 이미지는 선택 사항입니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "회원가입 성공"),
+            @ApiResponse(responseCode = "400", description = "입력값 유효성 검증 실패")
+    })
     public RsData<?> signUp(
-            @Parameter(description = "회원가입 요청 데이터", required = true) @Valid @ModelAttribute
-                    UserCreateRequest request) {
-
+            @Parameter(description = "회원가입 요청 정보 및 이미지") @Valid @ModelAttribute UserCreateRequest request) {
         return userService.createUser(request, request.getProfileImage());
     }
 
     @PostMapping("/login")
-    @Operation(summary = "로그인", description = "유저 인증을 위한 로직")
+    @Operation(summary = "로그인", description = "아이디와 비밀번호를 통해 인증을 수행하고 토큰 쿠키를 발급합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "로그인 성공"),
+            @ApiResponse(responseCode = "401", description = "아이디 또는 비밀번호 불일치")
+    })
     public RsData<?> login(
             @RequestBody LoginRequest request,
             HttpServletRequest httpServletRequest,
             HttpServletResponse response) {
-
         return userService.login(request, response, httpServletRequest);
     }
 
-    /** 로그인된 사용자의 상세 정보를 조회합니다. (내 정보 조회) 프론트엔드는 user ID를 몰라도, 쿠키(토큰)만 있으면 이 API를 호출할 수 있습니다. */
     @GetMapping("/me")
     @Operation(summary = "내 정보 조회", description = "현재 로그인한 사용자의 상세 정보를 조회합니다.")
-    public RsData<UserDetailResponse> getMe(@CurrentUser SecurityUser user) {
-        // @CurrentUser가 쿠키에서 유저 ID를 찾아줍니다.
-        // UserService의 getUserDetail을 그대로 재활용합니다.
+    @ApiResponse(responseCode = "200", description = "조회 성공")
+    public RsData<UserDetailResponse> getMe(@Parameter(hidden = true) @CurrentUser SecurityUser user) {
         return userService.getUserDetail(user.getId());
     }
 
@@ -116,39 +107,24 @@ public class UserController {
     private String frontendUrl;
 
     @PostMapping("/logout")
-    @Operation(summary = "로그아웃", description = "로그인 상태를 종료하고 토큰 쿠키를 제거합니다.")
+    @Operation(summary = "로그아웃", description = "로그인 상태를 종료하고 인증 토큰 쿠키를 제거합니다.")
     public RsData<?> logout(
             HttpServletRequest request,
             HttpServletResponse response,
-            @AuthenticationPrincipal SecurityUser user) {
+            @Parameter(hidden = true) @AuthenticationPrincipal SecurityUser user) {
 
-        // 1. 서비스 로그아웃 (쿠키 삭제, DB 처리 등)
         userService.logout(request, response);
 
-        // 2. 소셜 로그아웃 URL 생성
         String socialLogoutUrl = null;
-
-        // user가 null이 아니고(로그인 상태), Provider 정보를 가지고 있다면 확인
         if (user != null) {
-            // SecurityUser에 추가한 getProvider() 메서드 사용
             String provider = user.getProvider();
-
             if ("KAKAO".equalsIgnoreCase(provider)) {
-                // 카카오: 전용 로그아웃 URL 생성
-                socialLogoutUrl =
-                        "https://kauth.kakao.com/oauth/logout"
-                                + "?client_id="
-                                + kakaoClientId
-                                + "&logout_redirect_uri="
-                                + frontendUrl;
-
-            } else if ("GOOGLE".equals(provider)) {
-                // 구글: 별도 리다이렉트 없음 (null 유지)
-                socialLogoutUrl = null;
+                socialLogoutUrl = "https://kauth.kakao.com/oauth/logout"
+                        + "?client_id=" + kakaoClientId
+                        + "&logout_redirect_uri=" + frontendUrl;
             }
         }
 
-        // 3. 응답 반환
         Map<String, Object> data = new HashMap<>();
         data.put("socialLogoutUrl", socialLogoutUrl);
 
@@ -156,96 +132,81 @@ public class UserController {
     }
 
     @PatchMapping(value = "/me", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "내 프로필 수정", description = "현재 로그인한 사용자의 닉네임, 프로필 이미지 등 정보를 수정합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "수정 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 입력값")
+    })
     public RsData<?> updateMyProfile(
-            @Valid @ModelAttribute UserUpdateRequest request, @CurrentUser SecurityUser user) {
-
+            @Parameter(description = "수정할 프로필 데이터") @Valid @ModelAttribute UserUpdateRequest request,
+            @Parameter(hidden = true) @CurrentUser SecurityUser user) {
         return userService.updateUser(user.getId(), request, request.getProfileImage());
     }
 
-    /**
-     * 이메일 인증을 통해 아이디를 찾습니다. 먼저 /api/v1/auth/request-code로 인증 코드를 발송받은 후, 이 엔드포인트에 이메일과 인증 코드를 전송하여
-     * 아이디를 찾을 수 있습니다.
-     *
-     * @param request 이메일과 인증 코드를 포함한 요청 데이터
-     * @return 찾은 아이디 응답 데이터
-     */
     @PostMapping("/find-account-id")
-    @Operation(
-            summary = "아이디 찾기",
-            description = "이메일 인증을 통해 아이디를 찾습니다. 먼저 /api/v1/auth/request-code로 인증 코드를 발송받아야 합니다.")
-    @io.swagger.v3.oas.annotations.responses.ApiResponses(
-            value = {
-                @io.swagger.v3.oas.annotations.responses.ApiResponse(
-                        responseCode = "200",
-                        description = "아이디 찾기 성공"),
-                @io.swagger.v3.oas.annotations.responses.ApiResponse(
-                        responseCode = "400",
-                        description = "잘못된 요청 데이터 또는 인증 코드 불일치"),
-                @io.swagger.v3.oas.annotations.responses.ApiResponse(
-                        responseCode = "404",
-                        description = "사용자를 찾을 수 없음")
-            })
+    @Operation(summary = "아이디 찾기", description = "이메일 인증을 통해 가입된 아이디를 찾습니다. 사전에 이메일 인증 코드가 발송되어야 합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "아이디 찾기 성공"),
+            @ApiResponse(responseCode = "400", description = "인증 코드 불일치"),
+            @ApiResponse(responseCode = "404", description = "해당 이메일의 사용자 없음")
+    })
     public RsData<?> findAccountId(@Valid @RequestBody FindAccountIdRequest request) {
         return userService.findAccountIdByEmail(request);
     }
 
-    /** 비밀번호 변경 API 현재 비밀번호를 검증한 후, 일치하면 새 비밀번호로 변경합니다. */
     @PatchMapping("/password")
-    @Operation(summary = "비밀번호 변경", description = "현재 비밀번호 확인 후 새 비밀번호로 변경합니다.")
+    @Operation(summary = "비밀번호 변경", description = "기존 비밀번호 확인 후 새로운 비밀번호로 변경합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "비밀번호 변경 성공"),
+            @ApiResponse(responseCode = "400", description = "현재 비밀번호 불일치")
+    })
     public RsData<?> changePassword(
-            @RequestBody @Valid ChangePasswordRequest request, @CurrentUser SecurityUser user) {
-
-        // UserService의 updatePassword 메서드 호출 (이전에 드린 코드)
-        return userService.updatePassword(
-                user.getId(), request.getCurrentPassword(), request.getNewPassword());
+            @RequestBody @Valid ChangePasswordRequest request,
+            @Parameter(hidden = true) @CurrentUser SecurityUser user) {
+        return userService.updatePassword(user.getId(), request.getCurrentPassword(), request.getNewPassword());
     }
 
-    /** 유저 ID를 받아 마지막 활동 시간과 체류 시간을 업데이트합니다. */
     @PostMapping("/heartbeat")
-    public ResponseEntity<Void> heartbeat(@CurrentUser SecurityUser user) {
+    @Operation(summary = "활동 신호(Heartbeat)", description = "사용자의 마지막 활동 시간을 업데이트하여 세션 유지를 돕습니다.")
+    public ResponseEntity<Void> heartbeat(@Parameter(hidden = true) @CurrentUser SecurityUser user) {
         if (user != null) {
             loginHistoryService.updateActivityByUserId(user.getId());
         }
         return ResponseEntity.ok().build();
     }
 
-    /** 회원탈퇴 API 비밀번호를 검증한 후, 회원 탈퇴를 진행합니다. */
     @DeleteMapping("/me")
-    @Operation(summary = "회원 탈퇴", description = "사용자가 직접 회원 탈퇴를 진행합니다.")
+    @Operation(summary = "회원 탈퇴", description = "비밀번호 검증 후 현재 로그인한 사용자의 계정을 삭제합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "탈퇴 처리 완료"),
+            @ApiResponse(responseCode = "400", description = "비밀번호 불일치")
+    })
     public RsData<Void> deleteUserByUser(
-            @AuthenticationPrincipal SecurityUser securityUser,
+            @Parameter(hidden = true) @AuthenticationPrincipal SecurityUser securityUser,
             @RequestBody UserDeleteRequest request) {
-
         userService.deleteUserByUser(securityUser.getId(), request.getPassword());
-
         return new RsData<>("200", "회원 탈퇴가 완료되었습니다.");
     }
 
-    /** 내 활동 통계 조회 (작성 글 수, 댓글 수, 좋아요 수) */
-    @Operation(summary = "내 활동 통계 조회", description = "로그인한 사용자의 작성 글, 댓글, 좋아요 개수를 반환합니다.")
     @GetMapping("/me/stats")
-    public RsData<UserStatsResponse> getMyStats(@CurrentUser SecurityUser user) {
+    @Operation(summary = "내 활동 통계 조회", description = "내가 작성한 게시글, 댓글, 좋아요의 총 개수를 조회합니다.")
+    public RsData<UserStatsResponse> getMyStats(@Parameter(hidden = true) @CurrentUser SecurityUser user) {
         return userService.getUserStats(user.getId());
     }
 
-    /** 사용자의 활동을 감지하여 토큰 세션을 연장합니다. 리프레시 토큰의 남은 시간이 특정 시간 이하일 경우 새 쿠키를 발급합니다. */
-    @Tag(name = "토큰 세션 연장 API", description = "사용자의 활동을 감지하여 토큰 세션 연장 API")
-    @Operation(
-            summary = "세션 유효 기간 연장",
-            description = "사용자 활동 감지 시 호출되며, 리프레시 토큰의 만료 임계치(20분 전) 도달 시 새로운 토큰 쿠키를 발급합니다.")
-    @ApiResponses(
-            value = {
-                @ApiResponse(responseCode = "200", description = "세션이 확인되었으며, 필요시 쿠키가 갱신되었습니다."),
-                @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자입니다. (로그인 필요)")
-            })
+    @Tag(name = "토큰 세션 연장 API")
+    @Operation(summary = "세션 유효 기간 연장", description = "리프레시 토큰의 만료 임계치에 도달했을 때 새로운 토큰 쿠키를 발급하여 로그인 상태를 유지합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "세션 연장 성공"),
+            @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자 (로그인 필요)")
+    })
     @PostMapping("/extend-session")
     public ResponseEntity<RsData<Void>> extendSession(
-            @CurrentUser SecurityUser user, HttpServletResponse response) {
+            @Parameter(hidden = true) @CurrentUser SecurityUser user,
+            HttpServletResponse response) {
         if (user != null) {
             authService.extendUserSession(user.getId(), response);
-
             loginHistoryService.updateActivityByUserId(user.getId());
-
             return ResponseEntity.ok(new RsData<>("200", "세션이 확인/연장되었습니다."));
         }
         return ResponseEntity.status(401).build();
