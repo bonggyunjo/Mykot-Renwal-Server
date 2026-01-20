@@ -4,13 +4,12 @@ import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
+import java.time.Duration;
+import java.util.Random;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
-
-import java.time.Duration;
-import java.util.Random;
 
 @Slf4j
 @Service
@@ -25,10 +24,7 @@ public class VerificationService {
 
     private final UserRepository userRepository;
 
-
-    /**
-     * 6자리 랜덤 인증 코드를 생성합니다.
-     */
+    /** 6자리 랜덤 인증 코드를 생성합니다. */
     private String createCode() {
         int leftLimit = 48; // number '0'
         int rightLimit = 122; // alphabet 'z'
@@ -44,6 +40,7 @@ public class VerificationService {
 
     /**
      * 인증 코드를 생성하고, Redis에 저장한 뒤, 이메일로 발송합니다.
+     *
      * @param email 대상 이메일
      */
     public RsData<?> sendVerificationCode(String email) {
@@ -62,13 +59,14 @@ public class VerificationService {
         String text = "인증 코드: " + code + "\n본 인증 코드는 5분간 유효합니다.";
 
         emailService.sendEmail(email, subject, text);
-        return new RsData<>("201","인증 메일이 발송되었습니다.");
+        return new RsData<>("201", "인증 메일이 발송되었습니다.");
     }
 
     /**
      * 제출된 이메일과 코드를 검증합니다.
+     *
      * @param email 검증할 이메일
-     * @param code  제출된 인증 코드
+     * @param code 제출된 인증 코드
      * @return 인증 성공 여부 (예외 기반으로 변경)
      */
     public RsData<?> verifyCode(String email, String code) {
@@ -82,9 +80,8 @@ public class VerificationService {
         if (!redisCode.equals(code)) {
             throw new BusinessLogicException(ExceptionCode.CODE_MISMATCH);
         }
-        
+
         stringRedisTemplate.delete(key); //
         return new RsData<>("201", "인증되었습니다.");
     }
-
 }

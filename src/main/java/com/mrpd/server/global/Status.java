@@ -4,8 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
- * 승인 상태를 나타내는 열거형
- * 다양한 엔티티에서 사용되는 공통 승인 상태를 정의합니다.
+ * 승인 상태를 나타내는 열거형 다양한 엔티티에서 사용되는 공통 승인 상태를 정의합니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -43,8 +42,7 @@ public enum Status {
     }
 
     /**
-     * 문자열 값으로부터 Status를 찾아 반환합니다.
-     * 대소문자를 구분하지 않습니다.
+     * 문자열 값으로부터 Status를 찾아 반환합니다. 대소문자를 구분하지 않습니다.
      *
      * @param value 변환할 문자열 값
      * @return 해당하는 Status enum 값

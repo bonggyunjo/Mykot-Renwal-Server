@@ -17,18 +17,16 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-
 /**
- * 게시글(Post) 관련 API를 제공하는 컨트롤러
- * 게시글의 생성, 조회, 수정, 삭제 기능을 처리합니다.
- * 게시글에는 제목, 내용, 카테고리와 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
+ * 게시글(Post) 관련 API를 제공하는 컨트롤러 게시글의 생성, 조회, 수정, 삭제 기능을 처리합니다. 게시글에는 제목, 내용, 카테고리와 함께 이미지 및 동영상 파일을
+ * 첨부할 수 있습니다.
  *
  * @author MRPD Team
  * @version 1.1.0
@@ -42,8 +40,7 @@ public class PostController {
     private final PostService postService;
 
     /**
-     * 새로운 게시글을 생성합니다.
-     * 제목, 내용, 카테고리와 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
+     * 새로운 게시글을 생성합니다. 제목, 내용, 카테고리와 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
      *
      * @param title 제목
      * @param content 내용
@@ -55,23 +52,21 @@ public class PostController {
      */
     @Operation(
             summary = "게시글 생성",
-            description = "새로운 게시글을 등록합니다. 제목, 내용, 카테고리와 함께 이미지 및 동영상 파일을 첨부할 수 있습니다."
-    )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "게시글 생성 성공",
-                    content = @Content(schema = @Schema(implementation = CreatePostResponse.class))
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "잘못된 요청 데이터"
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "인증되지 않은 사용자"
-            )
-    })
+            description = "새로운 게시글을 등록합니다. 제목, 내용, 카테고리와 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(
+                        responseCode = "200",
+                        description = "게시글 생성 성공",
+                        content =
+                                @Content(
+                                        schema =
+                                                @Schema(
+                                                        implementation =
+                                                                CreatePostResponse.class))),
+                @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
+                @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자")
+            })
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public RsData<CreatePostResponse> createPost(
             @Valid @RequestPart("request") CreatePostRequest request,
@@ -96,23 +91,25 @@ public class PostController {
      */
     @Operation(
             summary = "게시글 목록 조회",
-            description = "등록된 게시글을 페이지네이션으로 조회하며, 키워드 검색 및 카테고리별 필터링이 가능합니다."
-    )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "게시글 목록 조회 성공",
-                    content = @Content(schema = @Schema(implementation = PostPageResponse.class))
-            )
-    })
+            description = "등록된 게시글을 페이지네이션으로 조회하며, 키워드 검색 및 카테고리별 필터링이 가능합니다.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(
+                        responseCode = "200",
+                        description = "게시글 목록 조회 성공",
+                        content =
+                                @Content(schema = @Schema(implementation = PostPageResponse.class)))
+            })
     @GetMapping
     public RsData<PostPageResponse> getAllPosts(
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "size", defaultValue = "10") int size,
             @Parameter(description = "검색 키워드 (제목 또는 내용)", required = false)
-            @RequestParam(name = "keyword", required = false) String keyword,
+                    @RequestParam(name = "keyword", required = false)
+                    String keyword,
             @Parameter(description = "필터링할 카테고리", required = false)
-            @RequestParam(name = "category", required = false) PostCategory category,
+                    @RequestParam(name = "category", required = false)
+                    PostCategory category,
             @CurrentUser SecurityUser securityUser) {
 
         Long currentUserId = (securityUser != null) ? securityUser.getId() : null;
@@ -126,24 +123,17 @@ public class PostController {
      * @param postId 조회할 게시글의 ID
      * @return 게시글 상세 응답 데이터
      */
-    @Operation(
-            summary = "게시글 상세 조회",
-            description = "특정 게시글의 상세 내용을 조회합니다."
-    )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "게시글 조회 성공"
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "게시글을 찾을 수 없음"
-            )
-    })
+    @Operation(summary = "게시글 상세 조회", description = "특정 게시글의 상세 내용을 조회합니다.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "200", description = "게시글 조회 성공"),
+                @ApiResponse(responseCode = "404", description = "게시글을 찾을 수 없음")
+            })
     @GetMapping("/{postId}")
     public RsData<?> getPostById(
             @Parameter(description = "게시글 ID", required = true, example = "1")
-            @PathVariable("postId") Long postId,
+                    @PathVariable("postId")
+                    Long postId,
             @CurrentUser SecurityUser user) {
 
         Long userId = (user != null) ? user.getId() : null;
@@ -152,9 +142,8 @@ public class PostController {
     }
 
     /**
-     * 특정 게시글을 수정합니다.
-     * 작성자만 수정할 수 있으며, 작성자가 아닌 경우 403 Forbidden 오류가 발생합니다.
-     * 이미지 및 동영상 파일도 함께 수정할 수 있으며, 기존 파일은 자동으로 삭제됩니다.
+     * 특정 게시글을 수정합니다. 작성자만 수정할 수 있으며, 작성자가 아닌 경우 403 Forbidden 오류가 발생합니다. 이미지 및 동영상 파일도 함께 수정할 수
+     * 있으며, 기존 파일은 자동으로 삭제됩니다.
      *
      * @param postId 수정할 게시글의 ID
      * @param title 게시글 제목
@@ -167,31 +156,24 @@ public class PostController {
      */
     @Operation(
             summary = "게시글 수정",
-            description = "기존 게시글의 내용을 수정합니다. 작성자만 수정 가능합니다. 카테고리 변경이 가능하며, 이미지 및 동영상 파일 수정 시 기존 파일은 자동으로 삭제됩니다."
-    )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "게시글 수정 성공",
-                    content = @Content(schema = @Schema(implementation = CreatePostResponse.class))
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "작성자가 아님 (권한 없음)"
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "게시글을 찾을 수 없음"
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "잘못된 요청 데이터"
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "인증되지 않은 사용자"
-            )
-    })
+            description =
+                    "기존 게시글의 내용을 수정합니다. 작성자만 수정 가능합니다. 카테고리 변경이 가능하며, 이미지 및 동영상 파일 수정 시 기존 파일은 자동으로 삭제됩니다.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(
+                        responseCode = "200",
+                        description = "게시글 수정 성공",
+                        content =
+                                @Content(
+                                        schema =
+                                                @Schema(
+                                                        implementation =
+                                                                CreatePostResponse.class))),
+                @ApiResponse(responseCode = "403", description = "작성자가 아님 (권한 없음)"),
+                @ApiResponse(responseCode = "404", description = "게시글을 찾을 수 없음"),
+                @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
+                @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자")
+            })
     @PutMapping(value = "/{postId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public RsData<?> modPost(
             @PathVariable("postId") Long postId,
@@ -207,40 +189,26 @@ public class PostController {
     }
 
     /**
-     * 특정 게시글을 삭제합니다.
-     * 작성자만 삭제할 수 있으며, 작성자가 아닌 경우 403 Forbidden 오류가 발생합니다.
+     * 특정 게시글을 삭제합니다. 작성자만 삭제할 수 있으며, 작성자가 아닌 경우 403 Forbidden 오류가 발생합니다.
      *
      * @param postId 삭제할 게시글의 ID
      * @param user 현재 인증된 사용자 정보 (작성자 확인용)
      * @return 삭제 성공 응답 (204 No Content)
      */
-    @Operation(
-            summary = "게시글 삭제",
-            description = "특정 게시글을 삭제합니다. 작성자만 삭제 가능합니다."
-    )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "204",
-                    description = "게시글 삭제 성공"
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "작성자가 아님 (권한 없음)"
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "게시글을 찾을 수 없음"
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "인증되지 않은 사용자"
-            )
-    })
+    @Operation(summary = "게시글 삭제", description = "특정 게시글을 삭제합니다. 작성자만 삭제 가능합니다.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "204", description = "게시글 삭제 성공"),
+                @ApiResponse(responseCode = "403", description = "작성자가 아님 (권한 없음)"),
+                @ApiResponse(responseCode = "404", description = "게시글을 찾을 수 없음"),
+                @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자")
+            })
     @DeleteMapping("/{postId}")
     public ResponseEntity<Void> deletePost(
             @Parameter(description = "게시글 ID", required = true, example = "1")
-            @PathVariable("postId") Long postId,
-            @CurrentUser SecurityUser user){
+                    @PathVariable("postId")
+                    Long postId,
+            @CurrentUser SecurityUser user) {
         return postService.deletePost(postId, user.getId());
     }
 

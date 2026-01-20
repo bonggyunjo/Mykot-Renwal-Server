@@ -4,14 +4,12 @@ import com.mrpd.server.domain.post.entity.PostCategory;
 import com.mrpd.server.global.validation.NoProfanity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import java.util.List;
 import lombok.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-
 /**
- * 게시글 생성 요청 DTO
- * 게시글 생성 및 수정 시 사용됩니다.
+ * 게시글 생성 요청 DTO 게시글 생성 및 수정 시 사용됩니다.
  *
  * @author MRPD Team
  * @version 1.0.0

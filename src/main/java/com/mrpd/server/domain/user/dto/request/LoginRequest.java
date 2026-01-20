@@ -16,5 +16,4 @@ public class LoginRequest {
 
     @Schema(description = "사용자 비밀번호", example = "password123!")
     private String password;
-
 }

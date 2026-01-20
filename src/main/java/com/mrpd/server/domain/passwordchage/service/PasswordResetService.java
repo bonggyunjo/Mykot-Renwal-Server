@@ -7,19 +7,18 @@ import com.mrpd.server.domain.passwordchage.entity.PasswordReset;
 import com.mrpd.server.domain.passwordchage.repository.PasswordResetRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
+import com.mrpd.server.domain.verification.service.EmailService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
-import com.mrpd.server.domain.verification.service.EmailService;
+import java.time.LocalDateTime;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -44,31 +43,39 @@ public class PasswordResetService {
      * @return 생성된 토큰과 만료 시간
      */
     @Transactional
-    public RsData<PasswordResetTokenResponse> createPasswordResetToken(PasswordResetRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+    public RsData<PasswordResetTokenResponse> createPasswordResetToken(
+            PasswordResetRequest request) {
+        User user =
+                userRepository
+                        .findByEmail(request.getEmail())
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
         passwordResetRepository.deleteAllByUser(user);
 
-        PasswordReset passwordReset = passwordResetRepository.save(
-                PasswordReset.builder()
-                        .user(user)
-                        .token(UUID.randomUUID().toString())
-                        .expiresAt(LocalDateTime.now().plusMinutes(TOKEN_EXPIRATION_MINUTES))
-                        .used(false)
-                        .build()
-        );
+        PasswordReset passwordReset =
+                passwordResetRepository.save(
+                        PasswordReset.builder()
+                                .user(user)
+                                .token(UUID.randomUUID().toString())
+                                .expiresAt(
+                                        LocalDateTime.now().plusMinutes(TOKEN_EXPIRATION_MINUTES))
+                                .used(false)
+                                .build());
 
         String resetLink = buildResetLink(passwordReset.getToken());
         sendResetEmail(user, resetLink, passwordReset.getExpiresAt());
 
-        log.info("Password reset token issued for userId={}, email={}", user.getId(), user.getEmail());
+        log.info(
+                "Password reset token issued for userId={}, email={}",
+                user.getId(),
+                user.getEmail());
 
         return new RsData<>(
                 "200",
                 "비밀번호 재설정 링크가 이메일로 발송되었습니다.",
-                new PasswordResetTokenResponse(passwordReset.getToken(), passwordReset.getExpiresAt())
-        );
+                new PasswordResetTokenResponse(
+                        passwordReset.getToken(), passwordReset.getExpiresAt()));
     }
 
     /**
@@ -79,8 +86,13 @@ public class PasswordResetService {
      */
     @Transactional
     public RsData<?> resetPassword(PasswordResetConfirmRequest request) {
-        PasswordReset passwordReset = passwordResetRepository.findByTokenAndUsedFalse(request.getToken())
-                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.PASSWORD_RESET_TOKEN_NOT_FOUND));
+        PasswordReset passwordReset =
+                passwordResetRepository
+                        .findByTokenAndUsedFalse(request.getToken())
+                        .orElseThrow(
+                                () ->
+                                        new BusinessLogicException(
+                                                ExceptionCode.PASSWORD_RESET_TOKEN_NOT_FOUND));
 
         if (passwordReset.getExpiresAt().isBefore(LocalDateTime.now())) {
             passwordReset.setUsed(true);
@@ -107,11 +119,10 @@ public class PasswordResetService {
 
     private void sendResetEmail(User user, String resetLink, LocalDateTime expiresAt) {
         String subject = "[MyKot] 비밀번호 재설정 안내";
-        String body = String.format(
-                "안녕하세요, %s님.%n%n아래 링크를 클릭하여 비밀번호를 재설정해주세요.%n링크는 %d분 동안만 유효합니다.%n%n%s%n%n감사합니다.",
-                user.getNickname(), TOKEN_EXPIRATION_MINUTES, resetLink
-        );
+        String body =
+                String.format(
+                        "안녕하세요, %s님.%n%n아래 링크를 클릭하여 비밀번호를 재설정해주세요.%n링크는 %d분 동안만 유효합니다.%n%n%s%n%n감사합니다.",
+                        user.getNickname(), TOKEN_EXPIRATION_MINUTES, resetLink);
         emailService.sendEmail(user.getEmail(), subject, body);
     }
 }
-

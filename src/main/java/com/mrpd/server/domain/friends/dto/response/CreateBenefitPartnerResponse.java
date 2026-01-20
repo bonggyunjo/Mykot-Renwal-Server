@@ -3,14 +3,12 @@ package com.mrpd.server.domain.friends.dto.response;
 import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import com.mrpd.server.global.Status;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDateTime;
 import lombok.Builder;
 import lombok.Data;
 
-import java.time.LocalDateTime;
-
 /**
- * 혜택 파트너 정보 생성 후 응답으로 반환하는 DTO
- * 생성된 혜택 파트너 정보의 주요 필드를 포함합니다.
+ * 혜택 파트너 정보 생성 후 응답으로 반환하는 DTO 생성된 혜택 파트너 정보의 주요 필드를 포함합니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -48,4 +46,3 @@ public class CreateBenefitPartnerResponse {
     private String businessHours;
     private String photo;
 }
-

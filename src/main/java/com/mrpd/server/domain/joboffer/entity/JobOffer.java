@@ -1,21 +1,16 @@
 package com.mrpd.server.domain.joboffer.entity;
 
-import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
-import java.util.List;
-
 /**
- * 구인 정보를 나타내는 엔티티 클래스
- * 회사 정보, 근무 조건, 지원 방법 등의 구인 정보를 저장합니다.
+ * 구인 정보를 나타내는 엔티티 클래스 회사 정보, 근무 조건, 지원 방법 등의 구인 정보를 저장합니다.
  *
  * @author MRPD Team
  * @version 1.0.0

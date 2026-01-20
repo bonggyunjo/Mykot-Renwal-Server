@@ -36,9 +36,3 @@ public class StatusStatisticsResponse {
     @Schema(description = "처리율 (처리 완료 / 전체 * 100)", example = "75.0")
     private double processingRate;
 }
-
-
-
-
-
-

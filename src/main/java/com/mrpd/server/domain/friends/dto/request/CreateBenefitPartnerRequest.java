@@ -5,13 +5,11 @@ import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.util.List;
 import lombok.Getter;
 
-import java.util.List;
-
 /**
- * 혜택 파트너 정보 생성을 위한 요청 DTO
- * 새로운 혜택 파트너 등록 시 필요한 모든 정보를 담습니다.
+ * 혜택 파트너 정보 생성을 위한 요청 DTO 새로운 혜택 파트너 등록 시 필요한 모든 정보를 담습니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -22,6 +20,7 @@ public class CreateBenefitPartnerRequest {
 
     @NotBlank(message = "상호명은 필수입니다.")
     private String businessName;
+
     private String storeTagline;
 
     @NotNull(message = "업체 카테고리는 필수입니다.")
@@ -29,17 +28,22 @@ public class CreateBenefitPartnerRequest {
 
     @NotBlank(message = "영업시간은 필수입니다.")
     private String businessHours;
+
     private String offDays;
     private String breakTime;
+
     @NotBlank(message = "연락처는 필수입니다.")
     private String contactNumber;
 
     @NotBlank(message = "시/도는 필수입니다.")
     private String city;
+
     @NotBlank(message = "구/군은 필수입니다.")
     private String district;
+
     @NotBlank(message = "기본 주소는 필수입니다.")
     private String roadAddress;
+
     private String detailAddress;
 
     private String subwayInfo;
@@ -57,15 +61,19 @@ public class CreateBenefitPartnerRequest {
         private Long price;
         private String menuDescription;
         private String menuPhoto;
+
         @JsonProperty("isHalal")
         private boolean isHalal;
+
         @JsonProperty("isVegan")
         private boolean isVegan;
+
         private int spicyLevel;
+
         @JsonProperty("hasNewPhoto")
         private boolean hasNewPhoto;
+
         @JsonProperty("isMain")
         private boolean isMain;
     }
 }
-

@@ -5,17 +5,12 @@ import lombok.Getter;
 /**
  * 예외 코드를 나타내는 enum
  *
- * - 400(BAD_REQUEST): 잘못된 헤더, 파라미터, 요청 형식 등의 오류
- * - 401(Unauthorized): 인증 키 요청 API 사용시 Request Header의 cid 혹은 Authorization의 값이 잘못되었을 시
- * - 403(Forbidden): 인증은 성공했지만 접근 권한이 없는 경우
- * - 404(Not Found): API 요청 중 잘못된 URL로 인해 발생
- * - 500(Server Error): 서버 내부 에러가 발생할 경우 발생되는 코
+ * <p>- 400(BAD_REQUEST): 잘못된 헤더, 파라미터, 요청 형식 등의 오류 - 401(Unauthorized): 인증 키 요청 API 사용시 Request
+ * Header의 cid 혹은 Authorization의 값이 잘못되었을 시 - 403(Forbidden): 인증은 성공했지만 접근 권한이 없는 경우 - 404(Not
+ * Found): API 요청 중 잘못된 URL로 인해 발생 - 500(Server Error): 서버 내부 에러가 발생할 경우 발생되는 코
  */
 public enum ExceptionCode {
-    /**
-     * 중복은 409, 없는 리소스 요청이면 404, 인증 실패 401, 권한 없음 403
-     */
-
+    /** 중복은 409, 없는 리소스 요청이면 404, 인증 실패 401, 권한 없음 403 */
     USER_NOT_FOUND(401, "유저를 찾을 수 없습니다."),
     USER_ALREADY_EXISTS(409, "이미 사용 중인 계정 ID입니다."),
     EMAIL_ALREADY_EXISTS(409, "이미 가입된 이메일입니다."),
@@ -30,7 +25,7 @@ public enum ExceptionCode {
     CODE_EXPIRED(401, "인증 코드가 만료되었거나 존재하지 않습니다."),
     CODE_MISMATCH(401, "인증 코드가 일치하지 않습니다."),
     INVALID_WORK_TYPE(400, "유효하지 않은 근무 형태입니다."),
-    NOT_OWNER(403,"작성자가 아닙니다."),
+    NOT_OWNER(403, "작성자가 아닙니다."),
     POST_NOT_FOUND(404, "해당 아이디의 게시글을 찾을 수 없습니다."),
     FILE_EMPTY(400, "파일이 비어있습니다."),
     FILE_SIZE_EXCEEDED(400, "파일 크기가 너무 큽니다. (최대 10MB)"),
@@ -44,15 +39,12 @@ public enum ExceptionCode {
     PASSWORD_MISMATCH(400, "비밀번호가 일치하지 않습니다."),
     SUPPORTER_APPLICATION_NOT_FOUND(404, "해당 아이디의 서포터즈 신청 정보를 찾을 수 없습니다."),
     ALREADY_APPLIED_SUPPORTER(409, "이미 대기 중이거나 승인된 서포터즈 신청서가 있습니다."),
-    UNAUTHORIZED_USER( 401, "로그인하지 않은 유저입니다."),
-    CATEGORY_NOT_FOUND(404,"올바르지 않은 카테고리입니다.")
-    ;
+    UNAUTHORIZED_USER(401, "로그인하지 않은 유저입니다."),
+    CATEGORY_NOT_FOUND(404, "올바르지 않은 카테고리입니다.");
 
-    @Getter
-    private int status;
+    @Getter private int status;
 
-    @Getter
-    private String message;
+    @Getter private String message;
 
     ExceptionCode(int code, String message) {
         this.status = code;

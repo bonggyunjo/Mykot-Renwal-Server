@@ -29,7 +29,8 @@ public class UserUpdateRequest {
     private String nickname;
 
     @Schema(description = "휴대폰 번호 (010-XXXX-XXXX 형식)", example = "010-1234-5678")
-    @Pattern(regexp = "^01(?:0|1|[6-9])-(?:\\d{3}|\\d{4})-\\d{4}$",
+    @Pattern(
+            regexp = "^01(?:0|1|[6-9])-(?:\\d{3}|\\d{4})-\\d{4}$",
             message = "유효한 휴대폰 번호 형식이 아닙니다. (예: 010-1234-5678)")
     private String phone;
 

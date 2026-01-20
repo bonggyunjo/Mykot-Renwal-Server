@@ -2,7 +2,7 @@ package com.mrpd.server.domain.loginhistory.entity;
 
 /**
  * 로그인 상태를 나타내는 열거형
- * 
+ *
  * @author MRPD Team
  * @version 1.0.0
  */
@@ -22,5 +22,4 @@ public enum LoginStatus {
     public String getValue() {
         return value;
     }
-
 }

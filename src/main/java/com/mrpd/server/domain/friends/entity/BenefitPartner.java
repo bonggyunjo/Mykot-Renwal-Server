@@ -4,15 +4,15 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import lombok.*;
-import lombok.experimental.SuperBuilder;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 @Entity
 @Getter
 @Setter
-@Table(name="friends")
+@Table(name = "friends")
 @NoArgsConstructor
 @SuperBuilder
 public class BenefitPartner extends BaseEntity {
@@ -36,15 +36,19 @@ public class BenefitPartner extends BaseEntity {
 
     @Column(name = "businessHours", nullable = false)
     private String businessHours;
+
     private String offDays;
     private String breakTime;
 
     @Column(name = "city", nullable = false)
     private String city;
+
     @Column(name = "district", nullable = false)
     private String district;
+
     @Column(name = "roadAddress", nullable = false)
     private String roadAddress;
+
     private String detailAddress;
 
     private String subwayInfo;
@@ -94,5 +98,4 @@ public class BenefitPartner extends BaseEntity {
 
     @Column(columnDefinition = "TEXT")
     private String rejectionReason;
-
 }

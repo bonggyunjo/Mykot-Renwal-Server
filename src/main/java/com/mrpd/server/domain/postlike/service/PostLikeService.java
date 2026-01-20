@@ -8,10 +8,9 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import jakarta.transaction.Transactional;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -40,11 +39,7 @@ public class PostLikeService {
                 message = "좋아요를 다시 눌렀습니다.";
             }
         } else {
-            PostLike newLike = PostLike.builder()
-                    .post(post)
-                    .user(user)
-                    .isActive(true)
-                    .build();
+            PostLike newLike = PostLike.builder().post(post).user(user).isActive(true).build();
             postLikeRepository.save(newLike);
             message = "좋아요를 눌렀습니다.";
         }

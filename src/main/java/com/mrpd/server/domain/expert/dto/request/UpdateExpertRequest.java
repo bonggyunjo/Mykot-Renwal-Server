@@ -3,16 +3,13 @@ package com.mrpd.server.domain.expert.dto.request;
 import com.mrpd.server.domain.expert.entity.Specialty;
 import com.mrpd.server.domain.expert.entity.Visibility;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-
-/**
- * 전문가 정보 수정을 위한 요청 DTO
- */
+/** 전문가 정보 수정을 위한 요청 DTO */
 @Schema(description = "전문가 정보 수정 요청")
 @Getter
 @Setter
@@ -55,10 +52,22 @@ public class UpdateExpertRequest {
     @Schema(description = "취소/환불/유의사항 정책", example = "예약 후 24시간 이내 취소 시 전액 환불")
     private String policy;
 
-    @Schema(description = "공개 여부 설정", example = "PUBLIC", allowableValues = {"PUBLIC", "UNLISTED", "PRIVATE"})
+    @Schema(
+            description = "공개 여부 설정",
+            example = "PUBLIC",
+            allowableValues = {"PUBLIC", "UNLISTED", "PRIVATE"})
     private Visibility visibility;
 
-    @Schema(description = "전문 분야", example = "LAWYER", allowableValues = {"ADMINISTRATIVE", "LABOL_ATTORNEY", "LAWYER", "TAX_ACCOUNTING", "CONSULTING", "INTERPERTATION"})
+    @Schema(
+            description = "전문 분야",
+            example = "LAWYER",
+            allowableValues = {
+                "ADMINISTRATIVE",
+                "LABOL_ATTORNEY",
+                "LAWYER",
+                "TAX_ACCOUNTING",
+                "CONSULTING",
+                "INTERPERTATION"
+            })
     private Specialty specialty;
 }
-

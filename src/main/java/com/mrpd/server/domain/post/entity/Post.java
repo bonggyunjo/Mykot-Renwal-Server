@@ -6,16 +6,14 @@ import com.mrpd.server.domain.postlike.entity.PostLike;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
-import java.util.List;
-
 /**
- * 게시글 정보를 나타내는 엔티티 클래스
- * 사용자가 작성한 게시글의 제목, 내용, 이미지, 동영상 및 관련 정보를 저장합니다.
+ * 게시글 정보를 나타내는 엔티티 클래스 사용자가 작성한 게시글의 제목, 내용, 이미지, 동영상 및 관련 정보를 저장합니다.
  *
  * @author MRPD Team
  * @version 1.0.0

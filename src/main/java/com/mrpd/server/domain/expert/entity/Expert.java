@@ -4,14 +4,12 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
+import java.util.List;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
-import java.util.List;
-
 /**
- * 전문가 정보를 나타내는 엔티티 클래스
- * 전문 상담 서비스를 제공하는 전문가의 정보를 저장합니다.
+ * 전문가 정보를 나타내는 엔티티 클래스 전문 상담 서비스를 제공하는 전문가의 정보를 저장합니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -19,7 +17,7 @@ import java.util.List;
 @Entity
 @Getter
 @Setter
-@Table(name="expert")
+@Table(name = "expert")
 @NoArgsConstructor
 @SuperBuilder
 public class Expert extends BaseEntity {

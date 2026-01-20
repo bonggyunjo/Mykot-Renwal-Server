@@ -2,10 +2,10 @@ package com.mrpd.server.domain.supporter.dto;
 
 import com.mrpd.server.global.Status;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Getter;
-import lombok.Setter;
 import java.time.LocalDateTime;
 import java.util.List;
+import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 @Setter

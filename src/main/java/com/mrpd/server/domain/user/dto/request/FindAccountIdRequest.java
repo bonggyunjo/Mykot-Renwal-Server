@@ -6,8 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 
 /**
- * 아이디 찾기를 위한 요청 DTO
- * 이메일과 인증 코드를 받습니다.
+ * 아이디 찾기를 위한 요청 DTO 이메일과 인증 코드를 받습니다.
  *
  * @author MRPD Team
  * @version 1.0.0
@@ -27,4 +26,3 @@ public class FindAccountIdRequest {
     @NotBlank(message = "인증 코드는 필수입니다.")
     private String code;
 }
-

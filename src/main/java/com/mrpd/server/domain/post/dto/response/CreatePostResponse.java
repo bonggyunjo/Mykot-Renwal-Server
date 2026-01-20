@@ -1,15 +1,13 @@
 package com.mrpd.server.domain.post.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
 
-import java.time.LocalDateTime;
-import java.util.List;
-
 /**
- * 게시글 생성/수정 응답 DTO
- * 게시글 생성 및 수정 시 반환되는 응답 데이터입니다.
+ * 게시글 생성/수정 응답 DTO 게시글 생성 및 수정 시 반환되는 응답 데이터입니다.
  *
  * @author MRPD Team
  * @version 1.0.0
