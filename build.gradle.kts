@@ -10,29 +10,11 @@ group = "com.mrpd"
 version = "0.0.1-SNAPSHOT"
 description = "Demo project for Spring Boot"
 
-// ... build.gradle.kts 파일의 openApi 블록 ...
-
 openApi {
     outputDir.set(layout.buildDirectory.dir("api-spec"))
     outputFileName.set("openapi.json")
     customBootRun {
-        args.add("--spring.profiles.active=test")
-
-        args.add("--custom.jwt.secretKey=c3ByaW5nLWJvb3Qtc2VjdXJpdHktand0LWdlbmVyYXRlLXNlY3JldC1rZXktYmFzZTY0LWVuY29kZWQtZm9yLXRlc3Rpbmc=")
-        args.add("--custom.accessToken.expirationSeconds=3600")
-
-        args.add("--spring.mail.host=localhost")
-        args.add("--spring.mail.port=25")
-        args.add("--spring.mail.username=test")
-        args.add("--spring.mail.password=test")
-        args.add("--spring.mail.properties.mail.smtp.auth=true")
-        args.add("--spring.mail.properties.mail.smtp.starttls.enable=true")
-        args.add("--spring.mail.properties.mail.smtp.starttls.required=true")
-        args.add("--spring.mail.properties.mail.smtp.connectiontimeout=5000")
-        args.add("--spring.mail.properties.mail.smtp.timeout=5000")
-        args.add("--spring.mail.properties.mail.smtp.writetimeout=5000")
-        args.add("--spring.mail.properties.mail.smtp.ssl.enable=false")
-        args.add("--spring.mail.properties.mail.smtp.ssl.trust=localhost")
+        args.add("--spring.profiles.active=openapi")
     }
 }
 
