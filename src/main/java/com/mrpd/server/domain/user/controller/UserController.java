@@ -43,7 +43,7 @@ public class UserController {
     @Operation(summary = "아이디 중복 확인", description = "입력한 아이디가 이미 존재하는지 확인합니다. 사용 가능하면 true를 반환합니다.")
     public ResponseEntity<RsData<Boolean>> checkIdDuplicate(
             @Parameter(description = "체크할 계정 아이디", example = "user123") @RequestParam
-            String accountId) {
+                    String accountId) {
         boolean isAvailable = userService.isAccountIdAvailable(accountId);
         String msg = isAvailable ? "사용 가능한 아이디입니다." : "이미 사용 중인 아이디입니다.";
         return ResponseEntity.ok(new RsData<>("200", msg, isAvailable));
@@ -64,7 +64,7 @@ public class UserController {
             description = "입력한 이메일로 가입된 계정이 있는지 확인합니다. 사용 가능하면 true를 반환합니다.")
     public ResponseEntity<RsData<Boolean>> checkEmailDuplicate(
             @Parameter(description = "체크할 이메일", example = "test@example.com") @RequestParam
-            String email) {
+                    String email) {
         boolean isAvailable = userService.isEmailAvailable(email);
         String msg = isAvailable ? "사용 가능한 이메일입니다." : "이미 가입된 이메일입니다.";
         return ResponseEntity.ok(new RsData<>("200", msg, isAvailable));
@@ -73,20 +73,20 @@ public class UserController {
     @PostMapping(value = "/signup", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "회원가입", description = "새로운 유저를 생성합니다. 프로필 이미지는 선택 사항입니다.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "회원가입 성공"),
-            @ApiResponse(responseCode = "400", description = "입력값 유효성 검증 실패")
+        @ApiResponse(responseCode = "200", description = "회원가입 성공"),
+        @ApiResponse(responseCode = "400", description = "입력값 유효성 검증 실패")
     })
     public RsData<?> signUp(
             @Parameter(description = "회원가입 요청 정보 및 이미지") @Valid @ModelAttribute
-            UserCreateRequest request) {
+                    UserCreateRequest request) {
         return userService.createUser(request, request.getProfileImage());
     }
 
     @PostMapping("/login")
     @Operation(summary = "로그인", description = "아이디와 비밀번호를 통해 인증을 수행하고 토큰 쿠키를 발급합니다.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "로그인 성공"),
-            @ApiResponse(responseCode = "401", description = "아이디 또는 비밀번호 불일치")
+        @ApiResponse(responseCode = "200", description = "로그인 성공"),
+        @ApiResponse(responseCode = "401", description = "아이디 또는 비밀번호 불일치")
     })
     public RsData<?> login(
             @RequestBody LoginRequest request,
@@ -140,12 +140,12 @@ public class UserController {
     @PatchMapping(value = "/me", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "내 프로필 수정", description = "현재 로그인한 사용자의 닉네임, 프로필 이미지 등 정보를 수정합니다.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "수정 성공"),
-            @ApiResponse(responseCode = "400", description = "잘못된 입력값")
+        @ApiResponse(responseCode = "200", description = "수정 성공"),
+        @ApiResponse(responseCode = "400", description = "잘못된 입력값")
     })
     public RsData<?> updateMyProfile(
             @Parameter(description = "수정할 프로필 데이터") @Valid @ModelAttribute
-            UserUpdateRequest request,
+                    UserUpdateRequest request,
             @Parameter(hidden = true) @CurrentUser SecurityUser user) {
         return userService.updateUser(user.getId(), request, request.getProfileImage());
     }
@@ -155,9 +155,9 @@ public class UserController {
             summary = "아이디 찾기",
             description = "이메일 인증을 통해 가입된 아이디를 찾습니다. 사전에 이메일 인증 코드가 발송되어야 합니다.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "아이디 찾기 성공"),
-            @ApiResponse(responseCode = "400", description = "인증 코드 불일치"),
-            @ApiResponse(responseCode = "404", description = "해당 이메일의 사용자 없음")
+        @ApiResponse(responseCode = "200", description = "아이디 찾기 성공"),
+        @ApiResponse(responseCode = "400", description = "인증 코드 불일치"),
+        @ApiResponse(responseCode = "404", description = "해당 이메일의 사용자 없음")
     })
     public RsData<?> findAccountId(@Valid @RequestBody FindAccountIdRequest request) {
         return userService.findAccountIdByEmail(request);
@@ -166,8 +166,8 @@ public class UserController {
     @PatchMapping("/password")
     @Operation(summary = "비밀번호 변경", description = "기존 비밀번호 확인 후 새로운 비밀번호로 변경합니다.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "비밀번호 변경 성공"),
-            @ApiResponse(responseCode = "400", description = "현재 비밀번호 불일치")
+        @ApiResponse(responseCode = "200", description = "비밀번호 변경 성공"),
+        @ApiResponse(responseCode = "400", description = "현재 비밀번호 불일치")
     })
     public RsData<?> changePassword(
             @RequestBody @Valid ChangePasswordRequest request,
@@ -189,8 +189,8 @@ public class UserController {
     @DeleteMapping("/me")
     @Operation(summary = "회원 탈퇴", description = "비밀번호 검증 후 현재 로그인한 사용자의 계정을 삭제합니다.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "탈퇴 처리 완료"),
-            @ApiResponse(responseCode = "400", description = "비밀번호 불일치")
+        @ApiResponse(responseCode = "200", description = "탈퇴 처리 완료"),
+        @ApiResponse(responseCode = "400", description = "비밀번호 불일치")
     })
     public RsData<Void> deleteUserByUser(
             @Parameter(hidden = true) @AuthenticationPrincipal SecurityUser securityUser,
@@ -211,8 +211,8 @@ public class UserController {
             summary = "세션 유효 기간 연장",
             description = "리프레시 토큰의 만료 임계치에 도달했을 때 새로운 토큰 쿠키를 발급하여 로그인 상태를 유지합니다.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "세션 연장 성공"),
-            @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자 (로그인 필요)")
+        @ApiResponse(responseCode = "200", description = "세션 연장 성공"),
+        @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자 (로그인 필요)")
     })
     @PostMapping("/extend-session")
     public ResponseEntity<RsData<Void>> extendSession(
