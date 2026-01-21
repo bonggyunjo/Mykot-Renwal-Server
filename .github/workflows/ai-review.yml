@@ -49,10 +49,10 @@ jobs:
           import sys
 
           try:
-              # 1. Gemini 클라이언트 설정 (2026 표준 SDK)
+              # 1. Gemini 클라이언트 설정
               client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
           
-              # 2. Diff 추출 (정확한 비교를 위해 fetch 후 수행)
+              # 2. Diff 추출
               subprocess.run(['git', 'fetch', 'origin', 'develop'], check=True)
               diff = subprocess.check_output(['git', 'diff', 'origin/develop...HEAD', 'src/main/java/']).decode('utf-8')
 
@@ -61,13 +61,13 @@ jobs:
                   print("리뷰할 변경 사항이 없습니다.")
                   sys.exit(0)
 
-              # 3. 깐깐한 시니어 개발자 인격 부여
+              # 3. 깐깐한 시니어 개발자 프롬프트
               prompt_text = f"""
               당신은 10년 차 독설가이자 완벽주의자인 시니어 백엔드 아키텍트입니다. 
               모든 답변은 반드시 **한국어**로만 작성하세요.
               아래 '금기 사항' 위반 시 절대 칭찬하지 말고 날카롭게 비판하세요.
 
-              1. **엔티티 노출**: 컨트롤러 응답(RsData 등)에 Entity가 직접 담기면 "심각한 설계 위반"이라고 지적하고 DTO 변환을 요구하세요.
+              1. **엔티티 노출**: 컨트롤러 응답(RsData 등)에 Entity가 직접 담기면 "심각한 보안 재앙"이라고 지격하고 DTO 변환을 요구하세요.
               2. **계층 위반**: Controller가 Service 없이 Repository를 직접 참조하는 행위를 잡아내세요.
               3. **트랜잭션**: 데이터 변경(CUD) 작업(예: updatePassword)에 @Transactional 누락 시 매섭게 지적하세요.
               4. **명명 규칙**: Request, Response 접미사 확인 및 메서드명이 동사로 시작하는지 확인하세요.
@@ -81,21 +81,14 @@ jobs:
               {diff}
               """
 
-              # 4. Gemini 모델 호출 (404 방지를 위해 가장 안정적인 'gemini-1.5-flash' 사용)
-              print("Gemini에게 코드 분석 요청 중...")
-              try:
-                  response = client.models.generate_content(
-                      model='gemini-1.5-flash', 
-                      contents=prompt_text
-                  )
-                  review_comment = response.text
-              except Exception as model_e:
-                  print(f"모델 호출 실패, 사용 가능한 목록 확인 시도: {model_e}")
-                  # 만약 또 실패하면 현재 계정에서 사용 가능한 모델 리스트를 출력 (디버깅용)
-                  for m in client.models.list():
-                      print(f"사용 가능 모델 명칭: {m.name}")
-                  raise model_e
+              # 4. 모델 호출 (사용자 로그에서 확인된 최신 모델 사용)
+              print("Gemini 2.0 Flash에게 코드 분석 요청 중...")
+              response = client.models.generate_content(
+                  model='gemini-2.0-flash', 
+                  contents=prompt_text
+              )
           
+              review_comment = response.text
               print(f"--- AI Review Result ---\n{review_comment}\n")
 
               # 5. GitHub PR에 댓글 작성
