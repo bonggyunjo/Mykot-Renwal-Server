@@ -18,7 +18,7 @@ public class UpdateBenefitPartnerRequest {
     @Schema(description = "가게 한 줄 소개", example = "창원 할랄 맛집")
     private String storeTagline;
 
-    @Schema(description = "가게 소개", example = "창원 최고의 할랄 푸드 전문점입니다." )
+    @Schema(description = "가게 소개", example = "창원 최고의 할랄 푸드 전문점입니다.")
     private String storeIntroduction;
 
     @Schema(description = "카테고리 (RESTAURANT, CAFE, MART, SALON, ETC)", example = "RESTAURANT")
