@@ -2,7 +2,6 @@ package com.mrpd.server.domain.user.controller;
 
 import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
 import com.mrpd.server.domain.user.dto.request.*;
-import com.mrpd.server.domain.user.dto.response.UserDetailResponse;
 import com.mrpd.server.domain.user.dto.response.UserStatsResponse;
 import com.mrpd.server.domain.user.service.AuthService;
 import com.mrpd.server.domain.user.service.UserService;
@@ -98,9 +97,10 @@ public class UserController {
     @GetMapping("/me")
     @Operation(summary = "내 정보 조회", description = "현재 로그인한 사용자의 상세 정보를 조회합니다.")
     @ApiResponse(responseCode = "200", description = "조회 성공")
-    public RsData<UserDetailResponse> getMe(@CurrentUser SecurityUser user) {
-        return userService.getUserDetail(user.getId());
+    public RsData<com.mrpd.server.domain.user.entity.User> getMe(@CurrentUser SecurityUser user) {
+        return new RsData<>("200", "성공", userService.findById(user.getId()));
     }
+
     @Value("${spring.security.oauth2.client.registration.kakao.client-id}")
     private String kakaoClientId;
 
