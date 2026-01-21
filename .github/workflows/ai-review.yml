@@ -56,45 +56,51 @@ jobs:
               diff = subprocess.check_output(['git', 'diff', 'origin/develop...HEAD', 'src/main/java/']).decode('utf-8')
 
               if not diff.strip():
+                  print("변경 사항이 없습니다.")
                   return
 
-              # 2. JSON 출력을 위한 프롬프트 고도화
+              # 2. 정식 리뷰 형식을 위한 고도화된 프롬프트
               prompt_text = f"""
               당신은 실력 있는 완벽주의자 시니어 백엔드 아키텍트입니다.
-              아래의 Diff를 분석하여 보안 리스크, 데이터 무결성(예: @Transactional 누락), 계층 위반 등을 리뷰하세요.
+              반드시 한국어로만 답변하고, 아래의 JSON 형식으로만 응답하세요.
 
-              **반드시 한국어로만 답변하고, 아래 JSON 형식으로만 응답하세요.**
-              [
-                {{
-                  "path": "파일경로",
-                  "line": 해당_라인_번호(정수),
-                  "body": "단호하고 기술적인 지적 내용"
-                }}
-              ]
+              JSON 구조:
+              {{
+                "event": "APPROVE" 또는 "REQUEST_CHANGES",
+                "summary": "전체적인 코드 퀄리티에 대한 시니어의 총평",
+                "reviews": [
+                  {{
+                    "path": "파일경로",
+                    "line": 라인번호(정수),
+                    "body": "해당 라인에 대한 구체적이고 기술적인 지적 내용"
+                  }}
+                ]
+              }}
 
-              - 파일 경로는 Diff에 나온 경로와 정확히 일치해야 합니다.
-              - 라인 번호는 해당 코드가 있는 위치여야 합니다.
-              - 결함이 없다면 빈 리스트 [] 만 반환하세요.
-              - 인격적인 비난은 절대 금지합니다.
+              [가이드라인]
+              - **REQUEST_CHANGES**: @Transactional 누락, 보안 취약점, 계층 위반 등 결함이 하나라도 발견된 경우.
+              - **APPROVE**: 핵심적인 결함이 없고 코드 품질이 준수한 경우.
+              - **reviews**: 결함이 있는 특정 라인들에 대한 상세 코멘트 리스트 (APPROVE 시에는 빈 리스트 []).
+              - 인격적인 비난(경력 언급 등)은 절대 금지하며, 오직 기술적 사실에 근거하여 단호하게 답변하세요.
 
               Diff:
               {diff}
               """
 
-              print("Gemini에게 라인별 분석 요청 중...")
+              print("Gemini에게 정식 리뷰 분석 요청 중...")
               response = client.models.generate_content(
                   model='gemini-2.0-flash', 
                   contents=prompt_text,
-                  config={'response_mime_type': 'application/json'} # JSON 강제 설정
+                  config={'response_mime_type': 'application/json'}
               )
 
               try:
-                  reviews = json.loads(response.text)
-                  if not reviews:
-                      print("지적할 사항이 없습니다.")
-                      return
+                  res_data = json.loads(response.text)
+                  event = res_data.get("event", "COMMENT")
+                  summary = res_data.get("summary", "리뷰를 완료했습니다.")
+                  inline_comments = res_data.get("reviews", [])
 
-                  # 3. GitHub Pull Request Review API 호출
+                  # 3. GitHub Pull Request Review API 호출 (정식 리뷰 생성)
                   url = f"https://api.github.com/repos/{os.getenv('REPO')}/pulls/{os.getenv('PR_NUMBER')}/reviews"
                   headers = {
                       "Authorization": f"token {os.getenv('GITHUB_TOKEN')}",
@@ -102,20 +108,20 @@ jobs:
                   }
           
                   payload = {
-                      "event": "COMMENT",
-                      "body": "시니어 아키텍트의 코드 리뷰 결과입니다. 지적된 사항을 수정하세요.",
-                      "comments": reviews
+                      "event": event,       # APPROVE 또는 REQUEST_CHANGES
+                      "body": summary,      # 전체 총평
+                      "comments": inline_comments  # 라인별 상세 코멘트
                   }
 
                   res = requests.post(url, json=payload, headers=headers)
           
                   if res.status_code == 201:
-                      print(f"성공: {len(reviews)}개의 라인별 댓글이 작성되었습니다.")
+                      print(f"성공: 정식 리뷰({event})가 등록되었습니다.")
                   else:
                       print(f"실패: {res.status_code}, {res.text}")
 
               except Exception as e:
-                  print(f"JSON 파싱 또는 API 호출 오류: {e}")
+                  print(f"오류 발생: {e}")
                   print(f"응답 원문: {response.text}")
 
           run_review()
