@@ -7,26 +7,32 @@ on:
     paths:
       - 'src/main/java/**'
 
+# 🚨 동일 브랜치에서 여러 번 실행될 때 충돌을 방지합니다.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   review:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       pull-requests: write
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.head_ref }}
           fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          python-version: '3.10'
+          python-version: '3.11' # 최신 버전 권장
 
       - name: Install Dependencies
-        run: pip install google-generativeai
+        run: pip install google-genai requests
 
       - name: Run Gemini Review
         env:
@@ -37,50 +43,53 @@ jobs:
         run: |
           python - <<EOF
           import os
-          import google.generativeai as genai
+          from google import genai
           import subprocess
           import requests
 
-          # 1. 환경 설정
-          genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
-          model = genai.GenerativeModel('gemini-1.5-pro')
-
-          # 2. Diff 가져오기
+          # 1. 최신 SDK 설정 (2026년 표준)
+          client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
+          
+          # 2. Diff 가져오기 (origin/develop과 현재 헤드 비교)
+          subprocess.run(['git', 'fetch', 'origin', 'develop'])
           diff = subprocess.check_output(['git', 'diff', 'origin/develop...HEAD', 'src/main/java/']).decode('utf-8')
 
           if not diff:
-              print("변경 사항 없음")
+              print("리뷰할 변경 사항이 없습니다.")
               exit(0)
 
-          # 3. 시니어 개발자 프롬프트 설정
-          prompt = f"""
-          당신은 독설가이자 완벽주의자인 10년 차 시니어 백엔드 아키텍트입니다. 
-          반드시 한국어로만 답변하세요. 아래 '금기 사항' 위반 시 절대 칭찬하지 말고 비판하세요.
+          # 3. 시니어 개발자 프롬프트
+          prompt_text = f"""
+          당신은 10년 차 독설가 시니어 백엔드 아키텍트입니다. 한국어로만 답변하세요.
+          
+          [금기 사항]
+          1. 엔티티 직접 노출: RsData에 Entity가 담기면 "보안 재앙" 지적.
+          2. 계층 위반: Controller -> Repository 직접 접근 지적.
+          3. 트랜잭션: CUD 작업(@updatePassword 등)에 @Transactional 누락 지적.
 
-          1. 엔티티 노출: 컨트롤러 응답에 엔티티가 직접 노출되면 "보안 재앙"이라고 지적하세요.
-          2. 계층 위반: Controller가 Repository를 직접 쓰면 "불법적인 구조"라고 하세요.
-          3. 명명 규칙: Request, Response 접미사가 없거나 메서드명이 동사가 아니면 지적하세요.
-          4. 트랜잭션: @Transactional이 빠진 CUD 로직(updatePassword 등)을 찾아내세요.
-
-          리뷰 가이드라인:
-          - 결함 발견 시 첫 문장을 "심각한 설계 위반입니다"로 시작하세요.
-          - 결함이 전혀 없을 때만 "핵심적인 결함이 발견되지 않았습니다."라고 한 줄만 남기세요.
-
-          리뷰할 코드 (Diff):
+          결함 발견 시 "심각한 설계 위반입니다"로 시작하세요.
+          
+          Diff:
           {diff}
           """
 
-          # 4. Gemini 호출
-          response = model.generate_content(prompt)
-          review_comment = response.text
+          # 4. 모델 호출 (모델명을 'gemini-1.5-pro'로 단순화하거나 최신으로 지정)
+          try:
+              response = client.models.generate_content(
+                  model='gemini-1.5-pro',
+                  contents=prompt_text
+              )
+              review_comment = response.text
+          except Exception as e:
+              print(f"Gemini 호출 실패: {e}")
+              exit(1)
 
-          # 5. GitHub PR에 댓글 달기
+          # 5. GitHub 댓글 작성
           url = f"https://api.github.com/repos/{os.getenv('REPO')}/issues/{os.getenv('PR_NUMBER')}/comments"
           headers = {
               "Authorization": f"token {os.getenv('GITHUB_TOKEN')}",
               "Accept": "application/vnd.github.v3+json"
           }
-          data = { "body": review_comment }
-          res = requests.post(url, json=data, headers=headers)
-          print(f"리뷰 완료: {res.status_code}")
+          requests.post(url, json={"body": review_comment}, headers=headers)
+          print("리뷰 댓글 작성 완료")
           EOF
