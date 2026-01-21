@@ -2,7 +2,6 @@ package com.mrpd.server.domain.user.controller;
 
 import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
 import com.mrpd.server.domain.user.dto.request.*;
-import com.mrpd.server.domain.user.dto.response.UserDetailResponse;
 import com.mrpd.server.domain.user.dto.response.UserStatsResponse;
 import com.mrpd.server.domain.user.service.AuthService;
 import com.mrpd.server.domain.user.service.UserService;
