@@ -42,13 +42,13 @@ jobs:
         run: |
           python - <<EOF
           import os
-          from google import genai
+          import json
           import subprocess
           import requests
           import sys
-          import time
+          from google import genai
 
-          def run_with_retry():
+          def run_review():
               client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
           
               # 1. Diff 추출
@@ -56,66 +56,67 @@ jobs:
               diff = subprocess.check_output(['git', 'diff', 'origin/develop...HEAD', 'src/main/java/']).decode('utf-8')
 
               if not diff.strip():
-                  print("리뷰할 변경 사항이 없습니다.")
                   return
 
-              # 2. 전문적이고 단호한 프롬프트 설정 (인격 모독 금지 지침 포함)
+              # 2. JSON 출력을 위한 프롬프트 고도화
               prompt_text = f"""
-              당신은 실력 있는 완벽주의자 시니어 백엔드 아키텍트입니다. 반드시 한국어로만 답변하세요.
-          
-              [리뷰 가이드라인]
-              - 결함 발견 시 첫 문장은 반드시 "심각한 설계 위반입니다"로 시작하세요.
-              - **절대 금기**: 개발자의 경력을 언급하거나(예: "10년 차인데...", "기본이 안 됐다"), 인격적인 비난, 비꼬는 표현을 사용하지 마세요.
-              - **기술 중심**: 오직 코드의 결함, 데이터 무결성 위협, 보안 리스크, 계층 구조 위반 등 기술적인 문제에 대해서만 단호하게 지적하세요.
-              - **결과 중심**: 문제가 되는 파일과 메서드를 명시하고, 그로 인해 발생할 수 있는 시스템적 부작용을 설명하세요.
-              - 결함이 없을 때만 "핵심적인 결함이 발견되지 않았습니다."라고 답변하세요.
+              당신은 실력 있는 완벽주의자 시니어 백엔드 아키텍트입니다.
+              아래의 Diff를 분석하여 보안 리스크, 데이터 무결성(예: @Transactional 누락), 계층 위반 등을 리뷰하세요.
 
-              [중점 점검 사항]
-              1. CUD(생성/수정/삭제) 작업 시 @Transactional 어노테이션 누락 여부.
-              2. 컨트롤러에서 엔티티 직접 노출 여부 (DTO 사용 권장).
-              3. 계층 간 참조 위반 (예: Controller -> Repository 직접 참조).
-          
-              Review Target Diff:
+              **반드시 한국어로만 답변하고, 아래 JSON 형식으로만 응답하세요.**
+              [
+                {{
+                  "path": "파일경로",
+                  "line": 해당_라인_번호(정수),
+                  "body": "단호하고 기술적인 지적 내용"
+                }}
+              ]
+
+              - 파일 경로는 Diff에 나온 경로와 정확히 일치해야 합니다.
+              - 라인 번호는 해당 코드가 있는 위치여야 합니다.
+              - 결함이 없다면 빈 리스트 [] 만 반환하세요.
+              - 인격적인 비난은 절대 금지합니다.
+
+              Diff:
               {diff}
               """
 
-              # 2. 할당량 초과(429) 대비 재시도 로직
-              for attempt in range(3):
-                  try:
-                      print(f"Gemini 2.0 Flash 분석 중... (시도 {attempt + 1})")
-                      response = client.models.generate_content(
-                          model='gemini-2.0-flash', 
-                          contents=prompt_text
-                      )
-          
-                      review_comment = response.text
-                      print(f"--- AI Review Result ---\n{review_comment}\n")
+              print("Gemini에게 라인별 분석 요청 중...")
+              response = client.models.generate_content(
+                  model='gemini-2.0-flash', 
+                  contents=prompt_text,
+                  config={'response_mime_type': 'application/json'} # JSON 강제 설정
+              )
 
-                      # 3. GitHub 댓글 작성
-                      url = f"https://api.github.com/repos/{os.getenv('REPO')}/issues/{os.getenv('PR_NUMBER')}/comments"
-                      headers = {
-                          "Authorization": f"token {os.getenv('GITHUB_TOKEN')}",
-                          "Accept": "application/vnd.github.v3+json"
-                      }
-                      res = requests.post(url, json={"body": review_comment}, headers=headers)
-          
-                      if res.status_code == 201:
-                          print("성공: PR에 리뷰 댓글이 작성되었습니다.")
-                          return
-                      else:
-                          print(f"GitHub API 에러: {res.status_code}")
-                          sys.exit(1)
+              try:
+                  reviews = json.loads(response.text)
+                  if not reviews:
+                      print("지적할 사항이 없습니다.")
+                      return
 
-                  except Exception as e:
-                      if "429" in str(e):
-                          print(f"할당량 초과! 60초 대기... (에러: {e})")
-                          time.sleep(60)
-                      else:
-                          print(f"오류 발생: {e}")
-                          sys.exit(1)
+                  # 3. GitHub Pull Request Review API 호출
+                  url = f"https://api.github.com/repos/{os.getenv('REPO')}/pulls/{os.getenv('PR_NUMBER')}/reviews"
+                  headers = {
+                      "Authorization": f"token {os.getenv('GITHUB_TOKEN')}",
+                      "Accept": "application/vnd.github.v3+json"
+                  }
           
-              print("최대 재시도 횟수 초과")
-              sys.exit(1)
+                  payload = {
+                      "event": "COMMENT",
+                      "body": "시니어 아키텍트의 코드 리뷰 결과입니다. 지적된 사항을 수정하세요.",
+                      "comments": reviews
+                  }
 
-          run_with_retry()
+                  res = requests.post(url, json=payload, headers=headers)
+          
+                  if res.status_code == 201:
+                      print(f"성공: {len(reviews)}개의 라인별 댓글이 작성되었습니다.")
+                  else:
+                      print(f"실패: {res.status_code}, {res.text}")
+
+              except Exception as e:
+                  print(f"JSON 파싱 또는 API 호출 오류: {e}")
+                  print(f"응답 원문: {response.text}")
+
+          run_review()
           EOF
