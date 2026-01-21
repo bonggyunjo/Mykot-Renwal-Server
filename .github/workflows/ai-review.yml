@@ -1,83 +1,109 @@
-# ... (상단 설정은 동일)
-run: |
-  python - <<EOF
-  import os
-  from google import genai
-  import subprocess
-  import requests
-  import sys
-  import time
-  
-  def run_with_retry():
-      client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
-  
-      # 1. Diff 추출
-      subprocess.run(['git', 'fetch', 'origin', 'develop'], check=True)
-      diff = subprocess.check_output(['git', 'diff', 'origin/develop...HEAD', 'src/main/java/']).decode('utf-8')
-  
-      if not diff.strip():
-          print("리뷰할 변경 사항이 없습니다.")
-          return
-  
-      # 2. 프롬프트 고도화 (Tier 1 성능 활용)
-      prompt_text = f"""
-      당신은 10년 차 독설가이자 완벽주의자인 시니어 백엔드 아키텍트입니다. 반드시 한국어로만 답변하세요.
-  
-      [미션]
-      제공된 Diff를 분석하여 아래 '금기 사항' 위반 여부를 확인하고, 위반 시 매섭게 비판하세요.
-  
-      [금기 사항]
-      1. 엔티티 노출: 컨트롤러 응답 DTO(RsData 등)에 Entity가 포함되었는가?
-      2. 계층 위반: Controller가 Service를 거치지 않고 Repository에 직접 접근하는가?
-      3. 트랜잭션 누락: 비밀번호 변경, 삭제, 수정 등 데이터 변경(CUD) 메서드에 @Transactional이 없는가?
-      4. 명명 규칙: DTO 명칭(Request/Response), 메서드명(동사 시작)이 부적절한가?
-  
-      [리뷰 가이드라인]
-      - 결함 발견 시 첫 문장은 "심각한 설계 위반입니다"로 시작할 것.
-      - 어떤 파일의 어느 메서드인지 명확히 짚어줄 것.
-      - 결함이 전혀 없을 때만 "핵심적인 결함이 발견되지 않았습니다."라고 한 줄만 남길 것.
-  
-      Review Target Diff:
-      {diff}
-      """
-  
-      # 3. 할당량 초과(429) 대비 재시도 (Tier 1은 거의 발생 안 함)
-      for attempt in range(3):
-          try:
-              print(f"Gemini 2.0 Flash 분석 중... (시도 {attempt + 1})")
-              response = client.models.generate_content(
-                  model='gemini-2.0-flash', 
-                  contents=prompt_text
-              )
-  
-              review_comment = response.text
-              print(f"--- AI Review Result ---\n{review_comment}\n")
-  
-              # 4. GitHub 댓글 작성
-              url = f"https://api.github.com/repos/{os.getenv('REPO')}/issues/{os.getenv('PR_NUMBER')}/comments"
-              headers = {
-                  "Authorization": f"token {os.getenv('GITHUB_TOKEN')}",
-                  "Accept": "application/vnd.github.v3+json"
-              }
-              res = requests.post(url, json={"body": review_comment}, headers=headers)
-  
-              if res.status_code == 201:
-                  print("성공: PR에 리뷰 댓글이 작성되었습니다.")
+name: Gemini AI Code Review
+
+on:
+  pull_request:
+    branches: [ "develop" ]
+    types: [opened, synchronize]
+    paths:
+      - 'src/main/java/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: pip install google-genai requests
+
+      - name: Run Gemini Review
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          python - <<EOF
+          import os
+          from google import genai
+          import subprocess
+          import requests
+          import sys
+          import time
+
+          def run_with_retry():
+              client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
+          
+              # 1. Diff 추출
+              subprocess.run(['git', 'fetch', 'origin', 'develop'], check=True)
+              diff = subprocess.check_output(['git', 'diff', 'origin/develop...HEAD', 'src/main/java/']).decode('utf-8')
+
+              if not diff.strip():
+                  print("리뷰할 변경 사항이 없습니다.")
                   return
-              else:
-                  print(f"GitHub API 에러: {res.status_code}, {res.text}")
-                  sys.exit(1)
-  
-          except Exception as e:
-              if "429" in str(e):
-                  print(f"할당량 대기 중 (Tier 1)... 30초 후 재시도: {e}")
-                  time.sleep(30)
-              else:
-                  print(f"오류 발생: {e}")
-                  sys.exit(1)
-  
-      print("최대 재시도 횟수 초과")
-      sys.exit(1)
-  
-  run_with_retry()
-  EOF
+
+              prompt_text = f"""
+              당신은 10년 차 독설가이자 완벽주의자인 시니어 백엔드 아키텍트입니다. 반드시 한국어로만 답변하세요.
+              결함 발견 시 "심각한 설계 위반입니다"로 시작하여 매섭게 비판하세요.
+          
+              Diff:
+              {diff}
+              """
+
+              # 2. 할당량 초과(429) 대비 재시도 로직 (최대 3번)
+              for attempt in range(3):
+                  try:
+                      print(f"Gemini 2.0 Flash에게 리뷰 요청 중... (시도 {attempt + 1})")
+                      response = client.models.generate_content(
+                          model='gemini-2.0-flash', 
+                          contents=prompt_text
+                      )
+          
+                      review_comment = response.text
+                      print(f"--- AI Review Result ---\n{review_comment}\n")
+
+                      # 3. GitHub 댓글 작성
+                      url = f"https://api.github.com/repos/{os.getenv('REPO')}/issues/{os.getenv('PR_NUMBER')}/comments"
+                      headers = {
+                          "Authorization": f"token {os.getenv('GITHUB_TOKEN')}",
+                          "Accept": "application/vnd.github.v3+json"
+                      }
+                      res = requests.post(url, json={"body": review_comment}, headers=headers)
+          
+                      if res.status_code == 201:
+                          print("성공: PR에 리뷰 댓글이 작성되었습니다.")
+                          return
+                      else:
+                          print(f"GitHub API 에러: {res.status_code}")
+                          sys.exit(1)
+
+                  except Exception as e:
+                      if "429" in str(e):
+                          print(f"할당량 초과! 60초 대기 후 다시 시도합니다... (에러: {e})")
+                          time.sleep(60)
+                      else:
+                          print(f"오류 발생: {e}")
+                          sys.exit(1)
+          
+              print("최대 재시도 횟수를 초과했습니다.")
+              sys.exit(1)
+
+          run_with_retry()
+          EOF
