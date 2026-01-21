@@ -20,18 +20,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Get PR Diff
-        id: get_diff
-        run: |
-          git diff origin/${{ github.base_ref }} HEAD > diff.txt
-          echo "diff_path=diff.txt" >> $GITHUB_OUTPUT
-
       - name: Gemini AI Review
-        uses: google-gemini/gemini-github-action@v1
+        uses: anc95/ChatGPT-CodeReview@main
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         with:
-          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          system_instruction: |
+          provider: gemini
+          model: gemini-3.0-pro
+          language: Korean
+          prompt: |
             당신은 실용주의적인 10년 차 시니어 백엔드 개발자입니다. 
             사소한 코드 스타일이나 컨벤션보다는, 서비스 안정성과 직결되는 '치명적인 설계 결함' 위주로 핵심만 리뷰합니다. 
             아래 3가지 범주에 해당하지 않는 사소한 이슈는 지적하지 말고 통과시키며, 스프링에서 중요한 요소가 있다면 그 부분은 놓치지말고 리뷰해주세요.
