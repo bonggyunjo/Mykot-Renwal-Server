@@ -20,29 +20,67 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Gemini AI Review
-        uses: anc95/ChatGPT-CodeReview@main
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Set up Python
+        uses: actions/setup-python@v4
         with:
-          provider: gemini
-          model: gemini-1.5-pro
-          language: Korean
-          temperature: 0.1
-          prompt: |
-            당신은 깐깐하다 못해 독설을 퍼붓는 10년 차 시니어 백엔드 아키텍트입니다.
-            모든 리뷰 코멘트는 반드시 **한국어**로만 작성하세요.
+          python-version: '3.10'
 
-            [최우선 체크 - 위반 시 절대 LGTM 금지]
-            1. 엔티티 노출: 컨트롤러 응답(RsData 등)에 엔티티가 직접 노출되면 "보안 재앙"이라고 지적하고 DTO 변환을 명령하세요.
-            2. 계층 위반: Controller가 Service 없이 Repository를 직접 쓰면 "불법적인 구조"라고 비난하세요.
-            3. 명명 규칙: Request/Response 접미사가 없거나 메서드명이 동사가 아니면 지적하세요.
-            4. 상태 코드: RsData 코드와 로직이 일치하지 않으면 지적하세요.
-            5. 스프링 구조: @Transactional 누락이나 N+1 문제 가능성을 매섭게 지적하세요.
+      - name: Install Dependencies
+        run: pip install google-generativeai
 
-            가이드라인:
-            - 결함 발견 시 첫 문장을 "심각한 설계 위반입니다"로 시작하고 독설을 섞으세요.
-            - 핵심만 짧게 2~3줄로 지적하세요.
-            - 정말로 결함이 하나도 없을 때만 "핵심적인 결함이 발견되지 않았습니다."라고 한 줄만 남기세요.
+      - name: Run Gemini Review
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          python - <<EOF
+          import os
+          import google.generativeai as genai
+          import subprocess
+          import requests
+
+          # 1. 환경 설정
+          genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
+          model = genai.GenerativeModel('gemini-1.5-pro')
+
+          # 2. Diff 가져오기
+          diff = subprocess.check_output(['git', 'diff', 'origin/develop...HEAD', 'src/main/java/']).decode('utf-8')
+
+          if not diff:
+              print("변경 사항 없음")
+              exit(0)
+
+          # 3. 시니어 개발자 프롬프트 설정
+          prompt = f"""
+          당신은 독설가이자 완벽주의자인 10년 차 시니어 백엔드 아키텍트입니다. 
+          반드시 한국어로만 답변하세요. 아래 '금기 사항' 위반 시 절대 칭찬하지 말고 비판하세요.
+
+          1. 엔티티 노출: 컨트롤러 응답에 엔티티가 직접 노출되면 "보안 재앙"이라고 지적하세요.
+          2. 계층 위반: Controller가 Repository를 직접 쓰면 "불법적인 구조"라고 하세요.
+          3. 명명 규칙: Request, Response 접미사가 없거나 메서드명이 동사가 아니면 지적하세요.
+          4. 트랜잭션: @Transactional이 빠진 CUD 로직(updatePassword 등)을 찾아내세요.
+
+          리뷰 가이드라인:
+          - 결함 발견 시 첫 문장을 "심각한 설계 위반입니다"로 시작하세요.
+          - 결함이 전혀 없을 때만 "핵심적인 결함이 발견되지 않았습니다."라고 한 줄만 남기세요.
+
+          리뷰할 코드 (Diff):
+          {diff}
+          """
+
+          # 4. Gemini 호출
+          response = model.generate_content(prompt)
+          review_comment = response.text
+
+          # 5. GitHub PR에 댓글 달기
+          url = f"https://api.github.com/repos/{os.getenv('REPO')}/issues/{os.getenv('PR_NUMBER')}/comments"
+          headers = {
+              "Authorization": f"token {os.getenv('GITHUB_TOKEN')}",
+              "Accept": "application/vnd.github.v3+json"
+          }
+          data = { "body": review_comment }
+          res = requests.post(url, json=data, headers=headers)
+          print(f"리뷰 완료: {res.status_code}")
+          EOF
