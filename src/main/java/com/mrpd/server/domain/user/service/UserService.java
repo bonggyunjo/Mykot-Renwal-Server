@@ -389,7 +389,6 @@ public class UserService {
      * @param newPassword 변경할 새 비밀번호
      * @return 변경 결과
      */
-    @Transactional
     public RsData<?> updatePassword(Long userId, String currentPassword, String newPassword) {
         User user = findById(userId);
 

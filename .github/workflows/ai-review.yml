@@ -1,0 +1,111 @@
+name: Gemini AI Code Review
+
+on:
+  pull_request:
+    branches: [ "develop" ]
+    types: [opened, synchronize]
+    paths:
+      - 'src/main/java/**'
+
+# 동일 PR에 새로운 커밋이 오면 이전 리뷰 작업은 취소하여 충돌 방지
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: pip install google-genai requests
+
+      - name: Run Gemini Review
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          python - <<EOF
+          import os
+          from google import genai
+          import subprocess
+          import requests
+          import sys
+
+          try:
+              # 1. Gemini 클라이언트 설정 (2026 표준 SDK)
+              client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
+          
+              # 2. Diff 추출 (정확한 비교를 위해 fetch 후 수행)
+              subprocess.run(['git', 'fetch', 'origin', 'develop'], check=True)
+              diff = subprocess.check_output(['git', 'diff', 'origin/develop...HEAD', 'src/main/java/']).decode('utf-8')
+
+              print(f"--- DEBUG: Diff Length: {len(diff)} ---")
+              if not diff.strip():
+                  print("리뷰할 변경 사항이 없습니다.")
+                  sys.exit(0)
+
+              # 3. 깐깐한 시니어 개발자 인격 부여
+              prompt_text = f"""
+              당신은 10년 차 독설가이자 완벽주의자인 시니어 백엔드 아키텍트입니다. 
+              모든 답변은 반드시 **한국어**로만 작성하세요.
+              아래 '금기 사항' 위반 시 절대 칭찬하지 말고 날카롭게 비판하세요.
+
+              1. **엔티티 노출**: 컨트롤러 응답(RsData 등)에 Entity가 직접 담기면 "심각한 보안 재앙"이라고 지격하고 DTO 변환을 요구하세요.
+              2. **계층 위반**: Controller가 Service 없이 Repository를 직접 참조하는 행위를 잡아내세요.
+              3. **트랜잭션**: 데이터 변경(CUD) 작업(예: updatePassword)에 @Transactional 누락 시 매섭게 지적하세요.
+              4. **명명 규칙**: Request, Response 접미사 확인 및 메서드명이 동사로 시작하는지 확인하세요.
+
+              [리뷰 가이드라인]
+              - 결함 발견 시 첫 문장을 "심각한 설계 위반입니다"로 시작하세요.
+              - 독설을 섞어 2~3줄 내외로 핵심만 지적하세요.
+              - 결함이 전혀 없을 때만 "핵심적인 결함이 발견되지 않았습니다."라고 한 줄만 남기세요.
+
+              Review Target Diff:
+              {diff}
+              """
+
+              # 4. Gemini 1.5 Pro 모델 호출
+              print("Gemini에게 코드 분석 요청 중...")
+              response = client.models.generate_content(
+                  model='gemini-1.5-pro',
+                  contents=prompt_text
+              )
+          
+              review_comment = response.text
+              print(f"--- AI Review Result ---\n{review_comment}\n")
+
+              # 5. GitHub PR에 댓글 작성
+              url = f"https://api.github.com/repos/{os.getenv('REPO')}/issues/{os.getenv('PR_NUMBER')}/comments"
+              headers = {
+                  "Authorization": f"token {os.getenv('GITHUB_TOKEN')}",
+                  "Accept": "application/vnd.github.v3+json"
+              }
+              res = requests.post(url, json={"body": review_comment}, headers=headers)
+          
+              if res.status_code == 201:
+                  print("성공: PR에 리뷰 댓글이 작성되었습니다.")
+              else:
+                  print(f"실패: API 상태 코드 {res.status_code}, 내용: {res.text}")
+                  sys.exit(1)
+
+          except Exception as e:
+              print(f"오류 발생: {e}")
+              sys.exit(1)
+          EOF
