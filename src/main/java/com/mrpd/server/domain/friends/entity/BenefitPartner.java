@@ -24,6 +24,9 @@ public class BenefitPartner extends BaseEntity {
     @Column(name = "business_name", nullable = false)
     private String businessName;
 
+    @Column(name = "store_introduction")
+    private String storeIntroduction;
+
     @Column(name = "store_tagline")
     private String storeTagline;
 

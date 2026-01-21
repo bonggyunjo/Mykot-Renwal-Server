@@ -22,6 +22,7 @@ public class CreateBenefitPartnerRequest {
     private String businessName;
 
     private String storeTagline;
+    private String storeIntroduction;
 
     @NotNull(message = "업체 카테고리는 필수입니다.")
     private PartnerCategory category;

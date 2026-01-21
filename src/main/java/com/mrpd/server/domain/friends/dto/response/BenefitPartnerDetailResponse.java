@@ -22,6 +22,7 @@ public class BenefitPartnerDetailResponse {
     private Long id;
     private String businessName;
     private String storeTagline;
+    private String storeIntroduction;
     private PartnerCategory category; // Enum 응답
 
     private String businessHours;
