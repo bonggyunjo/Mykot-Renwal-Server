@@ -55,8 +55,18 @@ public class PostService {
         List<String> imagePaths = fileStorageService.saveImages(request.getImages());
         List<String> videoPaths = fileStorageService.saveVideos(request.getVideos());
 
-        PostCategory category =
-                (request.getCategory() != null) ? request.getCategory() : PostCategory.GENERAL;
+        PostCategory category;
+        if (request.getFriendsId() != null) {
+            category = PostCategory.REVIEW;
+        } else {
+            category =
+                    (request.getCategory() != null) ? request.getCategory() : PostCategory.GENERAL;
+        }
+
+        boolean isShared = request.isShared();
+        if (category != PostCategory.REVIEW) {
+            isShared = true;
+        }
 
         if (userId == null) {
             throw new BusinessLogicException(ExceptionCode.UNAUTHORIZED_USER);
@@ -72,6 +82,7 @@ public class PostService {
                                     .category(category)
                                     .rating(request.getRating())
                                     .friendsId(request.getFriendsId())
+                                    .isShared(isShared)
                                     .imagePaths(imagePaths != null ? imagePaths : new ArrayList<>())
                                     .videoPaths(videoPaths != null ? videoPaths : new ArrayList<>())
                                     .build());
@@ -110,7 +121,11 @@ public class PostService {
             if (keyword != null && !keyword.trim().isEmpty()) {
                 postPage = postRepository.findByCategoryAndKeyword(category, keyword, pageable);
             } else {
-                postPage = postRepository.findByCategory(category, pageable);
+                if (category == PostCategory.REVIEW) {
+                    postPage = postRepository.findAllByIsSharedTrueAndCategory(category, pageable);
+                } else {
+                    postPage = postRepository.findByCategory(category, pageable);
+                }
             }
         } else {
             if (keyword != null && !keyword.trim().isEmpty()) {
@@ -118,7 +133,7 @@ public class PostService {
                         postRepository.findByTitleContainingOrContentContaining(
                                 keyword, keyword, pageable);
             } else {
-                postPage = postRepository.findAll(pageable);
+                postPage = postRepository.findAllCommunityPosts(pageable);
             }
         }
 
@@ -157,6 +172,7 @@ public class PostService {
                                             .content(post.getContent())
                                             .rating(post.getRating())
                                             .friendsId(post.getFriendsId())
+                                            .isShared(post.isShared())
                                             .category(post.getCategory())
                                             .categoryName(
                                                     post.getCategory() != null
@@ -286,8 +302,28 @@ public class PostService {
         List<String> newVideoPaths = fileStorageService.saveVideos(request.getVideos());
 
         try {
-            List<String> oldImagePaths = new ArrayList<>(post.getImagePaths());
-            List<String> oldVideoPaths = new ArrayList<>(post.getVideoPaths());
+            List<String> currentPaths = new ArrayList<>(post.getImagePaths());
+            List<String> keptPaths = new ArrayList<>();
+
+            if (request.getKeepImageUrls() != null) {
+                for (String url : request.getKeepImageUrls()) {
+                    String path = url.substring(url.indexOf("/images/") + 8);
+                    if (currentPaths.contains(path)) {
+                        keptPaths.add(path);
+                    }
+                }
+            }
+
+            List<String> pathsToDelete =
+                    currentPaths.stream().filter(path -> !keptPaths.contains(path)).toList();
+            if (!pathsToDelete.isEmpty()) {
+                fileStorageService.deleteImages(pathsToDelete);
+            }
+
+            List<String> finalImagePaths = new ArrayList<>(keptPaths);
+            if (newImagePaths != null) {
+                finalImagePaths.addAll(newImagePaths);
+            }
 
             post.setContent(request.getContent());
             post.setTitle(request.getTitle());
@@ -302,11 +338,11 @@ public class PostService {
                 post.setRating(request.getRating());
             }
 
-            post.setImagePaths(newImagePaths);
-            post.setVideoPaths(newVideoPaths);
+            post.setImagePaths(finalImagePaths);
 
-            fileStorageService.deleteImages(oldImagePaths);
-            fileStorageService.deleteVideos(oldVideoPaths);
+            if (newVideoPaths != null && !newVideoPaths.isEmpty()) {
+                post.setVideoPaths(newVideoPaths);
+            }
 
             CreatePostResponse response =
                     CreatePostResponse.builder()
@@ -331,10 +367,10 @@ public class PostService {
 
     /** 특정 게시글을 삭제합니다. */
     @Transactional
-    public ResponseEntity<Void> deletePost(Long postId, Long userId) {
+    public ResponseEntity<Void> deletePost(Long postId, Long userId, String userRole) {
         Post post = findById(postId);
 
-        if (isOwner(post, userId)) {
+        if (isOwner(post, userId) || "ADMIN".equals(userRole) || "ROLE_ADMIN".equals(userRole)) {
             fileStorageService.deleteImages(post.getImagePaths());
             fileStorageService.deleteVideos(post.getVideoPaths());
 
@@ -497,6 +533,7 @@ public class PostService {
                                             .authorProfile(fullProfileUrl)
                                             .content(post.getContent())
                                             .rating(post.getRating())
+                                            .isShared(post.isShared())
                                             .createdAt(post.getCreatedAt())
                                             .imageUrls(
                                                     fileStorageService.getImageUrls(

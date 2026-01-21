@@ -22,4 +22,7 @@ public class PostCommentSummaryResponse {
 
     @Schema(description = "댓글 작성 일시", example = "2026-01-19T16:00:00")
     private LocalDateTime createdAt;
+
+    @Schema(description = "작성자 프로필 이미지 URL", example = "https://api.mykot.com/profiles/user5.jpg")
+    private String authorProfile;
 }

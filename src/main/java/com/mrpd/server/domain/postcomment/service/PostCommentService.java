@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.postcomment.service;
 
+import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.postcomment.dto.request.CreateCommentRequest;
@@ -33,6 +34,7 @@ public class PostCommentService {
     private final PostCommentRepository postCommentRepository;
     private final PostRepository postRepository;
     private final UserService userService;
+    private final FileStorageService fileStorageService;
 
     /**
      * 새로운 댓글을 생성합니다.
@@ -61,6 +63,7 @@ public class PostCommentService {
                         .createdAt(saved.getCreatedAt())
                         .comment(saved.getComment())
                         .author(saved.getUser().getNickname())
+                        .authorProfile(saved.getUser().getProfile())
                         .build();
 
         return new RsData<>("201", "새로운 댓글이 생성되었습니다.", response);
@@ -138,13 +141,18 @@ public class PostCommentService {
         List<PostCommentSummaryResponse> response =
                 postComments.stream()
                         .map(
-                                postComment ->
-                                        PostCommentSummaryResponse.builder()
-                                                .comment(postComment.getComment())
-                                                .id(postComment.getId())
-                                                .author(postComment.getUser().getNickname())
-                                                .createdAt(postComment.getCreatedAt())
-                                                .build())
+                                postComment -> {
+                                    String profilePath = postComment.getUser().getProfile();
+                                    String fullProfileUrl =
+                                            fileStorageService.getProfileImageUrl(profilePath);
+                                    return PostCommentSummaryResponse.builder()
+                                            .comment(postComment.getComment())
+                                            .id(postComment.getId())
+                                            .author(postComment.getUser().getNickname())
+                                            .createdAt(postComment.getCreatedAt())
+                                            .authorProfile(fullProfileUrl)
+                                            .build();
+                                })
                         .toList();
 
         return new RsData<>("200", "해당 게시글의 모든 댓글을 조회하였습니다.", response);
