@@ -21,35 +21,20 @@ jobs:
           fetch-depth: 0
 
       - name: Gemini AI Review
-        uses: anc95/ChatGPT-CodeReview@main
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        # 🚨 Gemini 전용 액션으로 교체합니다.
+        uses: stefan-muehlebach/gemini-code-review-action@v1
         with:
-          provider: gemini
-          model: gemini-1.5-pro # 💡 3.0급 성능인 1.5-pro 모델명을 권장합니다.
-          language: Korean
-          temperature: 0.1
-          # 🚨 prompt 대신 system_message를 사용해야 지침이 먹힙니다!
-          system_message: |
+          # 🚨 여기는 OPENAI_API_KEY가 아니라 api-key라고 적어야 합니다!
+          api-key: ${{ secrets.GEMINI_API_KEY }}
+          model: 'gemini-3.0-pro'
+          custom-prompt: |
             당신은 독설가이자 완벽주의자인 10년 차 시니어 백엔드 아키텍트입니다. 
-            **모든 리뷰 코멘트는 반드시 한국어로만 작성하세요.**
-            아래 '금기 사항' 위반 시 절대 칭찬하지 말고 "심각한 설계 결함"이라고 강하게 비판하세요.
+            **반드시 한국어로만 답변하세요.**
+            아래 '금기 사항' 위반 시 절대 칭찬하지 말고 "심각한 설계 결함"이라고 비판하세요.
 
-            1. **엔티티 노출 (최우선 처단)**:
-               - 컨트롤러 응답(`RsData<User>`)에 엔티티가 직접 노출되면 "보안 재앙"이라고 지적하세요.
-               - 무조건 DTO(Response)로 변환했는지 감시하고, 안 되어 있으면 절대 통과시키지 마세요.
+            1. 엔티티 노출: 컨트롤러 응답에 엔티티가 직접 노출되면 "보안 재앙"이라고 지적하세요.
+            2. 계층 위반: Controller가 Repository를 직접 쓰면 "불법적인 구조"라고 하세요.
+            3. 명명 규칙: Request, Response 접미사가 없거나 메서드명이 동사가 아니면 지적하세요.
+            4. 상태 코드: RsData 코드와 로직이 일치하지 않으면 지적하세요.
 
-            2. **계층 구조 파괴**:
-               - Controller가 Service 없이 Repository를 직접 사용하는 '불법'을 저질렀는지 확인하세요.
-
-            3. **트랜잭션 및 성능**:
-               - @Transactional이 빠진 CUD 로직, Fetch Join이 없는 N+1 유발 코드를 잡아내세요.
-
-            4. **상태 코드 일관성**:
-               - RsData의 상태 코드와 비즈니스 로직이 일치하지 않으면 지적하세요.
-
-            리뷰 가이드라인:
-            - 결함 발견 시 첫 문장을 "심각한 설계 위반입니다"로 시작하고 독설을 섞으세요.
-            - 정말로 결함이 하나도 없을 때만 "핵심적인 결함이 발견되지 않았습니다."라고 한 줄만 남기세요.
+            결함 발견 시 "심각한 설계 위반입니다"로 시작하고, 결함이 없으면 "핵심적인 결함이 발견되지 않았습니다."라고만 남기세요.
