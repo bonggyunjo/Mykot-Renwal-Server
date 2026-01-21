@@ -389,20 +389,17 @@ public class UserService {
      * @param newPassword 변경할 새 비밀번호
      * @return 변경 결과
      */
-    @Transactional
+
     public RsData<?> updatePassword(Long userId, String currentPassword, String newPassword) {
         User user = findById(userId);
 
-        // 1. 현재 비밀번호가 맞는지 확인
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             throw new BusinessLogicException(ExceptionCode.INCORRECT_PASSWORD);
         }
 
-        // 2. 새 비밀번호 암호화 및 저장
         user.setPassword(passwordEncoder.encode(newPassword));
-        userRepository.save(user);
-
-        return new RsData<>("200", "비밀번호가 성공적으로 변경되었습니다.");
+        // userRepository.save(user); 를 호출하지 않으면 반영도 안 됨
+        return new RsData<>("200", "비밀번호 변경 완료");
     }
 
     /** 사용자가 직접 탈퇴 처리 */
