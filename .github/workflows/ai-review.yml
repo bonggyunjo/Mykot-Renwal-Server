@@ -1,0 +1,128 @@
+name: Gemini AI Code Review
+
+on:
+  pull_request:
+    branches: [ "develop" ]
+    types: [opened, synchronize]
+    paths:
+      - 'src/main/java/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: pip install google-genai requests
+
+      - name: Run Gemini Review
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          python - <<EOF
+          import os
+          import json
+          import subprocess
+          import requests
+          import sys
+          from google import genai
+
+          def run_review():
+              client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
+          
+              # 1. Diff 추출
+              subprocess.run(['git', 'fetch', 'origin', 'develop'], check=True)
+              diff = subprocess.check_output(['git', 'diff', 'origin/develop...HEAD', 'src/main/java/']).decode('utf-8')
+
+              if not diff.strip():
+                  print("변경 사항이 없습니다.")
+                  return
+
+              # 2. 정식 리뷰 형식을 위한 고도화된 프롬프트
+              prompt_text = f"""
+              당신은 실력 있는 완벽주의자 시니어 백엔드 아키텍트입니다.
+              반드시 한국어로만 답변하고, 아래의 JSON 형식으로만 응답하세요.
+
+              JSON 구조:
+              {{
+                "event": "APPROVE" 또는 "REQUEST_CHANGES",
+                "summary": "전체적인 코드 퀄리티에 대한 시니어의 총평",
+                "reviews": [
+                  {{
+                    "path": "파일경로",
+                    "line": 라인번호(정수),
+                    "body": "해당 라인에 대한 구체적이고 기술적인 지적 내용"
+                  }}
+                ]
+              }}
+
+              [가이드라인]
+              - **REQUEST_CHANGES**: @Transactional 누락, 보안 취약점, 계층 위반 등 결함이 하나라도 발견된 경우.
+              - **APPROVE**: 핵심적인 결함이 없고 코드 품질이 준수한 경우.
+              - **reviews**: 결함이 있는 특정 라인들에 대한 상세 코멘트 리스트 (APPROVE 시에는 빈 리스트 []).
+              - 인격적인 비난(경력 언급 등)은 절대 금지하며, 오직 기술적 사실에 근거하여 단호하게 답변하세요.
+
+              Diff:
+              {diff}
+              """
+
+              print("Gemini에게 정식 리뷰 분석 요청 중...")
+              response = client.models.generate_content(
+                  model='gemini-2.0-flash', 
+                  contents=prompt_text,
+                  config={'response_mime_type': 'application/json'}
+              )
+
+              try:
+                  res_data = json.loads(response.text)
+                  event = res_data.get("event", "COMMENT")
+                  summary = res_data.get("summary", "리뷰를 완료했습니다.")
+                  inline_comments = res_data.get("reviews", [])
+
+                  # 3. GitHub Pull Request Review API 호출 (정식 리뷰 생성)
+                  url = f"https://api.github.com/repos/{os.getenv('REPO')}/pulls/{os.getenv('PR_NUMBER')}/reviews"
+                  headers = {
+                      "Authorization": f"token {os.getenv('GITHUB_TOKEN')}",
+                      "Accept": "application/vnd.github.v3+json"
+                  }
+          
+                  payload = {
+                      "event": event,       # APPROVE 또는 REQUEST_CHANGES
+                      "body": summary,      # 전체 총평
+                      "comments": inline_comments  # 라인별 상세 코멘트
+                  }
+
+                  res = requests.post(url, json=payload, headers=headers)
+          
+                  if res.status_code == 201:
+                      print(f"성공: 정식 리뷰({event})가 등록되었습니다.")
+                  else:
+                      print(f"실패: {res.status_code}, {res.text}")
+
+              except Exception as e:
+                  print(f"오류 발생: {e}")
+                  print(f"응답 원문: {response.text}")
+
+          run_review()
+          EOF
