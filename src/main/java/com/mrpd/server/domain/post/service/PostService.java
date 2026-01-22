@@ -122,7 +122,7 @@ public class PostService {
                 postPage = postRepository.findByCategoryAndKeyword(category, keyword, pageable);
             } else {
                 if (category == PostCategory.REVIEW) {
-                    postPage = postRepository.findAllByIsSharedTrueAndCategory(category, pageable);
+                    postPage = postRepository.findByCategoryAndKeyword(category, keyword, pageable);
                 } else {
                     postPage = postRepository.findByCategory(category, pageable);
                 }
