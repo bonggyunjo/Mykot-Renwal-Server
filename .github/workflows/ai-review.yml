@@ -45,13 +45,12 @@ jobs:
           import json
           import subprocess
           import requests
-          import sys
           from google import genai
 
           def run_review():
               client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
           
-              # 1. Diff 추출
+              # 1. Diff 추출 (develop 브랜치 기점)
               subprocess.run(['git', 'fetch', 'origin', 'develop'], check=True)
               diff = subprocess.check_output(['git', 'diff', 'origin/develop...HEAD', 'src/main/java/']).decode('utf-8')
 
@@ -59,7 +58,7 @@ jobs:
                   print("변경 사항이 없습니다.")
                   return
 
-              # 2. 정식 리뷰 형식을 위한 고도화된 프롬프트
+              # 2. Gemini 프롬프트 고도화 (라인 번호 정확도 향상)
               prompt_text = f"""
               당신은 실력 있는 완벽주의자 시니어 백엔드 아키텍트입니다.
               반드시 한국어로만 답변하고, 아래의 JSON 형식으로만 응답하세요.
@@ -77,13 +76,17 @@ jobs:
                 ]
               }}
 
-              [가이드라인]
-              - **REQUEST_CHANGES**: @Transactional 누락, 보안 취약점, 계층 위반 등 결함이 하나라도 발견된 경우.
-              - **APPROVE**: 핵심적인 결함이 없고 코드 품질이 준수한 경우.
-              - **reviews**: 결함이 있는 특정 라인들에 대한 상세 코멘트 리스트 (APPROVE 시에는 빈 리스트 []).
-              - 인격적인 비난(경력 언급 등)은 절대 금지하며, 오직 기술적 사실에 근거하여 단호하게 답변하세요.
+              [라인 번호 지정 규칙 - 매우 중요]
+              - 'line'은 반드시 Diff 데이터 내의 '@@ -L,l +R,r @@' 부분 중 '+R'에서 시작되는 '현재 파일의 실제 라인 번호'를 계산해서 적어야 합니다.
+              - 오직 Diff에서 '+'로 시작하는 줄(추가/수정된 줄)에 대해서만 리뷰를 남기세요.
+              - Diff에 존재하지 않는 라인 번호를 지정하면 오류가 발생하므로 정확히 계산하세요.
 
-              Diff:
+              [리뷰 가이드라인]
+              - **REQUEST_CHANGES**: @Transactional 누락, 보안 취약점, 계층 위반, 심각한 로직 오류 발견 시.
+              - **APPROVE**: 핵심적인 결함이 없고 코드 품질이 준수한 경우.
+              - 인격적인 비난은 금지하며, 기술적 사실에 근거하여 단호하게 답변하세요.
+
+              Diff 데이터:
               {diff}
               """
 
@@ -98,9 +101,20 @@ jobs:
                   res_data = json.loads(response.text)
                   event = res_data.get("event", "COMMENT")
                   summary = res_data.get("summary", "리뷰를 완료했습니다.")
-                  inline_comments = res_data.get("reviews", [])
+                  raw_reviews = res_data.get("reviews", [])
 
-                  # 3. GitHub Pull Request Review API 호출 (정식 리뷰 생성)
+                  # GitHub API 형식에 맞게 데이터 가공 및 side 추가
+                  processed_comments = []
+                  for r in raw_reviews:
+                      if all(k in r for k in ("path", "line", "body")):
+                          processed_comments.append({
+                              "path": r["path"],
+                              "line": int(r["line"]),
+                              "body": r["body"],
+                              "side": "RIGHT" # 새 코드가 반영된 오른쪽 파일 기준
+                          })
+
+                  # 3. GitHub Pull Request Review API 호출
                   url = f"https://api.github.com/repos/{os.getenv('REPO')}/pulls/{os.getenv('PR_NUMBER')}/reviews"
                   headers = {
                       "Authorization": f"token {os.getenv('GITHUB_TOKEN')}",
@@ -108,9 +122,9 @@ jobs:
                   }
           
                   payload = {
-                      "event": event,       # APPROVE 또는 REQUEST_CHANGES
-                      "body": summary,      # 전체 총평
-                      "comments": inline_comments  # 라인별 상세 코멘트
+                      "event": event,
+                      "body": summary,
+                      "comments": processed_comments
                   }
 
                   res = requests.post(url, json=payload, headers=headers)
@@ -119,6 +133,8 @@ jobs:
                       print(f"성공: 정식 리뷰({event})가 등록되었습니다.")
                   else:
                       print(f"실패: {res.status_code}, {res.text}")
+                      if "Line could not be resolved" in res.text:
+                          print("Tip: Gemini가 Diff 범위를 벗어난 라인 번호를 지적했을 가능성이 높습니다.")
 
               except Exception as e:
                   print(f"오류 발생: {e}")
