@@ -112,6 +112,8 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 || uri.contains("/users/check-id")
                 || uri.contains("/users/check-nickname")
                 || uri.contains("/users/check-email")
+                || uri.startsWith("/api/v1/auth/")
+                || uri.contains("/password")
                 || uri.contains("/google-reviews")
                 || List.of("/api/v1/users/login", "/api/v1/users/signup", "/").contains(uri);
     }
