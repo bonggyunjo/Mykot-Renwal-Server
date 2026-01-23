@@ -207,8 +207,7 @@ public class UserService {
 
         if (Boolean.TRUE.equals(request.getIsProfileDeleted())) {
             user.setProfile(null);
-        }
-        else if (profileImage != null && !profileImage.isEmpty()) {
+        } else if (profileImage != null && !profileImage.isEmpty()) {
             String profilePath =
                     fileStorageService.saveProfileImageByAccountId(
                             profileImage, user.getAccountId());
