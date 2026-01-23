@@ -40,6 +40,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: |
+          # <<'EOF' 처럼 따옴표를 붙여야 내부의 {e} 같은 변수가 쉘에 의해 해석되지 않습니다.
           python - <<'EOF'
           import os
           import json
@@ -81,9 +82,10 @@ jobs:
                     "summary": "마크다운 형식의 상세 리뷰 보고서"
                   }}
 
-                  [보고서 가이드라인]
-                  - **Java/Spring Boot 관점**: @Transactional, 엔티티/DTO 분리, 예외 처리, 보안 취약점 등을 중점 분석하세요.
-                  - **summary 섹션**: 마크다운을 사용하여 '개선 제안', '좋은 점', '총평' 순서로 상세히 작성하세요.
+                  [보고서 작성 필수 규칙]
+                  - **중요**: "summary" 값 내부에서는 가급적 큰따옴표(")를 직접 사용하지 마세요. 코드를 인용할 때는 반드시 백틱(`)을 사용하세요.
+                  - **내용**: @Transactional, 엔티티/DTO 분리, 예외 처리 등을 중점 분석하세요.
+                  - **구성**: '### 🛠 개선 제안', '### 좋은 점', '### 시니어의 총평' 순서로 작성하세요.
 
                   Context:
                   {full_context}
@@ -97,13 +99,14 @@ jobs:
                   )
 
                   raw_text = response.text.strip()
+                  # 마크다운 코드 블록 제거 후 순수 JSON만 추출
                   json_match = re.search(r'\{.*\}', raw_text, re.DOTALL)
                   if json_match:
                       clean_json = json_match.group()
                   else:
                       clean_json = raw_text
 
-                  res_data = json.loads(clean_json)
+                  res_data = json.loads(clean_json, strict=False)
                   event = res_data.get("event", "APPROVE")
                   report = res_data.get("summary", "리뷰 내용을 생성할 수 없습니다.")
 
@@ -129,9 +132,9 @@ jobs:
                       print(f"GitHub API 실패: {res.status_code}, {res.text}")
 
               except Exception as e:
-                  print(f"오류 발생: {e}")
+                  print(f"파이썬 실행 중 오류 발생: {str(e)}")
                   if 'response' in locals():
-                      print(f"응답 원문: {response.text}")
+                      print(f"Gemini 응답 원문: {response.text}")
 
           run_review()
           EOF
