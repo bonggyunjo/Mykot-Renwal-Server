@@ -162,7 +162,7 @@ public class User extends BaseEntity {
 
         this.accountId = "del_" + this.getId() + "_" + now + "_" + this.accountId;
         this.email = "del_" + this.getId() + "_" + now + "_" + this.email;
-        this.nickname = "del_" +this.nickname + "#" + this.getId();
+        this.nickname = "del_" + this.nickname + "#" + this.getId();
 
         this.phone = "";
     }
