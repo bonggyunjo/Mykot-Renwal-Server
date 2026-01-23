@@ -12,6 +12,7 @@ import com.mrpd.server.domain.user.dto.response.UserListResponse;
 import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
+import com.mrpd.server.domain.user.repository.WithdrawalLogRepository;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.rsdata.RsData;
 import java.time.LocalDate;
@@ -32,6 +33,7 @@ public class AdminStatisticsService {
     private final JobOfferRepository jobOfferRepository;
     private final BenefitPartnerRepository benefitPartnerRepository;
     private final LoginHistoryRepository loginHistoryRepository;
+    private final WithdrawalLogRepository withdrawalLogRepository;
 
     /** 유저 통계를 조회합니다. (일간/월간/연간 가입자 및 활성 이용자 통계 포함) */
     public RsData<UserStatisticsResponse> getUserStatistics() {
@@ -95,6 +97,24 @@ public class AdminStatisticsService {
 
         Double avgStay = loginHistoryRepository.getAverageStayDuration();
 
+        List<Long> reasonCounts = new ArrayList<>();
+        reasonCounts.add(withdrawalLogRepository.countByReasonType(User.WithdrawalReasonType.INFREQUENT_USE));
+        reasonCounts.add(withdrawalLogRepository.countByReasonType(User.WithdrawalReasonType.LACK_OF_CONTENT));
+        reasonCounts.add(withdrawalLogRepository.countByReasonType(User.WithdrawalReasonType.INCONVENIENT_UI));
+        reasonCounts.add(withdrawalLogRepository.countByReasonType(User.WithdrawalReasonType.COMPETITOR_SERVICE));
+        reasonCounts.add(withdrawalLogRepository.countByReasonType(User.WithdrawalReasonType.PRIVACY_CONCERNS));
+        reasonCounts.add(withdrawalLogRepository.countByReasonType(User.WithdrawalReasonType.OTHER));
+
+        List<UserStatisticsResponse.OtherReasonDto> recentOthers = withdrawalLogRepository
+                .findTop10ByReasonTypeOrderByCreatedAtDesc(User.WithdrawalReasonType.OTHER)
+                .stream()
+                .map(log -> UserStatisticsResponse.OtherReasonDto.builder()
+                        .content(log.getDetailReason())
+                        .date(log.getCreatedAt().toLocalDate().toString())
+                        .userRole(log.getUserRole())
+                        .build())
+                .toList();
+
         UserStatisticsResponse response =
                 UserStatisticsResponse.builder()
                         .totalUsers(userRepository.count())
@@ -109,6 +129,8 @@ public class AdminStatisticsService {
                         .weeklyTrend(weeklyTrend)
                         .monthlyWeeklyTrend(monthlyWeeklyTrend)
                         .yearlyMonthlyTrend(yearlyMonthlyTrend)
+                        .withdrawalReasonCounts(reasonCounts)
+                        .recentOtherReasons(recentOthers)
                         .build();
 
         return new RsData<>("200", "유저 통계를 조회했습니다.", response);
