@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.postlike.controller;
 
+import com.mrpd.server.domain.postlike.dto.response.PostLikeResponse;
 import com.mrpd.server.domain.postlike.service.PostLikeService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
@@ -48,7 +49,7 @@ public class PostLikeController {
                 @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자")
             })
     @PostMapping("/{postId}/like")
-    public RsData<?> toggleLike(
+    public RsData<PostLikeResponse> toggleLike(
             @Parameter(description = "게시글 ID", required = true, example = "1")
                     @PathVariable("postId")
                     Long postId,
