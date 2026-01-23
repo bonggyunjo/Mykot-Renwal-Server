@@ -49,17 +49,14 @@ public class UserService {
     private final PostCommentRepository postCommentRepository;
     private final PostLikeRepository postLikeRepository;
 
-    // 아이디 중복 확인
     public boolean isAccountIdAvailable(String accountId) {
         return !userRepository.existsByAccountId(accountId);
     }
 
-    // 닉네임 중복 확인
     public boolean isNicknameAvailable(String nickname) {
         return !userRepository.existsByNickname(nickname);
     }
 
-    // 이메일 중복 확인
     public boolean isEmailAvailable(String email) {
         return !userRepository.existsByEmail(email);
     }
@@ -291,7 +288,6 @@ public class UserService {
     public RsData<UserDetailResponse> updateUserByAdmin(Long userId, UpdateUserRequest request) {
         User user = findById(userId);
 
-        // 수정 가능한 필드만 업데이트
         if (request.getEmail() != null) {
             user.setEmail(request.getEmail());
         }
