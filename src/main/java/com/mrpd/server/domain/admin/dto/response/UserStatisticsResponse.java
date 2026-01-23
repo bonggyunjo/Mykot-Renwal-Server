@@ -2,8 +2,8 @@ package com.mrpd.server.domain.admin.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
-
 import lombok.*;
+
 /**
  * 유저 통계 정보를 반환하는 DTO
  *
@@ -51,11 +51,15 @@ public class UserStatisticsResponse {
     @Schema(description = "평균 체류 시간 (단위: 초)", example = "450.5")
     private Double averageStayDuration;
 
-    @Schema(description = "탈퇴 사유별 통계 (순서: 이용빈도, 콘텐츠부족, UI불편, 타서비스이용, 보안우려, 기타)",
+    @Schema(
+            description = "탈퇴 사유별 통계 (순서: 이용빈도, 콘텐츠부족, UI불편, 타서비스이용, 보안우려, 기타)",
             example = "[15, 10, 25, 5, 2, 8]")
     private List<Long> withdrawalReasonCounts;
-    @Schema(description = "최근 기타 탈퇴 사유 의견 리스트 (최대 10개)",
-            example = "[{\"content\": \"기능이 너무 복잡해서 적응하기 힘들어요.\", \"date\": \"2026-01-23\", \"userRole\": \"USER\"}]")
+
+    @Schema(
+            description = "최근 기타 탈퇴 사유 의견 리스트 (최대 10개)",
+            example =
+                    "[{\"content\": \"기능이 너무 복잡해서 적응하기 힘들어요.\", \"date\": \"2026-01-23\", \"userRole\": \"USER\"}]")
     private List<OtherReasonDto> recentOtherReasons;
 
     @Getter
