@@ -5,15 +5,13 @@ import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
-import com.mrpd.server.domain.user.dto.request.FindAccountIdRequest;
-import com.mrpd.server.domain.user.dto.request.LoginRequest;
-import com.mrpd.server.domain.user.dto.request.UpdateUserRequest;
-import com.mrpd.server.domain.user.dto.request.UserCreateRequest;
-import com.mrpd.server.domain.user.dto.request.UserUpdateRequest;
+import com.mrpd.server.domain.user.dto.request.*;
 import com.mrpd.server.domain.user.dto.response.*;
 import com.mrpd.server.domain.user.entity.User;
+import com.mrpd.server.domain.user.entity.WithdrawalLog;
 import com.mrpd.server.domain.user.mapper.UserMapper;
 import com.mrpd.server.domain.user.repository.UserRepository;
+import com.mrpd.server.domain.user.repository.WithdrawalLogRepository;
 import com.mrpd.server.domain.verification.service.VerificationService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
@@ -48,6 +46,7 @@ public class UserService {
     private final PostRepository postRepository;
     private final PostCommentRepository postCommentRepository;
     private final PostLikeRepository postLikeRepository;
+    private final WithdrawalLogRepository withdrawalLogRepository;
 
     public boolean isAccountIdAvailable(String accountId) {
         return !userRepository.existsByAccountId(accountId);
@@ -392,22 +391,32 @@ public class UserService {
 
     /** 사용자가 직접 탈퇴 처리 */
     @Transactional
-    public void deleteUserByUser(Long userId, String password) {
+    public void deleteUserByUser(Long userId, UserWithdrawRequest request) {
+        log.info("탈퇴 요청 데이터 - Password: {}, Reason: {}", request.getPassword(), request.getReasonType());
         User user =
                 userRepository
                         .findById(userId)
                         .orElseThrow(
                                 () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
-        if (!passwordEncoder.matches(password, user.getPassword())) {
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new BusinessLogicException(ExceptionCode.PASSWORD_MISMATCH);
         }
+
+        WithdrawalLog log = WithdrawalLog.builder()
+                .userRole(user.getRole().name())
+                .reasonType(request.getReasonType())
+                .detailReason(request.getDetailReason())
+                .build();
+        withdrawalLogRepository.save(log);
 
         if (user.getProfile() != null && !user.getProfile().isEmpty()) {
             fileStorageService.deleteProfileImage(user.getProfile());
             user.setProfile(null);
         }
 
+        user.getPostLike().clear();
+        user.getBookMark().clear();
         user.withdraw();
     }
 
