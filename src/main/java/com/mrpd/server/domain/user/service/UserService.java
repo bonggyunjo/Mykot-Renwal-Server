@@ -392,7 +392,10 @@ public class UserService {
     /** 사용자가 직접 탈퇴 처리 */
     @Transactional
     public void deleteUserByUser(Long userId, UserWithdrawRequest request) {
-        log.info("탈퇴 요청 데이터 - Password: {}, Reason: {}", request.getPassword(), request.getReasonType());
+        log.info(
+                "탈퇴 요청 데이터 - Password: {}, Reason: {}",
+                request.getPassword(),
+                request.getReasonType());
         User user =
                 userRepository
                         .findById(userId)
@@ -403,11 +406,12 @@ public class UserService {
             throw new BusinessLogicException(ExceptionCode.PASSWORD_MISMATCH);
         }
 
-        WithdrawalLog log = WithdrawalLog.builder()
-                .userRole(user.getRole().name())
-                .reasonType(request.getReasonType())
-                .detailReason(request.getDetailReason())
-                .build();
+        WithdrawalLog log =
+                WithdrawalLog.builder()
+                        .userRole(user.getRole().name())
+                        .reasonType(request.getReasonType())
+                        .detailReason(request.getDetailReason())
+                        .build();
         withdrawalLogRepository.save(log);
 
         if (user.getProfile() != null && !user.getProfile().isEmpty()) {

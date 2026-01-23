@@ -21,4 +21,3 @@ public class UserWithdrawRequest {
     @JsonProperty("detailReason")
     private String detailReason;
 }
-
