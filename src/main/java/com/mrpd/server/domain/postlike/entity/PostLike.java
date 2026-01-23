@@ -11,7 +11,6 @@ import lombok.experimental.SuperBuilder;
 @Entity
 @SuperBuilder
 @Getter
-@Setter
 @Table(name = "post_like")
 @NoArgsConstructor
 public class PostLike extends BaseEntity {
