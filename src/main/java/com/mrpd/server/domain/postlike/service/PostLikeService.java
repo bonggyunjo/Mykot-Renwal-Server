@@ -29,21 +29,24 @@ public class PostLikeService {
 
         Optional<PostLike> existingLike = postLikeRepository.findByPostAndUser(post, user);
         String message;
-        boolean isActive; // 현재 상태 추적을 위한 변수
+        boolean isActive;
 
         if (existingLike.isPresent()) {
             PostLike like = existingLike.get();
             if (like.getIsActive()) {
-                like.cancelLike();
+                isActive = like.cancelLike();
                 message = "좋아요를 취소했습니다.";
-                isActive = false;
             } else {
-                like.reactivateLike();
+                isActive = like.reactivateLike();
                 message = "좋아요를 다시 눌렀습니다.";
-                isActive = true;
             }
+            postLikeRepository.save(like);
         } else {
-            PostLike newLike = PostLike.builder().post(post).user(user).isActive(true).build();
+            PostLike newLike = PostLike.builder()
+                    .post(post)
+                    .user(user)
+                    .isActive(true)
+                    .build();
             postLikeRepository.save(newLike);
             message = "좋아요를 눌렀습니다.";
             isActive = true;
@@ -51,9 +54,10 @@ public class PostLikeService {
 
         long activeLikeCount = postLikeRepository.countByPostIdAndIsActiveTrue(postId);
         post.setLikeCount(activeLikeCount);
-
-        PostLikeResponse response =
-                PostLikeResponse.builder().isActive(isActive).likeCount(activeLikeCount).build();
+        PostLikeResponse response = PostLikeResponse.builder()
+                .isActive(isActive)
+                .likeCount(activeLikeCount)
+                .build();
 
         return new RsData<>("200", message, response);
     }
