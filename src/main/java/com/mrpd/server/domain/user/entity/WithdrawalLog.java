@@ -24,6 +24,7 @@ public class WithdrawalLog extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     private User.WithdrawalReasonType reasonType;
+
     @Enumerated(EnumType.STRING)
     private WithdrawalType withdrawalType;
 
@@ -35,6 +36,9 @@ public class WithdrawalLog extends BaseEntity {
         ADMIN_FORCED("운영자 강제 탈퇴");
 
         private final String description;
-        WithdrawalType(String description) { this.description = description; }
+
+        WithdrawalType(String description) {
+            this.description = description;
+        }
     }
 }

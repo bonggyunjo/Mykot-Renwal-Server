@@ -40,10 +40,16 @@ public class AdminUserService {
 
                                     String withdrawalType = null;
                                     if (user.getNickname().startsWith("del_")) {
-                                        withdrawalType = withdrawalLogRepository
-                                                .findFirstByUserIdOrderByCreatedAtDesc(user.getId())
-                                                .map(log -> log.getWithdrawalType().name()) // Enum을 문자열로 변환
-                                                .orElse(null);
+                                        withdrawalType =
+                                                withdrawalLogRepository
+                                                        .findFirstByUserIdOrderByCreatedAtDesc(
+                                                                user.getId())
+                                                        .map(
+                                                                log ->
+                                                                        log.getWithdrawalType()
+                                                                                .name()) // Enum을
+                                                        // 문자열로 변환
+                                                        .orElse(null);
                                     }
 
                                     return UserListResponse.builder()

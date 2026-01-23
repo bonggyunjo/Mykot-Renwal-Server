@@ -337,13 +337,14 @@ public class UserService {
     public RsData<?> deleteUserByAdmin(Long userId) {
         User user = findById(userId);
 
-        WithdrawalLog log = WithdrawalLog.builder()
-                .userId(user.getId())
-                .userRole(user.getRole().name())
-                .reasonType(User.WithdrawalReasonType.OTHER)
-                .withdrawalType(WithdrawalLog.WithdrawalType.ADMIN_FORCED)
-                .detailReason("운영자에 의한 강제 탈퇴")
-                .build();
+        WithdrawalLog log =
+                WithdrawalLog.builder()
+                        .userId(user.getId())
+                        .userRole(user.getRole().name())
+                        .reasonType(User.WithdrawalReasonType.OTHER)
+                        .withdrawalType(WithdrawalLog.WithdrawalType.ADMIN_FORCED)
+                        .detailReason("운영자에 의한 강제 탈퇴")
+                        .build();
         withdrawalLogRepository.save(log);
 
         if (user.getProfile() != null && !user.getProfile().isEmpty()) {
