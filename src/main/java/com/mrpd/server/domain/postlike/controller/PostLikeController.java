@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.postlike.controller;
 
+import com.mrpd.server.domain.postlike.dto.response.PostLikeResponse;
 import com.mrpd.server.domain.postlike.service.PostLikeService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
@@ -43,16 +44,16 @@ public class PostLikeController {
             description = "특정 게시글에 대한 좋아요를 추가하거나 취소합니다. 이미 좋아요가 있는 경우 취소하고, 없는 경우 추가합니다.")
     @ApiResponses(
             value = {
-                @ApiResponse(responseCode = "200", description = "좋아요 토글 성공"),
-                @ApiResponse(responseCode = "404", description = "게시글을 찾을 수 없음"),
-                @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자")
+                    @ApiResponse(responseCode = "200", description = "좋아요 토글 성공"),
+                    @ApiResponse(responseCode = "404", description = "게시글을 찾을 수 없음"),
+                    @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자")
             })
     @PostMapping("/{postId}/like")
-    public RsData<?> toggleLike(
-            @Parameter(description = "게시글 ID", required = true, example = "1")
-                    @PathVariable("postId")
-                    Long postId,
-            @CurrentUser SecurityUser user) {
+    public RsData<PostLikeResponse> toggleLike(
+                                                @Parameter(description = "게시글 ID", required = true, example = "1")
+                                                @PathVariable("postId")
+                                                Long postId,
+                                                @CurrentUser SecurityUser user) {
         return postLikeService.toggleLike(postId, user.getId());
     }
 }

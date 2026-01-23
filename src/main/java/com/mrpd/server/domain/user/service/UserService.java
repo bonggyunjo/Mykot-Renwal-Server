@@ -73,7 +73,6 @@ public class UserService {
         }
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            // 이미 존재하면 에러 발생 ("이미 가입된 이메일입니다")
             throw new BusinessLogicException(ExceptionCode.EMAIL_ALREADY_EXISTS);
         }
 
@@ -111,7 +110,6 @@ public class UserService {
             HttpServletResponse response,
             HttpServletRequest httpServletRequest) {
 
-        // 클라이언트 IP 추출
         String clientIp = Ut.http.getClientIp(httpServletRequest);
         String userAgent = httpServletRequest.getHeader("User-Agent");
         log.info("로그인 시도 - IP: {}, Agent: {}", clientIp, userAgent);
@@ -146,7 +144,6 @@ public class UserService {
                         .nickname(user.getNickname())
                         .build();
 
-        // 6. 성공 로그 및 응답 반환
         log.info("로그인 성공 - AccountId: {}, IP: {}", request.getAccountId(), clientIp);
         loginHistoryService.recordSuccess(user, clientIp, userAgent);
 
@@ -210,9 +207,7 @@ public class UserService {
 
         if (Boolean.TRUE.equals(request.getIsProfileDeleted())) {
             user.setProfile(null);
-            // 만약 실제 파일도 지워야 한다면: fileStorageService.delete(기존경로);
         }
-        // 새 이미지가 왔으면 -> 덮어쓰기
         else if (profileImage != null && !profileImage.isEmpty()) {
             String profilePath =
                     fileStorageService.saveProfileImageByAccountId(
@@ -362,10 +357,8 @@ public class UserService {
      */
     @Transactional
     public RsData<FindAccountIdResponse> findAccountIdByEmail(FindAccountIdRequest request) {
-        // 1. 인증 코드 검증
         verificationService.verifyCode(request.getEmail(), request.getCode());
 
-        // 2. 이메일로 사용자 조회
         Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
 
         if (userOptional.isEmpty()) {
@@ -374,7 +367,6 @@ public class UserService {
 
         User user = userOptional.get();
 
-        // 3. 아이디 반환
         FindAccountIdResponse response =
                 FindAccountIdResponse.builder().accountId(user.getAccountId()).build();
 
@@ -393,12 +385,10 @@ public class UserService {
     public RsData<?> updatePassword(Long userId, String currentPassword, String newPassword) {
         User user = findById(userId);
 
-        // 1. 현재 비밀번호가 맞는지 확인
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             throw new BusinessLogicException(ExceptionCode.INCORRECT_PASSWORD);
         }
 
-        // 2. 새 비밀번호 암호화 및 저장
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
 
@@ -408,36 +398,30 @@ public class UserService {
     /** 사용자가 직접 탈퇴 처리 */
     @Transactional
     public void deleteUserByUser(Long userId, String password) {
-        // 1. 사용자 조회
         User user =
                 userRepository
                         .findById(userId)
                         .orElseThrow(
                                 () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
-        // 2. 비밀번호 검증
         if (!passwordEncoder.matches(password, user.getPassword())) {
             throw new BusinessLogicException(ExceptionCode.PASSWORD_MISMATCH);
         }
 
-        // 3. 프로필 이미지 삭제 (이미지가 있다면)
         if (user.getProfile() != null && !user.getProfile().isEmpty()) {
             fileStorageService.deleteProfileImage(user.getProfile());
             user.setProfile(null);
         }
 
-        // 4. 탈퇴 처리 (Soft Delete + Masking)
-        user.withdraw(); // 엔티티에 만든 메서드 호출
+        user.withdraw();
     }
 
     /** 내 활동 통계 조회 */
     @Transactional(readOnly = true)
     public RsData<UserStatsResponse> getUserStats(Long userId) {
 
-        // 1. 각 리포지토리에서 countByUserId 메서드를 호출 (없으면 리포지토리에 추가 필요)
         long postCount = postRepository.countByUserId(userId);
         long commentCount = postCommentRepository.countByUserId(userId);
-        // "좋아요 한 글"의 개수 (isActive=true 인 것만)
         long likeCount = postLikeRepository.countByUserIdAndIsActiveTrue(userId);
 
         UserStatsResponse response =
