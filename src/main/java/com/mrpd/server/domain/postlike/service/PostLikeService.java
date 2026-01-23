@@ -52,10 +52,8 @@ public class PostLikeService {
         long activeLikeCount = postLikeRepository.countByPostIdAndIsActiveTrue(postId);
         post.setLikeCount(activeLikeCount);
 
-        PostLikeResponse response = PostLikeResponse.builder()
-                .isActive(isActive)
-                .likeCount(activeLikeCount)
-                .build();
+        PostLikeResponse response =
+                PostLikeResponse.builder().isActive(isActive).likeCount(activeLikeCount).build();
 
         return new RsData<>("200", message, response);
     }
