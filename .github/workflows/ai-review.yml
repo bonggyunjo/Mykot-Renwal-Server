@@ -40,7 +40,6 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: |
-          # <<'EOF' 처럼 따옴표를 붙여야 내부의 {e} 같은 변수가 쉘에 의해 해석되지 않습니다.
           python - <<'EOF'
           import os
           import json
@@ -71,9 +70,10 @@ jobs:
                               diff = "New file or diff error"
                           full_context += f"\n\n--- FILE: {file_path} ---\n[FULL CONTENT]\n{content}\n\n[DIFF]\n{diff}\n"
 
+                  # [레이아웃 고도화 프롬프트]
                   prompt_text = f"""
                   당신은 실력 있는 완벽주의자 시니어 백엔드 아키텍트입니다.
-                  제공된 파일의 [전체 코드]와 [Diff]를 바탕으로 심층 분석 보고서를 작성하세요.
+                  제공된 [전체 코드]와 [Diff]를 바탕으로 시각적으로 깔끔한 분석 보고서를 작성하세요.
                   반드시 한국어로 답변하고, 아래 JSON 형식으로만 응답하세요.
 
                   JSON 구조:
@@ -82,10 +82,18 @@ jobs:
                     "summary": "마크다운 형식의 상세 리뷰 보고서"
                   }}
 
-                  [보고서 작성 필수 규칙]
-                  - **중요**: "summary" 값 내부에서는 가급적 큰따옴표(")를 직접 사용하지 마세요. 코드를 인용할 때는 반드시 백틱(`)을 사용하세요.
-                  - **내용**: @Transactional, 엔티티/DTO 분리, 예외 처리 등을 중점 분석하세요.
-                  - **구성**: '### 개선 제안', '### 좋은 점', '### 총평' 순서로 작성하세요.
+                  [보고서 레이아웃 가이드라인 - 이대로 작성하세요]
+                  1. **## Review Summary**: 이번 PR의 목적과 핵심 변경사항을 2~3줄로 요약.
+                  2. **## 🛠 Key Improvements (Table)**: 가장 중요한 개선이 필요한 항목들을 표 형식으로 작성.
+                     | 파일 경로 | 우선순위 | 문제점 및 이유 | 수정 가이드 |
+                     | :--- | :---: | :--- | :--- |
+                  3. **## File-by-File Analysis**: 파일별 상세 리뷰를 `<details><summary>` 태그를 사용하여 작성.
+                     - 예시: <details><summary><b>PostLikeService.java</b></summary> (상세 내용) </details>
+                  4. **## Good Practices**: 잘 구현된 부분이나 칭찬할 만한 설계를 리스트로 작성.
+                  5. **## Final Verdict**: 시니어 아키텍트의 짧고 강렬한 총평.
+
+                  [기술 중점 사항]
+                  - @Transactional 설정, 엔티티 캡슐화, DTO 활용, 예외 처리 전략 등.
 
                   Context:
                   {full_context}
@@ -99,7 +107,6 @@ jobs:
                   )
 
                   raw_text = response.text.strip()
-                  # 마크다운 코드 블록 제거 후 순수 JSON만 추출
                   json_match = re.search(r'\{.*\}', raw_text, re.DOTALL)
                   if json_match:
                       clean_json = json_match.group()
@@ -132,7 +139,7 @@ jobs:
                       print(f"GitHub API 실패: {res.status_code}, {res.text}")
 
               except Exception as e:
-                  print(f"파이썬 실행 중 오류 발생: {str(e)}")
+                  print(f"오류 발생: {str(e)}")
                   if 'response' in locals():
                       print(f"Gemini 응답 원문: {response.text}")
 
