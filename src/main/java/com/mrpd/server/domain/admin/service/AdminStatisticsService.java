@@ -98,22 +98,36 @@ public class AdminStatisticsService {
         Double avgStay = loginHistoryRepository.getAverageStayDuration();
 
         List<Long> reasonCounts = new ArrayList<>();
-        reasonCounts.add(withdrawalLogRepository.countByReasonType(User.WithdrawalReasonType.INFREQUENT_USE));
-        reasonCounts.add(withdrawalLogRepository.countByReasonType(User.WithdrawalReasonType.LACK_OF_CONTENT));
-        reasonCounts.add(withdrawalLogRepository.countByReasonType(User.WithdrawalReasonType.INCONVENIENT_UI));
-        reasonCounts.add(withdrawalLogRepository.countByReasonType(User.WithdrawalReasonType.COMPETITOR_SERVICE));
-        reasonCounts.add(withdrawalLogRepository.countByReasonType(User.WithdrawalReasonType.PRIVACY_CONCERNS));
-        reasonCounts.add(withdrawalLogRepository.countByReasonType(User.WithdrawalReasonType.OTHER));
+        reasonCounts.add(
+                withdrawalLogRepository.countByReasonType(
+                        User.WithdrawalReasonType.INFREQUENT_USE));
+        reasonCounts.add(
+                withdrawalLogRepository.countByReasonType(
+                        User.WithdrawalReasonType.LACK_OF_CONTENT));
+        reasonCounts.add(
+                withdrawalLogRepository.countByReasonType(
+                        User.WithdrawalReasonType.INCONVENIENT_UI));
+        reasonCounts.add(
+                withdrawalLogRepository.countByReasonType(
+                        User.WithdrawalReasonType.COMPETITOR_SERVICE));
+        reasonCounts.add(
+                withdrawalLogRepository.countByReasonType(
+                        User.WithdrawalReasonType.PRIVACY_CONCERNS));
+        reasonCounts.add(
+                withdrawalLogRepository.countByReasonType(User.WithdrawalReasonType.OTHER));
 
-        List<UserStatisticsResponse.OtherReasonDto> recentOthers = withdrawalLogRepository
-                .findTop10ByReasonTypeOrderByCreatedAtDesc(User.WithdrawalReasonType.OTHER)
-                .stream()
-                .map(log -> UserStatisticsResponse.OtherReasonDto.builder()
-                        .content(log.getDetailReason())
-                        .date(log.getCreatedAt().toLocalDate().toString())
-                        .userRole(log.getUserRole())
-                        .build())
-                .toList();
+        List<UserStatisticsResponse.OtherReasonDto> recentOthers =
+                withdrawalLogRepository
+                        .findTop10ByReasonTypeOrderByCreatedAtDesc(User.WithdrawalReasonType.OTHER)
+                        .stream()
+                        .map(
+                                log ->
+                                        UserStatisticsResponse.OtherReasonDto.builder()
+                                                .content(log.getDetailReason())
+                                                .date(log.getCreatedAt().toLocalDate().toString())
+                                                .userRole(log.getUserRole())
+                                                .build())
+                        .toList();
 
         UserStatisticsResponse response =
                 UserStatisticsResponse.builder()
