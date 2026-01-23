@@ -158,16 +158,12 @@ public class User extends BaseEntity {
     public void withdraw() {
         String now = java.time.LocalDateTime.now().toString();
 
-        // 1. Soft Delete (삭제 시간 기록)
         this.deletedAt = java.time.LocalDateTime.now();
 
-        // 2. 고유 정보 마스킹 (Unique 제약 회피 & 재가입 허용)
-        // 형식: del_{pk}_{timestamp}_{original}
         this.accountId = "del_" + this.getId() + "_" + now + "_" + this.accountId;
         this.email = "del_" + this.getId() + "_" + now + "_" + this.email;
-        this.nickname = "알수없음_" + this.getId(); // 닉네임은 단순하게 변경
+        this.nickname = "del_" +this.nickname + "#" + this.getId();
 
-        // 3. 개인정보 파기
-        this.phone = ""; // 전화번호 삭제
+        this.phone = "";
     }
 }
