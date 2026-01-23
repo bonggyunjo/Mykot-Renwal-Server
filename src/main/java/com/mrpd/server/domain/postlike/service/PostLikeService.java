@@ -42,11 +42,7 @@ public class PostLikeService {
             }
             postLikeRepository.save(like);
         } else {
-            PostLike newLike = PostLike.builder()
-                    .post(post)
-                    .user(user)
-                    .isActive(true)
-                    .build();
+            PostLike newLike = PostLike.builder().post(post).user(user).isActive(true).build();
             postLikeRepository.save(newLike);
             message = "좋아요를 눌렀습니다.";
             isActive = true;
@@ -54,10 +50,8 @@ public class PostLikeService {
 
         long activeLikeCount = postLikeRepository.countByPostIdAndIsActiveTrue(postId);
         post.setLikeCount(activeLikeCount);
-        PostLikeResponse response = PostLikeResponse.builder()
-                .isActive(isActive)
-                .likeCount(activeLikeCount)
-                .build();
+        PostLikeResponse response =
+                PostLikeResponse.builder().isActive(isActive).likeCount(activeLikeCount).build();
 
         return new RsData<>("200", message, response);
     }
