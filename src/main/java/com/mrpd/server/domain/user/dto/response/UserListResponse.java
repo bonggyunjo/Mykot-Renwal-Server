@@ -41,4 +41,7 @@ public class UserListResponse {
 
     @Schema(description = "총 누적 이용 시간 (단위: 초)", example = "3600")
     private Long totalStayDuration;
+
+    @Schema(description = "탈퇴 로그", example = "사용자 본인")
+    private String withdrawalType;
 }

@@ -337,7 +337,23 @@ public class UserService {
     public RsData<?> deleteUserByAdmin(Long userId) {
         User user = findById(userId);
 
-        userRepository.delete(user);
+        WithdrawalLog log = WithdrawalLog.builder()
+                .userId(user.getId())
+                .userRole(user.getRole().name())
+                .reasonType(User.WithdrawalReasonType.OTHER)
+                .withdrawalType(WithdrawalLog.WithdrawalType.ADMIN_FORCED)
+                .detailReason("운영자에 의한 강제 탈퇴")
+                .build();
+        withdrawalLogRepository.save(log);
+
+        if (user.getProfile() != null && !user.getProfile().isEmpty()) {
+            fileStorageService.deleteProfileImage(user.getProfile());
+            user.setProfile(null);
+        }
+        user.getPostLike().clear();
+        user.getBookMark().clear();
+
+        user.withdraw();
 
         return new RsData<>("200", "사용자 정보가 삭제되었습니다.", null);
     }
@@ -408,9 +424,11 @@ public class UserService {
 
         WithdrawalLog log =
                 WithdrawalLog.builder()
+                        .userId(user.getId())
                         .userRole(user.getRole().name())
                         .reasonType(request.getReasonType())
                         .detailReason(request.getDetailReason())
+                        .withdrawalType(WithdrawalLog.WithdrawalType.USER_SELF)
                         .build();
         withdrawalLogRepository.save(log);
 

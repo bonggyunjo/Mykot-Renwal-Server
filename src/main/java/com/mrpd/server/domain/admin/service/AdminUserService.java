@@ -8,6 +8,7 @@ import com.mrpd.server.domain.user.dto.response.UserDetailResponse;
 import com.mrpd.server.domain.user.dto.response.UserListResponse;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
+import com.mrpd.server.domain.user.repository.WithdrawalLogRepository;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import java.util.List;
@@ -23,6 +24,7 @@ public class AdminUserService {
     private final LoginHistoryService loginHistoryService;
     private final LoginHistoryRepository loginHistoryRepository;
     private final UserRepository userRepository;
+    private final WithdrawalLogRepository withdrawalLogRepository;
 
     /** 관리자 전용: 사용자 목록 조회 (각 사용자의 누적 체류 시간 포함) */
     public RsData<List<UserListResponse>> getUserList() {
@@ -36,6 +38,14 @@ public class AdminUserService {
                                             loginHistoryRepository.sumStayDurationByUserId(
                                                     user.getId());
 
+                                    String withdrawalType = null;
+                                    if (user.getNickname().startsWith("del_")) {
+                                        withdrawalType = withdrawalLogRepository
+                                                .findFirstByUserIdOrderByCreatedAtDesc(user.getId())
+                                                .map(log -> log.getWithdrawalType().name()) // Enum을 문자열로 변환
+                                                .orElse(null);
+                                    }
+
                                     return UserListResponse.builder()
                                             .id(user.getId())
                                             .accountId(user.getAccountId())
@@ -48,6 +58,7 @@ public class AdminUserService {
                                             .language(user.getLanguage())
                                             .totalStayDuration(
                                                     totalDuration != null ? totalDuration : 0L)
+                                            .withdrawalType(withdrawalType)
                                             .build();
                                 })
                         .collect(Collectors.toList());
