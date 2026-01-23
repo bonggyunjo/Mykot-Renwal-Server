@@ -176,7 +176,13 @@ public class User extends BaseEntity {
         OTHER("기타 (직접 입력)");
 
         private final String description;
-        WithdrawalReasonType(String description) { this.description = description; }
-        public String getDescription() { return description; }
+
+        WithdrawalReasonType(String description) {
+            this.description = description;
+        }
+
+        public String getDescription() {
+            return description;
+        }
     }
 }
