@@ -256,7 +256,7 @@ public class UserService {
     @Transactional
     public RsData<UserDetailResponse> getUserDetail(Long userId) {
         User user = findById(userId);
-
+        String fullProfileUrl = fileStorageService.getProfileImageUrl(user.getProfile());
         UserDetailResponse response =
                 UserDetailResponse.builder()
                         .id(user.getId())
@@ -265,7 +265,7 @@ public class UserService {
                         .email(user.getEmail())
                         .nickname(user.getNickname())
                         .phone(user.getPhone())
-                        .profile(user.getProfile())
+                        .profile(fullProfileUrl)
                         .role(user.getRole())
                         .ssoProvider(user.getSsoProvider())
                         .createdAt(user.getCreatedAt())
