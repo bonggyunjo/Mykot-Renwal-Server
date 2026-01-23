@@ -1,8 +1,8 @@
 package com.mrpd.server.domain.postlike.service;
 
 import com.mrpd.server.domain.post.entity.Post;
-import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.post.repository.PostRepository;
+import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.postlike.dto.response.PostLikeResponse;
 import com.mrpd.server.domain.postlike.entity.PostLike;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
@@ -51,10 +51,8 @@ public class PostLikeService {
 
         postRepository.save(post);
 
-        PostLikeResponse response = PostLikeResponse.builder()
-                .isActive(isActive)
-                .likeCount(activeLikeCount)
-                .build();
+        PostLikeResponse response =
+                PostLikeResponse.builder().isActive(isActive).likeCount(activeLikeCount).build();
 
         return new RsData<>("200", message, response);
     }
