@@ -194,8 +194,8 @@ public class UserController {
     })
     public RsData<Void> deleteUserByUser(
             @Parameter(hidden = true) @AuthenticationPrincipal SecurityUser securityUser,
-            @RequestBody UserDeleteRequest request) {
-        userService.deleteUserByUser(securityUser.getId(), request.getPassword());
+            @RequestBody UserWithdrawRequest request) {
+        userService.deleteUserByUser(securityUser.getId(), request);
         return new RsData<>("200", "회원 탈퇴가 완료되었습니다.");
     }
 

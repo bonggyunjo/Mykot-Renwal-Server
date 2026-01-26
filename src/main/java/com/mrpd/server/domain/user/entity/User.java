@@ -166,4 +166,23 @@ public class User extends BaseEntity {
 
         this.phone = "";
     }
+
+    public enum WithdrawalReasonType {
+        INFREQUENT_USE("이용 빈도가 낮음"),
+        LACK_OF_CONTENT("원하는 콘텐츠나 정보가 부족함"),
+        INCONVENIENT_UI("UI/UX 및 기능 이용이 불편함"),
+        COMPETITOR_SERVICE("타 서비스를 이용하기 위함"),
+        PRIVACY_CONCERNS("개인정보 노출 및 보안이 우려됨"),
+        OTHER("기타 (직접 입력)");
+
+        private final String description;
+
+        WithdrawalReasonType(String description) {
+            this.description = description;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+    }
 }
