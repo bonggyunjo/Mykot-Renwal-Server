@@ -24,6 +24,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
     private final UserRepository userRepository;
     private final TokenService tokenService;
     private final JwtProvider jwtProvider;
+
     @Value("${custom.site.frontUrl}")
     private String frontUrl;
 

@@ -1,22 +1,17 @@
 package com.mrpd.server.global.security.oauth;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
-
 import java.util.Base64;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
 public class AppleTokenParser {
     private final ObjectMapper objectMapper;
 
-    /**
-     * id_token의 페이로드를 디코딩하여 유저 정보를 추출합니다.
-     */
+    /** id_token의 페이로드를 디코딩하여 유저 정보를 추출합니다. */
     public Map<String, String> parseAppleIdToken(String idToken) {
         try {
             String[] chunks = idToken.split("\\.");
@@ -27,8 +22,7 @@ public class AppleTokenParser {
 
             return Map.of(
                     "sub", attributes.get("sub"),
-                    "email", attributes.get("email")
-            );
+                    "email", attributes.get("email"));
         } catch (Exception e) {
             throw new RuntimeException("애플 토큰 파싱 실패");
         }
