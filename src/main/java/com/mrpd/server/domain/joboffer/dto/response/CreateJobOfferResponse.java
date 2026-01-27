@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.joboffer.dto.response;
 
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.Builder;
@@ -13,6 +14,8 @@ import lombok.Setter;
  * @author MRPD Team
  * @version 1.0.0
  */
+
+@Translate
 @Schema(description = "구인 정보 생성 응답")
 @Data
 @Getter

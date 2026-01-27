@@ -2,6 +2,7 @@ package com.mrpd.server.domain.post.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mrpd.server.domain.post.entity.PostCategory;
+import com.mrpd.server.global.annotation.Translate;
 import com.mrpd.server.global.validation.NoProfanity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -15,6 +16,8 @@ import org.springframework.web.multipart.MultipartFile;
  * @author MRPD Team
  * @version 1.0.0
  */
+
+@Translate
 @Getter
 @Setter
 @Builder

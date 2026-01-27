@@ -1,12 +1,15 @@
 package com.mrpd.server.domain.user.dto.response;
 
 import com.mrpd.server.domain.user.entity.Role;
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.Builder;
 import lombok.Getter;
 
 /** 사용자 상세 정보를 반환하는 DTO */
+
+@Translate
 @Getter
 @Builder
 @Schema(description = "사용자 상세 정보 응답 데이터")

@@ -1,10 +1,12 @@
 package com.mrpd.server.domain.friends.dto.request;
 
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
+@Translate
 @Getter
 @Setter
 @Schema(description = "구글 리뷰 정보 업데이트 요청 데이터")

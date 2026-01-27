@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.postcomment.dto.request;
 
+import com.mrpd.server.global.annotation.Translate;
 import com.mrpd.server.global.validation.NoProfanity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -11,6 +12,8 @@ import lombok.Getter;
  * @author MRPD Team
  * @version 1.0.0
  */
+
+@Translate
 @Getter
 @Schema(description = "댓글 생성 및 수정 요청 데이터")
 public class CreateCommentRequest {

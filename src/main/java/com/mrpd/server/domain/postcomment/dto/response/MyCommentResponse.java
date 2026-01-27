@@ -1,10 +1,12 @@
 package com.mrpd.server.domain.postcomment.dto.response;
 
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.Builder;
 import lombok.Getter;
 
+@Translate
 @Getter
 @Builder
 @Schema(description = "내 댓글 목록 조회 응답 데이터")

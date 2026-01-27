@@ -2,6 +2,7 @@ package com.mrpd.server.domain.friends.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mrpd.server.domain.friends.entity.PartnerCategory;
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -14,6 +15,8 @@ import lombok.Getter;
  * @author MRPD Team
  * @version 1.0.0
  */
+
+@Translate
 @Schema(description = "혜택 파트너 정보 생성 요청")
 @Getter
 public class CreateBenefitPartnerRequest {

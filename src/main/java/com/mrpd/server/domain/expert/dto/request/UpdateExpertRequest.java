@@ -2,6 +2,7 @@ package com.mrpd.server.domain.expert.dto.request;
 
 import com.mrpd.server.domain.expert.entity.Specialty;
 import com.mrpd.server.domain.expert.entity.Visibility;
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import lombok.Builder;
@@ -10,6 +11,8 @@ import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
 
 /** 전문가 정보 수정을 위한 요청 DTO */
+
+@Translate
 @Schema(description = "전문가 정보 수정 요청")
 @Getter
 @Setter

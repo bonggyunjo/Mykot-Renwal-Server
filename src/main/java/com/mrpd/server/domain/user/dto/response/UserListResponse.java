@@ -1,11 +1,13 @@
 package com.mrpd.server.domain.user.dto.response;
 
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
+@Translate
 @Getter
 @Setter
 @Builder
