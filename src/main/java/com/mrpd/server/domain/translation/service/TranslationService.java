@@ -3,13 +3,13 @@ package com.mrpd.server.domain.translation.service;
 import com.mrpd.server.domain.translation.entity.TranslationCache;
 import com.mrpd.server.domain.translation.repository.TranslationCacheRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j; // 로그를 위한 어노테이션 추가
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import java.util.*;
 
-@Slf4j // 로그 기능을 활성화합니다.
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TranslationService {
@@ -28,7 +28,6 @@ public class TranslationService {
 
         log.info(">>> 번역 요청 시작 - 원문: [{}], 대상언어: [{}]", text, targetLang);
 
-        // 1. DB 캐시 확인
         Optional<TranslationCache> cached = repository.findBySourceTextAndTargetLang(text, targetLang);
 
         if (cached.isPresent()) {
@@ -36,11 +35,9 @@ public class TranslationService {
             return cached.get().getTranslatedText();
         }
 
-        // 2. 캐시 미스 시 구글 API 호출
         log.info(">>> [Cache Miss] 구글 API 호출을 시도합니다.");
         String translated = callGoogleApi(text, targetLang);
 
-        // 3. 호출 성공 시 DB 저장
         if (!translated.equals(text)) {
             log.info(">>> 번역 성공! 결과를 DB에 저장합니다: {}", translated);
             repository.save(TranslationCache.builder()
@@ -56,7 +53,6 @@ public class TranslationService {
     }
 
     private String callGoogleApi(String text, String targetLang) {
-        // API 키가 제대로 로드되었는지 확인 (앞 4자리만 출력)
         if (apiKey == null || apiKey.isBlank()) {
             log.error("!!! 구글 API 키가 설정되지 않았습니다 (application.yml 확인 필요) !!!");
             return text;

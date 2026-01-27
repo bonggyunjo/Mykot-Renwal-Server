@@ -15,7 +15,6 @@ public class TranslationCache {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // 원문이 길 수 있으므로 TEXT 타입 지정
     @Column(nullable = false, columnDefinition = "TEXT")
     private String sourceText;
 
