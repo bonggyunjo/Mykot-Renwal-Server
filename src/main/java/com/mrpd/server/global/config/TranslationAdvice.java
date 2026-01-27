@@ -22,6 +22,18 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
 
     private final TranslationService translationService;
 
+    private static class TranslationTarget {
+        Object obj;
+        Field field;
+        String text;
+
+        public TranslationTarget(Object obj, Field field, String text) {
+            this.obj = obj;
+            this.field = field;
+            this.text = text;
+        }
+    }
+
     @Override
     public boolean supports(MethodParameter returnType, Class<? extends HttpMessageConverter<?>> converterType) {
         return true;
@@ -39,35 +51,41 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
             return body;
         }
 
-        processObject(body, targetLang, Collections.newSetFromMap(new IdentityHashMap<>()));
+        List<TranslationTarget> targets = new ArrayList<>();
+        collectTargets(body, targets, Collections.newSetFromMap(new IdentityHashMap<>()));
+
+        if (targets.isEmpty()) return body;
+
+        List<String> textsToTranslate = targets.stream().map(t -> t.text).distinct().toList();
+        Map<String, String> translatedMap = translationService.translateBulk(textsToTranslate, targetLang);
+
+        for (TranslationTarget target : targets) {
+            String translated = translatedMap.get(target.text);
+            if (translated != null) {
+                try {
+                    target.field.set(target.obj, translated);
+                } catch (Exception ignored) {}
+            }
+        }
+
         return body;
     }
 
-    private void processObject(Object obj, String lang, Set<Object> visited) {
+    private void collectTargets(Object obj, List<TranslationTarget> targets, Set<Object> visited) {
         if (obj == null || visited.contains(obj)) return;
-
         visited.add(obj);
 
         if (obj instanceof Iterable<?>) {
-            for (Object item : (Iterable<?>) obj) {
-                processObject(item, lang, visited);
-            }
+            for (Object item : (Iterable<?>) obj) collectTargets(item, targets, visited);
             return;
         }
-
         if (obj instanceof Map<?, ?>) {
-            for (Object value : ((Map<?, ?>) obj).values()) {
-                processObject(value, lang, visited);
-            }
+            for (Object value : ((Map<?, ?>) obj).values()) collectTargets(value, targets, visited);
             return;
         }
 
         Class<?> clazz = obj.getClass();
-        String className = clazz.getName();
-
-        if (className.startsWith("java.") || className.startsWith("org.spring") || className.startsWith("com.sun")) {
-            return;
-        }
+        if (clazz.getName().startsWith("java.") || clazz.getName().startsWith("org.spring")) return;
 
         boolean isClassAnnotated = clazz.isAnnotationPresent(Translate.class);
 
@@ -78,16 +96,14 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
                     Object value = field.get(obj);
                     if (value == null) continue;
 
-                    if (value instanceof String) {
+                    if (value instanceof String text) {
                         if (isClassAnnotated || field.isAnnotationPresent(Translate.class)) {
-                            String translated = translationService.translate((String) value, lang);
-                            field.set(obj, translated);
+                            targets.add(new TranslationTarget(obj, field, text));
                         }
                     } else {
-                        processObject(value, lang, visited);
+                        collectTargets(value, targets, visited);
                     }
-                } catch (Exception e) {
-                }
+                } catch (Exception ignored) {}
             }
             clazz = clazz.getSuperclass();
         }
