@@ -423,27 +423,25 @@ public class UserService {
             }
         }
 
-            WithdrawalLog log =
-                    WithdrawalLog.builder()
-                            .userId(user.getId())
-                            .userRole(user.getRole().name())
-                            .reasonType(request.getReasonType())
-                            .detailReason(request.getDetailReason())
-                            .withdrawalType(WithdrawalLog.WithdrawalType.USER_SELF)
-                            .build();
-            withdrawalLogRepository.save(log);
+        WithdrawalLog log =
+                WithdrawalLog.builder()
+                        .userId(user.getId())
+                        .userRole(user.getRole().name())
+                        .reasonType(request.getReasonType())
+                        .detailReason(request.getDetailReason())
+                        .withdrawalType(WithdrawalLog.WithdrawalType.USER_SELF)
+                        .build();
+        withdrawalLogRepository.save(log);
 
-
-            if (user.getProfile() != null && !user.getProfile().isEmpty()) {
-                fileStorageService.deleteProfileImage(user.getProfile());
-                user.setProfile(null);
-            }
-
-            user.getPostLike().clear();
-            user.getBookMark().clear();
-            user.withdraw();
+        if (user.getProfile() != null && !user.getProfile().isEmpty()) {
+            fileStorageService.deleteProfileImage(user.getProfile());
+            user.setProfile(null);
         }
 
+        user.getPostLike().clear();
+        user.getBookMark().clear();
+        user.withdraw();
+    }
 
     /** 내 활동 통계 조회 */
     @Transactional(readOnly = true)
