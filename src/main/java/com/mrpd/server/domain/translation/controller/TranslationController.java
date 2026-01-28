@@ -2,10 +2,9 @@ package com.mrpd.server.domain.translation.controller;
 
 import com.mrpd.server.domain.translation.dto.TranslationRequest;
 import com.mrpd.server.domain.translation.service.TranslationService;
-import com.mrpd.server.domain.translation.service.RateLimitService; // 추가
-import com.mrpd.server.global.exeption.ExceptionCode; // 추가
-import io.github.bucket4j.Bucket; // 추가
-import jakarta.servlet.http.HttpServletRequest; // 추가
+import com.mrpd.server.domain.translation.service.RateLimitService;
+import io.github.bucket4j.Bucket;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
