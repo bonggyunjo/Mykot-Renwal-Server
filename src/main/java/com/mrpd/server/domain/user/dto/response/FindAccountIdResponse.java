@@ -11,7 +11,6 @@ import lombok.Getter;
  * @author MRPD Team
  * @version 1.0.0
  */
-
 @Translate
 @Getter
 @Builder

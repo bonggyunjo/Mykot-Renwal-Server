@@ -11,7 +11,6 @@ import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
 
 /** 전문가 정보 수정을 위한 요청 DTO */
-
 @Translate
 @Schema(description = "전문가 정보 수정 요청")
 @Getter

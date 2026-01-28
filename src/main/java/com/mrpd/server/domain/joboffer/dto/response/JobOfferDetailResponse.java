@@ -13,7 +13,6 @@ import lombok.Getter;
  * @author MRPD Team
  * @version 1.0.0
  */
-
 @Translate
 @Schema(description = "구인 정보 상세 응답")
 @Getter

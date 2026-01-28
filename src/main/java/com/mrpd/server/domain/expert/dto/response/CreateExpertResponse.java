@@ -16,7 +16,6 @@ import lombok.Data;
  * @author MRPD Team
  * @version 1.0.0
  */
-
 @Translate
 @Schema(description = "전문가 정보 생성 응답")
 @Data

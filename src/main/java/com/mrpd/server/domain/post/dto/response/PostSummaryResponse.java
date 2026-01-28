@@ -11,7 +11,6 @@ import lombok.Builder;
 import lombok.Getter;
 
 /** 게시글 요약 정보 응답 DTO 게시글 목록 조회 및 상세 조회 시 사용됩니다. */
-
 @Translate
 @Builder
 @Getter

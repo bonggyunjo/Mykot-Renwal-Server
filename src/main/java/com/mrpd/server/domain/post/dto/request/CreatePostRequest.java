@@ -16,7 +16,6 @@ import org.springframework.web.multipart.MultipartFile;
  * @author MRPD Team
  * @version 1.0.0
  */
-
 @Translate
 @Getter
 @Setter

@@ -3,6 +3,8 @@ package com.mrpd.server.global.config;
 import com.mrpd.server.domain.translation.service.TranslationService;
 import com.mrpd.server.global.annotation.Translate;
 import jakarta.servlet.http.HttpServletRequest;
+import java.lang.reflect.Field;
+import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.MediaType;
@@ -12,9 +14,6 @@ import org.springframework.http.server.ServerHttpResponse;
 import org.springframework.http.server.ServletServerHttpRequest;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
-
-import java.lang.reflect.Field;
-import java.util.*;
 
 @RestControllerAdvice
 @RequiredArgsConstructor
@@ -35,16 +34,22 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
     }
 
     @Override
-    public boolean supports(MethodParameter returnType, Class<? extends HttpMessageConverter<?>> converterType) {
+    public boolean supports(
+            MethodParameter returnType, Class<? extends HttpMessageConverter<?>> converterType) {
         return true;
     }
 
     @Override
-    public Object beforeBodyWrite(Object body, MethodParameter returnType, MediaType selectedContentType,
-                                  Class<? extends HttpMessageConverter<?>> selectedConverterType,
-                                  ServerHttpRequest request, ServerHttpResponse response) {
+    public Object beforeBodyWrite(
+            Object body,
+            MethodParameter returnType,
+            MediaType selectedContentType,
+            Class<? extends HttpMessageConverter<?>> selectedConverterType,
+            ServerHttpRequest request,
+            ServerHttpResponse response) {
 
-        HttpServletRequest servletRequest = ((ServletServerHttpRequest) request).getServletRequest();
+        HttpServletRequest servletRequest =
+                ((ServletServerHttpRequest) request).getServletRequest();
         String targetLang = servletRequest.getHeader("X-Target-Lang");
 
         if (targetLang == null || targetLang.equals("ko") || body == null) {
@@ -57,14 +62,16 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
         if (targets.isEmpty()) return body;
 
         List<String> textsToTranslate = targets.stream().map(t -> t.text).distinct().toList();
-        Map<String, String> translatedMap = translationService.translateBulk(textsToTranslate, targetLang);
+        Map<String, String> translatedMap =
+                translationService.translateBulk(textsToTranslate, targetLang);
 
         for (TranslationTarget target : targets) {
             String translated = translatedMap.get(target.text);
             if (translated != null) {
                 try {
                     target.field.set(target.obj, translated);
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) {
+                }
             }
         }
 
@@ -103,7 +110,8 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
                     } else {
                         collectTargets(value, targets, visited);
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) {
+                }
             }
             clazz = clazz.getSuperclass();
         }

@@ -14,7 +14,6 @@ import lombok.Setter;
  * @author MRPD Team
  * @version 1.0.0
  */
-
 @Translate
 @Schema(description = "구인 정보 생성 응답")
 @Data

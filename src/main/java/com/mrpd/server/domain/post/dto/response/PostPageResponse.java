@@ -11,7 +11,6 @@ import lombok.Builder;
  * @author MRPD Team
  * @version 1.0.0
  */
-
 @Translate
 @Builder
 @Schema(description = "게시글 목록 페이징 응답 데이터")

@@ -14,7 +14,6 @@ import lombok.Data;
  * @author MRPD Team
  * @version 1.0.0
  */
-
 @Translate
 @Schema(description = "혜택 파트너 정보 생성 응답")
 @Data

@@ -1,15 +1,15 @@
 package com.mrpd.server.domain.translation.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
 import java.time.LocalDateTime;
+import lombok.*;
 
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "translation_cache", indexes = {
-        @Index(name = "idx_source_target", columnList = "sourceText, targetLang")
-})
+@Table(
+        name = "translation_cache",
+        indexes = {@Index(name = "idx_source_target", columnList = "sourceText, targetLang")})
 public class TranslationCache {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

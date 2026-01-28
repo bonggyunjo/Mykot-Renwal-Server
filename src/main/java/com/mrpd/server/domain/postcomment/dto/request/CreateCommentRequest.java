@@ -12,7 +12,6 @@ import lombok.Getter;
  * @author MRPD Team
  * @version 1.0.0
  */
-
 @Translate
 @Getter
 @Schema(description = "댓글 생성 및 수정 요청 데이터")

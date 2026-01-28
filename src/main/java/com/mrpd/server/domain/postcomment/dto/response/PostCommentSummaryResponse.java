@@ -7,7 +7,6 @@ import lombok.Builder;
 import lombok.Getter;
 
 /** 댓글 요약 정보 응답 DTO 댓글 목록 조회 및 게시글 조회 시 댓글 정보를 포함할 때 사용됩니다. */
-
 @Translate
 @Builder
 @Getter
