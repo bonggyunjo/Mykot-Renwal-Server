@@ -15,7 +15,7 @@ public class TranslationCache {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Column(nullable = false, length = 700)
     private String sourceText;
 
     @Column(nullable = false, length = 10)
