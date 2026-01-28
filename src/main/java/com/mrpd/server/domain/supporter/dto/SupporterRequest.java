@@ -1,11 +1,13 @@
 package com.mrpd.server.domain.supporter.dto;
 
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
+@Translate
 @Getter
 @Setter
 @Schema(description = "서포터즈 지원 신청 요청 데이터")

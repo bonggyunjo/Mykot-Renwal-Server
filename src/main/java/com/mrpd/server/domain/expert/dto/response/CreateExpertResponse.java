@@ -3,6 +3,7 @@ package com.mrpd.server.domain.expert.dto.response;
 import com.mrpd.server.domain.expert.entity.Specialty;
 import com.mrpd.server.domain.expert.entity.Visibility;
 import com.mrpd.server.global.Status;
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,6 +16,7 @@ import lombok.Data;
  * @author MRPD Team
  * @version 1.0.0
  */
+@Translate
 @Schema(description = "전문가 정보 생성 응답")
 @Data
 @Builder

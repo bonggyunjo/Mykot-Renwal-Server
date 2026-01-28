@@ -1,10 +1,12 @@
 package com.mrpd.server.domain.user.dto.request;
 
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 
+@Translate
 /**
  * 아이디 찾기를 위한 요청 DTO 이메일과 인증 코드를 받습니다.
  *

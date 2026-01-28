@@ -3,6 +3,7 @@ package com.mrpd.server.domain.bookmark.dto.response;
 import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.entity.Post;
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -10,6 +11,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.data.domain.Page;
 
+@Translate
 @Getter
 @AllArgsConstructor
 @Schema(description = "내 북마크 목록 조회 응답 데이터")

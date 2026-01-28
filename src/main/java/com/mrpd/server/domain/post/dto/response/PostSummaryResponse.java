@@ -3,6 +3,7 @@ package com.mrpd.server.domain.post.dto.response;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mrpd.server.domain.post.entity.PostCategory;
 import com.mrpd.server.domain.postcomment.dto.response.PostCommentSummaryResponse;
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -10,6 +11,7 @@ import lombok.Builder;
 import lombok.Getter;
 
 /** 게시글 요약 정보 응답 DTO 게시글 목록 조회 및 상세 조회 시 사용됩니다. */
+@Translate
 @Builder
 @Getter
 @Schema(description = "게시글 요약 및 상세 정보 응답 데이터")

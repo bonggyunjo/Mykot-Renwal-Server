@@ -100,6 +100,7 @@ dependencies {
 
     // Lombok MapStruct 바인딩
     annotationProcessor ("org.projectlombok:lombok-mapstruct-binding:0.2.0")
+    implementation("com.github.vladimir-bukhtoyarov:bucket4j-core:7.6.0")
 }
 
 tasks.test {

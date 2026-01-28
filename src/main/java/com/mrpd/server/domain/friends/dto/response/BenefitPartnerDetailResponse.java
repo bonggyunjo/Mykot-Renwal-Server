@@ -2,6 +2,7 @@ package com.mrpd.server.domain.friends.dto.response;
 
 import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import com.mrpd.server.global.Status;
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -13,6 +14,7 @@ import lombok.*;
  * @author MRPD Team
  * @version 1.0.0
  */
+@Translate
 @Schema(description = "혜택 파트너 상세 정보 응답")
 @Data
 @Builder

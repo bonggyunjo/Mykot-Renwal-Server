@@ -1,10 +1,12 @@
 package com.mrpd.server.domain.postlike.dto.response;
 
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 
+@Translate
 @Getter
 @Builder
 @AllArgsConstructor
