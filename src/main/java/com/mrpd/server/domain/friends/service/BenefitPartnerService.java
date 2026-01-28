@@ -735,15 +735,18 @@ public class BenefitPartnerService {
     @Transactional(readOnly = true)
     public RsData<List<BenefitPartnerDetailResponse>> getSortedFriends(String sortType) {
 
-        Sort sort = "rating".equals(sortType)
-                ? Sort.by(Sort.Direction.DESC, "googleRating", "googleReviewCount")
-                : Sort.by(Sort.Direction.DESC, "createdAt");
-        List<BenefitPartner> partners = benefitPartnerRepository.findAllByStatus(Status.APPROVED, sort);
+        Sort sort =
+                "rating".equals(sortType)
+                        ? Sort.by(Sort.Direction.DESC, "googleRating", "googleReviewCount")
+                        : Sort.by(Sort.Direction.DESC, "createdAt");
+        List<BenefitPartner> partners =
+                benefitPartnerRepository.findAllByStatus(Status.APPROVED, sort);
 
-        List<BenefitPartnerDetailResponse> response = partners.stream()
-                .map(benefitPartnerMapper::toDetailDto)
-                .map(this::convertPathsToUrls)
-                .collect(Collectors.toList());
+        List<BenefitPartnerDetailResponse> response =
+                partners.stream()
+                        .map(benefitPartnerMapper::toDetailDto)
+                        .map(this::convertPathsToUrls)
+                        .collect(Collectors.toList());
 
         return new RsData<>("200", "정렬된 목록 조회 성공", response);
     }
