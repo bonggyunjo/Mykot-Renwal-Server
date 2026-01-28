@@ -90,8 +90,9 @@ public class BenefitPartnerController {
             content =
                     @Content(schema = @Schema(implementation = BenefitPartnerDetailResponse.class)))
     @GetMapping
-    public RsData<?> getAllBenefitPartners() {
-        return benefitPartnerService.getAllBenefitPartners();
+    public RsData<?> getAllBenefitPartners(@RequestParam(value = "sort", defaultValue = "latest") String sort) {
+        RsData<List<BenefitPartnerDetailResponse>> response = benefitPartnerService.getSortedFriends(sort);
+        return benefitPartnerService.getSortedFriends(sort);
     }
 
     /** 특정 프랜즈의 상세 정보를 조회합니다. */

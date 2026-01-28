@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -729,5 +730,21 @@ public class BenefitPartnerService {
                         .collect(Collectors.toList());
 
         return new RsData<>("200", "내 매장 목록을 조회했습니다.", response);
+    }
+
+    @Transactional(readOnly = true)
+    public RsData<List<BenefitPartnerDetailResponse>> getSortedFriends(String sortType) {
+
+        Sort sort = "rating".equals(sortType)
+                ? Sort.by(Sort.Direction.DESC, "googleRating", "googleReviewCount")
+                : Sort.by(Sort.Direction.DESC, "createdAt");
+        List<BenefitPartner> partners = benefitPartnerRepository.findAllByStatus(Status.APPROVED, sort);
+
+        List<BenefitPartnerDetailResponse> response = partners.stream()
+                .map(benefitPartnerMapper::toDetailDto)
+                .map(this::convertPathsToUrls)
+                .collect(Collectors.toList());
+
+        return new RsData<>("200", "정렬된 목록 조회 성공", response);
     }
 }

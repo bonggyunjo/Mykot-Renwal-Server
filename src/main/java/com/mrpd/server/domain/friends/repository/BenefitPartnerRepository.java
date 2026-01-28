@@ -46,4 +46,6 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
     List<BenefitPartner> findByStatus(Status status);
 
     List<BenefitPartner> findAllByUserIdOrderByCreatedAtDesc(Long userId);
+
+    List<BenefitPartner> findAllByStatus(Status status, org.springframework.data.domain.Sort sort);
 }
