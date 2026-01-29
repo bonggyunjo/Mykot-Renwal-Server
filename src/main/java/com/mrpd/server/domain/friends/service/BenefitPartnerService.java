@@ -736,7 +736,8 @@ public class BenefitPartnerService {
     private static final List<String> HALAL_KEYWORDS = List.of("할랄", "halal", "清真", "ハラール");
 
     @Transactional(readOnly = true)
-    public RsData<List<BenefitPartnerDetailResponse>> getSortedFriends(String sortType, String keyword) {
+    public RsData<List<BenefitPartnerDetailResponse>> getSortedFriends(
+            String sortType, String keyword) {
         boolean isVegan = false;
         boolean isHalal = false;
 
@@ -746,15 +747,18 @@ public class BenefitPartnerService {
             isHalal = HALAL_KEYWORDS.stream().anyMatch(lowerKeyword::contains);
         }
 
-        Sort sort = "rating".equals(sortType)
-                ? Sort.by(Sort.Direction.DESC, "googleRating", "googleReviewCount")
-                : Sort.by(Sort.Direction.DESC, "createdAt");
+        Sort sort =
+                "rating".equals(sortType)
+                        ? Sort.by(Sort.Direction.DESC, "googleRating", "googleReviewCount")
+                        : Sort.by(Sort.Direction.DESC, "createdAt");
 
-        List<BenefitPartner> partners = benefitPartnerRepository.searchSmart(keyword, isVegan, isHalal, sort);
-        List<BenefitPartnerDetailResponse> response = partners.stream()
-                .map(benefitPartnerMapper::toDetailDto)
-                .map(this::convertPathsToUrls)
-                .collect(Collectors.toList());
+        List<BenefitPartner> partners =
+                benefitPartnerRepository.searchSmart(keyword, isVegan, isHalal, sort);
+        List<BenefitPartnerDetailResponse> response =
+                partners.stream()
+                        .map(benefitPartnerMapper::toDetailDto)
+                        .map(this::convertPathsToUrls)
+                        .collect(Collectors.toList());
 
         return new RsData<>("200", "정렬된 목록 조회 성공", response);
     }
