@@ -1,0 +1,35 @@
+package com.mrpd.server.domain.translation.entity;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import lombok.*;
+
+@Entity
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(
+        name = "translation_cache",
+        indexes = {@Index(name = "idx_source_target", columnList = "sourceText, targetLang")})
+public class TranslationCache {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 700)
+    private String sourceText;
+
+    @Column(nullable = false, length = 10)
+    private String targetLang;
+
+    @Column(nullable = false, columnDefinition = "TEXT")
+    private String translatedText;
+
+    private LocalDateTime createdAt = LocalDateTime.now();
+
+    @Builder
+    public TranslationCache(String sourceText, String targetLang, String translatedText) {
+        this.sourceText = sourceText;
+        this.targetLang = targetLang;
+        this.translatedText = translatedText;
+    }
+}

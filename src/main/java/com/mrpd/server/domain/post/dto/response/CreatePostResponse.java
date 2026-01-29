@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.post.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -13,6 +14,7 @@ import lombok.Getter;
  * @author MRPD Team
  * @version 1.0.0
  */
+@Translate
 @Builder
 @Getter
 @Schema(description = "게시글 생성 및 수정 응답 데이터")

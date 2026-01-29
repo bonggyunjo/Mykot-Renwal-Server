@@ -210,6 +210,10 @@ public class ApiSecurityConfig {
                                         .requestMatchers(HttpMethod.POST, "/api/*/auth/verify-code")
                                         .permitAll()
 
+                                        // 번역 API
+                                        .requestMatchers(HttpMethod.POST, "/api/*/translation")
+                                        .permitAll()
+
                                         // 패스워드 재설정
                                         .requestMatchers(
                                                 HttpMethod.POST, "/api/*/password/reset/confirm")

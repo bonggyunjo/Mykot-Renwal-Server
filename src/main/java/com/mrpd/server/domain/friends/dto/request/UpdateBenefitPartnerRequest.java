@@ -2,11 +2,13 @@ package com.mrpd.server.domain.friends.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mrpd.server.domain.friends.entity.PartnerCategory;
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
+@Translate
 @Schema(description = "혜택 파트너 정보 수정 요청 데이터")
 @Getter
 @Setter

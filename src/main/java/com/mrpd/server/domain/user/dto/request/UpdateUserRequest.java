@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.user.dto.request;
 
 import com.mrpd.server.domain.user.entity.Role;
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Pattern;
@@ -15,6 +16,7 @@ import lombok.Setter;
  * @author MRPD Team
  * @version 1.0.0
  */
+@Translate
 @Getter
 @Setter
 @NoArgsConstructor

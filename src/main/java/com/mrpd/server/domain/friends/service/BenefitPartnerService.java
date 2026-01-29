@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -729,5 +730,36 @@ public class BenefitPartnerService {
                         .collect(Collectors.toList());
 
         return new RsData<>("200", "내 매장 목록을 조회했습니다.", response);
+    }
+
+    private static final List<String> VEGAN_KEYWORDS = List.of("비건", "vegan", "素食", "ビーガン");
+    private static final List<String> HALAL_KEYWORDS = List.of("할랄", "halal", "清真", "ハラール");
+
+    @Transactional(readOnly = true)
+    public RsData<List<BenefitPartnerDetailResponse>> getSortedFriends(
+            String sortType, String keyword) {
+        boolean isVegan = false;
+        boolean isHalal = false;
+
+        if (keyword != null && !keyword.isBlank()) {
+            String lowerKeyword = keyword.toLowerCase();
+            isVegan = VEGAN_KEYWORDS.stream().anyMatch(lowerKeyword::contains);
+            isHalal = HALAL_KEYWORDS.stream().anyMatch(lowerKeyword::contains);
+        }
+
+        Sort sort =
+                "rating".equals(sortType)
+                        ? Sort.by(Sort.Direction.DESC, "googleRating", "googleReviewCount")
+                        : Sort.by(Sort.Direction.DESC, "createdAt");
+
+        List<BenefitPartner> partners =
+                benefitPartnerRepository.searchSmart(keyword, isVegan, isHalal, sort);
+        List<BenefitPartnerDetailResponse> response =
+                partners.stream()
+                        .map(benefitPartnerMapper::toDetailDto)
+                        .map(this::convertPathsToUrls)
+                        .collect(Collectors.toList());
+
+        return new RsData<>("200", "정렬된 목록 조회 성공", response);
     }
 }

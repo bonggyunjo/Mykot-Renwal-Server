@@ -1,9 +1,11 @@
 package com.mrpd.server.domain.friends.dto.response;
 
+import com.mrpd.server.global.annotation.Translate;
 import java.time.LocalDateTime;
 import lombok.Builder;
 import lombok.Getter;
 
+@Translate
 @Getter
 @Builder
 public class MyFriendsResponse {

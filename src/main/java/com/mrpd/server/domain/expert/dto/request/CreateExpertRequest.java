@@ -2,6 +2,7 @@ package com.mrpd.server.domain.expert.dto.request;
 
 import com.mrpd.server.domain.expert.entity.Specialty;
 import com.mrpd.server.domain.expert.entity.Visibility;
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -18,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
  * @author MRPD Team
  * @version 1.0.0
  */
+@Translate
 @Schema(description = "전문가 정보 생성 요청")
 @Getter
 @Setter

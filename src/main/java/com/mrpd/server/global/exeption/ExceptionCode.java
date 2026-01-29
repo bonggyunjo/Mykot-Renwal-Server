@@ -10,6 +10,7 @@ import lombok.Getter;
  * Found): API 요청 중 잘못된 URL로 인해 발생 - 500(Server Error): 서버 내부 에러가 발생할 경우 발생되는 코
  */
 public enum ExceptionCode {
+
     /** 중복은 409, 없는 리소스 요청이면 404, 인증 실패 401, 권한 없음 403 */
     USER_NOT_FOUND(401, "유저를 찾을 수 없습니다."),
     USER_ALREADY_EXISTS(409, "이미 사용 중인 계정 ID입니다."),
@@ -40,8 +41,11 @@ public enum ExceptionCode {
     SUPPORTER_APPLICATION_NOT_FOUND(404, "해당 아이디의 서포터즈 신청 정보를 찾을 수 없습니다."),
     ALREADY_APPLIED_SUPPORTER(409, "이미 대기 중이거나 승인된 서포터즈 신청서가 있습니다."),
     UNAUTHORIZED_USER(401, "로그인하지 않은 유저입니다."),
-    CATEGORY_NOT_FOUND(404, "올바르지 않은 카테고리입니다.");
-
+    CATEGORY_NOT_FOUND(404, "올바르지 않은 카테고리입니다."),
+    TRANSLATION_API_ERROR(500, "구글 번역 API 호출 중 오류가 발생했습니다."),
+    TRANSLATION_KEY_MISSING(401, "번역 API 키가 설정되지 않았거나 유효하지 않습니다."),
+    TRANSLATION_QUOTA_EXCEEDED(429, "번역 API의 할당량을 초과했습니다."),
+    TRANSLATION_BAD_REQUEST(400, "번역 요청 형식이 올바르지 않습니다.");
     @Getter private int status;
 
     @Getter private String message;

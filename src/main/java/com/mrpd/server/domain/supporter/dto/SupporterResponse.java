@@ -1,12 +1,14 @@
 package com.mrpd.server.domain.supporter.dto;
 
 import com.mrpd.server.global.Status;
+import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
+@Translate
 @Getter
 @Setter
 @Schema(description = "서포터즈 지원 상세 응답 데이터")
