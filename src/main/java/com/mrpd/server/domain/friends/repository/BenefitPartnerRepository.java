@@ -3,8 +3,11 @@ package com.mrpd.server.domain.friends.repository;
 import com.mrpd.server.domain.friends.entity.BenefitPartner;
 import com.mrpd.server.global.Status;
 import java.util.List;
+
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -48,4 +51,17 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
     List<BenefitPartner> findAllByUserIdOrderByCreatedAtDesc(Long userId);
 
     List<BenefitPartner> findAllByStatus(Status status, org.springframework.data.domain.Sort sort);
+
+    @Query("SELECT DISTINCT b FROM BenefitPartner b " +
+            "LEFT JOIN b.menus m " +
+            "WHERE b.status = 'APPROVED' " +
+            "AND (:keyword IS NULL OR :keyword = '' " +
+            "OR b.businessName LIKE %:keyword% " +
+            "OR b.storeTagline LIKE %:keyword% " +
+            "OR ( (:isVegan = true AND m.isVegan = true) OR (:isHalal = true AND m.isHalal = true) ) )")
+    List<BenefitPartner> searchSmart(
+            @Param("keyword") String keyword,
+            @Param("isVegan") boolean isVegan,
+            @Param("isHalal") boolean isHalal,
+            Sort sort);
 }
