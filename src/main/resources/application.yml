@@ -88,3 +88,9 @@ file:
 google:
   api:
     key: ${GOOGLE_TRANSLATE_API_KEY:}
+
+apple:
+  client-id: "com.your.service.id"
+  team-id: "TEAMID123"
+  key-id: "KEYID123"
+  redirect-uri: "http://localhost:8090/api/v1/auth/apple/callback"

@@ -171,6 +171,8 @@ public class ApiSecurityConfig {
                                         .hasAnyRole("USER", "ADMIN")
 
                                         // 유저 관리
+                                        .requestMatchers("/api/*/auth/apple/**")
+                                        .permitAll()
                                         .requestMatchers(HttpMethod.POST, "/api/*/users/signup")
                                         .permitAll()
                                         .requestMatchers(HttpMethod.POST, "/api/*/users/login")
