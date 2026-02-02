@@ -26,11 +26,14 @@ public class UpdateBenefitPartnerRequest {
     @Schema(description = "카테고리 (RESTAURANT, CAFE, MART, SALON, ETC)", example = "RESTAURANT")
     private PartnerCategory category;
 
-    @Schema(description = "도시 (시/도)", example = "경상남도")
-    private String city;
+    @Schema(description = "사업자등록번호", example = "123-45-67890")
+    private String businessNumber;
 
-    @Schema(description = "구/군", example = "창원시 의창구")
-    private String district;
+    @Schema(description = "삭제할 사업자 인증 이미지 ID 목록")
+    private List<Long> deletedLicenseIds;
+
+    @Schema(description = "우편번호", example = "50999")
+    private String zipCode;
 
     @Schema(description = "도로명 주소", example = "사화로 123")
     private String roadAddress;

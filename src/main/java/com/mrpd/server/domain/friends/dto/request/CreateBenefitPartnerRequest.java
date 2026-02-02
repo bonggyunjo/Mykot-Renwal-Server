@@ -23,6 +23,12 @@ public class CreateBenefitPartnerRequest {
     @NotBlank(message = "상호명은 필수입니다.")
     private String businessName;
 
+    @NotBlank(message = "사업자번호는 필수입니다.")
+    private String businessNumber;
+
+    @Schema(description = "인증 서류 이미지 경로 리스트")
+    private List<String> licenseImages;
+
     private String storeTagline;
     private String storeIntroduction;
 
@@ -38,11 +44,8 @@ public class CreateBenefitPartnerRequest {
     @NotBlank(message = "연락처는 필수입니다.")
     private String contactNumber;
 
-    @NotBlank(message = "시/도는 필수입니다.")
-    private String city;
-
-    @NotBlank(message = "구/군은 필수입니다.")
-    private String district;
+    @NotBlank(message = "우편번호는 필수입니다.")
+    private String zipCode;
 
     @NotBlank(message = "기본 주소는 필수입니다.")
     private String roadAddress;
