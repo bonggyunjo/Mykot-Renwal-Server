@@ -22,22 +22,26 @@ public class AppleService {
         String email = appleInfo.get("email");
         String sub = appleInfo.get("sub");
 
-        return userRepository.findByEmail(email)
-                .map(user -> {
-                    if (user.getSsoProvider() == null) {
-                        user.setSsoProvider("apple");
-                    }
-                    return userRepository.save(user);
-                })
-                .orElseGet(() -> {
-                    User newUser = User.builder()
-                            .accountId("apple_" + sub)
-                            .email(email)
-                            .nickname("AppleUser_" + sub.substring(0, 5))
-                            .ssoProvider("apple")
-                            .role(Role.USER)
-                            .build();
-                    return userRepository.save(newUser);
-                });
+        return userRepository
+                .findByEmail(email)
+                .map(
+                        user -> {
+                            if (user.getSsoProvider() == null) {
+                                user.setSsoProvider("apple");
+                            }
+                            return userRepository.save(user);
+                        })
+                .orElseGet(
+                        () -> {
+                            User newUser =
+                                    User.builder()
+                                            .accountId("apple_" + sub)
+                                            .email(email)
+                                            .nickname("AppleUser_" + sub.substring(0, 5))
+                                            .ssoProvider("apple")
+                                            .role(Role.USER)
+                                            .build();
+                            return userRepository.save(newUser);
+                        });
     }
 }
