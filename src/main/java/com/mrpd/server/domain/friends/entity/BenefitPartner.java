@@ -24,6 +24,18 @@ public class BenefitPartner extends BaseEntity {
     @Column(name = "business_name", nullable = false)
     private String businessName;
 
+    @Column(name = "business_number", nullable = false)
+    private String businessNumber;
+
+    @OneToMany(mappedBy = "benefitPartner", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<FriendsLicenseImage> licenseImages = new ArrayList<>();
+
+    public void addLicenseImage(FriendsLicenseImage image) {
+        this.licenseImages.add(image);
+        image.setBenefitPartner(this);
+    }
+
     @Column(name = "store_introduction", columnDefinition = "TEXT")
     private String storeIntroduction;
 
@@ -43,15 +55,13 @@ public class BenefitPartner extends BaseEntity {
     private String offDays;
     private String breakTime;
 
-    @Column(name = "city", nullable = false)
-    private String city;
+    @Column(name = "zip_code", nullable = false)
+    private String zipCode;
 
-    @Column(name = "district", nullable = false)
-    private String district;
-
-    @Column(name = "roadAddress", nullable = false)
+    @Column(name = "road_address", nullable = false)
     private String roadAddress;
 
+    @Column(name = "detail_address")
     private String detailAddress;
 
     private String subwayInfo;

@@ -5,6 +5,8 @@ import com.mrpd.server.global.Status;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
+import java.util.List;
+
 import lombok.Builder;
 import lombok.Data;
 
@@ -27,6 +29,19 @@ public class CreateBenefitPartnerResponse {
     /** 상호명 */
     @Schema(description = "상호명", example = "맛있는 식당")
     private String businessName;
+
+    @Schema(description = "사업자번호", example = "123-45-67890")
+    private String businessNumber;
+
+    @Schema(description = "사업자 인증 이미지 목록")
+    private List<LicenseImageResponse> licenseImages;
+
+    @Data
+    @Builder
+    public static class LicenseImageResponse {
+        private Long id;
+        private String imagePath;
+    }
 
     /** 업체 카테고리 */
     @Schema(description = "업체 카테고리", example = "FOOD")

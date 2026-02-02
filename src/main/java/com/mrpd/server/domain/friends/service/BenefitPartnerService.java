@@ -62,16 +62,34 @@ public class BenefitPartnerService {
             MultipartFile mainImage,
             List<MultipartFile> menuImages,
             List<MultipartFile> detailImages,
+            List<MultipartFile> licenseImages,
             Long userId) {
+
+        if (licenseImages == null || licenseImages.isEmpty() || licenseImages.get(0).isEmpty()) {
+            throw new BusinessLogicException(ExceptionCode.FILE_EMPTY);
+        }
 
         BenefitPartner benefitPartner = benefitPartnerMapper.toEntity(request);
         benefitPartner.setUser(userService.findById(userId));
+        benefitPartner.setBusinessNumber(request.getBusinessNumber());
 
         if (mainImage != null && !mainImage.isEmpty()) {
             String mainPhotoPath =
                     fileStorageService.saveFriendsImage(
                             mainImage, request.getBusinessName(), "대표이미지");
             benefitPartner.setPhoto(mainPhotoPath);
+        }
+
+        if (!licenseImages.isEmpty()) {
+            List<String> licensePaths = fileStorageService.saveFriendsImages(licenseImages, request.getBusinessName());
+
+            for (String path : licensePaths) {
+                FriendsLicenseImage licenseImage = FriendsLicenseImage.builder()
+                        .imagePath(path)
+                        .benefitPartner(benefitPartner)
+                        .build();
+                benefitPartner.addLicenseImage(licenseImage);
+            }
         }
 
         if (request.getMenus() != null) {
@@ -117,6 +135,15 @@ public class BenefitPartnerService {
         BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
         CreateBenefitPartnerResponse response =
                 benefitPartnerMapper.toCreateBenefitPartnerDto(saved);
+
+        List<CreateBenefitPartnerResponse.LicenseImageResponse> licenseResponses = saved.getLicenseImages().stream()
+                .map(img -> CreateBenefitPartnerResponse.LicenseImageResponse.builder()
+                        .id(img.getId())
+                        .imagePath(fileStorageService.getFriendsImageUrl(img.getImagePath()))
+                        .build())
+                .collect(Collectors.toList());
+
+        response.setLicenseImages(licenseResponses);
 
         return new RsData<>("201", "마이콧 프렌즈 정보가 등록되었습니다.", response);
     }
@@ -235,6 +262,7 @@ public class BenefitPartnerService {
             MultipartFile mainImage,
             List<MultipartFile> detailImages,
             List<MultipartFile> menuImages,
+            List<MultipartFile> licenseImages,
             Long userId) {
 
         BenefitPartner benefitPartner =
@@ -292,103 +320,128 @@ public class BenefitPartnerService {
             }
         }
 
-        List<PartnerMenu> existingMenus = benefitPartner.getMenus();
-        List<UpdateBenefitPartnerRequest.MenuRequest> menuRequests = request.getMenus();
+        if (licenseImages != null && !licenseImages.isEmpty()) {
+            List<String> licensePaths = fileStorageService.saveFriendsImages(licenseImages, request.getBusinessName());
+            for (String path : licensePaths) {
+                FriendsLicenseImage newLicense = FriendsLicenseImage.builder()
+                        .imagePath(path)
+                        .benefitPartner(benefitPartner)
+                        .build();
+                benefitPartner.addLicenseImage(newLicense);
+            }
+        }
 
-        List<Long> requestMenuIds =
-                menuRequests.stream()
-                        .map(UpdateBenefitPartnerRequest.MenuRequest::getMenuId)
-                        .filter(id -> id != null)
-                        .toList();
-        existingMenus.removeIf(menu -> !requestMenuIds.contains(menu.getId()));
+        // 2. 삭제 요청된 라이선스 이미지 처리
+        if (request.getDeletedLicenseIds() != null && !request.getDeletedLicenseIds().isEmpty()) {
+            benefitPartner.getLicenseImages().removeIf(img -> {
+                if (request.getDeletedLicenseIds().contains(img.getId())) {
+                    // 실제 서버 파일 삭제
+                    fileStorageService.deleteImage(img.getImagePath());
+                    return true; // 리스트에서 제거
+                }
+                return false;
+            });
+        }
 
-        final int[] imageIdx = {0};
-        for (UpdateBenefitPartnerRequest.MenuRequest menuDto : menuRequests) {
-            if (menuDto.getMenuId() != null) {
-                existingMenus.stream()
-                        .filter(m -> m.getId().equals(menuDto.getMenuId()))
-                        .findFirst()
-                        .ifPresent(
-                                menu -> {
-                                    menu.setMenuName(menuDto.getMenuName());
-                                    menu.setPrice(menuDto.getPrice());
-                                    menu.setMenuDescription(menuDto.getMenuDescription());
-                                    menu.setHalal(menuDto.isHalal());
-                                    menu.setVegan(menuDto.isVegan());
-                                    menu.setSpicyLevel(menuDto.getSpicyLevel());
-                                    menu.setMain(menuDto.isMain());
+            List<PartnerMenu> existingMenus = benefitPartner.getMenus();
+            List<UpdateBenefitPartnerRequest.MenuRequest> menuRequests = request.getMenus();
 
-                                    if (menuDto.isPhotoDeleted()) {
-                                        fileStorageService.deleteImage(menu.getMenuPhoto());
-                                        menu.setMenuPhoto(null);
-                                    }
+            List<Long> requestMenuIds =
+                    menuRequests.stream()
+                            .map(UpdateBenefitPartnerRequest.MenuRequest::getMenuId)
+                            .filter(id -> id != null)
+                            .toList();
+            existingMenus.removeIf(menu -> !requestMenuIds.contains(menu.getId()));
 
-                                    if (menuDto.isHasNewPhoto()
-                                            && menuImages != null
-                                            && imageIdx[0] < menuImages.size()) {
-                                        // 기존 이미지가 있다면 삭제
-                                        if (menu.getMenuPhoto() != null) {
+            final int[] imageIdx = {0};
+            for (UpdateBenefitPartnerRequest.MenuRequest menuDto : menuRequests) {
+                if (menuDto.getMenuId() != null) {
+                    existingMenus.stream()
+                            .filter(m -> m.getId().equals(menuDto.getMenuId()))
+                            .findFirst()
+                            .ifPresent(
+                                    menu -> {
+                                        menu.setMenuName(menuDto.getMenuName());
+                                        menu.setPrice(menuDto.getPrice());
+                                        menu.setMenuDescription(menuDto.getMenuDescription());
+                                        menu.setHalal(menuDto.isHalal());
+                                        menu.setVegan(menuDto.isVegan());
+                                        menu.setSpicyLevel(menuDto.getSpicyLevel());
+                                        menu.setMain(menuDto.isMain());
+
+                                        if (menuDto.isPhotoDeleted()) {
                                             fileStorageService.deleteImage(menu.getMenuPhoto());
+                                            menu.setMenuPhoto(null);
                                         }
-                                        String path =
-                                                fileStorageService.saveFriendsImage(
-                                                        menuImages.get(imageIdx[0]++),
-                                                        request.getBusinessName(),
-                                                        menuDto.getMenuName());
-                                        menu.setMenuPhoto(path);
-                                    }
-                                });
-            } else {
-                PartnerMenu newMenu = new PartnerMenu();
-                newMenu.setMenuName(menuDto.getMenuName());
-                newMenu.setPrice(menuDto.getPrice());
-                newMenu.setMenuDescription(menuDto.getMenuDescription());
-                newMenu.setHalal(menuDto.isHalal());
-                newMenu.setVegan(menuDto.isVegan());
-                newMenu.setSpicyLevel(menuDto.getSpicyLevel());
-                newMenu.setMain(menuDto.isMain());
 
-                if (menuDto.isHasNewPhoto()
-                        && menuImages != null
-                        && imageIdx[0] < menuImages.size()) {
-                    String path =
-                            fileStorageService.saveFriendsImage(
-                                    menuImages.get(imageIdx[0]++),
-                                    request.getBusinessName(),
-                                    menuDto.getMenuName());
-                    newMenu.setMenuPhoto(path);
-                }
-                newMenu.setBenefitPartner(benefitPartner);
-                if (benefitPartner.getMenus() == null) {
-                    benefitPartner.setMenus(new ArrayList<>());
-                }
-                benefitPartner.getMenus().add(newMenu);
-            }
-        }
-
-        benefitPartnerMapper.updateEntity(request, benefitPartner);
-
-        BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
-        BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(saved);
-
-        response.setPhoto(fileStorageService.getFriendsImageUrl(saved.getPhoto()));
-
-        if (response.getMenus() != null) {
-            for (int i = 0; i < saved.getMenus().size(); i++) {
-                String menuPhotoPath = saved.getMenus().get(i).getMenuPhoto();
-                if (menuPhotoPath != null && !menuPhotoPath.isEmpty()) {
-                    response.getMenus()
-                            .get(i)
-                            .setPhoto(fileStorageService.getFriendsImageUrl(menuPhotoPath));
+                                        if (menuDto.isHasNewPhoto()
+                                                && menuImages != null
+                                                && imageIdx[0] < menuImages.size()) {
+                                            // 기존 이미지가 있다면 삭제
+                                            if (menu.getMenuPhoto() != null) {
+                                                fileStorageService.deleteImage(menu.getMenuPhoto());
+                                            }
+                                            String path =
+                                                    fileStorageService.saveFriendsImage(
+                                                            menuImages.get(imageIdx[0]++),
+                                                            request.getBusinessName(),
+                                                            menuDto.getMenuName());
+                                            menu.setMenuPhoto(path);
+                                        }
+                                    });
                 } else {
-                    response.getMenus().get(i).setPhoto(null);
+                    PartnerMenu newMenu = new PartnerMenu();
+                    newMenu.setMenuName(menuDto.getMenuName());
+                    newMenu.setPrice(menuDto.getPrice());
+                    newMenu.setMenuDescription(menuDto.getMenuDescription());
+                    newMenu.setHalal(menuDto.isHalal());
+                    newMenu.setVegan(menuDto.isVegan());
+                    newMenu.setSpicyLevel(menuDto.getSpicyLevel());
+                    newMenu.setMain(menuDto.isMain());
+
+                    if (menuDto.isHasNewPhoto()
+                            && menuImages != null
+                            && imageIdx[0] < menuImages.size()) {
+                        String path =
+                                fileStorageService.saveFriendsImage(
+                                        menuImages.get(imageIdx[0]++),
+                                        request.getBusinessName(),
+                                        menuDto.getMenuName());
+                        newMenu.setMenuPhoto(path);
+                    }
+                    newMenu.setBenefitPartner(benefitPartner);
+                    if (benefitPartner.getMenus() == null) {
+                        benefitPartner.setMenus(new ArrayList<>());
+                    }
+                    benefitPartner.getMenus().add(newMenu);
                 }
             }
+
+            benefitPartnerMapper.updateEntity(request, benefitPartner);
+            benefitPartner.setBusinessNumber(request.getBusinessNumber());
+
+            BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
+            BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(saved);
+
+            response.setPhoto(fileStorageService.getFriendsImageUrl(saved.getPhoto()));
+
+            if (response.getMenus() != null) {
+                for (int i = 0; i < saved.getMenus().size(); i++) {
+                    String menuPhotoPath = saved.getMenus().get(i).getMenuPhoto();
+                    if (menuPhotoPath != null && !menuPhotoPath.isEmpty()) {
+                        response.getMenus()
+                                .get(i)
+                                .setPhoto(fileStorageService.getFriendsImageUrl(menuPhotoPath));
+                    } else {
+                        response.getMenus().get(i).setPhoto(null);
+                    }
+                }
+            }
+
+            response.setUserId(saved.getUser().getId());
+            return new RsData<>("200", "정보가 성공적으로 수정되었습니다.", response);
         }
 
-        response.setUserId(saved.getUser().getId());
-        return new RsData<>("200", "정보가 성공적으로 수정되었습니다.", response);
-    }
 
     private void saveAsDetailImage(BenefitPartner partner, String path) {
         boolean exists =
@@ -613,6 +666,14 @@ public class BenefitPartnerService {
                                 }
                             });
         }
+
+        if (dto.getLicenseImages() != null && !dto.getLicenseImages().isEmpty()) {
+            dto.getLicenseImages().forEach(img -> {
+                if (img.getImagePath() != null) {
+                    img.setImagePath(fileStorageService.getFriendsImageUrl(img.getImagePath()));
+                }
+            });
+        }
         return dto;
     }
 
@@ -635,7 +696,7 @@ public class BenefitPartnerService {
 
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(benefitPartner);
 
-        return new RsData<>("200", "베네핏 파트너 정보를 조회했습니다.", response);
+        return new RsData<>("200", "베네핏 파트너 정보를 조회했습니다.", convertPathsToUrls(response));
     }
 
     /** 구글 리뷰 갱신 로직 */
