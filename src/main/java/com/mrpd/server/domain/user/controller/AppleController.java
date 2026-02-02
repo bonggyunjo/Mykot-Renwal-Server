@@ -29,15 +29,15 @@ public class AppleController {
 
     @GetMapping("/login")
     public void redirectToApple(HttpServletResponse response) throws IOException {
-        String appleAuthUrl = UriComponentsBuilder
-                .fromUriString("https://appleid.apple.com/auth/authorize")
-                .queryParam("client_id", clientId)
-                .queryParam("redirect_uri", redirectUri)
-                .queryParam("response_type", "code id_token")
-                .queryParam("scope", "name email")
-                .queryParam("response_mode", "form_post")
-                .build()
-                .toUriString();
+        String appleAuthUrl =
+                UriComponentsBuilder.fromUriString("https://appleid.apple.com/auth/authorize")
+                        .queryParam("client_id", clientId)
+                        .queryParam("redirect_uri", redirectUri)
+                        .queryParam("response_type", "code id_token")
+                        .queryParam("scope", "name email")
+                        .queryParam("response_mode", "form_post")
+                        .build()
+                        .toUriString();
 
         response.sendRedirect(appleAuthUrl);
     }
