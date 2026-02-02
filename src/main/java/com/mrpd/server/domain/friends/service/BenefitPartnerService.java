@@ -62,16 +62,36 @@ public class BenefitPartnerService {
             MultipartFile mainImage,
             List<MultipartFile> menuImages,
             List<MultipartFile> detailImages,
+            List<MultipartFile> licenseImages,
             Long userId) {
+
+        if (licenseImages == null || licenseImages.isEmpty() || licenseImages.get(0).isEmpty()) {
+            throw new BusinessLogicException(ExceptionCode.FILE_EMPTY);
+        }
 
         BenefitPartner benefitPartner = benefitPartnerMapper.toEntity(request);
         benefitPartner.setUser(userService.findById(userId));
+        benefitPartner.setBusinessNumber(request.getBusinessNumber());
 
         if (mainImage != null && !mainImage.isEmpty()) {
             String mainPhotoPath =
                     fileStorageService.saveFriendsImage(
                             mainImage, request.getBusinessName(), "대표이미지");
             benefitPartner.setPhoto(mainPhotoPath);
+        }
+
+        if (!licenseImages.isEmpty()) {
+            List<String> licensePaths =
+                    fileStorageService.saveFriendsImages(licenseImages, request.getBusinessName());
+
+            for (String path : licensePaths) {
+                FriendsLicenseImage licenseImage =
+                        FriendsLicenseImage.builder()
+                                .imagePath(path)
+                                .benefitPartner(benefitPartner)
+                                .build();
+                benefitPartner.addLicenseImage(licenseImage);
+            }
         }
 
         if (request.getMenus() != null) {
@@ -117,6 +137,20 @@ public class BenefitPartnerService {
         BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
         CreateBenefitPartnerResponse response =
                 benefitPartnerMapper.toCreateBenefitPartnerDto(saved);
+
+        List<CreateBenefitPartnerResponse.LicenseImageResponse> licenseResponses =
+                saved.getLicenseImages().stream()
+                        .map(
+                                img ->
+                                        CreateBenefitPartnerResponse.LicenseImageResponse.builder()
+                                                .id(img.getId())
+                                                .imagePath(
+                                                        fileStorageService.getFriendsImageUrl(
+                                                                img.getImagePath()))
+                                                .build())
+                        .collect(Collectors.toList());
+
+        response.setLicenseImages(licenseResponses);
 
         return new RsData<>("201", "마이콧 프렌즈 정보가 등록되었습니다.", response);
     }
@@ -235,6 +269,7 @@ public class BenefitPartnerService {
             MultipartFile mainImage,
             List<MultipartFile> detailImages,
             List<MultipartFile> menuImages,
+            List<MultipartFile> licenseImages,
             Long userId) {
 
         BenefitPartner benefitPartner =
@@ -290,6 +325,34 @@ public class BenefitPartnerService {
                 benefitPartner.getImages().remove(image);
                 friendsImageRepository.delete(image);
             }
+        }
+
+        if (licenseImages != null && !licenseImages.isEmpty()) {
+            List<String> licensePaths =
+                    fileStorageService.saveFriendsImages(licenseImages, request.getBusinessName());
+            for (String path : licensePaths) {
+                FriendsLicenseImage newLicense =
+                        FriendsLicenseImage.builder()
+                                .imagePath(path)
+                                .benefitPartner(benefitPartner)
+                                .build();
+                benefitPartner.addLicenseImage(newLicense);
+            }
+        }
+
+        // 2. 삭제 요청된 라이선스 이미지 처리
+        if (request.getDeletedLicenseIds() != null && !request.getDeletedLicenseIds().isEmpty()) {
+            benefitPartner
+                    .getLicenseImages()
+                    .removeIf(
+                            img -> {
+                                if (request.getDeletedLicenseIds().contains(img.getId())) {
+                                    // 실제 서버 파일 삭제
+                                    fileStorageService.deleteImage(img.getImagePath());
+                                    return true; // 리스트에서 제거
+                                }
+                                return false;
+                            });
         }
 
         List<PartnerMenu> existingMenus = benefitPartner.getMenus();
@@ -367,6 +430,7 @@ public class BenefitPartnerService {
         }
 
         benefitPartnerMapper.updateEntity(request, benefitPartner);
+        benefitPartner.setBusinessNumber(request.getBusinessNumber());
 
         BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(saved);
@@ -613,6 +677,18 @@ public class BenefitPartnerService {
                                 }
                             });
         }
+
+        if (dto.getLicenseImages() != null && !dto.getLicenseImages().isEmpty()) {
+            dto.getLicenseImages()
+                    .forEach(
+                            img -> {
+                                if (img.getImagePath() != null) {
+                                    img.setImagePath(
+                                            fileStorageService.getFriendsImageUrl(
+                                                    img.getImagePath()));
+                                }
+                            });
+        }
         return dto;
     }
 
@@ -635,7 +711,7 @@ public class BenefitPartnerService {
 
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(benefitPartner);
 
-        return new RsData<>("200", "베네핏 파트너 정보를 조회했습니다.", response);
+        return new RsData<>("200", "베네핏 파트너 정보를 조회했습니다.", convertPathsToUrls(response));
     }
 
     /** 구글 리뷰 갱신 로직 */

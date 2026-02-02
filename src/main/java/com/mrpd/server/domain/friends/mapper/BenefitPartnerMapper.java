@@ -61,6 +61,8 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "googleRating", ignore = true)
     @Mapping(target = "googleReviewCount", ignore = true)
     @Mapping(target = "rejectionReason", ignore = true)
+    @Mapping(target = "businessNumber", ignore = true)
+    @Mapping(target = "licenseImages", ignore = true)
     BenefitPartner toEntity(CreateBenefitPartnerRequest request);
 
     /**
@@ -81,6 +83,8 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "googleRating", ignore = true)
     @Mapping(target = "googleReviewCount", ignore = true)
     @Mapping(target = "rejectionReason", ignore = true)
+    @Mapping(target = "businessNumber", ignore = true)
+    @Mapping(target = "licenseImages", ignore = true)
     void updateEntity(
             UpdateBenefitPartnerRequest request, @MappingTarget BenefitPartner benefitPartner);
 

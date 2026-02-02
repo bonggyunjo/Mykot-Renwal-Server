@@ -23,6 +23,16 @@ import lombok.*;
 public class BenefitPartnerDetailResponse {
     private Long id;
     private String businessName;
+    private String businessNumber;
+    private List<LicenseImageResponse> licenseImages;
+
+    @Getter
+    @Setter
+    public static class LicenseImageResponse {
+        private Long id;
+        private String imagePath;
+    }
+
     private String storeTagline;
     private String storeIntroduction;
     private PartnerCategory category; // Enum 응답
@@ -33,8 +43,7 @@ public class BenefitPartnerDetailResponse {
     private String contactNumber;
 
     // 주소 정보
-    private String city;
-    private String district;
+    private String zipCode;
     private String roadAddress;
     private String detailAddress;
 
