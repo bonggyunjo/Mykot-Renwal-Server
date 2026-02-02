@@ -4,12 +4,13 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Getter @Setter
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @Table(name = "friends_license_images")
-public class FriendsLicenseImage  {
+public class FriendsLicenseImage {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

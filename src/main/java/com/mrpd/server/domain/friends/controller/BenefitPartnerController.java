@@ -71,7 +71,8 @@ public class BenefitPartnerController {
             @RequestPart(value = "mainImage", required = false) MultipartFile mainImage,
             @RequestPart(value = "detailImages", required = false) List<MultipartFile> detailImages,
             @RequestPart(value = "menuImages", required = false) List<MultipartFile> menuImages,
-            @RequestPart(value = "licenseImages", required = false) List<MultipartFile> licenseImages,
+            @RequestPart(value = "licenseImages", required = false)
+                    List<MultipartFile> licenseImages,
             @CurrentUser SecurityUser user) {
 
         RsData<CreateBenefitPartnerResponse> response =
@@ -151,10 +152,17 @@ public class BenefitPartnerController {
             @RequestPart(value = "mainImage", required = false) MultipartFile mainImage,
             @RequestPart(value = "detailImages", required = false) List<MultipartFile> detailImages,
             @RequestPart(value = "menuImages", required = false) List<MultipartFile> menuImages,
-            @RequestPart(value = "licenseImages", required = false) List<MultipartFile> licenseImages,
+            @RequestPart(value = "licenseImages", required = false)
+                    List<MultipartFile> licenseImages,
             @CurrentUser SecurityUser user) {
         return benefitPartnerService.updateBenefitPartner(
-                partnerId, request, mainImage, detailImages, menuImages, licenseImages, user.getId());
+                partnerId,
+                request,
+                mainImage,
+                detailImages,
+                menuImages,
+                licenseImages,
+                user.getId());
     }
 
     /** 프랜즈 정보를 삭제합니다. */

@@ -25,6 +25,7 @@ public class BenefitPartnerDetailResponse {
     private String businessName;
     private String businessNumber;
     private List<LicenseImageResponse> licenseImages;
+
     @Getter
     @Setter
     public static class LicenseImageResponse {

@@ -25,6 +25,7 @@ public class CreateBenefitPartnerRequest {
 
     @NotBlank(message = "사업자번호는 필수입니다.")
     private String businessNumber;
+
     @Schema(description = "인증 서류 이미지 경로 리스트")
     private List<String> licenseImages;
 
