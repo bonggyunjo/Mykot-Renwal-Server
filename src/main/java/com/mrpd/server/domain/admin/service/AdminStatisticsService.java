@@ -8,6 +8,7 @@ import com.mrpd.server.domain.expert.repository.ExpertRepository;
 import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
 import com.mrpd.server.domain.joboffer.repository.JobOfferRepository;
 import com.mrpd.server.domain.loginhistory.repository.LoginHistoryRepository;
+import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.dto.response.UserListResponse;
 import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
@@ -34,6 +35,7 @@ public class AdminStatisticsService {
     private final BenefitPartnerRepository benefitPartnerRepository;
     private final LoginHistoryRepository loginHistoryRepository;
     private final WithdrawalLogRepository withdrawalLogRepository;
+    private final SupporterRepository supporterRepository;
 
     /** 유저 통계를 조회합니다. (일간/월간/연간 가입자 및 활성 이용자 통계 포함) */
     public RsData<UserStatisticsResponse> getUserStatistics() {
@@ -156,6 +158,7 @@ public class AdminStatisticsService {
         StatusStatisticsResponse expertStatistics = getExpertStatistics().getData();
         StatusStatisticsResponse jobOfferStatistics = getJobOfferStatistics().getData();
         StatusStatisticsResponse partnerStatistics = getPartnerStatistics().getData();
+        StatusStatisticsResponse supporterStatistics = getSupporterStatistics().getData();
 
         OverallStatisticsResponse response =
                 OverallStatisticsResponse.builder()
@@ -163,6 +166,7 @@ public class AdminStatisticsService {
                         .expertStatistics(expertStatistics)
                         .jobOfferStatistics(jobOfferStatistics)
                         .partnerStatistics(partnerStatistics)
+                        .supporterStatistics(supporterStatistics)
                         .build();
 
         return new RsData<>("200", "전체 통계를 조회했습니다.", response);
@@ -182,6 +186,11 @@ public class AdminStatisticsService {
     public RsData<StatusStatisticsResponse> getPartnerStatistics() {
         return getStatusStatistics(
                 benefitPartnerRepository::count, benefitPartnerRepository::countByStatus);
+    }
+
+    /** 로컬메이트(서포터즈) 통계를 조회합니다. */
+    public RsData<StatusStatisticsResponse> getSupporterStatistics() {
+        return getStatusStatistics(supporterRepository::count, supporterRepository::countByStatus);
     }
 
     /** 상태별 통계를 계산하는 공통 로직 */

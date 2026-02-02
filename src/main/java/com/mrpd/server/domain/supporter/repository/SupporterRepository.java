@@ -9,6 +9,9 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface SupporterRepository extends JpaRepository<Supporter, Long> {
 
+    /** 특정 상태의 서포터즈(로컬메이트) 인원수를 카운트 */
+    long countByStatus(Status status);
+
     /** 특정 유저가 이미 신청했는지 확인 */
     boolean existsByUserIdAndStatus(Long userId, Status status);
 

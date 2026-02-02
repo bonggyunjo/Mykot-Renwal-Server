@@ -28,4 +28,7 @@ public class OverallStatisticsResponse {
 
     @Schema(description = "베네핏 파트너 통계")
     private StatusStatisticsResponse partnerStatistics;
+
+    @Schema(description = "로컬메이트 통계")
+    private StatusStatisticsResponse supporterStatistics;
 }
