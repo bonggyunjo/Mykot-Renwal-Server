@@ -43,22 +43,24 @@ public class AppleController {
     }
 
     @PostMapping("/callback")
-    public void appleLogin(@RequestParam String id_token, HttpServletResponse response)
-            throws IOException {
-        User user = appleService.findOrCreateAppleUser(id_token);
+    public void appleLogin(
+            @RequestParam("id_token") String idToken,
+            @RequestParam(value = "code", required = false) String code,
+            HttpServletResponse response
+    ) throws IOException {
+        User user = appleService.findOrCreateAppleUser(idToken);
 
         String accessToken = tokenService.makeAuthCookies(user, response);
 
         boolean isNewUser = (user.getName() == null || user.getName().isBlank());
 
-        String targetUrl =
-                UriComponentsBuilder.fromUriString(frontUrl)
-                        .path("/login-callback")
-                        .queryParam("accessToken", accessToken)
-                        .queryParam("provider", "APPLE")
-                        .queryParam("isNewUser", isNewUser)
-                        .build()
-                        .toUriString();
+        String targetUrl = UriComponentsBuilder.fromUriString(frontUrl)
+                .path("/login-callback")
+                .queryParam("accessToken", accessToken)
+                .queryParam("provider", "APPLE")
+                .queryParam("isNewUser", isNewUser)
+                .build()
+                .toUriString();
 
         response.sendRedirect(targetUrl);
     }

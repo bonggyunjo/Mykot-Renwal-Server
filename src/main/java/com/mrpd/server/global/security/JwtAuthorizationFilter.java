@@ -31,7 +31,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         String requestURI = request.getRequestURI();
         String method = request.getMethod();
-        String accessToken = _getCookie("accessToken");
+        String accessToken = _getAccessToken(request);
 
         boolean isResourceAccess =
                 method.equals("GET")
@@ -94,6 +94,15 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private String _getAccessToken(HttpServletRequest request) {
+        String bearerToken = request.getHeader("Authorization");
+        if (bearerToken != null && bearerToken.startsWith("Bearer ")) {
+            return bearerToken.substring(7);
+        }
+
+        return _getCookie("accessToken");
     }
 
     /** 에러 응답을 JSON 형식으로 즉시 반환합니다. */

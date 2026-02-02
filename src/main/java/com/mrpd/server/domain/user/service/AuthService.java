@@ -92,7 +92,7 @@ public class AuthService {
 
         List<GrantedAuthority> authorities =
                 List.of(
-                        new SimpleGrantedAuthority("ROLE_" + role) // Spring Security 표준 prefix
+                        new SimpleGrantedAuthority(role) // Spring Security 표준 prefix
                         );
 
         return new SecurityUser(id, email, username, "", provider, authorities);

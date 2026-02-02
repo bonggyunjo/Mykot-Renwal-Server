@@ -90,7 +90,13 @@ google:
     key: ${GOOGLE_TRANSLATE_API_KEY:}
 
 apple:
-  client-id: "com.your.service.id"
-  team-id: "TEAMID123"
-  key-id: "KEYID123"
-  redirect-uri: "http://localhost:8090/api/v1/auth/apple/callback"
+  client-id: "kr.mykot"
+  team-id: "GL5R686223"
+  key-id: "PXUC4822D7"
+  redirect-uri: "https://exostosed-rex-semicommercially.ngrok-free.dev/api/v1/auth/apple/callback"
+  private-key: "-----BEGIN PRIVATE KEY-----
+MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQgDgt4kmEKPboEALTQ
+Bz37EBNQ+RIjBcjRdjsWsufzJCygCgYIKoZIzj0DAQehRANCAATVua8tpiZA5Lmt
+s+O+Vzp1qlMfrAuh48IjXb4Rs4J6F0diXH3fXDU+M/cKqt2oPvOoZikwL1tkYb0d
+83ziwWXn
+-----END PRIVATE KEY-----"
