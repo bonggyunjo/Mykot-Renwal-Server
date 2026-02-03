@@ -261,8 +261,11 @@ public class ApiSecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOrigins(List.of("http://localhost:5173","https://appleid.apple.com",
-                "https://exostosed-rex-semicommercially.ngrok-free.dev"));
+        config.setAllowedOrigins(
+                List.of(
+                        "http://localhost:5173",
+                        "https://appleid.apple.com",
+                        "https://exostosed-rex-semicommercially.ngrok-free.dev"));
 
         // 모든 헤더 허용
         config.addAllowedHeader("*");
