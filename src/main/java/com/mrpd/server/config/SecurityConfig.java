@@ -1,9 +1,6 @@
 package com.mrpd.server.config;
 
-import com.mrpd.server.global.security.CustomAuthorizationRequestResolver;
-import com.mrpd.server.global.security.CustomOAuth2AuthenticationSuccessHandler;
-import com.mrpd.server.global.security.CustomOAuth2UserService;
-import com.mrpd.server.global.security.Sha256PasswordEncoder;
+import com.mrpd.server.global.security.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,6 +22,7 @@ public class SecurityConfig {
     private final CustomOAuth2AuthenticationSuccessHandler customOAuth2AuthenticationSuccessHandler;
     private final CustomAuthorizationRequestResolver customAuthorizationRequestResolver;
     private final CustomOAuth2UserService customOAuth2UserService;
+    private final OAuth2AuthenticationFailureHandler oAuth2AuthenticationFailureHandler;
 
     /**
      * Spring Security 필터 체인을 설정합니다.
@@ -47,6 +45,7 @@ public class SecurityConfig {
                                                 userInfo ->
                                                         userInfo.userService(
                                                                 customOAuth2UserService))
+                                        .failureHandler(oAuth2AuthenticationFailureHandler)
                                         .successHandler(customOAuth2AuthenticationSuccessHandler)
                                         .authorizationEndpoint(
                                                 authorizationEndpoint ->

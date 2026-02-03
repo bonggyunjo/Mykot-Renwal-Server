@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AppleService {
     private final AppleTokenParser appleTokenParser;
-    private final UserRepository userRepository;
+    private final UserService userService;
 
     @Transactional
     public User findOrCreateAppleUser(String idToken) {
@@ -21,23 +21,7 @@ public class AppleService {
 
         String email = appleInfo.get("email");
         String sub = appleInfo.get("sub");
-
-        return userRepository.findByEmail(email)
-                .map(user -> {
-                    if (user.getSsoProvider() == null) {
-                        user.setSsoProvider("apple");
-                    }
-                    return userRepository.save(user);
-                })
-                .orElseGet(() -> {
-                    User newUser = User.builder()
-                            .accountId("apple_" + sub)
-                            .email(email)
-                            .nickname("AppleUser_" + sub.substring(0, 5))
-                            .ssoProvider("apple")
-                            .role(Role.USER)
-                            .build();
-                    return userRepository.save(newUser);
-                });
+        String nickname = appleInfo.getOrDefault("name", "apple_" + sub.substring(0, 5));
+        return userService.findOrCreateSocialUser(email, "apple", sub, nickname);
     }
 }

@@ -44,31 +44,39 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
         SecurityUser securityUser = (SecurityUser) authentication.getPrincipal();
 
-        User user =
-                userRepository
-                        .findById(securityUser.getId())
-                        .orElseThrow(
-                                () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+        String targetUrl;
+        if (securityUser.getAttributes().get("error") != null) { // 예외 상황 시
+            targetUrl = UriComponentsBuilder.fromUriString(frontUrl)
+                    .path("/login-callback")
+                    .queryParam("error", "EMAIL_ALREADY_EXISTS")
+                    .build().toUriString();
+        } else {
+            User user =
+                    userRepository
+                            .findById(securityUser.getId())
+                            .orElseThrow(
+                                    () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
-        String accessToken = tokenService.makeAuthCookies(user, response);
+            String accessToken = tokenService.makeAuthCookies(user, response);
 
-        userRepository.save(user);
+            userRepository.save(user);
 
-        String provider = securityUser.getProvider();
+            String provider = securityUser.getProvider();
 
-        boolean isNewUser = false;
+            boolean isNewUser = false;
 
-        if (user.getName() == null || user.getName().isBlank()) {
-            isNewUser = true;
+            if (user.getName() == null || user.getName().isBlank()) {
+                isNewUser = true;
+            }
+            targetUrl =
+                    UriComponentsBuilder.fromUriString(frontUrl)
+                            .path("/login-callback")
+                            .queryParam("accessToken", accessToken)
+                            .queryParam("provider", provider)
+                            .queryParam("isNewUser", isNewUser)
+                            .build()
+                            .toUriString();
         }
-        String targetUrl =
-                UriComponentsBuilder.fromUriString(frontUrl)
-                        .path("/login-callback")
-                        .queryParam("accessToken", accessToken)
-                        .queryParam("provider", provider)
-                        .queryParam("isNewUser", isNewUser)
-                        .build()
-                        .toUriString();
 
         getRedirectStrategy().sendRedirect(request, response, targetUrl);
     }
