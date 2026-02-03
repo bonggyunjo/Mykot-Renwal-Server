@@ -1,21 +1,17 @@
 package com.mrpd.server.global.security;
 
-import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.security.oauth.OAuth2UserInfo;
 import com.mrpd.server.global.security.oauth.OAuth2UserInfoFactory;
-import java.util.Optional;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
-
 
 @Slf4j
 @Service
@@ -24,7 +20,9 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     private final UserRepository userRepository;
     private final UserService userService;
 
-    public CustomOAuth2UserService(UserRepository userRepository, @org.springframework.context.annotation.Lazy UserService userService) {
+    public CustomOAuth2UserService(
+            UserRepository userRepository,
+            @org.springframework.context.annotation.Lazy UserService userService) {
         this.userRepository = userRepository;
         this.userService = userService;
     }
@@ -45,18 +43,20 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             String registrationId = userRequest.getClientRegistration().getRegistrationId();
 
             OAuth2UserInfo userInfo =
-                    OAuth2UserInfoFactory.getOAuth2UserInfo(registrationId, oAuth2User.getAttributes());
+                    OAuth2UserInfoFactory.getOAuth2UserInfo(
+                            registrationId, oAuth2User.getAttributes());
 
-            User user = userService.findOrCreateSocialUser(
-                    userInfo.getEmail(),
-                    registrationId,
-                    userInfo.getId(),
-                    userInfo.getNickname()
-            );
+            User user =
+                    userService.findOrCreateSocialUser(
+                            userInfo.getEmail(),
+                            registrationId,
+                            userInfo.getId(),
+                            userInfo.getNickname());
 
-            String securityUsername = (user.getNickname() != null && !user.getNickname().isBlank())
-                    ? user.getNickname()
-                    : user.getEmail();
+            String securityUsername =
+                    (user.getNickname() != null && !user.getNickname().isBlank())
+                            ? user.getNickname()
+                            : user.getEmail();
 
             String securityPassword = "NO_PASSWORD";
 
@@ -71,7 +71,6 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         } catch (BusinessLogicException e) {
             throw new OAuth2AuthenticationException(e.getMessage());
         }
-
     }
 
     /**
@@ -85,10 +84,6 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
      */
     private User findOrCreateUser(OAuth2UserInfo userInfo, String registrationId) {
         return userService.findOrCreateSocialUser(
-                userInfo.getEmail(),
-                registrationId,
-                userInfo.getId(),
-                userInfo.getNickname()
-        );
+                userInfo.getEmail(), registrationId, userInfo.getId(), userInfo.getNickname());
     }
 }

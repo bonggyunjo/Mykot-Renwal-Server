@@ -46,8 +46,8 @@ public class AppleController {
     public void appleLogin(
             @RequestParam("id_token") String idToken,
             @RequestParam(value = "code", required = false) String code,
-            HttpServletResponse response
-    ) throws IOException {
+            HttpServletResponse response)
+            throws IOException {
         try {
             User user = appleService.findOrCreateAppleUser(idToken);
 
@@ -55,26 +55,27 @@ public class AppleController {
 
             boolean isNewUser = (user.getName() == null || user.getName().isBlank());
 
-            String targetUrl = UriComponentsBuilder.fromUriString(frontUrl)
-                    .path("/login-callback")
-                    .queryParam("accessToken", accessToken)
-                    .queryParam("provider", "APPLE")
-                    .queryParam("isNewUser", isNewUser)
-                    .build()
-                    .toUriString();
+            String targetUrl =
+                    UriComponentsBuilder.fromUriString(frontUrl)
+                            .path("/login-callback")
+                            .queryParam("accessToken", accessToken)
+                            .queryParam("provider", "APPLE")
+                            .queryParam("isNewUser", isNewUser)
+                            .build()
+                            .toUriString();
 
             response.sendRedirect(targetUrl);
         } catch (com.mrpd.server.global.exeption.BusinessLogicException e) {
-            String errorUrl = UriComponentsBuilder.fromUriString(frontUrl)
-                    .path("/login-callback")
-                    .queryParam("error", "EMAIL_ALREADY_EXISTS")
-                    .build()
-                    .toUriString();
+            String errorUrl =
+                    UriComponentsBuilder.fromUriString(frontUrl)
+                            .path("/login-callback")
+                            .queryParam("error", "EMAIL_ALREADY_EXISTS")
+                            .build()
+                            .toUriString();
 
             response.sendRedirect(errorUrl);
         } catch (Exception e) {
             response.sendRedirect(frontUrl + "/login");
         }
-
     }
 }

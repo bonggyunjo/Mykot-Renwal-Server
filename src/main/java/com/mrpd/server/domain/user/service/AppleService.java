@@ -1,8 +1,6 @@
 package com.mrpd.server.domain.user.service;
 
-import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
-import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.security.oauth.AppleTokenParser;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
