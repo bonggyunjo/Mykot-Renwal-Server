@@ -71,6 +71,8 @@ public class AppleController {
                     .build()
                     .toUriString();
 
+            response.setStatus(HttpServletResponse.SC_FOUND);
+            response.setHeader("Location", errorUrl);
             response.sendRedirect(errorUrl);
         } catch (Exception e) {
             response.sendRedirect(frontUrl + "/login");
