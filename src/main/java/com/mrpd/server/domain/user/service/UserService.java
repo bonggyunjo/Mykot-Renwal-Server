@@ -462,27 +462,37 @@ public class UserService {
         return new RsData<>("200", "나의 활동 통계를 조회했습니다.", response);
     }
 
-    public User findOrCreateSocialUser(String email, String provider, String accountId, String nickname) {
-        return userRepository.findByEmail(email)
-                .map(user -> {
-                    if (user.getSsoProvider() != null && !user.getSsoProvider().equals(provider)) {
-                        throw new BusinessLogicException(ExceptionCode.EMAIL_ALREADY_EXISTS);
-                    }
-                    if (user.getSsoProvider() == null) {
-                        user.setSsoProvider(provider);
-                        return userRepository.save(user);
-                    }
-                    return user;
-                })
-                .orElseGet(() -> {
-                    // 신규 가입 로직
-                    return userRepository.save(User.builder()
-                            .accountId(provider + "_" + accountId)
-                            .email(email)
-                            .nickname(nickname != null ? nickname : provider + "_" + accountId)
-                            .ssoProvider(provider)
-                            .role(Role.USER)
-                            .build());
-                });
+    public User findOrCreateSocialUser(
+            String email, String provider, String accountId, String nickname) {
+        return userRepository
+                .findByEmail(email)
+                .map(
+                        user -> {
+                            if (user.getSsoProvider() != null
+                                    && !user.getSsoProvider().equals(provider)) {
+                                throw new BusinessLogicException(
+                                        ExceptionCode.EMAIL_ALREADY_EXISTS);
+                            }
+                            if (user.getSsoProvider() == null) {
+                                user.setSsoProvider(provider);
+                                return userRepository.save(user);
+                            }
+                            return user;
+                        })
+                .orElseGet(
+                        () -> {
+                            // 신규 가입 로직
+                            return userRepository.save(
+                                    User.builder()
+                                            .accountId(provider + "_" + accountId)
+                                            .email(email)
+                                            .nickname(
+                                                    nickname != null
+                                                            ? nickname
+                                                            : provider + "_" + accountId)
+                                            .ssoProvider(provider)
+                                            .role(Role.USER)
+                                            .build());
+                        });
     }
 }

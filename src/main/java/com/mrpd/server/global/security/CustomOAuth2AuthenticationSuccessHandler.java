@@ -46,10 +46,12 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
         String targetUrl;
         if (securityUser.getAttributes().get("error") != null) { // 예외 상황 시
-            targetUrl = UriComponentsBuilder.fromUriString(frontUrl)
-                    .path("/login-callback")
-                    .queryParam("error", "EMAIL_ALREADY_EXISTS")
-                    .build().toUriString();
+            targetUrl =
+                    UriComponentsBuilder.fromUriString(frontUrl)
+                            .path("/login-callback")
+                            .queryParam("error", "EMAIL_ALREADY_EXISTS")
+                            .build()
+                            .toUriString();
         } else {
             User user =
                     userRepository
