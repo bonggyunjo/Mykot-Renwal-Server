@@ -1,12 +1,11 @@
 package com.mrpd.server.global.security;
 
-import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
+import com.mrpd.server.domain.user.service.UserService;
+import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.security.oauth.OAuth2UserInfo;
 import com.mrpd.server.global.security.oauth.OAuth2UserInfoFactory;
-import java.util.Optional;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
@@ -14,12 +13,19 @@ import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 
-@RequiredArgsConstructor
 @Slf4j
 @Service
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
     private final UserRepository userRepository;
+    private final UserService userService;
+
+    public CustomOAuth2UserService(
+            UserRepository userRepository,
+            @org.springframework.context.annotation.Lazy UserService userService) {
+        this.userRepository = userRepository;
+        this.userService = userService;
+    }
 
     /**
      * OAuth2 인증 후 사용자 정보를 로드하고 처리합니다. Spring Security의 기본 loadUser를 실행한 후, 제공자별로 사용자 정보를 파싱하고 DB에서
@@ -31,23 +37,40 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
      */
     @Override
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
-        OAuth2User oAuth2User = super.loadUser(userRequest);
+        try {
+            OAuth2User oAuth2User = super.loadUser(userRequest);
 
-        String registrationId = userRequest.getClientRegistration().getRegistrationId();
+            String registrationId = userRequest.getClientRegistration().getRegistrationId();
 
-        OAuth2UserInfo userInfo =
-                OAuth2UserInfoFactory.getOAuth2UserInfo(registrationId, oAuth2User.getAttributes());
+            OAuth2UserInfo userInfo =
+                    OAuth2UserInfoFactory.getOAuth2UserInfo(
+                            registrationId, oAuth2User.getAttributes());
 
-        User user = findOrCreateUser(userInfo, registrationId);
+            User user =
+                    userService.findOrCreateSocialUser(
+                            userInfo.getEmail(),
+                            registrationId,
+                            userInfo.getId(),
+                            userInfo.getNickname());
 
-        return new SecurityUser(
-                user.getId(),
-                user.getEmail(),
-                user.getNickname(),
-                "",
-                user.getAuthorities(), // attributes
-                oAuth2User.getAttributes(),
-                registrationId.toUpperCase());
+            String securityUsername =
+                    (user.getNickname() != null && !user.getNickname().isBlank())
+                            ? user.getNickname()
+                            : user.getEmail();
+
+            String securityPassword = "NO_PASSWORD";
+
+            return new SecurityUser(
+                    user.getId(),
+                    user.getEmail(),
+                    securityUsername,
+                    securityPassword,
+                    user.getAuthorities(), // attributes
+                    oAuth2User.getAttributes(),
+                    registrationId.toUpperCase());
+        } catch (BusinessLogicException e) {
+            throw new OAuth2AuthenticationException(e.getMessage());
+        }
     }
 
     /**
@@ -60,30 +83,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
      * @return 찾거나 생성된 User 엔티티
      */
     private User findOrCreateUser(OAuth2UserInfo userInfo, String registrationId) {
-        String email = userInfo.getEmail();
-
-        Optional<User> userOptional = userRepository.findByEmail(email);
-        User user;
-
-        if (userOptional.isPresent()) {
-            user = userOptional.get();
-
-            if (user.getSsoProvider() == null) {
-                user.setSsoProvider(registrationId);
-                userRepository.save(user);
-            }
-        } else {
-            user =
-                    User.builder()
-                            .accountId(registrationId + "_" + userInfo.getId())
-                            .email(email)
-                            .nickname(userInfo.getNickname())
-                            .ssoProvider(registrationId)
-                            .role(Role.USER)
-                            .build();
-            userRepository.save(user);
-        }
-
-        return user;
+        return userService.findOrCreateSocialUser(
+                userInfo.getEmail(), registrationId, userInfo.getId(), userInfo.getNickname());
     }
 }

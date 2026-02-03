@@ -48,6 +48,11 @@ jobs:
           G_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           K_ID: ${{ secrets.KAKAO_CLIENT_ID }}
           K_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
+          APPLE_CLIENT_ID: ${{ secrets.APPLE_CLIENT_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_REDIRECT_URI: ${{ secrets.APPLE_REDIRECT_URI }}
+          APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
         run: |
           mkdir -p src/main/resources
           cat <<EOF > src/main/resources/application-openapi.yml
@@ -134,6 +139,12 @@ jobs:
 
       - name: Generate OpenAPI Spec
         if: success()
+        env:
+          APPLE_CLIENT_ID: ${{ secrets.APPLE_CLIENT_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_REDIRECT_URI: ${{ secrets.APPLE_REDIRECT_URI }}
+          APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
         run: ./gradlew generateOpenApiDocs
 
       - name: Pushing to api-docs repository

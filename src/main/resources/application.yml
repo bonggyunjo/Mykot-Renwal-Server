@@ -40,7 +40,8 @@ spring:
       enabled: ALWAYS
   profiles:
     active: dev
-    include: secret
+    include:
+      - secret
   jpa:
     open-in-view: false
     hibernate:

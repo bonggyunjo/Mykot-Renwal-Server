@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
@@ -23,6 +24,9 @@ public class CustomOAuth2AuthenticationSuccessHandler
     private final UserRepository userRepository;
     private final TokenService tokenService;
     private final JwtProvider jwtProvider;
+
+    @Value("${custom.site.frontUrl}")
+    private String frontUrl;
 
     /**
      * OAuth2 인증 성공 시 호출되는 핸들러입니다. 인증된 사용자 정보를 DB에서 조회하고, JWT 토큰을 쿠키에 설정한 후 요청 파라미터의 state 값(리다이렉트
@@ -40,30 +44,41 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
         SecurityUser securityUser = (SecurityUser) authentication.getPrincipal();
 
-        User user =
-                userRepository
-                        .findById(securityUser.getId())
-                        .orElseThrow(
-                                () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+        String targetUrl;
+        if (securityUser.getAttributes().get("error") != null) { // 예외 상황 시
+            targetUrl =
+                    UriComponentsBuilder.fromUriString(frontUrl)
+                            .path("/login-callback")
+                            .queryParam("error", "EMAIL_ALREADY_EXISTS")
+                            .build()
+                            .toUriString();
+        } else {
+            User user =
+                    userRepository
+                            .findById(securityUser.getId())
+                            .orElseThrow(
+                                    () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
-        String accessToken = tokenService.makeAuthCookies(user, response);
+            String accessToken = tokenService.makeAuthCookies(user, response);
 
-        userRepository.save(user);
+            userRepository.save(user);
 
-        String provider = securityUser.getProvider();
+            String provider = securityUser.getProvider();
 
-        boolean isNewUser = false;
+            boolean isNewUser = false;
 
-        if (user.getName() == null || user.getName().isBlank()) {
-            isNewUser = true;
+            if (user.getName() == null || user.getName().isBlank()) {
+                isNewUser = true;
+            }
+            targetUrl =
+                    UriComponentsBuilder.fromUriString(frontUrl)
+                            .path("/login-callback")
+                            .queryParam("accessToken", accessToken)
+                            .queryParam("provider", provider)
+                            .queryParam("isNewUser", isNewUser)
+                            .build()
+                            .toUriString();
         }
-        String targetUrl =
-                UriComponentsBuilder.fromUriString("http://localhost:5173/login-callback")
-                        .queryParam("accessToken", accessToken)
-                        .queryParam("provider", provider)
-                        .queryParam("isNewUser", isNewUser)
-                        .build()
-                        .toUriString();
 
         getRedirectStrategy().sendRedirect(request, response, targetUrl);
     }
