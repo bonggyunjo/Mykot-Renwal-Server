@@ -40,20 +40,26 @@ jobs:
           username: ${{ secrets.CAFE24_USER }}
           key: ${{ secrets.CAFE24_SSH_KEY }}
           script: |
+            set +e
+            
             cd /var/www/html/Mykot-Renwal-Server
             
             ln -sfn /root/myapp-data/uploads ./uploads
             
+            # pgrep이 현재 실행 중인 스크립트(bash)를 잡지 않도록 하고 에러 메시지 억제
             PID=$(pgrep -f "demo-0.0.1-SNAPSHOT.jar")
             if [ -n "$PID" ]; then
               echo "Stopping existing process: $PID"
-              # kill 명령어 실패나 신호 발생 시에도 스크립트를 계속 진행함
-              kill -9 $PID || true
-              sleep 2
+              # kill 실행 시 발생하는 모든 출력과 에러를 /dev/null로 보냄
+              sudo kill -9 $PID > /dev/null 2>&1
+              # 프로세스가 완전히 종료될 때까지 대기
+              sleep 3
             fi
 
-            fuser -k 8090/tcp || true
 
+            sudo fuser -k 8090/tcp > /dev/null 2>&1
+
+            echo "Starting new backend process..."
             nohup java -jar demo-0.0.1-SNAPSHOT.jar \
               --spring.config.location=file:/root/myapp-data/config/application.yml,\
             file:/root/myapp-data/config/application-dev.yml,\
@@ -61,3 +67,6 @@ jobs:
             file:/root/myapp-data/config/application-secret.yml,\
             file:/root/myapp-data/config/application-test.yml \
               > nohup.out 2>&1 &
+            
+            sleep 2
+            echo "Deployment sequence completed."
