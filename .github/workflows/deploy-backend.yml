@@ -48,12 +48,9 @@ jobs:
             sleep 5
 
             echo "Starting new backend process..."
-            nohup java -jar build/libs/demo-0.0.1-SNAPSHOT.jar \
-              --spring.config.location=file:/root/myapp-data/config/application.yml,\
-            file:/root/myapp-data/config/application-dev.yml,\
-            file:/root/myapp-data/config/application-prod.yml,\
-            file:/root/myapp-data/config/application-secret.yml,\
-            file:/root/myapp-data/config/application-test.yml \
-              > server.log 2>&1 &
             
-            echo "Deployment finished. Check server.log for details."
+            CONFIG="file:/root/myapp-data/config/application.yml,file:/root/myapp-data/config/application-dev.yml,file:/root/myapp-data/config/application-prod.yml,file:/root/myapp-data/config/application-secret.yml,file:/root/myapp-data/config/application-test.yml"
+            
+            nohup java -jar build/libs/demo-0.0.1-SNAPSHOT.jar --spring.config.location=$CONFIG > server.log 2>&1 &
+            
+            echo "Deployment finished. Application is starting..."
