@@ -1,0 +1,55 @@
+name: Deploy Spring Boot to Cafe24
+
+on:
+  push:
+    branches: ['develop']
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build with Gradle
+        run: ./gradlew clean build -x test
+
+      - name: Deploy Jar to Cafe24 via SSH
+        uses: easingthemes/ssh-deploy@main
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.CAFE24_SSH_KEY }}
+          REMOTE_HOST: ${{ secrets.CAFE24_HOST }}
+          REMOTE_USER: ${{ secrets.CAFE24_USER }}
+          SOURCE: "build/libs/*.jar"
+          TARGET: "/var/www/html/Mykot-Renwal-Server"
+          ARGS: "-avzr --delete"
+
+      - name: Execute Remote SSH commands
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.CAFE24_HOST }}
+          username: ${{ secrets.CAFE24_USER }}
+          key: ${{ secrets.CAFE24_SSH_KEY }}
+          script: |
+            cd /var/www/html/Mykot-Renwal-Server
+            
+            ln -sfn /root/myapp-data/uploads ./uploads
+            
+            fuser -k 8080/tcp || true
+            
+            nohup java -jar *.jar \
+              --spring.config.location=file:/root/myapp-data/config/application.yml,\
+            file:/root/myapp-data/config/application-dev.yml,\
+            file:/root/myapp-data/config/application-prod.yml,\
+            file:/root/myapp-data/config/application-secret.yml,\
+            file:/root/myapp-data/config/application-test.yml \
+              > nohup.out 2>&1 &
