@@ -44,7 +44,7 @@ jobs:
             
             ln -sfn /root/myapp-data/uploads ./uploads
             
-            fuser -k 8080/tcp || true
+            fuser -k 8090/tcp || true
             
             nohup java -jar *.jar \
               --spring.config.location=file:/root/myapp-data/config/application.yml,\
