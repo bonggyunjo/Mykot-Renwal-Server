@@ -67,7 +67,8 @@ spring:
 custom:
   dev:
     cookieDomain: localhost
-    frontUrl: "http://${custom.dev.cookieDomain}:5173"
+    frontPort: 5173
+    frontUrl: "http://${custom.dev.cookieDomain}:${custom.dev.frontPort}"
     backUrl: "http://${custom.dev.cookieDomain}:${server.port}"
   site:
     name: "MyKot"
@@ -77,7 +78,7 @@ custom:
 
 file:
   upload:
-    dir: ${custom.user.home}/uploads
+    dir: ${user.home}/uploads/mykot
     post:
       image: ${file.upload.dir}/post/images
       video: ${file.upload.dir}/post/videos
