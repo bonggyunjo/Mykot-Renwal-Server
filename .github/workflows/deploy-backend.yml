@@ -8,22 +8,22 @@ jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: 1. 코드 체크아웃
         uses: actions/checkout@v3
 
-      - name: Set up JDK 21
+      - name: 2. JDK 21 설치
         uses: actions/setup-java@v3
         with:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Grant execute permission for gradlew
+      - name: 3. 빌드 권한 부여
         run: chmod +x gradlew
 
-      - name: Build with Gradle
+      - name: 4. Gradle 빌드 (여기서 수정된 코드가 반영됩니다)
         run: ./gradlew clean build -x test
 
-      - name: Deploy Jar to Cafe24 via SSH
+      - name: 5. 생성된 Jar 파일을 카페24로 전송
         uses: easingthemes/ssh-deploy@main
         with:
           SSH_PRIVATE_KEY: ${{ secrets.CAFE24_SSH_KEY }}
@@ -33,7 +33,7 @@ jobs:
           TARGET: "/var/www/html/Mykot-Renwal-Server/build/libs"
           ARGS: "-avzr --delete"
 
-      - name: Execute Remote SSH commands
+      - name: 6. 서버 원격 실행
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.CAFE24_HOST }}
@@ -44,16 +44,22 @@ jobs:
             
             ln -sfn /root/myapp-data/uploads ./uploads
             
-            (sudo fuser -k 8090/tcp > /dev/null 2>&1 || true) &
-            sleep 5
+            echo "Stopping existing process on port 8090..."
+            sudo fuser -k -9 8090/tcp > /dev/null 2>&1 || true
+            sleep 3
 
-            # 실제 DB 정보가 담긴 secret과 prod가 우선되도록 test.yml은 제거합니다.
             LOCS="file:/root/myapp-data/config/application.yml,file:/root/myapp-data/config/application-dev.yml,file:/root/myapp-data/config/application-prod.yml,file:/root/myapp-data/config/application-secret.yml"
 
-            echo "Starting backend process with production configs..."
-            nohup java -jar build/libs/demo-0.0.1-SNAPSHOT.jar \
+            echo "Starting new backend process..."
+            BUILD_ID=dontKillMe nohup java -jar build/libs/demo-0.0.1-SNAPSHOT.jar \
               --server.port=8090 \
               --spring.config.location=$LOCS \
               > server.log 2>&1 &
             
-            echo "Deployment finished. Application is connecting to MariaDB."
+            sleep 10
+            if pgrep -f "demo-0.0.1-SNAPSHOT.jar" > /dev/null; then
+              echo "Deployment Successful! Process is running."
+            else
+              echo "Deployment Failed! Check server.log"
+              exit 1
+            fi
