@@ -20,8 +20,9 @@ jobs:
       - name: 빌드 권한 부여
         run: chmod +x gradlew
 
-      - name: Gradle 빌드
-        run: ./gradlew clean build -x test
+      - name: Gradle 빌드 (캐시 무시 및 클린 빌드 강제)
+        # --no-daemon 옵션으로 빌드 환경의 깨끗함을 보장합니다.
+        run: ./gradlew clean build -x test --no-daemon
 
       - name: 생성된 Jar 파일을 카페24로 전송
         uses: easingthemes/ssh-deploy@main
@@ -42,24 +43,25 @@ jobs:
           script: |
             cd /var/www/html/Mykot-Renwal-Server/build/libs
             
-            ln -sfn /root/myapp-data/uploads ../../uploads
-            
-            echo "Stopping existing process on port 8090..."
+            echo "Killing existing process on 8090..."
             sudo fuser -k -9 8090/tcp > /dev/null 2>&1 || true
-            sleep 3
+            sleep 5
+
+            cd /var/www/html/Mykot-Renwal-Server
+            ln -sfn /root/myapp-data/uploads ./uploads
 
             LOCS="file:/root/myapp-data/config/application.yml,file:/root/myapp-data/config/application-dev.yml,file:/root/myapp-data/config/application-prod.yml,file:/root/myapp-data/config/application-secret.yml"
 
             echo "Starting NEW backend process..."
-            BUILD_ID=dontKillMe nohup java -jar demo-0.0.1-SNAPSHOT.jar \
+            BUILD_ID=dontKillMe nohup java -jar build/libs/demo-0.0.1-SNAPSHOT.jar \
               --server.port=8090 \
               --spring.config.location=$LOCS \
-              > ../../server.log 2>&1 &
+              > server.log 2>&1 &
             
             sleep 10
             if pgrep -f "demo-0.0.1-SNAPSHOT.jar" > /dev/null; then
-              echo "Deployment Successful! Process is running."
+              echo "Deployment Successful!"
             else
-              echo "Deployment Failed! Check server.log"
+              echo "Deployment Failed!"
               exit 1
             fi
