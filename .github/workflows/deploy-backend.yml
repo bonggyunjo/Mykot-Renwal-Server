@@ -30,7 +30,7 @@ jobs:
           REMOTE_HOST: ${{ secrets.CAFE24_HOST }}
           REMOTE_USER: ${{ secrets.CAFE24_USER }}
           SOURCE: "build/libs/*.jar"
-          TARGET: "/var/www/html/Mykot-Renwal-Server/build/libs"
+          TARGET: "/var/www/html/Mykot-Renwal-Server"
           ARGS: "-avzr --delete"
 
       - name: Execute Remote SSH commands
@@ -44,13 +44,23 @@ jobs:
             
             ln -sfn /root/myapp-data/uploads ./uploads
             
+            PID=$(pgrep -f "demo-0.0.1-SNAPSHOT.jar" | grep -v $$)
+            if [ -n "$PID" ]; then
+              echo "Stopping existing process: $PID"
+              (sudo kill -9 $PID > /dev/null 2>&1 || true) &
+              sleep 5
+            fi
+
             (sudo fuser -k 8090/tcp > /dev/null 2>&1 || true) &
-            sleep 5
+            sleep 2
 
             echo "Starting new backend process..."
+            nohup java -jar demo-0.0.1-SNAPSHOT.jar \
+              --spring.config.location=file:/root/myapp-data/config/application.yml,\
+            file:/root/myapp-data/config/application-dev.yml,\
+            file:/root/myapp-data/config/application-prod.yml,\
+            file:/root/myapp-data/config/application-secret.yml,\
+            file:/root/myapp-data/config/application-test.yml \
+              > nohup.out 2>&1 &
             
-            CONFIG="file:/root/myapp-data/config/application.yml,file:/root/myapp-data/config/application-dev.yml,file:/root/myapp-data/config/application-prod.yml,file:/root/myapp-data/config/application-secret.yml,file:/root/myapp-data/config/application-test.yml"
-            
-            nohup java -jar build/libs/demo-0.0.1-SNAPSHOT.jar --spring.config.location=$CONFIG > server.log 2>&1 &
-            
-            echo "Deployment finished. Application is starting..."
+            echo "Deployment triggered successfully."
