@@ -44,19 +44,18 @@ jobs:
             
             ln -sfn /root/myapp-data/uploads ./uploads
             
-            # pgrep으로 찾은 PID를 kill하고, 그 결과가 무엇이든 무조건 true를 반환하게 함
-            PID=$(pgrep -f "demo-0.0.1-SNAPSHOT.jar")
+            PID=$(pgrep -f "demo-0.0.1-SNAPSHOT.jar" | grep -v $$)
             if [ -n "$PID" ]; then
               echo "Stopping existing process: $PID"
-              sudo kill -9 $PID > /dev/null 2>&1 ; true
-              sleep 3
+              (sudo kill -9 $PID > /dev/null 2>&1 || true) &
+              sleep 5
             fi
 
-            sudo fuser -k 8090/tcp > /dev/null 2>&1 ; true
+            (sudo fuser -k 8090/tcp > /dev/null 2>&1 || true) &
+            sleep 2
 
             echo "Starting new backend process..."
-            # nohup 실행 시 에러 메시지가 섞이지 않도록 처리
-            BUILD_ID=dontKillMe nohup java -jar demo-0.0.1-SNAPSHOT.jar \
+            nohup java -jar demo-0.0.1-SNAPSHOT.jar \
               --spring.config.location=file:/root/myapp-data/config/application.yml,\
             file:/root/myapp-data/config/application-dev.yml,\
             file:/root/myapp-data/config/application-prod.yml,\
@@ -64,5 +63,4 @@ jobs:
             file:/root/myapp-data/config/application-test.yml \
               > nohup.out 2>&1 &
             
-            echo "Deployment sequence finished."
-            exit 0
+            echo "Deployment triggered successfully."
