@@ -30,7 +30,7 @@ jobs:
           REMOTE_HOST: ${{ secrets.CAFE24_HOST }}
           REMOTE_USER: ${{ secrets.CAFE24_USER }}
           SOURCE: "build/libs/*.jar"
-          TARGET: "/var/www/html/Mykot-Renwal-Server"
+          TARGET: "/var/www/html/Mykot-Renwal-Server/build/libs"
           ARGS: "-avzr --delete"
 
       - name: Execute Remote SSH commands
@@ -42,25 +42,21 @@ jobs:
           script: |
             cd /var/www/html/Mykot-Renwal-Server
             
+            # 1. 심볼릭 링크
             ln -sfn /root/myapp-data/uploads ./uploads
             
-            PID=$(pgrep -f "demo-0.0.1-SNAPSHOT.jar" | grep -v $$)
-            if [ -n "$PID" ]; then
-              echo "Stopping existing process: $PID"
-              (sudo kill -9 $PID > /dev/null 2>&1 || true) &
-              sleep 5
-            fi
-
+            # 2. 8090 포트 프로세스 종료 (백그라운드 처리로 Actions 성공 유도)
             (sudo fuser -k 8090/tcp > /dev/null 2>&1 || true) &
-            sleep 2
+            sleep 5
 
+            # 3. 설정 파일 경로를 변수에 담아 공백 없이 한 줄로 처리 (매우 중요)
+            LOCS="file:/root/myapp-data/config/application.yml,file:/root/myapp-data/config/application-dev.yml,file:/root/myapp-data/config/application-prod.yml,file:/root/myapp-data/config/application-secret.yml,file:/root/myapp-data/config/application-test.yml"
+
+            # 4. 백엔드 실행 (서버 포트 8090 명시 + 로그 파일 server.log로 통일)
             echo "Starting new backend process..."
-            nohup java -jar demo-0.0.1-SNAPSHOT.jar \
-              --spring.config.location=file:/root/myapp-data/config/application.yml,\
-            file:/root/myapp-data/config/application-dev.yml,\
-            file:/root/myapp-data/config/application-prod.yml,\
-            file:/root/myapp-data/config/application-secret.yml,\
-            file:/root/myapp-data/config/application-test.yml \
-              > nohup.out 2>&1 &
+            nohup java -jar build/libs/demo-0.0.1-SNAPSHOT.jar \
+              --server.port=8090 \
+              --spring.config.location=$LOCS \
+              > server.log 2>&1 &
             
-            echo "Deployment triggered successfully."
+            echo "Deployment sequence finished successfully."
