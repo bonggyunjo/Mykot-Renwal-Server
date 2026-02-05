@@ -20,7 +20,7 @@ jobs:
       - name: 3. 빌드 권한 부여
         run: chmod +x gradlew
 
-      - name: 4. Gradle 빌드 (여기서 수정된 코드가 반영됩니다)
+      - name: 4. Gradle 빌드
         run: ./gradlew clean build -x test
 
       - name: 5. 생성된 Jar 파일을 카페24로 전송
@@ -40,21 +40,26 @@ jobs:
           username: ${{ secrets.CAFE24_USER }}
           key: ${{ secrets.CAFE24_SSH_KEY }}
           script: |
-            cd /var/www/html/Mykot-Renwal-Server
+            # [수정] 파일이 실제로 있는 최하위 폴더로 직접 이동합니다.
+            cd /var/www/html/Mykot-Renwal-Server/build/libs
             
-            ln -sfn /root/myapp-data/uploads ./uploads
+            # [유지] 심볼릭 링크 설정 (경로는 루트 폴더 기준으로 설정)
+            ln -sfn /root/myapp-data/uploads ../../uploads
             
+            # [강화] 기존 8090 프로세스 강제 사살
             echo "Stopping existing process on port 8090..."
             sudo fuser -k -9 8090/tcp > /dev/null 2>&1 || true
             sleep 3
 
+            # [유지] 설정 파일 경로
             LOCS="file:/root/myapp-data/config/application.yml,file:/root/myapp-data/config/application-dev.yml,file:/root/myapp-data/config/application-prod.yml,file:/root/myapp-data/config/application-secret.yml"
 
-            echo "Starting new backend process..."
-            BUILD_ID=dontKillMe nohup java -jar build/libs/demo-0.0.1-SNAPSHOT.jar \
+            # [수정] 현재 폴더(.)에 있는 최신 Jar를 실행합니다.
+            echo "Starting NEW backend process..."
+            BUILD_ID=dontKillMe nohup java -jar demo-0.0.1-SNAPSHOT.jar \
               --server.port=8090 \
               --spring.config.location=$LOCS \
-              > server.log 2>&1 &
+              > ../../server.log 2>&1 &
             
             sleep 10
             if pgrep -f "demo-0.0.1-SNAPSHOT.jar" > /dev/null; then
