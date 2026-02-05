@@ -18,32 +18,64 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 public class FileStorageService {
 
-    @Value("${file.upload.post.image}") private String imageUploadPath;
-    @Value("${file.upload.post.video}") private String videoUploadPath;
-    @Value("${file.upload.user.profile}") private String profileUploadPath;
-    @Value("${file.upload.expert.document}") private String expertDocumentUploadPath;
+    @Value("${file.upload.post.image}")
+    private String imageUploadPath;
 
-    @Value("${custom.site.backUrl:}") private String baseUrl;
+    @Value("${file.upload.post.video}")
+    private String videoUploadPath;
 
-    private static final List<String> ALLOWED_IMAGE_EXTENSIONS = List.of("jpg", "jpeg", "png", "gif", "webp", "bmp");
-    private static final List<String> ALLOWED_VIDEO_EXTENSIONS = List.of("mp4", "avi", "mov", "wmv", "flv", "webm", "mkv");
+    @Value("${file.upload.user.profile}")
+    private String profileUploadPath;
+
+    @Value("${file.upload.expert.document}")
+    private String expertDocumentUploadPath;
+
+    @Value("${custom.site.backUrl:}")
+    private String baseUrl;
+
+    private static final List<String> ALLOWED_IMAGE_EXTENSIONS =
+            List.of("jpg", "jpeg", "png", "gif", "webp", "bmp");
+    private static final List<String> ALLOWED_VIDEO_EXTENSIONS =
+            List.of("mp4", "avi", "mov", "wmv", "flv", "webm", "mkv");
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
+    public String saveImage(MultipartFile file) {
+        return saveFile(file, imageUploadPath, ALLOWED_IMAGE_EXTENSIONS, "이미지");
+    }
 
-    public String saveImage(MultipartFile file) { return saveFile(file, imageUploadPath, ALLOWED_IMAGE_EXTENSIONS, "이미지"); }
-    public String saveVideo(MultipartFile file) { return saveFile(file, videoUploadPath, ALLOWED_VIDEO_EXTENSIONS, "동영상"); }
-    public String saveProfileImage(MultipartFile file) { return saveFile(file, profileUploadPath, ALLOWED_IMAGE_EXTENSIONS, "이미지"); }
+    public String saveVideo(MultipartFile file) {
+        return saveFile(file, videoUploadPath, ALLOWED_VIDEO_EXTENSIONS, "동영상");
+    }
+
+    public String saveProfileImage(MultipartFile file) {
+        return saveFile(file, profileUploadPath, ALLOWED_IMAGE_EXTENSIONS, "이미지");
+    }
 
     public List<String> saveImages(List<MultipartFile> files) {
-        return files == null ? new ArrayList<>() : files.stream().filter(f -> !f.isEmpty()).map(this::saveImage).toList();
+        return files == null
+                ? new ArrayList<>()
+                : files.stream().filter(f -> !f.isEmpty()).map(this::saveImage).toList();
     }
 
     public List<String> saveVideos(List<MultipartFile> files) {
-        return files == null ? new ArrayList<>() : files.stream().filter(f -> !f.isEmpty()).map(this::saveVideo).toList();
+        return files == null
+                ? new ArrayList<>()
+                : files.stream().filter(f -> !f.isEmpty()).map(this::saveVideo).toList();
     }
 
     public List<String> saveExpertDocuments(List<MultipartFile> files) {
-        return files == null ? new ArrayList<>() : files.stream().filter(f -> !f.isEmpty()).map(f -> saveFile(f, expertDocumentUploadPath, ALLOWED_IMAGE_EXTENSIONS, "이미지")).toList();
+        return files == null
+                ? new ArrayList<>()
+                : files.stream()
+                        .filter(f -> !f.isEmpty())
+                        .map(
+                                f ->
+                                        saveFile(
+                                                f,
+                                                expertDocumentUploadPath,
+                                                ALLOWED_IMAGE_EXTENSIONS,
+                                                "이미지"))
+                        .toList();
     }
 
     public String saveProfileImageByAccountId(MultipartFile file, String accountId) {
@@ -51,26 +83,48 @@ public class FileStorageService {
         try {
             Path directory = Paths.get(profileUploadPath);
             if (!Files.exists(directory)) Files.createDirectories(directory);
-            String filename = sanitizeAccountId(accountId) + "." + getFileExtension(file.getOriginalFilename());
-            Files.copy(file.getInputStream(), directory.resolve(filename), StandardCopyOption.REPLACE_EXISTING);
+            String filename =
+                    sanitizeAccountId(accountId)
+                            + "."
+                            + getFileExtension(file.getOriginalFilename());
+            Files.copy(
+                    file.getInputStream(),
+                    directory.resolve(filename),
+                    StandardCopyOption.REPLACE_EXISTING);
             return filename;
-        } catch (IOException e) { throw new BusinessLogicException(ExceptionCode.FILE_SAVE_FAILED); }
+        } catch (IOException e) {
+            throw new BusinessLogicException(ExceptionCode.FILE_SAVE_FAILED);
+        }
     }
 
-    public String saveFriendsImage(MultipartFile file, String storeName, String itemName) { return saveImage(file); }
-    public List<String> saveFriendsImages(List<MultipartFile> files, String storeName) { return saveImages(files); }
+    public String saveFriendsImage(MultipartFile file, String storeName, String itemName) {
+        return saveImage(file);
+    }
 
+    public List<String> saveFriendsImages(List<MultipartFile> files, String storeName) {
+        return saveImages(files);
+    }
 
     public String getFileUrl(String relativePath, boolean isImage) {
         return buildFileUrl(relativePath, isImage ? "images" : "videos");
     }
 
     public List<String> getImageUrls(List<String> imagePaths) {
-        return imagePaths == null ? new ArrayList<>() : imagePaths.stream().map(p -> getFileUrl(p, true)).filter(Objects::nonNull).toList();
+        return imagePaths == null
+                ? new ArrayList<>()
+                : imagePaths.stream()
+                        .map(p -> getFileUrl(p, true))
+                        .filter(Objects::nonNull)
+                        .toList();
     }
 
     public List<String> getVideoUrls(List<String> videoPaths) {
-        return videoPaths == null ? new ArrayList<>() : videoPaths.stream().map(p -> getFileUrl(p, false)).filter(Objects::nonNull).toList();
+        return videoPaths == null
+                ? new ArrayList<>()
+                : videoPaths.stream()
+                        .map(p -> getFileUrl(p, false))
+                        .filter(Objects::nonNull)
+                        .toList();
     }
 
     public String getProfileImageUrl(String filename) {
@@ -79,41 +133,75 @@ public class FileStorageService {
     }
 
     public List<String> getExpertDocumentUrls(List<String> documentPaths) {
-        return documentPaths == null ? new ArrayList<>() : documentPaths.stream().map(p -> buildFileUrl(p, "expert-documents")).filter(Objects::nonNull).toList();
+        return documentPaths == null
+                ? new ArrayList<>()
+                : documentPaths.stream()
+                        .map(p -> buildFileUrl(p, "expert-documents"))
+                        .filter(Objects::nonNull)
+                        .toList();
     }
 
-    public String getFriendsImageUrl(String path) { return buildFileUrl(path, "images"); }
+    public String getFriendsImageUrl(String path) {
+        return buildFileUrl(path, "images");
+    }
 
     private String buildFileUrl(String relativePath, String typeSegment) {
         if (relativePath == null || relativePath.isEmpty()) return null;
         return String.format("%s/api/v1/files/%s/%s", baseUrl, typeSegment, relativePath);
     }
 
+    public void deleteImage(String path) {
+        deleteFile(path, imageUploadPath);
+    }
 
-    public void deleteImage(String path) { deleteFile(path, imageUploadPath); }
-    public void deleteVideo(String path) { deleteFile(path, videoUploadPath); }
-    public void deleteProfileImage(String name) { deleteFile(name, profileUploadPath); }
-    public void deleteImages(List<String> paths) { if (paths != null) paths.forEach(this::deleteImage); }
-    public void deleteVideos(List<String> paths) { if (paths != null) paths.forEach(this::deleteVideo); }
-    public void deleteExpertDocuments(List<String> paths) { if (paths != null) paths.forEach(p -> deleteFile(p, expertDocumentUploadPath)); }
+    public void deleteVideo(String path) {
+        deleteFile(path, videoUploadPath);
+    }
 
-    private String saveFile(MultipartFile file, String basePath, List<String> allowed, String type) {
+    public void deleteProfileImage(String name) {
+        deleteFile(name, profileUploadPath);
+    }
+
+    public void deleteImages(List<String> paths) {
+        if (paths != null) paths.forEach(this::deleteImage);
+    }
+
+    public void deleteVideos(List<String> paths) {
+        if (paths != null) paths.forEach(this::deleteVideo);
+    }
+
+    public void deleteExpertDocuments(List<String> paths) {
+        if (paths != null) paths.forEach(p -> deleteFile(p, expertDocumentUploadPath));
+    }
+
+    private String saveFile(
+            MultipartFile file, String basePath, List<String> allowed, String type) {
         validateFile(file, allowed, type);
         try {
             String dateDir = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM"));
             Path targetPath = Paths.get(basePath, dateDir);
             if (!Files.exists(targetPath)) Files.createDirectories(targetPath);
-            String uniqueName = UUID.randomUUID() + "_" + sanitizeFilename(file.getOriginalFilename()) + "." + getFileExtension(file.getOriginalFilename());
+            String uniqueName =
+                    UUID.randomUUID()
+                            + "_"
+                            + sanitizeFilename(file.getOriginalFilename())
+                            + "."
+                            + getFileExtension(file.getOriginalFilename());
             Files.copy(file.getInputStream(), targetPath.resolve(uniqueName));
             return dateDir + "/" + uniqueName;
-        } catch (IOException e) { throw new BusinessLogicException(ExceptionCode.FILE_SAVE_FAILED); }
+        } catch (IOException e) {
+            throw new BusinessLogicException(ExceptionCode.FILE_SAVE_FAILED);
+        }
     }
 
     private void validateFile(MultipartFile file, List<String> allowed, String type) {
-        if (file == null || file.isEmpty()) throw new BusinessLogicException(ExceptionCode.FILE_EMPTY);
-        if (file.getSize() > MAX_FILE_SIZE) throw new BusinessLogicException(ExceptionCode.FILE_SIZE_EXCEEDED);
+        if (file == null || file.isEmpty())
+            throw new BusinessLogicException(ExceptionCode.FILE_EMPTY);
+        if (file.getSize() > MAX_FILE_SIZE)
+            throw new BusinessLogicException(ExceptionCode.FILE_SIZE_EXCEEDED);
         String ext = getFileExtension(file.getOriginalFilename()).toLowerCase();
-        if (!allowed.contains(ext)) throw new BusinessLogicException(ExceptionCode.FILE_EXTENSION_INVALID);
+        if (!allowed.contains(ext))
+            throw new BusinessLogicException(ExceptionCode.FILE_EXTENSION_INVALID);
     }
 
     private String getFileExtension(String fn) {
@@ -121,15 +209,23 @@ public class FileStorageService {
     }
 
     private String sanitizeFilename(String fn) {
-        return fn == null ? "unknown" : (fn.contains(".") ? fn.substring(0, fn.lastIndexOf(".")) : fn).replaceAll("[^a-zA-Z0-9가-힣._-]", "_");
+        return fn == null
+                ? "unknown"
+                : (fn.contains(".") ? fn.substring(0, fn.lastIndexOf(".")) : fn)
+                        .replaceAll("[^a-zA-Z0-9가-힣._-]", "_");
     }
 
     private String sanitizeAccountId(String id) {
-        if (id == null || id.isEmpty()) throw new BusinessLogicException(ExceptionCode.FILE_NAME_INVALID);
+        if (id == null || id.isEmpty())
+            throw new BusinessLogicException(ExceptionCode.FILE_NAME_INVALID);
         return id.replaceAll("[^a-zA-Z0-9가-힣._-]", "_");
     }
 
     private void deleteFile(String path, String base) {
-        try { if (path != null) Files.deleteIfExists(Paths.get(base, path)); } catch (IOException e) { log.error("삭제 실패: {}", path); }
+        try {
+            if (path != null) Files.deleteIfExists(Paths.get(base, path));
+        } catch (IOException e) {
+            log.error("삭제 실패: {}", path);
+        }
     }
 }
