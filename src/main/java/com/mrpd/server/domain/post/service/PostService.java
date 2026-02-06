@@ -49,7 +49,6 @@ public class PostService {
     /** 새로운 게시글을 생성합니다. (카테고리 저장 로직 추가) */
     @Transactional
     public RsData<CreatePostResponse> createPost(CreatePostRequest request, Long userId) {
-        validateProfanity(request.getTitle(), "제목");
         validateProfanity(request.getContent(), "내용");
 
         List<String> imagePaths = fileStorageService.saveImages(request.getImages());
@@ -77,7 +76,6 @@ public class PostService {
                     postRepository.save(
                             Post.builder()
                                     .user(userService.findById(userId))
-                                    .title(request.getTitle())
                                     .content(request.getContent())
                                     .category(category)
                                     .rating(request.getRating())
@@ -90,7 +88,6 @@ public class PostService {
             CreatePostResponse response =
                     CreatePostResponse.builder()
                             .content(saved.getContent())
-                            .title(saved.getTitle())
                             .id(saved.getId())
                             .createdAt(saved.getCreatedAt())
                             .rating(saved.getRating())
@@ -113,7 +110,9 @@ public class PostService {
     @Transactional(readOnly = true)
     public RsData<PostPageResponse> getAllPosts(
             int page, int size, Long currentUserId, String keyword, PostCategory category) {
-        Pageable pageable = PageRequest.of(page - 1, 10, Sort.by("createdAt").descending());
+
+        // [수정] 하드코딩된 10 대신 매개변수 size를 사용하여 페이징 설정을 동적으로 처리합니다.
+        Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
 
         Page<Post> postPage;
 
@@ -129,9 +128,9 @@ public class PostService {
             }
         } else {
             if (keyword != null && !keyword.trim().isEmpty()) {
-                postPage =
-                        postRepository.findByTitleContainingOrContentContaining(
-                                keyword, keyword, pageable);
+                // [수정] findByTitleContainingOrContentContaining 대신
+                // 이전에 Repository에서 새로 정의한 findByContentContaining을 호출합니다.
+                postPage = postRepository.findByContentContaining(keyword, pageable);
             } else {
                 postPage = postRepository.findAllCommunityPosts(pageable);
             }
@@ -165,7 +164,7 @@ public class PostService {
                                     return PostSummaryResponse.builder()
                                             .id(post.getId())
                                             .userId(post.getUser().getId())
-                                            .title(post.getTitle())
+                                            // [수정] .title(post.getTitle()) 라인을 삭제합니다.
                                             .author(post.getUser().getNickname())
                                             .authorProfile(fullProfileUrl)
                                             .createdAt(post.getCreatedAt())
@@ -236,7 +235,6 @@ public class PostService {
                         .userId(post.getUser().getId())
                         .createdAt(post.getCreatedAt())
                         .id(postId)
-                        .title(post.getTitle())
                         .content(post.getContent())
                         .category(post.getCategory())
                         .categoryName(
@@ -266,7 +264,7 @@ public class PostService {
                                 post ->
                                         PostSummaryResponse.builder()
                                                 .id(post.getId())
-                                                .title(post.getTitle())
+                                                .content(post.getContent())
                                                 .likeCount(
                                                         postLikeRepository
                                                                 .countByPostIdAndIsActiveTrue(
@@ -326,7 +324,6 @@ public class PostService {
             }
 
             post.setContent(request.getContent());
-            post.setTitle(request.getTitle());
 
             post.setCategory(category);
             post.setShared(request.isShared());
@@ -348,7 +345,6 @@ public class PostService {
                     CreatePostResponse.builder()
                             .id(postId)
                             .createdAt(post.getCreatedAt())
-                            .title(post.getTitle())
                             .content(post.getContent())
                             .rating(post.getRating())
                             .friendsId(post.getFriendsId())
@@ -433,7 +429,6 @@ public class PostService {
 
                                     return PostSummaryResponse.builder()
                                             .id(post.getId())
-                                            .title(post.getTitle())
                                             .author(post.getUser().getNickname())
                                             .authorProfile(fullProfileUrl)
                                             .createdAt(post.getCreatedAt())
@@ -485,7 +480,7 @@ public class PostService {
                                 post ->
                                         PostSummaryResponse.builder()
                                                 .id(post.getId())
-                                                .title(post.getTitle())
+                                                .content(post.getContent())
                                                 .author(post.getUser().getNickname())
                                                 .createdAt(post.getCreatedAt())
                                                 .categoryName(

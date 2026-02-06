@@ -23,9 +23,6 @@ public class CreatePostResponse {
     @Schema(description = "생성/수정된 게시글의 고유 식별자(ID)", example = "1")
     private Long id;
 
-    @Schema(description = "게시글 제목", example = "창원 가로수길 맛집 추천합니다!")
-    private String title;
-
     @Schema(description = "게시글 내용", example = "오늘 다녀왔는데 분위기도 좋고 서비스도 친절해서 너무 좋았어요.")
     private String content;
 

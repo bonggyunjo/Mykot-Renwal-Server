@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * 게시글(Post) 관련 API를 제공하는 컨트롤러 게시글의 생성, 조회, 수정, 삭제 기능을 처리합니다. 게시글에는 제목, 내용, 카테고리와 함께 이미지 및 동영상 파일을
+ * 게시글(Post) 관련 API를 제공하는 컨트롤러 게시글의 생성, 조회, 수정, 삭제 기능을 처리합니다. 게시글에는 내용, 카테고리와 함께 이미지 및 동영상 파일을
  * 첨부할 수 있습니다.
  *
  * @author MRPD Team
@@ -41,9 +41,8 @@ public class PostController {
     private final PostService postService;
 
     /**
-     * 새로운 게시글을 생성합니다. 제목, 내용, 카테고리와 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
+     * 새로운 게시글을 생성합니다. 내용, 카테고리와 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
      *
-     * @param title 제목
      * @param content 내용
      * @param category 카테고리 (선택사항: QNA, DAILY, INFO, REVIEW)
      * @param images 이미지 파일 목록 (선택사항)
@@ -86,7 +85,7 @@ public class PostController {
      *
      * @param page 페이지 번호 (기본값: 1)
      * @param size 페이지당 게시글 수 (기본값: 10)
-     * @param keyword 검색 키워드 (제목 또는 내용)
+     * @param keyword 검색 키워드 (내용)
      * @param category 필터링할 카테고리 (선택사항)
      * @return 게시글 목록 및 페이지네이션 정보
      */
@@ -105,7 +104,7 @@ public class PostController {
     public RsData<PostPageResponse> getAllPosts(
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "size", defaultValue = "10") int size,
-            @Parameter(description = "검색 키워드 (제목 또는 내용)", required = false)
+            @Parameter(description = "검색 키워드 (내용)", required = false)
                     @RequestParam(name = "keyword", required = false)
                     String keyword,
             @Parameter(description = "필터링할 카테고리", required = false)
@@ -147,7 +146,6 @@ public class PostController {
      * 있으며, 기존 파일은 자동으로 삭제됩니다.
      *
      * @param postId 수정할 게시글의 ID
-     * @param title 게시글 제목
      * @param content 게시글 내용
      * @param category 새 카테고리 (선택사항)
      * @param images 새 이미지 파일 목록 (선택사항, 기존 이미지는 삭제됨)

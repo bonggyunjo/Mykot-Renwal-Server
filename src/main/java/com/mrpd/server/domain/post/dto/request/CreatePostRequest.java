@@ -24,12 +24,6 @@ import org.springframework.web.multipart.MultipartFile;
 @AllArgsConstructor
 @Schema(description = "게시글 생성 및 수정 요청 데이터")
 public class CreatePostRequest {
-
-    @Schema(description = "게시글 제목", example = "창원 가로수길 맛집 추천합니다!")
-    @NotBlank(message = "제목은 필수 입력 값입니다.")
-    @NoProfanity(message = "제목에 부적절한 단어가 포함되어 있습니다.")
-    private String title;
-
     @Schema(description = "게시글 내용", example = "오늘 다녀왔는데 분위기도 좋고 서비스도 친절해서 너무 좋았어요.")
     @NotBlank(message = "내용은 필수 입력 값입니다.")
     @NoProfanity(message = "내용에 부적절한 단어가 포함되어 있습니다.")

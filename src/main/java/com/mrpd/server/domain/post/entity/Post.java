@@ -25,11 +25,6 @@ import lombok.experimental.SuperBuilder;
 @Table(name = "post")
 @NoArgsConstructor
 public class Post extends BaseEntity {
-
-    /** 게시글 제목 */
-    @Column(name = "title", nullable = false)
-    private String title;
-
     /** 게시글 내용 */
     @Column(name = "content", nullable = false)
     private String content;
