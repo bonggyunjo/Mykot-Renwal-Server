@@ -8,16 +8,22 @@ import com.mrpd.server.domain.post.dto.response.PostPageResponse;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.entity.PostCategory;
+import com.mrpd.server.domain.post.entity.PostViewHistory;
 import com.mrpd.server.domain.post.repository.PostRepository;
+import com.mrpd.server.domain.post.repository.PostViewHistoryRepository;
 import com.mrpd.server.domain.postcomment.service.PostCommentService;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
+
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -39,6 +45,7 @@ public class PostService {
     private final FileStorageService fileStorageService;
     private final BookMarkRepository bookMarkRepository;
     private final PostLikeRepository postLikeRepository;
+    private final PostViewHistoryRepository postViewHistoryRepository;
 
     private static final List<String> PROFANITY_WORDS =
             Arrays.asList(
@@ -111,7 +118,6 @@ public class PostService {
     public RsData<PostPageResponse> getAllPosts(
             int page, int size, Long currentUserId, String keyword, PostCategory category) {
 
-        // [수정] 하드코딩된 10 대신 매개변수 size를 사용하여 페이징 설정을 동적으로 처리합니다.
         Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
 
         Page<Post> postPage;
@@ -128,8 +134,6 @@ public class PostService {
             }
         } else {
             if (keyword != null && !keyword.trim().isEmpty()) {
-                // [수정] findByTitleContainingOrContentContaining 대신
-                // 이전에 Repository에서 새로 정의한 findByContentContaining을 호출합니다.
                 postPage = postRepository.findByContentContaining(keyword, pageable);
             } else {
                 postPage = postRepository.findAllCommunityPosts(pageable);
@@ -164,7 +168,6 @@ public class PostService {
                                     return PostSummaryResponse.builder()
                                             .id(post.getId())
                                             .userId(post.getUser().getId())
-                                            // [수정] .title(post.getTitle()) 라인을 삭제합니다.
                                             .author(post.getUser().getNickname())
                                             .authorProfile(fullProfileUrl)
                                             .createdAt(post.getCreatedAt())
@@ -211,7 +214,30 @@ public class PostService {
     @Transactional
     public RsData<?> getPostById(Long postId, Long currentUserId) {
         Post post = findById(postId);
-        post.incrementViewCount();
+
+        if (currentUserId != null) {
+            LocalDate today = LocalDate.now();
+            Optional<PostViewHistory> historyOpt = postViewHistoryRepository.findByPostIdAndUserId(postId, currentUserId);
+
+            if (historyOpt.isEmpty()) {
+                post.incrementViewCount();
+                postViewHistoryRepository.save(
+                        PostViewHistory.builder()
+                                .postId(postId)
+                                .userId(currentUserId)
+                                .lastViewDate(today)
+                                .build()
+                );
+            } else {
+                PostViewHistory history = historyOpt.get();
+                if (!history.getLastViewDate().isEqual(today)) {
+                    post.incrementViewCount();
+                    history.updateDate(today);
+                }
+            }
+        } else {
+            post.incrementViewCount();
+        }
 
         boolean isBookmarked = false;
         boolean isLiked = false;
