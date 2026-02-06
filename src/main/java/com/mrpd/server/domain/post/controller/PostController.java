@@ -26,8 +26,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * 게시글(Post) 관련 API를 제공하는 컨트롤러 게시글의 생성, 조회, 수정, 삭제 기능을 처리합니다. 게시글에는 내용, 카테고리와 함께 이미지 및 동영상 파일을
- * 첨부할 수 있습니다.
+ * 게시글(Post) 관련 API를 제공하는 컨트롤러 게시글의 생성, 조회, 수정, 삭제 기능을 처리합니다. 게시글에는 내용, 카테고리와 함께 이미지 및 동영상 파일을 첨부할 수
+ * 있습니다.
  *
  * @author MRPD Team
  * @version 1.1.0
