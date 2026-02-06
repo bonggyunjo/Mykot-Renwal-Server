@@ -13,8 +13,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface PostRepository extends JpaRepository<Post, Long> {
 
-    /** * [수정] 제목이 삭제되었으므로 내용(content)으로만 검색하도록 변경합니다.
-     */
+    /** * [수정] 제목이 삭제되었으므로 내용(content)으로만 검색하도록 변경합니다. */
     Page<Post> findByContentContaining(String contentKeyword, Pageable pageable);
 
     /** 카테고리별 게시글 조회 (페이징) */
@@ -25,8 +24,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                     + "ORDER BY p.id DESC")
     Page<Post> findByCategory(@Param("category") PostCategory category, Pageable pageable);
 
-    /** * [수정] 카테고리 내 키워드 검색 시 p.title 조건을 제거합니다.
-     */
+    /** * [수정] 카테고리 내 키워드 검색 시 p.title 조건을 제거합니다. */
     @Query(
             "SELECT p FROM Post p WHERE p.category = :category "
                     + "AND (p.friendsId IS NULL OR p.isShared = true) "
