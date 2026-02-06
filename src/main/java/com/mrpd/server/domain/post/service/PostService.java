@@ -17,13 +17,11 @@ import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -217,7 +215,8 @@ public class PostService {
 
         if (currentUserId != null) {
             LocalDate today = LocalDate.now();
-            Optional<PostViewHistory> historyOpt = postViewHistoryRepository.findByPostIdAndUserId(postId, currentUserId);
+            Optional<PostViewHistory> historyOpt =
+                    postViewHistoryRepository.findByPostIdAndUserId(postId, currentUserId);
 
             if (historyOpt.isEmpty()) {
                 post.incrementViewCount();
@@ -226,8 +225,7 @@ public class PostService {
                                 .postId(postId)
                                 .userId(currentUserId)
                                 .lastViewDate(today)
-                                .build()
-                );
+                                .build());
             } else {
                 PostViewHistory history = historyOpt.get();
                 if (!history.getLastViewDate().isEqual(today)) {
