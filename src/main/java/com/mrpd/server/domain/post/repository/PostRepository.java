@@ -52,4 +52,6 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                     + "WHERE (p.friendsId IS NULL OR p.isShared = true) "
                     + "ORDER BY p.id DESC")
     Page<Post> findAllCommunityPosts(Pageable pageable);
+
+    long countByFriendsIdAndCategory(Long friendsId, PostCategory category);
 }

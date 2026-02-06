@@ -559,4 +559,8 @@ public class PostService {
 
         return Math.round((sum / reviews.size()) * 10) / 10.0;
     }
+
+    public long getReviewCount(Long friendsId) {
+        return postRepository.countByFriendsIdAndCategory(friendsId, PostCategory.REVIEW);
+    }
 }
