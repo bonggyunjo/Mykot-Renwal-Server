@@ -96,10 +96,8 @@ public class BenefitPartner extends BaseEntity {
             return;
         }
 
-        this.minPrice = this.menus.stream()
-                .map(PartnerMenu::getPrice)
-                .min(Long::compare)
-                .orElse(0L);
+        this.minPrice =
+                this.menus.stream().map(PartnerMenu::getPrice).min(Long::compare).orElse(0L);
     }
 
     @PrePersist

@@ -167,7 +167,8 @@ public class BenefitPartnerService {
 
         if (categoryStr != null && !categoryStr.isBlank()) {
             PartnerCategory category = PartnerCategory.valueOf(categoryStr.toUpperCase());
-            benefitPartners = benefitPartnerRepository.findAllByStatusAndCategory(Status.APPROVED, category);
+            benefitPartners =
+                    benefitPartnerRepository.findAllByStatusAndCategory(Status.APPROVED, category);
         } else {
             benefitPartners = benefitPartnerRepository.findAllByStatus(Status.APPROVED);
         }
@@ -853,30 +854,39 @@ public class BenefitPartnerService {
 
         List<BenefitPartnerDetailResponse> response =
                 partners.stream()
-                        .map(partner -> {
-                            BenefitPartnerDetailResponse dto = benefitPartnerMapper.toDetailDto(partner);
-                            double avgRating = postService.getAverageRating(partner.getId());
-                            dto.setRating(avgRating);
-                            long reviewCount = postService.getReviewCount(partner.getId());
-                            dto.setReviewCount((int) reviewCount);
-                            if (partner.getMenus() != null && !partner.getMenus().isEmpty()) {
-                                long min = partner.getMenus().stream()
-                                        .mapToLong(PartnerMenu::getPrice)
-                                        .min()
-                                        .orElse(0);
-                                dto.setMinPrice((int)min);
-                            } else {
-                                dto.setMinPrice(0);
-                            }
-                            return dto;
-                        })
+                        .map(
+                                partner -> {
+                                    BenefitPartnerDetailResponse dto =
+                                            benefitPartnerMapper.toDetailDto(partner);
+                                    double avgRating =
+                                            postService.getAverageRating(partner.getId());
+                                    dto.setRating(avgRating);
+                                    long reviewCount = postService.getReviewCount(partner.getId());
+                                    dto.setReviewCount((int) reviewCount);
+                                    if (partner.getMenus() != null
+                                            && !partner.getMenus().isEmpty()) {
+                                        long min =
+                                                partner.getMenus().stream()
+                                                        .mapToLong(PartnerMenu::getPrice)
+                                                        .min()
+                                                        .orElse(0);
+                                        dto.setMinPrice((int) min);
+                                    } else {
+                                        dto.setMinPrice(0);
+                                    }
+                                    return dto;
+                                })
                         .map(this::convertPathsToUrls)
                         .collect(Collectors.toList());
 
         if ("review".equals(sortType)) {
-            response = response.stream()
-                    .sorted(Comparator.comparingLong(BenefitPartnerDetailResponse::getReviewCount).reversed())
-                    .collect(Collectors.toList());
+            response =
+                    response.stream()
+                            .sorted(
+                                    Comparator.comparingLong(
+                                                    BenefitPartnerDetailResponse::getReviewCount)
+                                            .reversed())
+                            .collect(Collectors.toList());
         }
 
         return new RsData<>("200", "정렬된 목록 조회 성공", response);

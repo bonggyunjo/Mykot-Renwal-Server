@@ -93,7 +93,8 @@ public class BenefitPartnerController {
                     @Content(schema = @Schema(implementation = BenefitPartnerDetailResponse.class)))
     @GetMapping
     public RsData<?> getAllBenefitPartners(
-            @RequestParam(value = "sort", defaultValue = "latest") String sort, String keyword,
+            @RequestParam(value = "sort", defaultValue = "latest") String sort,
+            String keyword,
             @RequestParam(value = "category", required = false) String category) {
         return benefitPartnerService.getSortedFriends(sort, keyword, category);
     }
