@@ -87,6 +87,27 @@ public class BenefitPartner extends BaseEntity {
     @Builder.Default
     private List<PartnerMenu> menus = new ArrayList<>();
 
+    @Column(name = "min_price")
+    private Long minPrice;
+
+    public void updateMinPrice() {
+        if (this.menus == null || this.menus.isEmpty()) {
+            this.minPrice = 0L;
+            return;
+        }
+
+        this.minPrice = this.menus.stream()
+                .map(PartnerMenu::getPrice)
+                .min(Long::compare)
+                .orElse(0L);
+    }
+
+    @PrePersist
+    @PreUpdate
+    public void preSave() {
+        this.updateMinPrice();
+    }
+
     public void addImage(FriendsImage image) {
         this.images.add(image);
         if (image.getBenefitPartner() != this) {

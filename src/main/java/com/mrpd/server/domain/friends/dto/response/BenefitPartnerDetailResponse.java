@@ -63,9 +63,12 @@ public class BenefitPartnerDetailResponse {
 
     private Status status;
     private Double rating;
+    private long reviewCount;
 
     @Schema(description = "등록자 ID")
     private Long userId;
+
+    private Integer minPrice;
 
     // 메뉴 정보 포함
     private List<MenuResponse> menus;

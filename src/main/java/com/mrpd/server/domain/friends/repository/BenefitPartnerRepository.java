@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.friends.repository;
 
 import com.mrpd.server.domain.friends.entity.BenefitPartner;
+import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import com.mrpd.server.global.Status;
 import java.util.List;
 import org.springframework.data.domain.Sort;
@@ -51,17 +52,36 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
 
     List<BenefitPartner> findAllByStatus(Status status, org.springframework.data.domain.Sort sort);
 
-    @Query(
-            "SELECT DISTINCT b FROM BenefitPartner b "
-                    + "LEFT JOIN b.menus m "
-                    + "WHERE b.status = 'APPROVED' "
-                    + "AND (:keyword IS NULL OR :keyword = '' "
-                    + "OR b.businessName LIKE %:keyword% "
-                    + "OR b.storeTagline LIKE %:keyword% "
-                    + "OR ( (:isVegan = true AND m.isVegan = true) OR (:isHalal = true AND m.isHalal = true) ) )")
+    @Query("SELECT DISTINCT b FROM BenefitPartner b " +
+            "LEFT JOIN b.menus m " +
+            "WHERE b.status = 'APPROVED' " +
+            "AND (:category IS NULL OR b.category = :category) " +
+            "AND (:keyword IS NULL OR :keyword = '' " +
+            "  OR (:keyword = 'LOW' AND b.minPrice < 10000) " +
+            "  OR (:keyword = 'MID' AND b.minPrice >= 10000 AND b.minPrice < 30000) " +
+            "  OR (:keyword = 'HIGH' AND b.minPrice >= 30000 AND b.minPrice < 70000) " +
+            "  OR (:keyword = 'LUXURY' AND b.minPrice >= 100000) " +
+            "  OR (:keyword = 'GOOD' AND b.storeTagline LIKE '%착한가격%') " +
+            "  OR b.businessName LIKE %:keyword% " +
+            "  OR b.storeTagline LIKE %:keyword% " +
+            "  OR ( (:isVegan = true AND m.isVegan = true) OR (:isHalal = true AND m.isHalal = true) ) " +
+            ")")
     List<BenefitPartner> searchSmart(
             @Param("keyword") String keyword,
             @Param("isVegan") boolean isVegan,
             @Param("isHalal") boolean isHalal,
-            Sort sort);
+            @Param("category") PartnerCategory category,
+            Sort sort); //
+
+    /**
+     * 상태와 카테고리를 동시에 만족하는 파트너 목록을 조회합니다.
+     * (FriendsFoodView 등에서 특정 카테고리만 불러올 때 사용)
+     */
+    List<BenefitPartner> findAllByStatusAndCategory(Status status, PartnerCategory category);
+
+    /**
+     * 정렬 조건(Sort)까지 포함하여 상태와 카테고리로 조회합니다.
+     */
+    List<BenefitPartner> findAllByStatusAndCategory(Status status, PartnerCategory category, Sort sort);
+
 }
