@@ -235,7 +235,7 @@ public class BenefitPartnerService {
                                         return imageDto;
                                     })
                             .collect(Collectors.toList());
-            response.setImages(images); // DTO에 명시적으로 다시 세팅
+            response.setImages(images);
         }
 
         response.setUserId(benefitPartner.getUser().getId());
@@ -244,11 +244,9 @@ public class BenefitPartnerService {
         double avgRating = postService.getAverageRating(partnerId);
         response.setRating(avgRating);
 
-        // 각 메뉴 이미지 URL 변환
         if (response.getMenus() != null && !benefitPartner.getMenus().isEmpty()) {
             for (int i = 0; i < benefitPartner.getMenus().size(); i++) {
                 String menuPhotoPath = benefitPartner.getMenus().get(i).getMenuPhoto();
-                // response.getMenus()의 개수와 benefitPartner.getMenus()의 개수가 맞는지 확인 필요
                 if (i < response.getMenus().size()) {
                     response.getMenus()
                             .get(i)
@@ -296,7 +294,7 @@ public class BenefitPartnerService {
 
         if (mainImage != null && !mainImage.isEmpty()) {
             if (oldPhotoPath != null) {
-                saveAsDetailImage(benefitPartner, oldPhotoPath); // 상세 이미지 테이블로 이동
+                saveAsDetailImage(benefitPartner, oldPhotoPath);
             }
 
             String newPath =
@@ -348,16 +346,14 @@ public class BenefitPartnerService {
             }
         }
 
-        // 2. 삭제 요청된 라이선스 이미지 처리
         if (request.getDeletedLicenseIds() != null && !request.getDeletedLicenseIds().isEmpty()) {
             benefitPartner
                     .getLicenseImages()
                     .removeIf(
                             img -> {
                                 if (request.getDeletedLicenseIds().contains(img.getId())) {
-                                    // 실제 서버 파일 삭제
                                     fileStorageService.deleteImage(img.getImagePath());
-                                    return true; // 리스트에서 제거
+                                    return true;
                                 }
                                 return false;
                             });
@@ -397,7 +393,6 @@ public class BenefitPartnerService {
                                     if (menuDto.isHasNewPhoto()
                                             && menuImages != null
                                             && imageIdx[0] < menuImages.size()) {
-                                        // 기존 이미지가 있다면 삭제
                                         if (menu.getMenuPhoto() != null) {
                                             fileStorageService.deleteImage(menu.getMenuPhoto());
                                         }
@@ -492,16 +487,13 @@ public class BenefitPartnerService {
                                         new BusinessLogicException(
                                                 ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
-        // 상태 변경
         benefitPartner.setStatus(status);
 
         if (category != null && !category.isEmpty()) {
             try {
-                // 전달받은 문자열이 Enum 상수에 존재하는지 확인하며 변환합니다.
                 PartnerCategory partnerCategory = PartnerCategory.valueOf(category);
                 benefitPartner.setCategory(partnerCategory);
             } catch (IllegalArgumentException e) {
-                // 프론트에서 넘어온 값이 Enum 정의와 다를 경우 예외 처리
                 log.error("잘못된 카테고리 값: {}", category);
                 throw new BusinessLogicException(ExceptionCode.CATEGORY_NOT_FOUND);
             }
@@ -513,7 +505,6 @@ public class BenefitPartnerService {
             benefitPartner.setRejectionReason(null);
         }
 
-        // 응답 생성
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(benefitPartner);
 
         return new RsData<>("200", "프렌즈 상태가 변경되었습니다.", response);
@@ -538,7 +529,6 @@ public class BenefitPartnerService {
                                         new BusinessLogicException(
                                                 ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
-        // 작성자 체크 없이 수정
         benefitPartnerMapper.updateEntity(request, benefitPartner);
 
         BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
@@ -569,14 +559,10 @@ public class BenefitPartnerService {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
 
-        // 관련 파일 삭제
-        if (benefitPartner.getPhoto() != null && !benefitPartner.getPhoto().isEmpty()) {
-            fileStorageService.deleteImage(benefitPartner.getPhoto());
-        }
+        deleteAllPhysicalFiles(benefitPartner);
 
         benefitPartnerRepository.delete(benefitPartner);
-
-        return new RsData<>("200", "베네핏 파트너 정보가 삭제되었습니다.", null);
+        return new RsData<>("200", "정보가 삭제되었습니다.", null);
     }
 
     /**
@@ -596,30 +582,7 @@ public class BenefitPartnerService {
                                         new BusinessLogicException(
                                                 ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
-        // 관련 파일 삭제
-        if (benefitPartner.getPhoto() != null && !benefitPartner.getPhoto().isEmpty()) {
-            fileStorageService.deleteImage(benefitPartner.getPhoto());
-        }
-        if (benefitPartner.getImages() != null) {
-            benefitPartner
-                    .getImages()
-                    .forEach(
-                            img -> {
-                                if (img.getImagePath() != null) {
-                                    fileStorageService.deleteImage(img.getImagePath());
-                                }
-                            });
-        }
-        if (benefitPartner.getMenus() != null) {
-            benefitPartner
-                    .getMenus()
-                    .forEach(
-                            menu -> {
-                                if (menu.getMenuPhoto() != null) { // 필드명 menuPhoto 확인 필요
-                                    fileStorageService.deleteImage(menu.getMenuPhoto());
-                                }
-                            });
-        }
+        deleteAllPhysicalFiles(benefitPartner);
 
         benefitPartnerRepository.delete(benefitPartner);
 
@@ -656,12 +619,10 @@ public class BenefitPartnerService {
     }
 
     private BenefitPartnerDetailResponse convertPathsToUrls(BenefitPartnerDetailResponse dto) {
-        // 1. 대표 이미지
         if (dto.getPhoto() != null) {
             dto.setPhoto(fileStorageService.getFriendsImageUrl(dto.getPhoto()));
         }
 
-        // 2. 상세 이미지 리스트 (images)
         if (dto.getImages() != null && !dto.getImages().isEmpty()) {
             dto.getImages()
                     .forEach(
@@ -674,7 +635,6 @@ public class BenefitPartnerService {
                             });
         }
 
-        // 3. 메뉴 이미지 리스트
         if (dto.getMenus() != null && !dto.getMenus().isEmpty()) {
             dto.getMenus()
                     .forEach(
@@ -725,7 +685,6 @@ public class BenefitPartnerService {
     /** 구글 리뷰 갱신 로직 */
     @Transactional
     public void updateGoogleReviews(Long partnerId, UpdateGoogleReviewRequest request) {
-        // 1. 해당 매장 찾기
         BenefitPartner partner =
                 benefitPartnerRepository
                         .findById(partnerId)
@@ -734,14 +693,11 @@ public class BenefitPartnerService {
                                         new BusinessLogicException(
                                                 ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
-        // 2. 평점 및 리뷰 수 업데이트 (Friends 테이블 반영)
         partner.setGoogleRating(request.getRating());
         partner.setGoogleReviewCount(request.getReviewCount());
 
-        // 3. 기존 구글 리뷰 삭제
         partner.getGoogleReviews().clear();
 
-        // 4. 새 리뷰 데이터 추가 (GoogleReviews 테이블 반영)
         if (request.getReviews() != null) {
             for (UpdateGoogleReviewRequest.GoogleReviewItem item : request.getReviews()) {
                 GoogleReviews googleReview =
@@ -756,14 +712,11 @@ public class BenefitPartnerService {
             }
         }
 
-        // 5. 변경 사항 저장 (Dirty Checking으로 인해 update 쿼리 발생)
         benefitPartnerRepository.save(partner);
     }
 
     /** 구글 리뷰 조회 로직 */
     public List<UpdateGoogleReviewRequest.GoogleReviewItem> getGoogleReviews(Long partnerId) {
-        // 📌 2. reviewRepository 대신 googleReviewsRepository를 사용합니다.
-        // findByBenefitPartnerId 메서드를 통해 해당 매장의 리뷰만 가져옵니다.
         return googleReviewsRepository.findByBenefitPartnerId(partnerId).stream()
                 .map(
                         review -> {
@@ -786,18 +739,13 @@ public class BenefitPartnerService {
      */
     @Transactional(readOnly = true)
     public RsData<List<MyFriendsResponse>> getMyStores(Long userId) {
-        // 1. Repository를 통해 해당 사용자의 매장 신청 내역을 최신순으로 조회합니다.
-        // 에 정의된 메서드 사용
         List<BenefitPartner> stores =
                 benefitPartnerRepository.findAllByUserIdOrderByCreatedAtDesc(userId);
 
-        // 2. 스트림을 사용하여 DTO 변환 및 이미지 경로 보정을 진행합니다.
         List<MyFriendsResponse> response =
                 stores.stream()
                         .map(
                                 store -> {
-                                    // 기존에 구현된 fileStorageService.getFriendsImageUrl을 사용하여
-                                    // DB의 상대 경로를 브라우저에서 접근 가능한 Full URL로 변환합니다.
                                     String fullPath =
                                             fileStorageService.getFriendsImageUrl(store.getPhoto());
 
@@ -806,8 +754,8 @@ public class BenefitPartnerService {
                                             .businessName(store.getBusinessName())
                                             .roadAddress(store.getRoadAddress())
                                             .photo(fullPath)
-                                            .status(store.getStatus().name()) // Enum을 문자열로 변환
-                                            .rejectionReason(store.getRejectionReason()) // 반려 사유 포함
+                                            .status(store.getStatus().name())
+                                            .rejectionReason(store.getRejectionReason())
                                             .createdAt(store.getCreatedAt())
                                             .build();
                                 })
@@ -890,5 +838,44 @@ public class BenefitPartnerService {
         }
 
         return new RsData<>("200", "정렬된 목록 조회 성공", response);
+    }
+
+    private void deleteAllPhysicalFiles(BenefitPartner partner) {
+        List<String> pathsToDelete = new ArrayList<>();
+
+        if (partner.getPhoto() != null && !partner.getPhoto().isEmpty()) {
+            pathsToDelete.add(partner.getPhoto());
+        }
+
+        if (partner.getImages() != null) {
+            partner.getImages()
+                    .forEach(
+                            img -> {
+                                if (img.getImagePath() != null)
+                                    pathsToDelete.add(img.getImagePath());
+                            });
+        }
+
+        if (partner.getMenus() != null) {
+            partner.getMenus()
+                    .forEach(
+                            menu -> {
+                                if (menu.getMenuPhoto() != null)
+                                    pathsToDelete.add(menu.getMenuPhoto());
+                            });
+        }
+
+        if (partner.getLicenseImages() != null) {
+            partner.getLicenseImages()
+                    .forEach(
+                            lic -> {
+                                if (lic.getImagePath() != null)
+                                    pathsToDelete.add(lic.getImagePath());
+                            });
+        }
+
+        if (!pathsToDelete.isEmpty()) {
+            fileStorageService.deleteImages(pathsToDelete);
+        }
     }
 }

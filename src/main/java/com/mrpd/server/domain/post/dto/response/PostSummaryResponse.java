@@ -20,9 +20,6 @@ public class PostSummaryResponse {
     @Schema(description = "게시글 고유 식별자(ID)", example = "1")
     private Long id;
 
-    @Schema(description = "게시글 제목", example = "창원 가로수길 맛집 추천합니다!")
-    private String title;
-
     @Schema(description = "작성자 고유 식별자(ID)", example = "5")
     private Long userId;
 

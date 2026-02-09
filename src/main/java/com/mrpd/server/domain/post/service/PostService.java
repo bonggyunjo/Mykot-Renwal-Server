@@ -8,16 +8,20 @@ import com.mrpd.server.domain.post.dto.response.PostPageResponse;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.entity.PostCategory;
+import com.mrpd.server.domain.post.entity.PostViewHistory;
 import com.mrpd.server.domain.post.repository.PostRepository;
+import com.mrpd.server.domain.post.repository.PostViewHistoryRepository;
 import com.mrpd.server.domain.postcomment.service.PostCommentService;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -39,6 +43,7 @@ public class PostService {
     private final FileStorageService fileStorageService;
     private final BookMarkRepository bookMarkRepository;
     private final PostLikeRepository postLikeRepository;
+    private final PostViewHistoryRepository postViewHistoryRepository;
 
     private static final List<String> PROFANITY_WORDS =
             Arrays.asList(
@@ -46,10 +51,9 @@ public class PostService {
                     "보지", "섹스", "야동", "AV", "김치녀", "한남충", "틀딱", "장애인", "흑인", "게이", "바카라", "토토",
                     "먹튀", "카지노", "대마", "성매매");
 
-    /** 새로운 게시글을 생성합니다. (카테고리 저장 로직 추가) */
+    /** 새로운 게시글을 생성합니다. (카테고리 제거 및 null 허용 로직) */
     @Transactional
     public RsData<CreatePostResponse> createPost(CreatePostRequest request, Long userId) {
-        validateProfanity(request.getTitle(), "제목");
         validateProfanity(request.getContent(), "내용");
 
         List<String> imagePaths = fileStorageService.saveImages(request.getImages());
@@ -60,7 +64,9 @@ public class PostService {
             category = PostCategory.REVIEW;
         } else {
             category =
-                    (request.getCategory() != null) ? request.getCategory() : PostCategory.GENERAL;
+                    (request.getCategory() != null)
+                            ? request.getCategory()
+                            : PostCategory.UNDEFINED;
         }
 
         boolean isShared = request.isShared();
@@ -77,7 +83,6 @@ public class PostService {
                     postRepository.save(
                             Post.builder()
                                     .user(userService.findById(userId))
-                                    .title(request.getTitle())
                                     .content(request.getContent())
                                     .category(category)
                                     .rating(request.getRating())
@@ -90,7 +95,6 @@ public class PostService {
             CreatePostResponse response =
                     CreatePostResponse.builder()
                             .content(saved.getContent())
-                            .title(saved.getTitle())
                             .id(saved.getId())
                             .createdAt(saved.getCreatedAt())
                             .rating(saved.getRating())
@@ -113,7 +117,8 @@ public class PostService {
     @Transactional(readOnly = true)
     public RsData<PostPageResponse> getAllPosts(
             int page, int size, Long currentUserId, String keyword, PostCategory category) {
-        Pageable pageable = PageRequest.of(page - 1, 10, Sort.by("createdAt").descending());
+
+        Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
 
         Page<Post> postPage;
 
@@ -121,19 +126,13 @@ public class PostService {
             if (keyword != null && !keyword.trim().isEmpty()) {
                 postPage = postRepository.findByCategoryAndKeyword(category, keyword, pageable);
             } else {
-                if (category == PostCategory.REVIEW) {
-                    postPage = postRepository.findByCategoryAndKeyword(category, keyword, pageable);
-                } else {
-                    postPage = postRepository.findByCategory(category, pageable);
-                }
+                postPage = postRepository.findByCategory(category, pageable);
             }
         } else {
             if (keyword != null && !keyword.trim().isEmpty()) {
-                postPage =
-                        postRepository.findByTitleContainingOrContentContaining(
-                                keyword, keyword, pageable);
+                postPage = postRepository.findByContentContaining(keyword, pageable);
             } else {
-                postPage = postRepository.findAllCommunityPosts(pageable);
+                postPage = postRepository.findAll(pageable);
             }
         }
 
@@ -165,7 +164,6 @@ public class PostService {
                                     return PostSummaryResponse.builder()
                                             .id(post.getId())
                                             .userId(post.getUser().getId())
-                                            .title(post.getTitle())
                                             .author(post.getUser().getNickname())
                                             .authorProfile(fullProfileUrl)
                                             .createdAt(post.getCreatedAt())
@@ -212,7 +210,30 @@ public class PostService {
     @Transactional
     public RsData<?> getPostById(Long postId, Long currentUserId) {
         Post post = findById(postId);
-        post.incrementViewCount();
+
+        if (currentUserId != null) {
+            LocalDate today = LocalDate.now();
+            Optional<PostViewHistory> historyOpt =
+                    postViewHistoryRepository.findByPostIdAndUserId(postId, currentUserId);
+
+            if (historyOpt.isEmpty()) {
+                post.incrementViewCount();
+                postViewHistoryRepository.save(
+                        PostViewHistory.builder()
+                                .postId(postId)
+                                .userId(currentUserId)
+                                .lastViewDate(today)
+                                .build());
+            } else {
+                PostViewHistory history = historyOpt.get();
+                if (!history.getLastViewDate().isEqual(today)) {
+                    post.incrementViewCount();
+                    history.updateDate(today);
+                }
+            }
+        } else {
+            post.incrementViewCount();
+        }
 
         boolean isBookmarked = false;
         boolean isLiked = false;
@@ -236,7 +257,6 @@ public class PostService {
                         .userId(post.getUser().getId())
                         .createdAt(post.getCreatedAt())
                         .id(postId)
-                        .title(post.getTitle())
                         .content(post.getContent())
                         .category(post.getCategory())
                         .categoryName(
@@ -266,7 +286,7 @@ public class PostService {
                                 post ->
                                         PostSummaryResponse.builder()
                                                 .id(post.getId())
-                                                .title(post.getTitle())
+                                                .content(post.getContent())
                                                 .likeCount(
                                                         postLikeRepository
                                                                 .countByPostIdAndIsActiveTrue(
@@ -296,7 +316,7 @@ public class PostService {
         }
 
         PostCategory category =
-                (request.getCategory() != null) ? request.getCategory() : post.getCategory();
+                (request.getCategory() != null) ? request.getCategory() : PostCategory.UNDEFINED;
 
         List<String> newImagePaths = fileStorageService.saveImages(request.getImages());
         List<String> newVideoPaths = fileStorageService.saveVideos(request.getVideos());
@@ -326,7 +346,6 @@ public class PostService {
             }
 
             post.setContent(request.getContent());
-            post.setTitle(request.getTitle());
 
             post.setCategory(category);
             post.setShared(request.isShared());
@@ -348,7 +367,6 @@ public class PostService {
                     CreatePostResponse.builder()
                             .id(postId)
                             .createdAt(post.getCreatedAt())
-                            .title(post.getTitle())
                             .content(post.getContent())
                             .rating(post.getRating())
                             .friendsId(post.getFriendsId())
@@ -433,7 +451,6 @@ public class PostService {
 
                                     return PostSummaryResponse.builder()
                                             .id(post.getId())
-                                            .title(post.getTitle())
                                             .author(post.getUser().getNickname())
                                             .authorProfile(fullProfileUrl)
                                             .createdAt(post.getCreatedAt())
@@ -485,7 +502,7 @@ public class PostService {
                                 post ->
                                         PostSummaryResponse.builder()
                                                 .id(post.getId())
-                                                .title(post.getTitle())
+                                                .content(post.getContent())
                                                 .author(post.getUser().getNickname())
                                                 .createdAt(post.getCreatedAt())
                                                 .categoryName(

@@ -34,7 +34,6 @@ public class MyBookmarkResponse {
                                     Post post = bookmark.getPost();
                                     return PostSummaryResponse.builder()
                                             .id(post.getId())
-                                            .title(post.getTitle())
                                             .content(post.getContent())
                                             .category(post.getCategory())
                                             .categoryName(post.getCategory().name())

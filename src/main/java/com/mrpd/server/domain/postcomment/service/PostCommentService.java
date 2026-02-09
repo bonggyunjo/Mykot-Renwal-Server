@@ -235,8 +235,7 @@ public class PostCommentService {
                                         .id(comment.getId())
                                         .comment(comment.getComment())
                                         .createdAt(comment.getCreatedAt())
-                                        .postId(comment.getPost().getId()) // 게시글 ID (이동용)
-                                        .postTitle(comment.getPost().getTitle()) // 게시글 제목 (표시용)
+                                        .postId(comment.getPost().getId())
                                         .build());
 
         return new RsData<>("200", "내 댓글 조회 성공", dtoPage);
