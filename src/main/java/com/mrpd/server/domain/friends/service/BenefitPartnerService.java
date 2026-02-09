@@ -539,8 +539,13 @@ public class BenefitPartnerService {
      */
     @Transactional
     public RsData<?> deleteBenefitPartner(Long partnerId, Long userId) {
-        BenefitPartner benefitPartner = benefitPartnerRepository.findById(partnerId)
-                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
+        BenefitPartner benefitPartner =
+                benefitPartnerRepository
+                        .findById(partnerId)
+                        .orElseThrow(
+                                () ->
+                                        new BusinessLogicException(
+                                                ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
         if (!benefitPartner.getUser().getId().equals(userId)) {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
@@ -790,21 +795,30 @@ public class BenefitPartnerService {
         }
 
         if (partner.getImages() != null) {
-            partner.getImages().forEach(img -> {
-                if (img.getImagePath() != null) pathsToDelete.add(img.getImagePath());
-            });
+            partner.getImages()
+                    .forEach(
+                            img -> {
+                                if (img.getImagePath() != null)
+                                    pathsToDelete.add(img.getImagePath());
+                            });
         }
 
         if (partner.getMenus() != null) {
-            partner.getMenus().forEach(menu -> {
-                if (menu.getMenuPhoto() != null) pathsToDelete.add(menu.getMenuPhoto());
-            });
+            partner.getMenus()
+                    .forEach(
+                            menu -> {
+                                if (menu.getMenuPhoto() != null)
+                                    pathsToDelete.add(menu.getMenuPhoto());
+                            });
         }
 
         if (partner.getLicenseImages() != null) {
-            partner.getLicenseImages().forEach(lic -> {
-                if (lic.getImagePath() != null) pathsToDelete.add(lic.getImagePath());
-            });
+            partner.getLicenseImages()
+                    .forEach(
+                            lic -> {
+                                if (lic.getImagePath() != null)
+                                    pathsToDelete.add(lic.getImagePath());
+                            });
         }
 
         if (!pathsToDelete.isEmpty()) {
