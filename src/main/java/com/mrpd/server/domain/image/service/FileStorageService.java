@@ -2,6 +2,7 @@ package com.mrpd.server.domain.image.service;
 
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.*;
 import java.time.LocalDate;
@@ -9,6 +10,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.coobird.thumbnailator.Thumbnails;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -33,14 +35,18 @@ public class FileStorageService {
     @Value("${custom.site.backUrl:}")
     private String baseUrl;
 
+    private static final int MAX_WIDTH = 1280;
+    private static final float COMPRESSION_QUALITY = 0.75f;
+    private static final String TARGET_IMAGE_EXT = "jpg";
+
     private static final List<String> ALLOWED_IMAGE_EXTENSIONS =
             List.of("jpg", "jpeg", "png", "gif", "webp", "bmp");
     private static final List<String> ALLOWED_VIDEO_EXTENSIONS =
             List.of("mp4", "avi", "mov", "wmv", "flv", "webm", "mkv");
-    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
+    private static final long MAX_FILE_SIZE = 20 * 1024 * 1024;
 
     public String saveImage(MultipartFile file) {
-        return saveFile(file, imageUploadPath, ALLOWED_IMAGE_EXTENSIONS, "이미지");
+        return saveProcessedImage(file, imageUploadPath);
     }
 
     public String saveVideo(MultipartFile file) {
@@ -48,7 +54,7 @@ public class FileStorageService {
     }
 
     public String saveProfileImage(MultipartFile file) {
-        return saveFile(file, profileUploadPath, ALLOWED_IMAGE_EXTENSIONS, "이미지");
+        return saveProcessedImage(file, profileUploadPath);
     }
 
     public List<String> saveImages(List<MultipartFile> files) {
@@ -67,15 +73,9 @@ public class FileStorageService {
         return files == null
                 ? new ArrayList<>()
                 : files.stream()
-                        .filter(f -> !f.isEmpty())
-                        .map(
-                                f ->
-                                        saveFile(
-                                                f,
-                                                expertDocumentUploadPath,
-                                                ALLOWED_IMAGE_EXTENSIONS,
-                                                "이미지"))
-                        .toList();
+                .filter(f -> !f.isEmpty())
+                .map(f -> saveProcessedImage(f, expertDocumentUploadPath))
+                .toList();
     }
 
     public String saveProfileImageByAccountId(MultipartFile file, String accountId) {
@@ -83,14 +83,16 @@ public class FileStorageService {
         try {
             Path directory = Paths.get(profileUploadPath);
             if (!Files.exists(directory)) Files.createDirectories(directory);
-            String filename =
-                    sanitizeAccountId(accountId)
-                            + "."
-                            + getFileExtension(file.getOriginalFilename());
-            Files.copy(
-                    file.getInputStream(),
-                    directory.resolve(filename),
-                    StandardCopyOption.REPLACE_EXISTING);
+
+            String filename = sanitizeAccountId(accountId) + "." + TARGET_IMAGE_EXT;
+            File destination = directory.resolve(filename).toFile();
+
+            Thumbnails.of(file.getInputStream())
+                    .size(600, 600)
+                    .outputFormat(TARGET_IMAGE_EXT)
+                    .outputQuality(COMPRESSION_QUALITY)
+                    .toFile(destination);
+
             return filename;
         } catch (IOException e) {
             throw new BusinessLogicException(ExceptionCode.FILE_SAVE_FAILED);
@@ -113,18 +115,18 @@ public class FileStorageService {
         return imagePaths == null
                 ? new ArrayList<>()
                 : imagePaths.stream()
-                        .map(p -> getFileUrl(p, true))
-                        .filter(Objects::nonNull)
-                        .toList();
+                .map(p -> getFileUrl(p, true))
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     public List<String> getVideoUrls(List<String> videoPaths) {
         return videoPaths == null
                 ? new ArrayList<>()
                 : videoPaths.stream()
-                        .map(p -> getFileUrl(p, false))
-                        .filter(Objects::nonNull)
-                        .toList();
+                .map(p -> getFileUrl(p, false))
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     public String getProfileImageUrl(String filename) {
@@ -136,9 +138,9 @@ public class FileStorageService {
         return documentPaths == null
                 ? new ArrayList<>()
                 : documentPaths.stream()
-                        .map(p -> buildFileUrl(p, "expert-documents"))
-                        .filter(Objects::nonNull)
-                        .toList();
+                .map(p -> buildFileUrl(p, "expert-documents"))
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     public String getFriendsImageUrl(String path) {
@@ -174,8 +176,30 @@ public class FileStorageService {
         if (paths != null) paths.forEach(p -> deleteFile(p, expertDocumentUploadPath));
     }
 
-    private String saveFile(
-            MultipartFile file, String basePath, List<String> allowed, String type) {
+    private String saveProcessedImage(MultipartFile file, String basePath) {
+        validateFile(file, ALLOWED_IMAGE_EXTENSIONS, "이미지");
+        try {
+            String dateDir = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM"));
+            Path targetDir = Paths.get(basePath, dateDir);
+            if (!Files.exists(targetDir)) Files.createDirectories(targetDir);
+
+            String uniqueName = UUID.randomUUID() + "_" + sanitizeFilename(file.getOriginalFilename()) + "." + TARGET_IMAGE_EXT;
+            File destination = targetDir.resolve(uniqueName).toFile();
+
+            Thumbnails.of(file.getInputStream())
+                    .size(MAX_WIDTH, MAX_WIDTH)
+                    .outputFormat(TARGET_IMAGE_EXT)
+                    .outputQuality(COMPRESSION_QUALITY)
+                    .toFile(destination);
+
+            return dateDir + "/" + uniqueName;
+        } catch (IOException e) {
+            log.error("이미지 압축 처리 실패", e);
+            throw new BusinessLogicException(ExceptionCode.FILE_SAVE_FAILED);
+        }
+    }
+
+    private String saveFile(MultipartFile file, String basePath, List<String> allowed, String type) {
         validateFile(file, allowed, type);
         try {
             String dateDir = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM"));
@@ -205,14 +229,13 @@ public class FileStorageService {
     }
 
     private String getFileExtension(String fn) {
-        return (fn == null || !fn.contains(".")) ? "png" : fn.substring(fn.lastIndexOf(".") + 1);
+        return (fn == null || !fn.contains(".")) ? "" : fn.substring(fn.lastIndexOf(".") + 1);
     }
 
     private String sanitizeFilename(String fn) {
-        return fn == null
-                ? "unknown"
-                : (fn.contains(".") ? fn.substring(0, fn.lastIndexOf(".")) : fn)
-                        .replaceAll("[^a-zA-Z0-9가-힣._-]", "_");
+        if (fn == null) return "unknown";
+        String name = fn.contains(".") ? fn.substring(0, fn.lastIndexOf(".")) : fn;
+        return name.replaceAll("[^a-zA-Z0-9가-힣._-]", "_");
     }
 
     private String sanitizeAccountId(String id) {

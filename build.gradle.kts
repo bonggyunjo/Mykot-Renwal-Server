@@ -101,6 +101,9 @@ dependencies {
     // Lombok MapStruct 바인딩
     annotationProcessor ("org.projectlombok:lombok-mapstruct-binding:0.2.0")
     implementation("com.github.vladimir-bukhtoyarov:bucket4j-core:7.6.0")
+
+    // 이미지 리사이징과 압축에 최적화된 라이브러리
+    implementation("net.coobird:thumbnailator:0.4.20")
 }
 
 tasks.test {

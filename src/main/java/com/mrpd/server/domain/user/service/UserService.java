@@ -203,8 +203,14 @@ public class UserService {
         }
 
         if (Boolean.TRUE.equals(request.getIsProfileDeleted())) {
+            if (user.getProfile() != null) {
+                fileStorageService.deleteProfileImage(user.getProfile());
+            }
             user.setProfile(null);
         } else if (profileImage != null && !profileImage.isEmpty()) {
+            if (user.getProfile() != null) {
+                fileStorageService.deleteProfileImage(user.getProfile());
+            }
             String profilePath =
                     fileStorageService.saveProfileImageByAccountId(
                             profileImage, user.getAccountId());
@@ -298,6 +304,9 @@ public class UserService {
             user.setPhone(request.getPhone());
         }
         if (request.getProfile() != null) {
+            if (user.getProfile() != null) {
+                fileStorageService.deleteProfileImage(user.getProfile());
+            }
             user.setProfile(request.getProfile());
         }
         if (request.getRole() != null) {
