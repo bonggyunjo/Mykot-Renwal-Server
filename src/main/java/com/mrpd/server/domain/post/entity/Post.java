@@ -26,7 +26,7 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 public class Post extends BaseEntity {
     /** 게시글 내용 */
-    @Column(name = "content", nullable = false)
+    @Column(columnDefinition = "TEXT")
     private String content;
 
     /** 게시글 이미지 경로들 (여러 개 가능) */
