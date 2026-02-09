@@ -53,7 +53,7 @@ public class PostService {
                     "보지", "섹스", "야동", "AV", "김치녀", "한남충", "틀딱", "장애인", "흑인", "게이", "바카라", "토토",
                     "먹튀", "카지노", "대마", "성매매");
 
-    /** 새로운 게시글을 생성합니다. (카테고리 저장 로직 추가) */
+    /** 새로운 게시글을 생성합니다. (카테고리 제거 및 null 허용 로직) */
     @Transactional
     public RsData<CreatePostResponse> createPost(CreatePostRequest request, Long userId) {
         validateProfanity(request.getContent(), "내용");
@@ -65,8 +65,7 @@ public class PostService {
         if (request.getFriendsId() != null) {
             category = PostCategory.REVIEW;
         } else {
-            category =
-                    (request.getCategory() != null) ? request.getCategory() : PostCategory.GENERAL;
+            category = (request.getCategory() != null) ? request.getCategory() : PostCategory.UNDEFINED;
         }
 
         boolean isShared = request.isShared();
@@ -113,6 +112,7 @@ public class PostService {
         }
     }
 
+
     /** 등록된 모든 게시글을 페이지네이션 및 카테고리별로 조회합니다. */
     @Transactional(readOnly = true)
     public RsData<PostPageResponse> getAllPosts(
@@ -126,17 +126,14 @@ public class PostService {
             if (keyword != null && !keyword.trim().isEmpty()) {
                 postPage = postRepository.findByCategoryAndKeyword(category, keyword, pageable);
             } else {
-                if (category == PostCategory.REVIEW) {
-                    postPage = postRepository.findByCategoryAndKeyword(category, keyword, pageable);
-                } else {
-                    postPage = postRepository.findByCategory(category, pageable);
-                }
+                postPage = postRepository.findByCategory(category, pageable);
             }
-        } else {
+        }
+        else {
             if (keyword != null && !keyword.trim().isEmpty()) {
                 postPage = postRepository.findByContentContaining(keyword, pageable);
             } else {
-                postPage = postRepository.findAllCommunityPosts(pageable);
+                postPage = postRepository.findAll(pageable);
             }
         }
 
@@ -319,8 +316,7 @@ public class PostService {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
 
-        PostCategory category =
-                (request.getCategory() != null) ? request.getCategory() : post.getCategory();
+        PostCategory category = (request.getCategory() != null) ? request.getCategory() : PostCategory.UNDEFINED;
 
         List<String> newImagePaths = fileStorageService.saveImages(request.getImages());
         List<String> newVideoPaths = fileStorageService.saveVideos(request.getVideos());
