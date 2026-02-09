@@ -142,6 +142,7 @@ public class BenefitPartner extends BaseEntity {
     private DataSource source;
 
     public enum DataSource {
-        TOUR_API, USER_REG
+        TOUR_API,
+        USER_REG
     }
 }
