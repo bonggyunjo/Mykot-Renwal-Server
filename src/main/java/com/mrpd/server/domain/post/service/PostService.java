@@ -63,7 +63,10 @@ public class PostService {
         if (request.getFriendsId() != null) {
             category = PostCategory.REVIEW;
         } else {
-            category = (request.getCategory() != null) ? request.getCategory() : PostCategory.UNDEFINED;
+            category =
+                    (request.getCategory() != null)
+                            ? request.getCategory()
+                            : PostCategory.UNDEFINED;
         }
 
         boolean isShared = request.isShared();
@@ -110,7 +113,6 @@ public class PostService {
         }
     }
 
-
     /** 등록된 모든 게시글을 페이지네이션 및 카테고리별로 조회합니다. */
     @Transactional(readOnly = true)
     public RsData<PostPageResponse> getAllPosts(
@@ -126,8 +128,7 @@ public class PostService {
             } else {
                 postPage = postRepository.findByCategory(category, pageable);
             }
-        }
-        else {
+        } else {
             if (keyword != null && !keyword.trim().isEmpty()) {
                 postPage = postRepository.findByContentContaining(keyword, pageable);
             } else {
@@ -314,7 +315,8 @@ public class PostService {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
 
-        PostCategory category = (request.getCategory() != null) ? request.getCategory() : PostCategory.UNDEFINED;
+        PostCategory category =
+                (request.getCategory() != null) ? request.getCategory() : PostCategory.UNDEFINED;
 
         List<String> newImagePaths = fileStorageService.saveImages(request.getImages());
         List<String> newVideoPaths = fileStorageService.saveVideos(request.getVideos());
