@@ -130,4 +130,18 @@ public class BenefitPartner extends BaseEntity {
 
     @Column(columnDefinition = "TEXT")
     private String rejectionReason;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private boolean isOfficial = false;
+
+    @Column(unique = true)
+    private String externalId;
+
+    @Enumerated(EnumType.STRING)
+    private DataSource source;
+
+    public enum DataSource {
+        TOUR_API, USER_REG
+    }
 }

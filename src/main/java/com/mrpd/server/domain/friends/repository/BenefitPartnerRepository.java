@@ -80,4 +80,6 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
     /** 정렬 조건(Sort)까지 포함하여 상태와 카테고리로 조회합니다. */
     List<BenefitPartner> findAllByStatusAndCategory(
             Status status, PartnerCategory category, Sort sort);
+
+    boolean existsByExternalId(String externalId);
 }

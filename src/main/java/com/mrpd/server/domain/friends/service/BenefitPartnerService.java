@@ -210,6 +210,13 @@ public class BenefitPartnerService {
                                                 ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(benefitPartner);
+        response.setOfficial(benefitPartner.isOfficial());
+
+        if (benefitPartner.getUser() != null) {
+            response.setUserId(benefitPartner.getUser().getId());
+        } else {
+            response.setUserId(null);
+        }
 
         if (response.getImages() != null) {
             response.getImages()
@@ -238,7 +245,6 @@ public class BenefitPartnerService {
             response.setImages(images);
         }
 
-        response.setUserId(benefitPartner.getUser().getId());
         response.setPhoto(fileStorageService.getFriendsImageUrl(benefitPartner.getPhoto()));
 
         double avgRating = postService.getAverageRating(partnerId);

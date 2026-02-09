@@ -144,6 +144,9 @@ public class FileStorageService {
     }
 
     public String getFriendsImageUrl(String path) {
+        if (path != null && (path.startsWith("http://") || path.startsWith("https://"))) {
+            return path;
+        }
         return buildFileUrl(path, "images");
     }
 
