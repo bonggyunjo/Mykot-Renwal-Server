@@ -21,7 +21,6 @@ jobs:
         run: chmod +x gradlew
 
       - name: Gradle 빌드 (캐시 무시 및 클린 빌드 강제)
-        # --no-daemon 옵션으로 빌드 환경의 깨끗함을 보장합니다.
         run: ./gradlew clean build -x test --no-daemon
 
       - name: 생성된 Jar 파일을 카페24로 전송
