@@ -73,9 +73,9 @@ public class FileStorageService {
         return files == null
                 ? new ArrayList<>()
                 : files.stream()
-                .filter(f -> !f.isEmpty())
-                .map(f -> saveProcessedImage(f, expertDocumentUploadPath))
-                .toList();
+                        .filter(f -> !f.isEmpty())
+                        .map(f -> saveProcessedImage(f, expertDocumentUploadPath))
+                        .toList();
     }
 
     public String saveProfileImageByAccountId(MultipartFile file, String accountId) {
@@ -115,18 +115,18 @@ public class FileStorageService {
         return imagePaths == null
                 ? new ArrayList<>()
                 : imagePaths.stream()
-                .map(p -> getFileUrl(p, true))
-                .filter(Objects::nonNull)
-                .toList();
+                        .map(p -> getFileUrl(p, true))
+                        .filter(Objects::nonNull)
+                        .toList();
     }
 
     public List<String> getVideoUrls(List<String> videoPaths) {
         return videoPaths == null
                 ? new ArrayList<>()
                 : videoPaths.stream()
-                .map(p -> getFileUrl(p, false))
-                .filter(Objects::nonNull)
-                .toList();
+                        .map(p -> getFileUrl(p, false))
+                        .filter(Objects::nonNull)
+                        .toList();
     }
 
     public String getProfileImageUrl(String filename) {
@@ -138,9 +138,9 @@ public class FileStorageService {
         return documentPaths == null
                 ? new ArrayList<>()
                 : documentPaths.stream()
-                .map(p -> buildFileUrl(p, "expert-documents"))
-                .filter(Objects::nonNull)
-                .toList();
+                        .map(p -> buildFileUrl(p, "expert-documents"))
+                        .filter(Objects::nonNull)
+                        .toList();
     }
 
     public String getFriendsImageUrl(String path) {
@@ -183,7 +183,12 @@ public class FileStorageService {
             Path targetDir = Paths.get(basePath, dateDir);
             if (!Files.exists(targetDir)) Files.createDirectories(targetDir);
 
-            String uniqueName = UUID.randomUUID() + "_" + sanitizeFilename(file.getOriginalFilename()) + "." + TARGET_IMAGE_EXT;
+            String uniqueName =
+                    UUID.randomUUID()
+                            + "_"
+                            + sanitizeFilename(file.getOriginalFilename())
+                            + "."
+                            + TARGET_IMAGE_EXT;
             File destination = targetDir.resolve(uniqueName).toFile();
 
             Thumbnails.of(file.getInputStream())
@@ -199,7 +204,8 @@ public class FileStorageService {
         }
     }
 
-    private String saveFile(MultipartFile file, String basePath, List<String> allowed, String type) {
+    private String saveFile(
+            MultipartFile file, String basePath, List<String> allowed, String type) {
         validateFile(file, allowed, type);
         try {
             String dateDir = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM"));
