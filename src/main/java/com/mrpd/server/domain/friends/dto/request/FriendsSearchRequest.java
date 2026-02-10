@@ -19,5 +19,4 @@ public class FriendsSearchRequest {
     private String goal = "ALL";
     private String trip = "ALL";
     private String location = "ALL";
-
 }

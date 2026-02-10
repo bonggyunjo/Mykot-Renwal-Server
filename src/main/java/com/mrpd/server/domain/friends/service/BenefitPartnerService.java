@@ -814,37 +814,40 @@ public class BenefitPartnerService {
         if (category == null) {
             partners = benefitPartnerRepository.searchSmart(keyword, false, false, null, sort);
         } else {
-            partners = switch (category) {
-                case FOOD -> benefitPartnerRepository.searchFood(
-                        keyword,
-                        request.getWho(),
-                        request.getCraving(),
-                        request.getCheck(),
-                        sort
-                );
-                case SHOPPING -> benefitPartnerRepository.searchShopping(
-                        keyword,
-                        request.getType(),
-                        request.getItem(),
-                        request.getVibe(),
-                        sort
-                );
-                case BEAUTY -> benefitPartnerRepository.searchBeauty(
-                        keyword,
-                        request.getWho(),
-                        request.getGoal(),
-                        request.getVibe(),
-                        sort
-                );
-                case STAY -> benefitPartnerRepository.searchStay(
-                        keyword,
-                        request.getTrip(),
-                        request.getLocation(),
-                        request.getType(),
-                        sort
-                );
-                default -> benefitPartnerRepository.searchSmart(keyword, false, false, category, sort);
-            };
+            partners =
+                    switch (category) {
+                        case FOOD ->
+                                benefitPartnerRepository.searchFood(
+                                        keyword,
+                                        request.getWho(),
+                                        request.getCraving(),
+                                        request.getCheck(),
+                                        sort);
+                        case SHOPPING ->
+                                benefitPartnerRepository.searchShopping(
+                                        keyword,
+                                        request.getType(),
+                                        request.getItem(),
+                                        request.getVibe(),
+                                        sort);
+                        case BEAUTY ->
+                                benefitPartnerRepository.searchBeauty(
+                                        keyword,
+                                        request.getWho(),
+                                        request.getGoal(),
+                                        request.getVibe(),
+                                        sort);
+                        case STAY ->
+                                benefitPartnerRepository.searchStay(
+                                        keyword,
+                                        request.getTrip(),
+                                        request.getLocation(),
+                                        request.getType(),
+                                        sort);
+                        default ->
+                                benefitPartnerRepository.searchSmart(
+                                        keyword, false, false, category, sort);
+                    };
         }
 
         List<BenefitPartnerDetailResponse> response =
@@ -888,42 +891,51 @@ public class BenefitPartnerService {
 
         String budget = request.getBudget();
         if (budget != null && !"ALL".equals(budget)) {
-            response = response.stream()
-                    .filter(dto -> {
-                        int price = dto.getMinPrice();
-                        if (price <= 0) return false;
+            response =
+                    response.stream()
+                            .filter(
+                                    dto -> {
+                                        int price = dto.getMinPrice();
+                                        if (price <= 0) return false;
 
-                        PartnerCategory currentCat = dto.getCategory();
-                        return switch (currentCat) {
-                            case FOOD -> {
-                                if ("LOW".equals(budget)) yield price < 10000;
-                                if ("MID".equals(budget)) yield price >= 10000 && price < 30000;
-                                if ("HIGH".equals(budget)) yield price >= 30000 && price < 70000;
-                                if ("LUXURY".equals(budget)) yield price >= 100000;
-                                if ("GOOD".equals(budget)) {
-                                    String tagline = dto.getStoreTagline();
-                                    yield tagline != null && tagline.contains("GOOD_PRICE");
-                                }
-                                yield true;
-                            }
-                            case STAY -> {
-                                if ("LOW".equals(budget)) yield price < 50000;
-                                if ("MID".equals(budget)) yield price >= 50000 && price < 100000;
-                                if ("HIGH".equals(budget)) yield price >= 100000 && price < 200000;
-                                if ("LUXURY".equals(budget)) yield price >= 200000 && price < 400000;
-                                if ("PREMIUM".equals(budget)) yield price >= 400000;
-                                yield true;
-                            }
-                            case BEAUTY -> {
-                                if ("LOW".equals(budget)) yield price < 100000;
-                                if ("MID".equals(budget)) yield price >= 100000 && price < 300000;
-                                if ("HIGH".equals(budget)) yield price >= 300000;
-                                yield true;
-                            }
-                            default -> true;
-                        };
-                    })
-                    .collect(Collectors.toList());
+                                        PartnerCategory currentCat = dto.getCategory();
+                                        return switch (currentCat) {
+                                            case FOOD -> {
+                                                if ("LOW".equals(budget)) yield price < 10000;
+                                                if ("MID".equals(budget))
+                                                    yield price >= 10000 && price < 30000;
+                                                if ("HIGH".equals(budget))
+                                                    yield price >= 30000 && price < 70000;
+                                                if ("LUXURY".equals(budget)) yield price >= 100000;
+                                                if ("GOOD".equals(budget)) {
+                                                    String tagline = dto.getStoreTagline();
+                                                    yield tagline != null
+                                                            && tagline.contains("GOOD_PRICE");
+                                                }
+                                                yield true;
+                                            }
+                                            case STAY -> {
+                                                if ("LOW".equals(budget)) yield price < 50000;
+                                                if ("MID".equals(budget))
+                                                    yield price >= 50000 && price < 100000;
+                                                if ("HIGH".equals(budget))
+                                                    yield price >= 100000 && price < 200000;
+                                                if ("LUXURY".equals(budget))
+                                                    yield price >= 200000 && price < 400000;
+                                                if ("PREMIUM".equals(budget)) yield price >= 400000;
+                                                yield true;
+                                            }
+                                            case BEAUTY -> {
+                                                if ("LOW".equals(budget)) yield price < 100000;
+                                                if ("MID".equals(budget))
+                                                    yield price >= 100000 && price < 300000;
+                                                if ("HIGH".equals(budget)) yield price >= 300000;
+                                                yield true;
+                                            }
+                                            default -> true;
+                                        };
+                                    })
+                            .collect(Collectors.toList());
         }
 
         return new RsData<>("200", "정렬된 목록 조회 성공", response);

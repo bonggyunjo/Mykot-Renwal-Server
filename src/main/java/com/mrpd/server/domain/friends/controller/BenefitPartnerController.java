@@ -93,8 +93,7 @@ public class BenefitPartnerController {
             content =
                     @Content(schema = @Schema(implementation = BenefitPartnerDetailResponse.class)))
     @GetMapping
-    public RsData<?> getAllBenefitPartners(
-            FriendsSearchRequest request) {
+    public RsData<?> getAllBenefitPartners(FriendsSearchRequest request) {
         return benefitPartnerService.getSortedFriends(request);
     }
 

@@ -78,13 +78,13 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
 
     boolean existsByExternalId(String externalId);
 
-
-    @Query("SELECT DISTINCT b FROM BenefitPartner b LEFT JOIN FETCH b.menus m " +
-            "WHERE b.category = 'FOOD' AND b.status = 'APPROVED' " +
-            "AND (:keyword IS NULL OR b.businessName LIKE %:keyword% OR b.storeTagline LIKE %:keyword%) " +
-            "AND (:who = 'ALL' OR b.storeTagline LIKE %:who%) " +
-            "AND (:craving = 'ALL' OR b.storeTagline LIKE %:craving%) " +
-            "AND (:check = 'ALL' OR b.storeTagline LIKE %:check%)")
+    @Query(
+            "SELECT DISTINCT b FROM BenefitPartner b LEFT JOIN FETCH b.menus m "
+                    + "WHERE b.category = 'FOOD' AND b.status = 'APPROVED' "
+                    + "AND (:keyword IS NULL OR b.businessName LIKE %:keyword% OR b.storeTagline LIKE %:keyword%) "
+                    + "AND (:who = 'ALL' OR b.storeTagline LIKE %:who%) "
+                    + "AND (:craving = 'ALL' OR b.storeTagline LIKE %:craving%) "
+                    + "AND (:check = 'ALL' OR b.storeTagline LIKE %:check%)")
     List<BenefitPartner> searchFood(
             @Param("keyword") String keyword,
             @Param("who") String who,
@@ -92,12 +92,13 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
             @Param("check") String check,
             Sort sort);
 
-    @Query("SELECT b FROM BenefitPartner b " +
-            "WHERE b.category = 'SHOPPING' AND b.status = 'APPROVED' " +
-            "AND (:keyword IS NULL OR b.businessName LIKE %:keyword%) " +
-            "AND (:type = 'ALL' OR b.storeTagline LIKE %:type%) " +
-            "AND (:item = 'ALL' OR b.storeTagline LIKE %:item%) " +
-            "AND (:vibe = 'ALL' OR b.storeTagline LIKE %:vibe%)")
+    @Query(
+            "SELECT b FROM BenefitPartner b "
+                    + "WHERE b.category = 'SHOPPING' AND b.status = 'APPROVED' "
+                    + "AND (:keyword IS NULL OR b.businessName LIKE %:keyword%) "
+                    + "AND (:type = 'ALL' OR b.storeTagline LIKE %:type%) "
+                    + "AND (:item = 'ALL' OR b.storeTagline LIKE %:item%) "
+                    + "AND (:vibe = 'ALL' OR b.storeTagline LIKE %:vibe%)")
     List<BenefitPartner> searchShopping(
             @Param("keyword") String keyword,
             @Param("type") String type,
@@ -105,12 +106,13 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
             @Param("vibe") String vibe,
             Sort sort);
 
-    @Query("SELECT b FROM BenefitPartner b " +
-            "WHERE b.category = 'BEAUTY' AND b.status = 'APPROVED' " +
-            "AND (:keyword IS NULL OR b.businessName LIKE %:keyword%) " +
-            "AND (:who = 'ALL' OR b.storeTagline LIKE %:who%) " +
-            "AND (:goal = 'ALL' OR b.storeTagline LIKE %:goal%) " +
-            "AND (:vibe = 'ALL' OR b.storeTagline LIKE %:vibe%)")
+    @Query(
+            "SELECT b FROM BenefitPartner b "
+                    + "WHERE b.category = 'BEAUTY' AND b.status = 'APPROVED' "
+                    + "AND (:keyword IS NULL OR b.businessName LIKE %:keyword%) "
+                    + "AND (:who = 'ALL' OR b.storeTagline LIKE %:who%) "
+                    + "AND (:goal = 'ALL' OR b.storeTagline LIKE %:goal%) "
+                    + "AND (:vibe = 'ALL' OR b.storeTagline LIKE %:vibe%)")
     List<BenefitPartner> searchBeauty(
             @Param("keyword") String keyword,
             @Param("who") String who,
@@ -118,12 +120,13 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
             @Param("vibe") String vibe,
             Sort sort);
 
-    @Query("SELECT DISTINCT b FROM BenefitPartner b " +
-            "WHERE b.category = 'STAY' AND b.status = 'APPROVED' " +
-            "AND (:keyword IS NULL OR b.businessName LIKE %:keyword% OR b.storeTagline LIKE %:keyword%) " +
-            "AND (:trip = 'ALL' OR b.storeTagline LIKE %:trip%) " +
-            "AND (:location = 'ALL' OR b.storeTagline LIKE %:location%) " +
-            "AND (:type = 'ALL' OR b.storeTagline LIKE %:type%)")
+    @Query(
+            "SELECT DISTINCT b FROM BenefitPartner b "
+                    + "WHERE b.category = 'STAY' AND b.status = 'APPROVED' "
+                    + "AND (:keyword IS NULL OR b.businessName LIKE %:keyword% OR b.storeTagline LIKE %:keyword%) "
+                    + "AND (:trip = 'ALL' OR b.storeTagline LIKE %:trip%) "
+                    + "AND (:location = 'ALL' OR b.storeTagline LIKE %:location%) "
+                    + "AND (:type = 'ALL' OR b.storeTagline LIKE %:type%)")
     List<BenefitPartner> searchStay(
             @Param("keyword") String keyword,
             @Param("trip") String trip,
