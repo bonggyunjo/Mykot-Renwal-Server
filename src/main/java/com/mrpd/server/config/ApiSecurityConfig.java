@@ -266,6 +266,8 @@ public class ApiSecurityConfig {
         config.setAllowedOrigins(
                 List.of(
                         "http://localhost:5173",
+                        "https://mykot.kr",
+                        "https://www.mykot.kr",
                         "https://appleid.apple.com",
                         "https://exostosed-rex-semicommercially.ngrok-free.dev"));
 
