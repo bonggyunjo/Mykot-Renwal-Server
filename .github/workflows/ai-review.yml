@@ -1,4 +1,4 @@
-name: Gemini AI Code Review
+name: Automatic Code Review
 
 on:
   pull_request:
