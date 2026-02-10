@@ -13,7 +13,10 @@ import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
+
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -69,15 +72,15 @@ public class SupporterService {
         }
 
         if (request.getLanguages() != null) {
-            List<SupporterLanguage> languages = request.getLanguages().stream()
+            Set<SupporterLanguage> languages = request.getLanguages().stream()
                     .map(l -> new SupporterLanguage(l.getLanguageCode(), l.getLevel()))
-                    .collect(Collectors.toList());
+                    .collect(Collectors.toSet());
             supporter.setLanguages(languages);
         }
 
         if (request.getCategoryIds() != null && !request.getCategoryIds().isEmpty()) {
-            List<Category> categories = categoryRepository.findAllById(request.getCategoryIds());
-            supporter.setCategories(categories);
+            List<Category> categoryList = categoryRepository.findAllById(request.getCategoryIds());
+            supporter.setCategories(new LinkedHashSet<>(categoryList));
         }
 
         if (attachmentFiles != null && !attachmentFiles.isEmpty()) {

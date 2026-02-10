@@ -5,7 +5,10 @@ import com.mrpd.server.global.Status;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -59,12 +62,12 @@ public class Supporter extends BaseEntity {
     @ElementCollection
     @CollectionTable(name = "supporter_languages", joinColumns = @JoinColumn(name = "supporter_id"))
     @Builder.Default
-    private List<SupporterLanguage> languages = new ArrayList<>();
+    private Set<SupporterLanguage> languages = new LinkedHashSet<>();
 
     /** 1:N 관계 - 첨부 파일 (재학증명서, 자격증 PDF 등 다중 첨부) */
     @OneToMany(mappedBy = "supporter", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
-    private List<SupporterAttachment> attachments = new ArrayList<>();
+    private Set<SupporterAttachment> attachments = new LinkedHashSet<>();
 
     /** M:N 관계 - 활동 분야*/
     @ManyToMany
@@ -73,5 +76,5 @@ public class Supporter extends BaseEntity {
             joinColumns = @JoinColumn(name = "supporter_id"),
             inverseJoinColumns = @JoinColumn(name = "category_id"))
     @Builder.Default
-    private List<Category> categories = new ArrayList<>();
+    private Set<Category> categories = new LinkedHashSet<>();
 }
