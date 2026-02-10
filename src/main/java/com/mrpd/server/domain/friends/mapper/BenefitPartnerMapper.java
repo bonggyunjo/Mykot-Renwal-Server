@@ -67,7 +67,6 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "licenseImages", ignore = true)
     @Mapping(target = "minPrice", ignore = true)
     @Mapping(target = "isOfficial", ignore = true)
-
     BenefitPartner toEntity(CreateBenefitPartnerRequest request);
 
     /**
