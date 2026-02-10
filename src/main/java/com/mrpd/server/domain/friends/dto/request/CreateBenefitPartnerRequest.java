@@ -81,5 +81,8 @@ public class CreateBenefitPartnerRequest {
 
         @JsonProperty("isMain")
         private boolean isMain;
+
+        @JsonProperty("mainService")
+        private boolean mainService = false;
     }
 }

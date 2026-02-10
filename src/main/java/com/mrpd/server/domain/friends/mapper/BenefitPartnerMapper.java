@@ -39,6 +39,7 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "rating", ignore = true)
     @Mapping(target = "images", source = "images")
     @Mapping(target = "reviewCount", ignore = true)
+    @Mapping(target = "isOfficial", ignore = true)
     BenefitPartnerDetailResponse toDetailDto(BenefitPartner benefitPartner);
 
     BenefitPartnerDetailResponse.FriendsImageResponse toImageResponseDto(FriendsImage image);
@@ -65,6 +66,7 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "businessNumber", ignore = true)
     @Mapping(target = "licenseImages", ignore = true)
     @Mapping(target = "minPrice", ignore = true)
+    @Mapping(target = "isOfficial", ignore = true)
     BenefitPartner toEntity(CreateBenefitPartnerRequest request);
 
     /**

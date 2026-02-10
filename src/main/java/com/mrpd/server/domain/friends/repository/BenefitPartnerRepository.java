@@ -58,11 +58,6 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
                     + "WHERE b.status = 'APPROVED' "
                     + "AND (:category IS NULL OR b.category = :category) "
                     + "AND (:keyword IS NULL OR :keyword = '' "
-                    + "  OR (:keyword = 'LOW' AND b.minPrice < 10000) "
-                    + "  OR (:keyword = 'MID' AND b.minPrice >= 10000 AND b.minPrice < 30000) "
-                    + "  OR (:keyword = 'HIGH' AND b.minPrice >= 30000 AND b.minPrice < 70000) "
-                    + "  OR (:keyword = 'LUXURY' AND b.minPrice >= 100000) "
-                    + "  OR (:keyword = 'GOOD' AND b.storeTagline LIKE '%착한가격%') "
                     + "  OR b.businessName LIKE %:keyword% "
                     + "  OR b.storeTagline LIKE %:keyword% "
                     + "  OR ( (:isVegan = true AND m.isVegan = true) OR (:isHalal = true AND m.isHalal = true) ) "
@@ -72,7 +67,7 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
             @Param("isVegan") boolean isVegan,
             @Param("isHalal") boolean isHalal,
             @Param("category") PartnerCategory category,
-            Sort sort); //
+            Sort sort);
 
     /** 상태와 카테고리를 동시에 만족하는 파트너 목록을 조회합니다. (FriendsFoodView 등에서 특정 카테고리만 불러올 때 사용) */
     List<BenefitPartner> findAllByStatusAndCategory(Status status, PartnerCategory category);
@@ -80,4 +75,62 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
     /** 정렬 조건(Sort)까지 포함하여 상태와 카테고리로 조회합니다. */
     List<BenefitPartner> findAllByStatusAndCategory(
             Status status, PartnerCategory category, Sort sort);
+
+    boolean existsByExternalId(String externalId);
+
+    @Query(
+            "SELECT DISTINCT b FROM BenefitPartner b LEFT JOIN FETCH b.menus m "
+                    + "WHERE b.category = 'FOOD' AND b.status = 'APPROVED' "
+                    + "AND (:keyword IS NULL OR b.businessName LIKE %:keyword% OR b.storeTagline LIKE %:keyword%) "
+                    + "AND (:who = 'ALL' OR b.storeTagline LIKE %:who%) "
+                    + "AND (:craving = 'ALL' OR b.storeTagline LIKE %:craving%) "
+                    + "AND (:check = 'ALL' OR b.storeTagline LIKE %:check%)")
+    List<BenefitPartner> searchFood(
+            @Param("keyword") String keyword,
+            @Param("who") String who,
+            @Param("craving") String craving,
+            @Param("check") String check,
+            Sort sort);
+
+    @Query(
+            "SELECT b FROM BenefitPartner b "
+                    + "WHERE b.category = 'SHOPPING' AND b.status = 'APPROVED' "
+                    + "AND (:keyword IS NULL OR b.businessName LIKE %:keyword%) "
+                    + "AND (:type = 'ALL' OR b.storeTagline LIKE %:type%) "
+                    + "AND (:item = 'ALL' OR b.storeTagline LIKE %:item%) "
+                    + "AND (:vibe = 'ALL' OR b.storeTagline LIKE %:vibe%)")
+    List<BenefitPartner> searchShopping(
+            @Param("keyword") String keyword,
+            @Param("type") String type,
+            @Param("item") String item,
+            @Param("vibe") String vibe,
+            Sort sort);
+
+    @Query(
+            "SELECT b FROM BenefitPartner b "
+                    + "WHERE b.category = 'BEAUTY' AND b.status = 'APPROVED' "
+                    + "AND (:keyword IS NULL OR b.businessName LIKE %:keyword%) "
+                    + "AND (:who = 'ALL' OR b.storeTagline LIKE %:who%) "
+                    + "AND (:goal = 'ALL' OR b.storeTagline LIKE %:goal%) "
+                    + "AND (:vibe = 'ALL' OR b.storeTagline LIKE %:vibe%)")
+    List<BenefitPartner> searchBeauty(
+            @Param("keyword") String keyword,
+            @Param("who") String who,
+            @Param("goal") String goal,
+            @Param("vibe") String vibe,
+            Sort sort);
+
+    @Query(
+            "SELECT DISTINCT b FROM BenefitPartner b "
+                    + "WHERE b.category = 'STAY' AND b.status = 'APPROVED' "
+                    + "AND (:keyword IS NULL OR b.businessName LIKE %:keyword% OR b.storeTagline LIKE %:keyword%) "
+                    + "AND (:trip = 'ALL' OR b.storeTagline LIKE %:trip%) "
+                    + "AND (:location = 'ALL' OR b.storeTagline LIKE %:location%) "
+                    + "AND (:type = 'ALL' OR b.storeTagline LIKE %:type%)")
+    List<BenefitPartner> searchStay(
+            @Param("keyword") String keyword,
+            @Param("trip") String trip,
+            @Param("location") String location,
+            @Param("type") String type,
+            Sort sort);
 }

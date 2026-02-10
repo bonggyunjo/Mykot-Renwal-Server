@@ -39,4 +39,7 @@ public class PartnerMenu {
     public void updateIsMain(boolean isMain) {
         this.isMain = isMain;
     }
+
+    @Column(nullable = false)
+    private boolean mainService = false;
 }

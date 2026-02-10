@@ -225,7 +225,9 @@ public class ApiSecurityConfig {
 
                                         // 관리자 기능
                                         .requestMatchers("/api/*/admin/**")
-                                        .hasRole("ADMIN"))
+                                        .hasRole("ADMIN")
+                                        .requestMatchers("/api/*/admin/data/**")
+                                        .permitAll())
                 .csrf(csrf -> csrf.disable())
                 .httpBasic(httpBasic -> httpBasic.disable())
                 .cors(cors -> cors.configurationSource(configurationSource()))

@@ -85,6 +85,7 @@ public class BenefitPartnerDetailResponse {
         private boolean isVegan;
         private int spicyLevel;
         private boolean isMain;
+        private boolean mainService;
     }
 
     private String googleRating;
@@ -92,4 +93,7 @@ public class BenefitPartnerDetailResponse {
 
     private LocalDateTime createdAt;
     private String rejectionReason;
+
+    @Schema(description = "공식 데이터 여부")
+    private boolean isOfficial;
 }
