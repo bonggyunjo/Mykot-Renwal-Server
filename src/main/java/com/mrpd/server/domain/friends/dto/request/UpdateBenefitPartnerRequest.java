@@ -115,5 +115,9 @@ public class UpdateBenefitPartnerRequest {
         @Schema(description = "대표 서비스", example = "true")
         @JsonProperty("mainService")
         private boolean mainService;
+
+        public boolean isMainService() {
+            return this.mainService;
+        }
     }
 }
