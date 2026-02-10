@@ -90,3 +90,6 @@ file:
 google:
   api:
     key: ${GOOGLE_TRANSLATE_API_KEY:}
+
+api:
+  service-key: ${TOUR_API_KEY:fallback_key_for_build}
