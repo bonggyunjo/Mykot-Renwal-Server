@@ -58,10 +58,12 @@ public class Supporter extends BaseEntity {
     /** 1:N 관계 - 사용 가능 언어 (언어 + 레벨) */
     @ElementCollection
     @CollectionTable(name = "supporter_languages", joinColumns = @JoinColumn(name = "supporter_id"))
+    @Builder.Default
     private List<SupporterLanguage> languages = new ArrayList<>();
 
     /** 1:N 관계 - 첨부 파일 (재학증명서, 자격증 PDF 등 다중 첨부) */
     @OneToMany(mappedBy = "supporter", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<SupporterAttachment> attachments = new ArrayList<>();
 
     /** M:N 관계 - 활동 분야*/
@@ -70,5 +72,6 @@ public class Supporter extends BaseEntity {
             name = "supporter_category_map",
             joinColumns = @JoinColumn(name = "supporter_id"),
             inverseJoinColumns = @JoinColumn(name = "category_id"))
+    @Builder.Default
     private List<Category> categories = new ArrayList<>();
 }
