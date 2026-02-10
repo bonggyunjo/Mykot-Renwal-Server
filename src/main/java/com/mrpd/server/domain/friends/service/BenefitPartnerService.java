@@ -391,6 +391,7 @@ public class BenefitPartnerService {
                                     menu.setVegan(menuDto.isVegan());
                                     menu.setSpicyLevel(menuDto.getSpicyLevel());
                                     menu.setMain(menuDto.isMain());
+                                    menu.setMainService(menuDto.isMainService());
 
                                     if (menuDto.isPhotoDeleted()) {
                                         fileStorageService.deleteImage(menu.getMenuPhoto());
@@ -420,6 +421,7 @@ public class BenefitPartnerService {
                 newMenu.setVegan(menuDto.isVegan());
                 newMenu.setSpicyLevel(menuDto.getSpicyLevel());
                 newMenu.setMain(menuDto.isMain());
+                newMenu.setMainService(menuDto.isMainService());
 
                 if (menuDto.isHasNewPhoto()
                         && menuImages != null
