@@ -11,11 +11,9 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import jakarta.transaction.Transactional;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -35,6 +33,7 @@ public class BookMarkService {
     private final PostService postService;
     private final UserService userService;
     private final FileStorageService fileStorageService;
+
     /**
      * 게시글 북마크 토글 메서드
      *
@@ -75,29 +74,37 @@ public class BookMarkService {
     public RsData<MyBookmarkResponse> getMyBookmarks(Long userId, Pageable pageable) {
         Page<BookMark> bookmarkPage = bookMarkRepository.findActiveByUserId(userId, pageable);
 
-        List<PostSummaryResponse> postDtos = bookmarkPage.getContent().stream()
-                .map(bookmark -> {
-                    Post post = bookmark.getPost();
-                    return PostSummaryResponse.builder()
-                            .id(post.getId())
-                            .content(post.getContent())
-                            .category(post.getCategory())
-                            .categoryName(post.getCategory() != null ? post.getCategory().getName() : "일반")
-                            .createdAt(post.getCreatedAt())
-                            .viewCount(post.getViewCount())
-                            .author(post.getUser().getNickname())
-                            .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
-                            .isBookmarked(true)
-                            .likeCount((long) post.getPostLikes().size())
-                            .build();
-                })
-                .collect(Collectors.toList());
+        List<PostSummaryResponse> postDtos =
+                bookmarkPage.getContent().stream()
+                        .map(
+                                bookmark -> {
+                                    Post post = bookmark.getPost();
+                                    return PostSummaryResponse.builder()
+                                            .id(post.getId())
+                                            .content(post.getContent())
+                                            .category(post.getCategory())
+                                            .categoryName(
+                                                    post.getCategory() != null
+                                                            ? post.getCategory().getName()
+                                                            : "일반")
+                                            .createdAt(post.getCreatedAt())
+                                            .viewCount(post.getViewCount())
+                                            .author(post.getUser().getNickname())
+                                            .imageUrls(
+                                                    fileStorageService.getImageUrls(
+                                                            post.getImagePaths()))
+                                            .isBookmarked(true)
+                                            .likeCount((long) post.getPostLikes().size())
+                                            .build();
+                                })
+                        .collect(Collectors.toList());
 
-        MyBookmarkResponse response = MyBookmarkResponse.builder()
-                .posts(postDtos)
-                .totalPages(bookmarkPage.getTotalPages())
-                .totalElements(bookmarkPage.getTotalElements())
-                .build();
+        MyBookmarkResponse response =
+                MyBookmarkResponse.builder()
+                        .posts(postDtos)
+                        .totalPages(bookmarkPage.getTotalPages())
+                        .totalElements(bookmarkPage.getTotalElements())
+                        .build();
 
         return new RsData<>("200", "북마크 목록 조회 성공", response);
     }

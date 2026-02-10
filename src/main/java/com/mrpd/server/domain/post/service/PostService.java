@@ -511,7 +511,9 @@ public class PostService {
                                                                 : "일반")
                                                 .likeCount(post.getLikeCount())
                                                 .viewCount(post.getViewCount())
-                                                .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
+                                                .imageUrls(
+                                                        fileStorageService.getImageUrls(
+                                                                post.getImagePaths()))
                                                 .isLiked(true)
                                                 .build())
                         .toList();
