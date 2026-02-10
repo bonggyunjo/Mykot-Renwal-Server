@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.friends.service;
 
 import com.mrpd.server.domain.friends.dto.request.CreateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.request.FriendsSearchRequest;
 import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
 import com.mrpd.server.domain.friends.dto.request.UpdateGoogleReviewRequest;
 import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
@@ -775,10 +776,15 @@ public class BenefitPartnerService {
 
     @Transactional(readOnly = true)
     public RsData<List<BenefitPartnerDetailResponse>> getSortedFriends(
-            String sortType, String keyword, String categoryStr) {
+            FriendsSearchRequest request) {
+
         boolean isVegan = false;
         boolean isHalal = false;
         PartnerCategory category = null;
+
+        String sortType = request.getSort();
+        String keyword = request.getKeyword();
+        String categoryStr = request.getCategory();
 
         if (keyword != null && !keyword.isBlank()) {
             String lowerKeyword = keyword.toLowerCase();
@@ -803,8 +809,43 @@ public class BenefitPartnerService {
             sort = Sort.by(Sort.Direction.DESC, "createdAt");
         }
 
-        List<BenefitPartner> partners =
-                benefitPartnerRepository.searchSmart(keyword, isVegan, isHalal, category, sort);
+        List<BenefitPartner> partners;
+
+        if (category == null) {
+            partners = benefitPartnerRepository.searchSmart(keyword, false, false, null, sort);
+        } else {
+            partners = switch (category) {
+                case FOOD -> benefitPartnerRepository.searchFood(
+                        keyword,
+                        request.getWho(),
+                        request.getCraving(),
+                        request.getCheck(),
+                        sort
+                );
+                case SHOPPING -> benefitPartnerRepository.searchShopping(
+                        keyword,
+                        request.getType(),
+                        request.getItem(),
+                        request.getVibe(),
+                        sort
+                );
+                case BEAUTY -> benefitPartnerRepository.searchBeauty(
+                        keyword,
+                        request.getWho(),
+                        request.getGoal(),
+                        request.getVibe(),
+                        sort
+                );
+                case STAY -> benefitPartnerRepository.searchStay(
+                        keyword,
+                        request.getTrip(),
+                        request.getLocation(),
+                        request.getType(),
+                        sort
+                );
+                default -> benefitPartnerRepository.searchSmart(keyword, false, false, category, sort);
+            };
+        }
 
         List<BenefitPartnerDetailResponse> response =
                 partners.stream()
@@ -821,7 +862,9 @@ public class BenefitPartnerService {
                                             && !partner.getMenus().isEmpty()) {
                                         long min =
                                                 partner.getMenus().stream()
+                                                        .filter(PartnerMenu::isMainService)
                                                         .mapToLong(PartnerMenu::getPrice)
+                                                        .filter(p -> p > 100)
                                                         .min()
                                                         .orElse(0);
                                         dto.setMinPrice((int) min);
@@ -841,6 +884,46 @@ public class BenefitPartnerService {
                                                     BenefitPartnerDetailResponse::getReviewCount)
                                             .reversed())
                             .collect(Collectors.toList());
+        }
+
+        String budget = request.getBudget();
+        if (budget != null && !"ALL".equals(budget)) {
+            response = response.stream()
+                    .filter(dto -> {
+                        int price = dto.getMinPrice();
+                        if (price <= 0) return false;
+
+                        PartnerCategory currentCat = dto.getCategory();
+                        return switch (currentCat) {
+                            case FOOD -> {
+                                if ("LOW".equals(budget)) yield price < 10000;
+                                if ("MID".equals(budget)) yield price >= 10000 && price < 30000;
+                                if ("HIGH".equals(budget)) yield price >= 30000 && price < 70000;
+                                if ("LUXURY".equals(budget)) yield price >= 100000;
+                                if ("GOOD".equals(budget)) {
+                                    String tagline = dto.getStoreTagline();
+                                    yield tagline != null && tagline.contains("GOOD_PRICE");
+                                }
+                                yield true;
+                            }
+                            case STAY -> {
+                                if ("LOW".equals(budget)) yield price < 50000;
+                                if ("MID".equals(budget)) yield price >= 50000 && price < 100000;
+                                if ("HIGH".equals(budget)) yield price >= 100000 && price < 200000;
+                                if ("LUXURY".equals(budget)) yield price >= 200000 && price < 400000;
+                                if ("PREMIUM".equals(budget)) yield price >= 400000;
+                                yield true;
+                            }
+                            case BEAUTY -> {
+                                if ("LOW".equals(budget)) yield price < 100000;
+                                if ("MID".equals(budget)) yield price >= 100000 && price < 300000;
+                                if ("HIGH".equals(budget)) yield price >= 300000;
+                                yield true;
+                            }
+                            default -> true;
+                        };
+                    })
+                    .collect(Collectors.toList());
         }
 
         return new RsData<>("200", "정렬된 목록 조회 성공", response);

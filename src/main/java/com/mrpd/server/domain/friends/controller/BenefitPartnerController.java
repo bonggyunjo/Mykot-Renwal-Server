@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.friends.controller;
 
 import com.mrpd.server.domain.friends.dto.request.CreateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.request.FriendsSearchRequest;
 import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
 import com.mrpd.server.domain.friends.dto.request.UpdateGoogleReviewRequest;
 import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
@@ -93,10 +94,8 @@ public class BenefitPartnerController {
                     @Content(schema = @Schema(implementation = BenefitPartnerDetailResponse.class)))
     @GetMapping
     public RsData<?> getAllBenefitPartners(
-            @RequestParam(value = "sort", defaultValue = "latest") String sort,
-            String keyword,
-            @RequestParam(value = "category", required = false) String category) {
-        return benefitPartnerService.getSortedFriends(sort, keyword, category);
+            FriendsSearchRequest request) {
+        return benefitPartnerService.getSortedFriends(request);
     }
 
     /** 특정 프랜즈의 상세 정보를 조회합니다. */
