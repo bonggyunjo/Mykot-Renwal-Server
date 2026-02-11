@@ -50,4 +50,7 @@ public class CreatePostRequest {
 
     @Schema(description = "기존 게시글 이미지")
     private List<String> keepImageUrls;
+
+    @Schema(description = "기존 게시글 동영상")
+    private List<String> keepVideoUrls;
 }
