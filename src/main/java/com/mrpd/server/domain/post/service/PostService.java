@@ -323,44 +323,54 @@ public class PostService {
 
         try {
             List<String> currentPaths = new ArrayList<>(post.getImagePaths());
-            List<String> keptPaths = new ArrayList<>();
+            List<String> keptImagePaths = new ArrayList<>();
 
             if (request.getKeepImageUrls() != null) {
                 for (String url : request.getKeepImageUrls()) {
                     String path = url.substring(url.indexOf("/images/") + 8);
                     if (currentPaths.contains(path)) {
-                        keptPaths.add(path);
+                        keptImagePaths.add(path);
                     }
                 }
             }
 
             List<String> pathsToDelete =
-                    currentPaths.stream().filter(path -> !keptPaths.contains(path)).toList();
+                    currentPaths.stream().filter(path -> !keptImagePaths.contains(path)).toList();
             if (!pathsToDelete.isEmpty()) {
                 fileStorageService.deleteImages(pathsToDelete);
             }
 
-            List<String> finalImagePaths = new ArrayList<>(keptPaths);
+            List<String> currentVideoPaths = new ArrayList<>(post.getVideoPaths());
+            List<String> keptVideoPaths = new ArrayList<>();
+            if (request.getKeepVideoUrls() != null) {
+                for (String url : request.getKeepVideoUrls()) {
+                    String path = url.substring(url.indexOf("/videos/") + 8);
+                    if (currentVideoPaths.contains(path)) keptVideoPaths.add(path);
+                }
+            }
+            List<String> videosToDelete =
+                    currentVideoPaths.stream().filter(p -> !keptVideoPaths.contains(p)).toList();
+            if (!videosToDelete.isEmpty()) fileStorageService.deleteVideos(videosToDelete);
+
+            List<String> finalImagePaths = new ArrayList<>(keptImagePaths);
             if (newImagePaths != null) {
                 finalImagePaths.addAll(newImagePaths);
             }
 
-            post.setContent(request.getContent());
+            List<String> finalVideoPaths = new ArrayList<>(keptVideoPaths);
+            if (newVideoPaths != null) finalVideoPaths.addAll(newVideoPaths);
 
+            post.setContent(request.getContent());
             post.setCategory(category);
             post.setShared(request.isShared());
+            post.setImagePaths(finalImagePaths);
+            post.setVideoPaths(finalVideoPaths);
 
             if (request.getFriendsId() != null) {
                 post.setFriendsId(request.getFriendsId());
             }
             if (request.getRating() != null) {
                 post.setRating(request.getRating());
-            }
-
-            post.setImagePaths(finalImagePaths);
-
-            if (newVideoPaths != null && !newVideoPaths.isEmpty()) {
-                post.setVideoPaths(newVideoPaths);
             }
 
             CreatePostResponse response =
@@ -558,6 +568,9 @@ public class PostService {
                                             .imageUrls(
                                                     fileStorageService.getImageUrls(
                                                             post.getImagePaths()))
+                                            .videoUrls(
+                                                    fileStorageService.getVideoUrls(
+                                                            post.getVideoPaths()))
                                             .build();
                                 })
                         .toList();
