@@ -93,10 +93,7 @@ public class ApiSecurityConfig {
                                         .authenticated()
                                         .requestMatchers("/api/*/admin/supporters/**")
                                         .hasRole("ADMIN")
-                                        .requestMatchers(HttpMethod.GET, "/api/*/supporters/mates")
-                                        .permitAll()
-                                        .requestMatchers(
-                                                HttpMethod.GET, "/api/*/supporters/categories")
+                                        .requestMatchers(HttpMethod.GET, "/api/*/supporters/*")
                                         .permitAll()
 
                                         // 게시글

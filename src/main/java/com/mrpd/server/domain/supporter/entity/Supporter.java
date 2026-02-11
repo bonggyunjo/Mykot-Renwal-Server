@@ -4,9 +4,8 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -19,91 +18,67 @@ import lombok.experimental.SuperBuilder;
 @Table(name = "supporters")
 public class Supporter extends BaseEntity {
 
-    /** 1. 로그인 유저 정보 (필수 연동) */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    /** 2. 기본 인적사항 (HTML Step 1) */
-    @Column(nullable = false)
+    /** 유형 구분 (STUDENT, EXPERT) */
+    @Enumerated(EnumType.STRING)
+    private PartnerType partnerType;
+
+    /** 공통 정보 */
     private String name;
 
-    @Column(nullable = false)
-    private LocalDate birthDate;
+    private String phoneNumber;
+    private String profileImageUrl;
 
-    @Column(nullable = false)
-    private String gender;
-
-    @Column(nullable = false)
+    /** 대학생 서포터즈 전용 */
     private String university;
 
-    @Column(nullable = false)
     private String major;
 
-    @Column(nullable = false)
-    private String address;
+    /** 전문가 파트너 전용 */
+    private String jobTitle;
 
-    @Column(nullable = false)
-    private String phoneNumber;
+    private String licenseName;
+    private Long serviceRate;
+    private String rateType;
 
-    @Column(nullable = false)
-    private String email;
+    private String bankName;
+    private String accountNumber;
+    private String accountHolder;
 
-    /** 3. 언어 및 체류 정보 (HTML Step 2) */
-    @Column(nullable = false)
-    private String nationality;
+    /** 상세 프로필 */
+    @Column(columnDefinition = "TEXT")
+    private String introduction;
 
-    @Column(nullable = false)
-    private String visaType;
+    /** 관리자 심사 */
+    private String adminComment;
 
-    @Column(nullable = false)
-    private String communicationAbility;
-
-    private String topikScore;
-
-    /** 4. 역량 및 SNS 채널 (HTML Step 3 - 중복 선택 처리) */
-    @ElementCollection
-    @CollectionTable(
-            name = "supporter_offline_skills",
-            joinColumns = @JoinColumn(name = "supporter_id"))
-    @Column(name = "skill")
-    private List<String> offlineSkills = new ArrayList<>();
-
-    @ElementCollection
-    @CollectionTable(
-            name = "supporter_online_skills",
-            joinColumns = @JoinColumn(name = "supporter_id"))
-    @Column(name = "skill")
-    private List<String> onlineSkills = new ArrayList<>();
-
-    @ElementCollection
-    @CollectionTable(
-            name = "supporter_sns_channels",
-            joinColumns = @JoinColumn(name = "supporter_id"))
-    @Column(name = "channel")
-    private List<String> snsChannels = new ArrayList<>();
-
-    private String followerCount;
-    private String partTimeExperience;
-    private String snsUrl;
-
-    /** 5. 지원 동기 및 전략 (HTML Step 4) */
-    @Column(columnDefinition = "TEXT", nullable = false)
-    private String motivation;
-
-    /** 6. 관리자 심사 관련 (요청사항 반영) */
+    /** 상태 관리 */
     @Enumerated(EnumType.STRING)
     @Builder.Default
     private Status status = Status.PENDING;
 
-    private String adminComment;
+    /** 1:N 관계 - 사용 가능 언어 (언어 + 레벨) */
+    @ElementCollection
+    @CollectionTable(name = "supporter_languages", joinColumns = @JoinColumn(name = "supporter_id"))
+    @Builder.Default
+    private Set<SupporterLanguage> languages = new LinkedHashSet<>();
 
-    @Builder.Default private boolean officialSupporter = false;
+    /** 1:N 관계 - 첨부 파일 (재학증명서, 자격증 PDF 등 다중 첨부) */
+    @OneToMany(mappedBy = "supporter", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private Set<SupporterAttachment> attachments = new LinkedHashSet<>();
 
+    /** M:N 관계 - 활동 분야 */
     @ManyToMany
     @JoinTable(
             name = "supporter_category_map",
             joinColumns = @JoinColumn(name = "supporter_id"),
             inverseJoinColumns = @JoinColumn(name = "category_id"))
-    private List<Category> categories = new ArrayList<>();
+    @Builder.Default
+    private Set<Category> categories = new LinkedHashSet<>();
+
+    @Builder.Default private boolean drivingAvailable = false;
 }
