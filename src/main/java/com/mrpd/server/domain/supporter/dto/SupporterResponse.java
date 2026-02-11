@@ -24,6 +24,9 @@ public class SupporterResponse {
     @Schema(description = "성명", example = "홍길동")
     private String name;
 
+    @Schema(description = "이메일 (사용자 계정)", example = "user@example.com")
+    private String email;
+
     @Schema(description = "연락처", example = "010-1234-5678")
     private String phoneNumber;
 

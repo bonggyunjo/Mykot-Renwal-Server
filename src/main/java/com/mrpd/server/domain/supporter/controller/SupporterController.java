@@ -34,7 +34,6 @@ public class SupporterController {
             @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
             @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자")
     })
-
     @PostMapping(value = "/apply", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public RsData<Void> apply(
             @CurrentUser SecurityUser user,
@@ -50,9 +49,11 @@ public class SupporterController {
     @Operation(summary = "로컬 메이트 목록 조회", description = "승인(APPROVED)된 서포터즈 목록을 조회합니다.")
     @GetMapping("/mates")
     public RsData<List<SupporterResponse>> getApprovedMates(
-            @Parameter(description = "검색어 (이름 또는 설명 등)", example = "서울")
+            @Parameter(description = "검색어 (이름, 학교, 직업 등)", example = "서울")
             @RequestParam(value = "search", required = false) String search) {
+
         List<SupporterResponse> mates = supporterService.getAllApplications(Status.APPROVED, search);
+
         return new RsData<>("200", "로컬 메이트 목록 조회 성공", mates);
     }
 
@@ -60,6 +61,7 @@ public class SupporterController {
     @GetMapping("/categories")
     public RsData<List<SupporterResponse.CategoryDto>> getCategories() {
         List<SupporterResponse.CategoryDto> categories = supporterService.getAllCategories();
+
         return new RsData<>("200", "카테고리 목록 조회 성공", categories);
     }
 }

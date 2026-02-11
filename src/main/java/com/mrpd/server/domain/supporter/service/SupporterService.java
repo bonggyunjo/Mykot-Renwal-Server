@@ -100,6 +100,27 @@ public class SupporterService {
         supporterRepository.save(supporter);
     }
 
+    public List<SupporterResponse> getAllApplications(Status status) {
+        return getAllApplications(status, null);
+    }
+
+    public List<SupporterResponse> getAllApplications(Status status, String search) {
+        List<Supporter> supporters;
+        if (search != null && !search.trim().isEmpty()) {
+            supporters = supporterRepository.findApprovedMatesWithSearch(status, search);
+        } else {
+            supporters = (status != null)
+                    ? supporterRepository.findAllByStatusOrderByCreatedAtDesc(status)
+                    : supporterRepository.findAll();
+        }
+
+        return supporters.stream()
+                .distinct()
+
+                .map(supporterMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
     public SupporterResponse getApplication(Long id) {
         Supporter supporter = supporterRepository.findById(id)
                 .orElseThrow(() -> new BusinessLogicException(ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
@@ -120,26 +141,9 @@ public class SupporterService {
         }
     }
 
-    public List<SupporterResponse> getAllApplications(Status status) {
-        List<Supporter> supporters = (status != null)
-                ? supporterRepository.findAllByStatusOrderByCreatedAtDesc(status)
-                : supporterRepository.findAll();
-        return supporters.stream().map(supporterMapper::toResponse).collect(Collectors.toList());
-    }
-
     public List<SupporterResponse.CategoryDto> getAllCategories() {
         return categoryRepository.findAll().stream()
                 .map(supporterMapper::toCategoryDto)
                 .collect(Collectors.toList());
-    }
-
-    public List<SupporterResponse> getAllApplications(Status status, String search) {
-        List<Supporter> supporters;
-        if (search != null && !search.trim().isEmpty()) {
-            supporters = supporterRepository.findApprovedMatesWithSearch(status, search);
-        } else {
-            supporters = supporterRepository.findAllByStatusOrderByCreatedAtDesc(status);
-        }
-        return supporters.stream().map(supporterMapper::toResponse).collect(Collectors.toList());
     }
 }

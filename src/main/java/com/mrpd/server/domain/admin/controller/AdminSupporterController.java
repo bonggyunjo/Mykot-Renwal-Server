@@ -26,6 +26,8 @@ public class AdminSupporterController {
     @GetMapping
     public RsData<List<SupporterResponse>> getAllApplications(
             @RequestParam(required = false) Status status) {
+        // [수정] 컨트롤러가 받은 status 파라미터를 서비스에 전달합니다.
+        // 서비스에서 getAllApplications(Status status) 오버로딩 메서드가 호출됩니다.
         List<SupporterResponse> applications = supporterService.getAllApplications(status);
         return new RsData<>("200", "신청 목록 조회 성공", applications);
     }
@@ -33,15 +35,25 @@ public class AdminSupporterController {
     @Operation(summary = "서포터즈 신청 상세 조회", description = "특정 신청서의 모든 상세 정보(첨부파일 포함)를 조회합니다.")
     @GetMapping("/{id}")
     public RsData<SupporterResponse> getApplication(@PathVariable Long id) {
+        // [수정] PathVariable로 받은 id를 서비스 메서드 인자로 전달합니다.
         SupporterResponse response = supporterService.getApplication(id);
         return new RsData<>("200", "상세 정보 조회 성공", response);
     }
 
-    @Operation(summary = "서포터즈 심사 (승인/거절)", description = "심사 결과 반영 및 사용자의 권한을 업데이트합니다.")
-    @PatchMapping("/{id}/evaluate")
-    public RsData<Void> evaluate(@PathVariable Long id, @RequestBody EvaluationRequest request) {
+    @Operation(summary = "서포터즈 신청 심사", description = "신청서를 승인(APPROVED)하거나 반려(REJECTED)합니다.")
+    @PostMapping("/{id}/evaluate")
+    public RsData<Void> evaluate(
+            @PathVariable Long id,
+            @RequestBody EvaluationRequest request) {
         supporterService.evaluate(id, request.getStatus(), request.getComment());
-        return new RsData<>("200", "심사 결과가 성공적으로 반영되었습니다.");
+        return new RsData<>("200", "심사 처리가 완료되었습니다.");
+    }
+
+    @Operation(summary = "전체 카테고리 목록 조회", description = "신청 폼에서 사용하는 전문 분야 목록을 조회합니다.")
+    @GetMapping("/categories")
+    public RsData<List<SupporterResponse.CategoryDto>> getCategories() {
+        List<SupporterResponse.CategoryDto> categories = supporterService.getAllCategories();
+        return new RsData<>("200", "카테고리 목록 조회 성공", categories);
     }
 
     @Getter

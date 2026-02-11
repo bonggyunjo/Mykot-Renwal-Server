@@ -21,18 +21,20 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
      * [성능 최적화] categories와 languages를 Join Fetch로 한 번에 가져옴.
      */
     @EntityGraph(attributePaths = {"categories", "languages"})
-    List<Supporter> findAllByStatusOrderByCreatedAtDesc(Status status);
+    @Query("SELECT DISTINCT s FROM Supporter s WHERE s.status = :status ORDER BY s.createdAt DESC")
+    List<Supporter> findAllByStatusOrderByCreatedAtDesc(@Param("status") Status status);
 
     /** 전체 조회가 필요할 경우 (Admin) */
     @Override
     @EntityGraph(attributePaths = {"categories", "languages"})
+    @Query("SELECT DISTINCT s FROM Supporter s")
     List<Supporter> findAll();
 
     /**
      * [통합 검색] 이름, 자기소개, 직업(전문가), 대학교(대학생) 필드에서 검색
      */
     @EntityGraph(attributePaths = {"categories", "languages"})
-    @Query("SELECT s FROM Supporter s WHERE s.status = :status " +
+    @Query("SELECT DISTINCT s FROM Supporter s WHERE s.status = :status " +
             "AND (LOWER(s.name) LIKE LOWER(CONCAT('%', :search, '%')) " +
             "OR LOWER(s.introduction) LIKE LOWER(CONCAT('%', :search, '%')) " +
             "OR LOWER(s.jobTitle) LIKE LOWER(CONCAT('%', :search, '%')) " +
