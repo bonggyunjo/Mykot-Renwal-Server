@@ -43,6 +43,8 @@ public class FileStorageService {
             List.of("jpg", "jpeg", "png", "gif", "webp", "bmp");
     private static final List<String> ALLOWED_VIDEO_EXTENSIONS =
             List.of("mp4", "avi", "mov", "wmv", "flv", "webm", "mkv");
+    private static final List<String> ALLOWED_DOCUMENT_EXTENSIONS =
+            List.of("jpg", "jpeg", "png", "pdf");
     private static final long MAX_FILE_SIZE = 20 * 1024 * 1024;
 
     public String saveImage(MultipartFile file) {
@@ -51,6 +53,10 @@ public class FileStorageService {
 
     public String saveVideo(MultipartFile file) {
         return saveFile(file, videoUploadPath, ALLOWED_VIDEO_EXTENSIONS, "동영상");
+    }
+
+    public String saveExpertDocument(MultipartFile file) {
+        return saveFile(file, expertDocumentUploadPath, ALLOWED_DOCUMENT_EXTENSIONS, "증빙서류");
     }
 
     public String saveProfileImage(MultipartFile file) {
@@ -74,7 +80,7 @@ public class FileStorageService {
                 ? new ArrayList<>()
                 : files.stream()
                         .filter(f -> !f.isEmpty())
-                        .map(f -> saveProcessedImage(f, expertDocumentUploadPath))
+                        .map(this::saveExpertDocument) // 새로 만든 메서드 호출
                         .toList();
     }
 
