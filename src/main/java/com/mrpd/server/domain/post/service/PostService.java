@@ -348,9 +348,9 @@ public class PostService {
                     if (currentVideoPaths.contains(path)) keptVideoPaths.add(path);
                 }
             }
-            List<String> videosToDelete = currentVideoPaths.stream().filter(p -> !keptVideoPaths.contains(p)).toList();
+            List<String> videosToDelete =
+                    currentVideoPaths.stream().filter(p -> !keptVideoPaths.contains(p)).toList();
             if (!videosToDelete.isEmpty()) fileStorageService.deleteVideos(videosToDelete);
-
 
             List<String> finalImagePaths = new ArrayList<>(keptImagePaths);
             if (newImagePaths != null) {
