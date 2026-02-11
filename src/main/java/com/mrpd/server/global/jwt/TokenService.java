@@ -18,9 +18,9 @@ import org.springframework.util.StringUtils;
  * <p>주요 기능:
  *
  * <ul>
- * <li>인증 쿠키 생성 (Access Token, Refresh Token)
- * <li>토큰에서 사용자 ID 추출
- * <li>요청에서 토큰 추출 (Header, Cookie)
+ *   <li>인증 쿠키 생성 (Access Token, Refresh Token)
+ *   <li>토큰에서 사용자 ID 추출
+ *   <li>요청에서 토큰 추출 (Header, Cookie)
  * </ul>
  */
 @Service
@@ -34,9 +34,7 @@ public class TokenService {
     @Value("${custom.cookie.secure}")
     private boolean isSecure;
 
-    /**
-     * 사용자 정보를 기반으로 Access Token과 Refresh Token을 생성하고 쿠키에 설정합니다.
-     */
+    /** 사용자 정보를 기반으로 Access Token과 Refresh Token을 생성하고 쿠키에 설정합니다. */
     public String makeAuthCookies(User user, HttpServletResponse response) {
         String accessToken = jwtProvider.genAccessToken(user);
         String refreshToken = jwtProvider.genRefreshToken(user);
@@ -49,8 +47,8 @@ public class TokenService {
     }
 
     /**
-     * HTTP 응답에 쿠키를 설정합니다.
-     * * @param response HTTP 응답 객체
+     * HTTP 응답에 쿠키를 설정합니다. * @param response HTTP 응답 객체
+     *
      * @param name 쿠키 이름
      * @param value 쿠키 값
      */
@@ -66,9 +64,7 @@ public class TokenService {
         response.addHeader("Set-Cookie", cookie.toString());
     }
 
-    /**
-     * 인증 관련 쿠키를 즉시 만료시켜 로그아웃 상태로 전환합니다.
-     */
+    /** 인증 관련 쿠키를 즉시 만료시켜 로그아웃 상태로 전환합니다. */
     public void clearAuthCookies(HttpServletResponse response) {
         deleteCookie(response, "accessToken");
         deleteCookie(response, "refreshToken");
@@ -86,9 +82,7 @@ public class TokenService {
         response.addHeader("Set-Cookie", cookie.toString());
     }
 
-    /**
-     * 요청에서 JWT 토큰을 가져와 사용자 ID를 추출합니다.
-     */
+    /** 요청에서 JWT 토큰을 가져와 사용자 ID를 추출합니다. */
     public Long getIdFromToken() {
         String token = getTokenFromRequest();
 
@@ -105,9 +99,7 @@ public class TokenService {
         return Long.valueOf(String.valueOf(claims.get("id")));
     }
 
-    /**
-     * HTTP 요청에서 JWT 토큰을 추출합니다.
-     */
+    /** HTTP 요청에서 JWT 토큰을 추출합니다. */
     private String getTokenFromRequest() {
         String authorization = httpServletRequest.getHeader("Authorization");
         if (StringUtils.hasText(authorization) && authorization.startsWith("Bearer ")) {
