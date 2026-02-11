@@ -65,6 +65,8 @@ spring:
       org.springframework.transaction.interceptor: TRACE
 
 custom:
+  cookie:
+    secure: false
   dev:
     cookieDomain: localhost
     frontPort: 5173
