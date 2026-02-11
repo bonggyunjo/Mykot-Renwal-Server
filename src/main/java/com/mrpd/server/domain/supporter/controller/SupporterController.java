@@ -64,4 +64,12 @@ public class SupporterController {
 
         return new RsData<>("200", "카테고리 목록 조회 성공", categories);
     }
+
+    @Operation(summary = "로컬 메이트 상세 조회", description = "특정 메이트의 상세 프로필을 조회합니다.")
+    @GetMapping("/{id}")
+    public RsData<SupporterResponse> getMateDetail(@PathVariable Long id) {
+        SupporterResponse response = supporterService.getApprovedMateDetail(id);
+
+        return new RsData<>("200", "메이트 상세 정보 조회 성공", response);
+    }
 }

@@ -23,6 +23,7 @@ public enum ExceptionCode {
     EXPERT_ALREADY_REGISTERED(409, "이미 등록된 전문가 정보가 있습니다."),
     BENEFIT_PARTNER_NOT_FOUND(404, "해당 아이디의 혜택 파트너 정보를 찾을 수 없습니다."),
     BENEFIT_PARTNER_NOT_APPROVED(403, "승인되지 않은 베네핏 파트너입니다."),
+    SUPPORTER_NOT_APPROVED(403, "승인된 서포터즈만 상세 정보를 조회할 수 있습니다."),
     CODE_EXPIRED(401, "인증 코드가 만료되었거나 존재하지 않습니다."),
     CODE_MISMATCH(401, "인증 코드가 일치하지 않습니다."),
     INVALID_WORK_TYPE(400, "유효하지 않은 근무 형태입니다."),
@@ -46,6 +47,7 @@ public enum ExceptionCode {
     TRANSLATION_KEY_MISSING(401, "번역 API 키가 설정되지 않았거나 유효하지 않습니다."),
     TRANSLATION_QUOTA_EXCEEDED(429, "번역 API의 할당량을 초과했습니다."),
     TRANSLATION_BAD_REQUEST(400, "번역 요청 형식이 올바르지 않습니다.");
+
     @Getter private int status;
 
     @Getter private String message;

@@ -146,4 +146,22 @@ public class SupporterService {
                 .map(supporterMapper::toCategoryDto)
                 .collect(Collectors.toList());
     }
+
+    public SupporterResponse getApprovedMateDetail(Long id) {
+        Supporter supporter = supporterRepository.findById(id)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
+
+        if (supporter.getStatus() != Status.APPROVED) {
+            throw new BusinessLogicException(ExceptionCode.SUPPORTER_NOT_APPROVED);
+        }
+
+        SupporterResponse response = supporterMapper.toResponse(supporter);
+
+        response.setBankName(null);
+        response.setAccountNumber(null);
+        response.setAccountHolder(null);
+        response.setAdminComment(null);
+
+        return response;
+    }
 }
