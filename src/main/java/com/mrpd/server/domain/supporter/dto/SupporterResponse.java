@@ -95,4 +95,7 @@ public class SupporterResponse {
         @Schema(description = "파일 타입 (PROOF/LICENSE)")
         private String fileType;
     }
+
+    @Schema(description = "운전 가능 여부")
+    private boolean drivingAvailable;
 }

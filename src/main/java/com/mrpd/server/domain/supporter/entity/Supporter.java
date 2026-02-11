@@ -77,4 +77,7 @@ public class Supporter extends BaseEntity {
             inverseJoinColumns = @JoinColumn(name = "category_id"))
     @Builder.Default
     private Set<Category> categories = new LinkedHashSet<>();
+
+    @Builder.Default
+    private boolean drivingAvailable = false;
 }

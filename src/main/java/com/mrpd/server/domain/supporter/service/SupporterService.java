@@ -55,6 +55,7 @@ public class SupporterService {
                 .phoneNumber(request.getPhoneNumber())
                 .profileImageUrl(profileImageUrl)
                 .introduction(request.getIntroduction())
+                .drivingAvailable(request.isDrivingAvailable())
                 .status(Status.PENDING)
                 .build();
 

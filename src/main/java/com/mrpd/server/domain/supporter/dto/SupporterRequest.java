@@ -75,4 +75,7 @@ public class SupporterRequest {
         @Schema(description = "숙련도 레벨", example = "원어민 수준")
         private String level;
     }
+
+    @Schema(description = "운전 가능 여부", example = "true")
+    private boolean drivingAvailable;
 }
