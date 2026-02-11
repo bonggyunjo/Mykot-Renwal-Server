@@ -260,4 +260,23 @@ public class FileStorageService {
             log.error("삭제 실패: {}", path);
         }
     }
+
+    public String saveRouteCover(MultipartFile file) {
+        return saveProcessedImage(file, imageUploadPath);
+    }
+
+    public String saveRouteItemImage(MultipartFile file) {
+        return saveProcessedImage(file, imageUploadPath);
+    }
+
+    public String getRouteImageUrl(String path) {
+        if (path == null || path.isEmpty()) return null;
+        if (path.startsWith("http")) return path;
+        return buildFileUrl(path, "images");
+    }
+
+    public List<String> getRouteItemImageUrls(List<String> paths) {
+        return paths == null ? new ArrayList<>() :
+                paths.stream().map(this::getRouteImageUrl).filter(Objects::nonNull).toList();
+    }
 }

@@ -223,6 +223,11 @@ public class ApiSecurityConfig {
                                         .requestMatchers(HttpMethod.POST, "/api/*/password/reset")
                                         .permitAll()
 
+                                        // 로컬 루트
+                                        .requestMatchers(HttpMethod.POST, "/api/*/routes")
+                                        .hasAnyRole("USER", "ADMIN")
+
+
                                         // 관리자 기능
                                         .requestMatchers("/api/*/admin/**")
                                         .hasRole("ADMIN")
