@@ -54,9 +54,11 @@ public class FileStorageService {
     public String saveVideo(MultipartFile file) {
         return saveFile(file, videoUploadPath, ALLOWED_VIDEO_EXTENSIONS, "동영상");
     }
+
     public String saveExpertDocument(MultipartFile file) {
         return saveFile(file, expertDocumentUploadPath, ALLOWED_DOCUMENT_EXTENSIONS, "증빙서류");
     }
+
     public String saveProfileImage(MultipartFile file) {
         return saveProcessedImage(file, profileUploadPath);
     }
@@ -77,9 +79,9 @@ public class FileStorageService {
         return files == null
                 ? new ArrayList<>()
                 : files.stream()
-                .filter(f -> !f.isEmpty())
-                .map(this::saveExpertDocument) // 새로 만든 메서드 호출
-                .toList();
+                        .filter(f -> !f.isEmpty())
+                        .map(this::saveExpertDocument) // 새로 만든 메서드 호출
+                        .toList();
     }
 
     public String saveProfileImageByAccountId(MultipartFile file, String accountId) {

@@ -93,8 +93,10 @@ public class SupporterResponse {
     public static class AttachmentDto {
         @Schema(description = "파일 다운로드/조회 URL")
         private String fileUrl;
+
         @Schema(description = "원본파일명")
         private String fileName;
+
         @Schema(description = "파일 타입 (PROOF/LICENSE)")
         private String fileType;
     }

@@ -27,13 +27,15 @@ public class SupporterController {
 
     private final SupporterService supporterService;
 
-    @Operation(summary = "서포터즈 및 전문가 파트너 지원",
+    @Operation(
+            summary = "서포터즈 및 전문가 파트너 지원",
             description = "파트너 신청 정보(JSON)와 프로필 이미지, 증빙 서류들을 함께 업로드합니다.")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "신청 성공"),
-            @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
-            @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자")
-    })
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "200", description = "신청 성공"),
+                @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
+                @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자")
+            })
     @PostMapping(value = "/apply", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public RsData<Void> apply(
             @CurrentUser SecurityUser user,
@@ -50,9 +52,11 @@ public class SupporterController {
     @GetMapping("/mates")
     public RsData<List<SupporterResponse>> getApprovedMates(
             @Parameter(description = "검색어 (이름, 학교, 직업 등)", example = "서울")
-            @RequestParam(value = "search", required = false) String search) {
+                    @RequestParam(value = "search", required = false)
+                    String search) {
 
-        List<SupporterResponse> mates = supporterService.getAllApplications(Status.APPROVED, search);
+        List<SupporterResponse> mates =
+                supporterService.getAllApplications(Status.APPROVED, search);
 
         return new RsData<>("200", "로컬 메이트 목록 조회 성공", mates);
     }

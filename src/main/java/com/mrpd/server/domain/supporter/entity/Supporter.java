@@ -4,18 +4,17 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Set;
-
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 @Entity
-@Getter @Setter
+@Getter
+@Setter
 @SuperBuilder
-@NoArgsConstructor @AllArgsConstructor
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "supporters")
 public class Supporter extends BaseEntity {
 
@@ -29,15 +28,18 @@ public class Supporter extends BaseEntity {
 
     /** 공통 정보 */
     private String name;
+
     private String phoneNumber;
     private String profileImageUrl;
 
     /** 대학생 서포터즈 전용 */
     private String university;
+
     private String major;
 
     /** 전문가 파트너 전용 */
     private String jobTitle;
+
     private String licenseName;
     private Long serviceRate;
     private String rateType;
@@ -69,7 +71,7 @@ public class Supporter extends BaseEntity {
     @Builder.Default
     private Set<SupporterAttachment> attachments = new LinkedHashSet<>();
 
-    /** M:N 관계 - 활동 분야*/
+    /** M:N 관계 - 활동 분야 */
     @ManyToMany
     @JoinTable(
             name = "supporter_category_map",
@@ -78,6 +80,5 @@ public class Supporter extends BaseEntity {
     @Builder.Default
     private Set<Category> categories = new LinkedHashSet<>();
 
-    @Builder.Default
-    private boolean drivingAvailable = false;
+    @Builder.Default private boolean drivingAvailable = false;
 }

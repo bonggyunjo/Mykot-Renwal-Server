@@ -72,6 +72,7 @@ public class SupporterRequest {
     public static class LanguageDto {
         @Schema(description = "언어 코드", example = "en")
         private String languageCode;
+
         @Schema(description = "숙련도 레벨", example = "원어민 수준")
         private String level;
     }

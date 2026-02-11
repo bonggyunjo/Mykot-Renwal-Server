@@ -42,9 +42,7 @@ public class AdminSupporterController {
 
     @Operation(summary = "서포터즈 신청 심사", description = "신청서를 승인(APPROVED)하거나 반려(REJECTED)합니다.")
     @PostMapping("/{id}/evaluate")
-    public RsData<Void> evaluate(
-            @PathVariable Long id,
-            @RequestBody EvaluationRequest request) {
+    public RsData<Void> evaluate(@PathVariable Long id, @RequestBody EvaluationRequest request) {
         supporterService.evaluate(id, request.getStatus(), request.getComment());
         return new RsData<>("200", "심사 처리가 완료되었습니다.");
     }
