@@ -2,8 +2,8 @@ package com.mrpd.server.domain.localroute.dto.request;
 
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;
-import lombok.*;
 import java.util.List;
+import lombok.*;
 
 @Getter
 @Setter
@@ -13,6 +13,7 @@ import java.util.List;
 public class CreateRouteRequest {
     /** 코스 기본 정보 */
     private String title;
+
     private String duration;
     private Route.Transportation transportation;
     private Integer estimatedBudget;
@@ -23,6 +24,7 @@ public class CreateRouteRequest {
 
     /** 테마 및 태그 목록 */
     private List<Route.RouteTheme> themes;
+
     private List<String> tagNames;
 
     @Getter

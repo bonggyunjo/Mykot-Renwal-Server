@@ -3,11 +3,10 @@ package com.mrpd.server.domain.localroute.entity;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import lombok.*;
-import lombok.experimental.SuperBuilder;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 @Entity
 @Setter
@@ -56,7 +55,7 @@ public class Route extends BaseEntity {
     @OrderBy("sequence ASC")
     private List<RouteItem> routeItems;
 
-    /** 테마 및 태그 목록  */
+    /** 테마 및 태그 목록 */
     @Builder.Default
     @OneToMany(mappedBy = "route", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RouteTag> routeTags = new ArrayList<>();
@@ -80,7 +79,8 @@ public class Route extends BaseEntity {
     }
 
     @Entity
-    @Getter @Setter
+    @Getter
+    @Setter
     @NoArgsConstructor
     @Table(name = "route_tag")
     public static class RouteTag {

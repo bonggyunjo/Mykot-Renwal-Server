@@ -3,11 +3,9 @@ package com.mrpd.server.domain.localroute.dto.response;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;
-import com.mrpd.server.domain.localroute.entity.RouteItemImage;
-import lombok.*;
-
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.*;
 
 @Getter
 @Builder
@@ -36,13 +34,18 @@ public class RouteDetailResponse {
                 .transportation(route.getTransportation().name())
                 .estimatedBudget(route.getEstimatedBudget())
                 .introduction(route.getIntroduction())
-                .items(route.getRouteItems().stream()
-                        .map(item -> RouteItemResponse.from(item, fileStorageService))
-                        .collect(Collectors.toList()))
-                .tags(route.getRouteTags().stream()
-                        .map(tag -> tag.getTheme() != null ?
-                                tag.getTheme().getDescription() : tag.getTagName())
-                        .collect(Collectors.toList()))
+                .items(
+                        route.getRouteItems().stream()
+                                .map(item -> RouteItemResponse.from(item, fileStorageService))
+                                .collect(Collectors.toList()))
+                .tags(
+                        route.getRouteTags().stream()
+                                .map(
+                                        tag ->
+                                                tag.getTheme() != null
+                                                        ? tag.getTheme().getDescription()
+                                                        : tag.getTagName())
+                                .collect(Collectors.toList()))
                 .authorName(route.getUser().getNickname())
                 .userProfileUrl(fileStorageService.getProfileImageUrl(route.getUser().getProfile()))
                 .build();
@@ -65,7 +68,8 @@ public class RouteDetailResponse {
         private String tip;
         private List<String> itemImages;
 
-        public static RouteItemResponse from(RouteItem item, FileStorageService fileStorageService) {
+        public static RouteItemResponse from(
+                RouteItem item, FileStorageService fileStorageService) {
             return RouteItemResponse.builder()
                     .placeName(item.getPlaceName())
                     .roadAddr(item.getRoadAddr())
@@ -78,9 +82,13 @@ public class RouteDetailResponse {
                     .transportMemo(item.getTransportMemo())
                     .content(item.getContent())
                     .tip(item.getTip())
-                    .itemImages(item.getImages().stream()
-                            .map(img -> fileStorageService.getRouteImageUrl(img.getImagePath()))
-                            .collect(Collectors.toList()))
+                    .itemImages(
+                            item.getImages().stream()
+                                    .map(
+                                            img ->
+                                                    fileStorageService.getRouteImageUrl(
+                                                            img.getImagePath()))
+                                    .collect(Collectors.toList()))
                     .build();
         }
     }

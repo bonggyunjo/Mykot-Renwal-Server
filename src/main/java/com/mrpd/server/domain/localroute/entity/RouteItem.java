@@ -1,9 +1,9 @@
 package com.mrpd.server.domain.localroute.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
 import java.time.LocalTime;
 import java.util.List;
+import lombok.*;
 
 @Entity
 @Getter
@@ -30,23 +30,26 @@ public class RouteItem {
 
     private Integer sequence;
     private LocalTime visitTime;
+
     @Enumerated(EnumType.STRING)
     private TransportMethod transportMethod;
+
     @Getter
     @RequiredArgsConstructor
-    public  enum  TransportMethod {
+    public enum TransportMethod {
         WALK,
         CAR,
         PUBLIC_TRANSPORTATION,
         BICYCLE
     }
+
     private String transportMemo;
 
     @Column(columnDefinition = "TEXT")
     private String content;
+
     @OneToMany(mappedBy = "routeItem", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RouteItemImage> images;
 
     private String tip;
-
 }

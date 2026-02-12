@@ -282,7 +282,8 @@ public class FileStorageService {
     }
 
     public List<String> getRouteItemImageUrls(List<String> paths) {
-        return paths == null ? new ArrayList<>() :
-                paths.stream().map(this::getRouteImageUrl).filter(Objects::nonNull).toList();
+        return paths == null
+                ? new ArrayList<>()
+                : paths.stream().map(this::getRouteImageUrl).filter(Objects::nonNull).toList();
     }
 }
