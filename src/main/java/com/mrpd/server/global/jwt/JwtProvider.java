@@ -8,6 +8,7 @@ import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javax.crypto.SecretKey;
 import lombok.extern.slf4j.Slf4j;
@@ -97,7 +98,10 @@ public class JwtProvider {
         claims.put("id", user.getId());
         claims.put("username", user.getNickname());
         claims.put("email", user.getEmail());
-        claims.put("role", "ROLE_" + user.getRole().name());
+        List<String> authorities = user.getRoles().stream()
+                .map(role -> "ROLE_" + role.name())
+                .toList();
+        claims.put("roles", authorities);
         claims.put("provider", user.getSsoProvider());
         long now = new Date().getTime();
         Date accessTokenExpiresln = new Date(now + seconds * 1000);

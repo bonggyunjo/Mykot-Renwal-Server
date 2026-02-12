@@ -44,7 +44,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
      * @param role 조회할 역할
      * @return 해당 역할의 사용자 수
      */
-    long countByRole(Role role);
+    long countByRolesContaining(Role role);
 
     // 사용자 가입자 수(일간,월간,연간 및 7일 가입자 추이)
     long countByCreatedAtBetween(LocalDateTime start, LocalDateTime end);

@@ -159,7 +159,8 @@ public class SupporterService {
 
         if (status == Status.APPROVED) {
             User user = supporter.getUser();
-            user.setRole(Role.SUPPORTER);
+            user.getRoles().add(Role.SUPPORTER);
+            userRepository.save(user);
         }
     }
 
@@ -170,19 +171,21 @@ public class SupporterService {
     }
 
     public SupporterResponse getApprovedMateDetail(Long id) {
-        Supporter supporter =
-                supporterRepository
-                        .findById(id)
-                        .orElseThrow(
-                                () ->
-                                        new BusinessLogicException(
-                                                ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
+        Supporter supporter = supporterRepository.findById(id)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
 
         if (supporter.getStatus() != Status.APPROVED) {
             throw new BusinessLogicException(ExceptionCode.SUPPORTER_NOT_APPROVED);
         }
 
         SupporterResponse response = supporterMapper.toResponse(supporter);
+
+        if (response.getServiceRate() == null && supporter.getAccountHolder() != null) {
+            try {
+                response.setServiceRate(Long.parseLong(supporter.getAccountHolder()));
+            } catch (NumberFormatException e) {
+            }
+        }
 
         response.setBankName(null);
         response.setAccountNumber(null);
