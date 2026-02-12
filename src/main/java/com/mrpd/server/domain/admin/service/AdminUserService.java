@@ -60,9 +60,10 @@ public class AdminUserService {
                                             .nickName(user.getNickname())
                                             .name(user.getName())
                                             .phoneNum(user.getPhone())
-                                            .role(user.getRoles().stream()
-                                                    .map(Role::name)
-                                                    .collect(Collectors.joining(", ")))
+                                            .role(
+                                                    user.getRoles().stream()
+                                                            .map(Role::name)
+                                                            .collect(Collectors.joining(", ")))
                                             .createdAt(user.getCreatedAt())
                                             .language(user.getLanguage())
                                             .totalStayDuration(

@@ -98,9 +98,8 @@ public class JwtProvider {
         claims.put("id", user.getId());
         claims.put("username", user.getNickname());
         claims.put("email", user.getEmail());
-        List<String> authorities = user.getRoles().stream()
-                .map(role -> "ROLE_" + role.name())
-                .toList();
+        List<String> authorities =
+                user.getRoles().stream().map(role -> "ROLE_" + role.name()).toList();
         claims.put("roles", authorities);
         claims.put("provider", user.getSsoProvider());
         long now = new Date().getTime();

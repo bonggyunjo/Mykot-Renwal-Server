@@ -90,9 +90,10 @@ public class AuthService {
 
         List<String> roles = (List<String>) payloadBody.get("roles");
 
-        List<GrantedAuthority> authorities = roles.stream()
-                .map(SimpleGrantedAuthority::new)
-                .collect(java.util.stream.Collectors.toList());
+        List<GrantedAuthority> authorities =
+                roles.stream()
+                        .map(SimpleGrantedAuthority::new)
+                        .collect(java.util.stream.Collectors.toList());
 
         return new SecurityUser(id, email, username, "", provider, authorities);
     }

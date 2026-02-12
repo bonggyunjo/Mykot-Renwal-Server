@@ -171,8 +171,13 @@ public class SupporterService {
     }
 
     public SupporterResponse getApprovedMateDetail(Long id) {
-        Supporter supporter = supporterRepository.findById(id)
-                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
+        Supporter supporter =
+                supporterRepository
+                        .findById(id)
+                        .orElseThrow(
+                                () ->
+                                        new BusinessLogicException(
+                                                ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
 
         if (supporter.getStatus() != Status.APPROVED) {
             throw new BusinessLogicException(ExceptionCode.SUPPORTER_NOT_APPROVED);
