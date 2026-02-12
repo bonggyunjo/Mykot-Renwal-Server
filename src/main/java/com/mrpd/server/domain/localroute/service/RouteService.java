@@ -3,6 +3,8 @@ package com.mrpd.server.domain.localroute.service;
 
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.dto.request.CreateRouteRequest;
+import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
+import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.*;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
 import com.mrpd.server.domain.user.entity.User;
@@ -16,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -96,5 +99,35 @@ public class RouteService {
 
         routeRepository.save(route);
         return new RsData<>("201", "로컬 루트가 등록되었습니다.", route.getId());
+    }
+
+    public RsData<RouteDetailResponse> getDetail(Long id) {
+        Route route = routeRepository.findById(id)
+                .orElse(null);
+
+        if (route == null) {
+            return new RsData<>("404", "로컬 루트를 찾을 수 없습니다.", null);
+        }
+
+        RouteDetailResponse response = RouteDetailResponse.from(route, fileStorageService);
+
+        return new RsData<>("200", "코스 상세 정보를 조회했습니다.", response);
+    }
+
+    public RsData<List<RouteListResponse>> getList(Route.RouteTheme theme) {
+        List<Route> routes;
+
+        if (theme != null) {
+            // 특정 테마가 포함된 루트들만 조회 (필요 시 Repository에 쿼리 추가 필요)
+            routes = routeRepository.findByRouteTagsTheme(theme);
+        } else {
+            routes = routeRepository.findAll();
+        }
+
+        List<RouteListResponse> responses = routes.stream()
+                .map(route -> RouteListResponse.from(route, fileStorageService))
+                .collect(Collectors.toList());
+
+        return new RsData<>("200", "코스 목록을 조회했습니다.", responses);
     }
 }

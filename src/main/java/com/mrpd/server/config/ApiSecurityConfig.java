@@ -221,6 +221,8 @@ public class ApiSecurityConfig {
                                         .permitAll()
 
                                         // 로컬 루트
+                                        .requestMatchers(HttpMethod.GET, "/api/*/routes").permitAll()
+                                        .requestMatchers(HttpMethod.GET,"/api/*/routes/**").permitAll()
                                         .requestMatchers(HttpMethod.POST, "/api/*/routes")
                                         .hasAnyRole("USER", "ADMIN")
 

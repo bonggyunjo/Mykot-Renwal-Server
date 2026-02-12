@@ -1,12 +1,16 @@
 package com.mrpd.server.domain.localroute.controller;
 
 import com.mrpd.server.domain.localroute.dto.request.CreateRouteRequest;
+import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
+import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
+import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.service.RouteService;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -29,7 +33,7 @@ public class RouteController {
     @ApiResponses(
             value = {
                     @ApiResponse(
-                            responseCode = "201",
+                            responseCode = "200",
                             description = "로컬 루트 생성 성공",
                             content = @Content(schema = @Schema(implementation = RsData.class))),
                     @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
@@ -44,5 +48,39 @@ public class RouteController {
             @CurrentUser SecurityUser user
     ) {
         return routeService.create(request, coverImage, itemImages, user.getId());
+    }
+
+    @Operation(summary = "로컬 루트 상세 조회", description = "ID를 통해 특정 로컬 루트의 모든 상세 정보와 태그를 조회합니다.")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "조회 성공",
+                    content = @Content(schema = @Schema(implementation = RsData.class))
+            ),
+            @ApiResponse(responseCode = "404", description = "해당 ID의 코스를 찾을 수 없음")
+    })
+    @GetMapping("/{id}")
+    public RsData<RouteDetailResponse> getDetail(
+            @Parameter(description = "조회할 루트의 ID", example = "1")
+            @PathVariable("id") Long id
+    ) {
+        return routeService.getDetail(id);
+    }
+
+    @Operation(summary = "로컬 루트 목록 조회", description = "등록된 모든 로컬 루트 목록을 조회합니다.")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "조회 성공",
+                    content = @Content(schema = @Schema(implementation = RsData.class))
+            ),
+            @ApiResponse(responseCode = "404", description = "목록을 조회할 수 없음")
+    })
+    @GetMapping
+    public RsData<List<RouteListResponse>> getList(
+            @Parameter(description = "필터링할 테마")
+            @RequestParam(value = "theme", required = false) Route.RouteTheme theme
+    ) {
+        return routeService.getList(theme);
     }
 }
