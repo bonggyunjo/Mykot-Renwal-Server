@@ -13,6 +13,7 @@ import com.mrpd.server.domain.postlike.entity.PostLike;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import lombok.*;
@@ -82,10 +83,12 @@ public class User extends BaseEntity {
     private String ssoProvider;
 
     /** 유저 역활 (예: "ADMIN", "USER") */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
     @Enumerated(EnumType.STRING)
-    @Column(name = "role", length = 50, nullable = false)
+    @Column(name = "role_name")
     @Builder.Default
-    private Role role = Role.USER;
+    private Set<Role> roles = new HashSet<>(Set.of(Role.USER));
 
     @OneToMany(
             mappedBy = "user",
@@ -151,7 +154,9 @@ public class User extends BaseEntity {
     private List<PasswordReset> passwordReset;
 
     public Set<GrantedAuthority> getAuthorities() {
-        return Set.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+        return roles.stream()
+                .map(r -> new SimpleGrantedAuthority("ROLE_" + r.name()))
+                .collect(java.util.stream.Collectors.toSet());
     }
 
     // 회원 탈퇴 처리 메서드

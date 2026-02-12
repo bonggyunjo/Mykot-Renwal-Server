@@ -6,6 +6,7 @@ import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
 import com.mrpd.server.domain.user.dto.request.UpdateUserRequest;
 import com.mrpd.server.domain.user.dto.response.UserDetailResponse;
 import com.mrpd.server.domain.user.dto.response.UserListResponse;
+import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.domain.user.repository.WithdrawalLogRepository;
@@ -59,7 +60,10 @@ public class AdminUserService {
                                             .nickName(user.getNickname())
                                             .name(user.getName())
                                             .phoneNum(user.getPhone())
-                                            .role(user.getRole().name())
+                                            .role(
+                                                    user.getRoles().stream()
+                                                            .map(Role::name)
+                                                            .collect(Collectors.joining(", ")))
                                             .createdAt(user.getCreatedAt())
                                             .language(user.getLanguage())
                                             .totalStayDuration(
@@ -87,7 +91,7 @@ public class AdminUserService {
                         .name(baseDetail.getName())
                         .phone(baseDetail.getPhone())
                         .profile(baseDetail.getProfile())
-                        .role(baseDetail.getRole())
+                        .roles(baseDetail.getRoles())
                         .ssoProvider(baseDetail.getSsoProvider())
                         .createdAt(baseDetail.getCreatedAt())
                         .modifiedAt(baseDetail.getModifiedAt())

@@ -134,8 +134,8 @@ public class AdminStatisticsService {
         UserStatisticsResponse response =
                 UserStatisticsResponse.builder()
                         .totalUsers(userRepository.count())
-                        .adminCount(userRepository.countByRole(Role.ADMIN))
-                        .userCount(userRepository.countByRole(Role.USER))
+                        .adminCount(userRepository.countByRolesContaining(Role.ADMIN))
+                        .userCount(userRepository.countByRolesContaining(Role.USER))
                         .todayJoinCount(todayCount)
                         .monthJoinCount(monthCount)
                         .yearJoinCount(yearCount)

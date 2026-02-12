@@ -4,6 +4,7 @@ import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
+import java.util.Set;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -36,7 +37,7 @@ public class UserDetailResponse {
     private String profile;
 
     @Schema(description = "사용자 권한 (USER, ADMIN 등)", example = "USER")
-    private Role role;
+    private Set<Role> roles; // Role role -> Set<Role> roles로 변경
 
     @Schema(description = "소셜 로그인 제공자 (LOCAL, GOOGLE, KAKAO 등)", example = "LOCAL")
     private String ssoProvider;

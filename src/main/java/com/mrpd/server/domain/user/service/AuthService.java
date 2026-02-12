@@ -88,12 +88,12 @@ public class AuthService {
                         ? payloadBody.get("provider").toString()
                         : "EMAIL";
 
-        String role = payloadBody.get("role").toString(); // "ADMIN"
+        List<String> roles = (List<String>) payloadBody.get("roles");
 
         List<GrantedAuthority> authorities =
-                List.of(
-                        new SimpleGrantedAuthority(role) // Spring Security 표준 prefix
-                        );
+                roles.stream()
+                        .map(SimpleGrantedAuthority::new)
+                        .collect(java.util.stream.Collectors.toList());
 
         return new SecurityUser(id, email, username, "", provider, authorities);
     }
