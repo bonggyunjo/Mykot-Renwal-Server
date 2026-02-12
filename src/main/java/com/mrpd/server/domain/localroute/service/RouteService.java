@@ -115,14 +115,9 @@ public class RouteService {
     }
 
     public RsData<List<RouteListResponse>> getList(Route.RouteTheme theme) {
-        List<Route> routes;
-
-        if (theme != null) {
-            // 특정 테마가 포함된 루트들만 조회 (필요 시 Repository에 쿼리 추가 필요)
-            routes = routeRepository.findByRouteTagsTheme(theme);
-        } else {
-            routes = routeRepository.findAll();
-        }
+        List<Route> routes = (theme != null)
+                ? routeRepository.findByRouteTagsTheme(theme)
+                : routeRepository.findAll();
 
         List<RouteListResponse> responses = routes.stream()
                 .map(route -> RouteListResponse.from(route, fileStorageService))
