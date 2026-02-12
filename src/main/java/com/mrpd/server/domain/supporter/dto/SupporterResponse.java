@@ -109,6 +109,7 @@ public class SupporterResponse {
         private String fileType;
     }
 
+    @Translate
     @Schema(description = "운전 가능 여부")
     private boolean drivingAvailable;
 }
