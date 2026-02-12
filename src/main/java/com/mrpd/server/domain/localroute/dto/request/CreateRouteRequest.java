@@ -22,7 +22,8 @@ public class CreateRouteRequest {
     private List<ItemRequest> items;
 
     /** 테마 및 태그 목록 */
-    private List<TagRequest> tags;
+    private List<Route.RouteTheme> themes;
+    private List<String> tagNames;
 
     @Getter
     @Setter
@@ -31,25 +32,16 @@ public class CreateRouteRequest {
     @NoArgsConstructor
     public static class ItemRequest {
         private String placeName;
-        private String address;
+        private String zipNo;
+        private String roadAddr;
+        private String detailAddr;
         private Double latitude;
         private Double longitude;
         private Integer sequence;
         private String visitTime;
-        private String durationToNext;
         public RouteItem.TransportMethod transportMethod;
         private String transportMemo;
         private String content;
         private String tip;
-    }
-
-    @Getter
-    @Setter
-    @Builder
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class TagRequest {
-        private Route.RouteTheme theme;
-        private String tagName;
     }
 }

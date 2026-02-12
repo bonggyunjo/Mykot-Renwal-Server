@@ -51,12 +51,13 @@ public class RouteService {
             RouteItem item = RouteItem.builder()
                     .route(route)
                     .placeName(itemReq.getPlaceName())
-                    .address(itemReq.getAddress())
+                    .zipNo(itemReq.getZipNo())
+                    .roadAddr(itemReq.getRoadAddr())
+                    .detailAddr(itemReq.getDetailAddr())
                     .latitude(itemReq.getLatitude())
                     .longitude(itemReq.getLongitude())
                     .sequence(itemReq.getSequence())
-                    .visitTime(LocalTime.parse(itemReq.getVisitTime()))
-                    .durationToNext(itemReq.getDurationToNext())
+                    .visitTime(itemReq.getVisitTime() != null ? LocalTime.parse(itemReq.getVisitTime()) : null)
                     .transportMethod(itemReq.getTransportMethod())
                     .transportMemo(itemReq.getTransportMemo())
                     .content(itemReq.getContent())
@@ -73,14 +74,25 @@ public class RouteService {
         }
         route.setRouteItems(items);
 
-        List<RouteTag> tags = request.getTags().stream()
-                .map(tagReq -> RouteTag.builder()
+        List<Route.RouteTag> routeTags = new ArrayList<>();
+
+        if (request.getThemes() != null) {
+            for (Route.RouteTheme theme : request.getThemes()) {
+                route.addRouteTag(Route.RouteTag.builder()
                         .route(route)
-                        .theme(tagReq.getTheme())
-                        .tagName(tagReq.getTagName())
-                        .build())
-                .toList();
-        route.setRouteTags(tags);
+                        .theme(theme)
+                        .build());
+            }
+        }
+
+        if (request.getTagNames() != null) {
+            for (String tagName : request.getTagNames()) {
+                route.addRouteTag(Route.RouteTag.builder()
+                        .route(route)
+                        .tagName(tagName)
+                        .build());
+            }
+        }
 
         routeRepository.save(route);
         return new RsData<>("201", "로컬 루트가 등록되었습니다.", route.getId());

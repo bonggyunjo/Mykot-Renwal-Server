@@ -3,12 +3,10 @@ package com.mrpd.server.domain.localroute.entity;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -34,12 +32,12 @@ public class Route extends BaseEntity {
     private String duration;
 
     /** 주요 이동 수단 */
-    @Enumerated(EnumType.STRING) // DB에 문자열로 저장하기 위해 추가
+    @Enumerated(EnumType.STRING)
     private Transportation transportation;
 
     @Getter
     @RequiredArgsConstructor
-    public enum Transportation{
+    public enum Transportation {
         WALK,
         CAR,
         PUBLIC_TRANSPORTATION,
@@ -58,10 +56,12 @@ public class Route extends BaseEntity {
     @OrderBy("sequence ASC")
     private List<RouteItem> routeItems;
 
-    /** 테마 태그 목록 */
+    /** 테마 및 태그 목록  */
+    @Builder.Default
     @OneToMany(mappedBy = "route", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<RouteTag> routeTags;
+    private List<RouteTag> routeTags = new ArrayList<>();
 
+    /** 테마 Enum */
     @Getter
     @RequiredArgsConstructor
     public enum RouteTheme {
@@ -78,6 +78,39 @@ public class Route extends BaseEntity {
 
         private final String description;
     }
+
+    @Entity
+    @Getter @Setter
+    @NoArgsConstructor
+    @Table(name = "route_tag")
+    public static class RouteTag {
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        private Long id;
+
+        @ManyToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "route_id")
+        private Route route;
+
+        @Enumerated(EnumType.STRING)
+        private RouteTheme theme;
+
+        @Column(length = 50)
+        private String tagName;
+
+        @Builder
+        public RouteTag(Route route, RouteTheme theme, String tagName) {
+            this.route = route;
+            this.theme = theme;
+            this.tagName = tagName;
+        }
+    }
+
+    public void addRouteTag(RouteTag tag) {
+        if (this.routeTags == null) {
+            this.routeTags = new ArrayList<>();
+        }
+        this.routeTags.add(tag);
+        tag.setRoute(this);
+    }
 }
-
-

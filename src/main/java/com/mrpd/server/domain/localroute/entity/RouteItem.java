@@ -22,13 +22,14 @@ public class RouteItem {
     private Route route;
 
     private String placeName;
-    private String address;
+    private String zipNo;
+    private String roadAddr;
+    private String detailAddr;
     private Double latitude;
     private Double longitude;
 
     private Integer sequence;
     private LocalTime visitTime;
-    private String durationToNext;
     @Enumerated(EnumType.STRING)
     private TransportMethod transportMethod;
     @Getter
