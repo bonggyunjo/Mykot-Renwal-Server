@@ -89,8 +89,7 @@ public class SupporterResponse {
     @Setter
     public static class CategoryDto {
         private Long id;
-        @Translate
-        private String name;
+        @Translate private String name;
         private String code;
         private String icon;
     }

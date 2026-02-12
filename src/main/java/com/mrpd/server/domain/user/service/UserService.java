@@ -22,13 +22,11 @@ import com.mrpd.server.global.util.Ut;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -246,9 +244,12 @@ public class UserService {
                                                 .name(user.getName())
                                                 .id(user.getId())
                                                 .email(user.getEmail())
-                                                .role(user.getRoles().stream()
-                                                        .map(Role::getValue)
-                                                        .collect(java.util.stream.Collectors.joining(", ")))
+                                                .role(
+                                                        user.getRoles().stream()
+                                                                .map(Role::getValue)
+                                                                .collect(
+                                                                        java.util.stream.Collectors
+                                                                                .joining(", ")))
                                                 .accountId(user.getAccountId())
                                                 .phoneNum(user.getPhone())
                                                 .createdAt(user.getCreatedAt())
@@ -358,7 +359,10 @@ public class UserService {
         WithdrawalLog log =
                 WithdrawalLog.builder()
                         .userId(user.getId())
-                        .userRole(user.getRoles().stream().map(Enum::name).collect(Collectors.joining(",")))
+                        .userRole(
+                                user.getRoles().stream()
+                                        .map(Enum::name)
+                                        .collect(Collectors.joining(",")))
                         .reasonType(User.WithdrawalReasonType.OTHER)
                         .withdrawalType(WithdrawalLog.WithdrawalType.ADMIN_FORCED)
                         .detailReason("운영자에 의한 강제 탈퇴")
@@ -444,7 +448,10 @@ public class UserService {
         WithdrawalLog log =
                 WithdrawalLog.builder()
                         .userId(user.getId())
-                        .userRole(user.getRoles().stream().map(Enum::name).collect(Collectors.joining(",")))
+                        .userRole(
+                                user.getRoles().stream()
+                                        .map(Enum::name)
+                                        .collect(Collectors.joining(",")))
                         .reasonType(request.getReasonType())
                         .detailReason(request.getDetailReason())
                         .withdrawalType(WithdrawalLog.WithdrawalType.USER_SELF)
