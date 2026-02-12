@@ -1,0 +1,83 @@
+package com.mrpd.server.domain.localroute.controller;
+
+import com.mrpd.server.domain.localroute.dto.request.CreateRouteRequest;
+import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
+import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
+import com.mrpd.server.domain.localroute.entity.Route;
+import com.mrpd.server.domain.localroute.service.RouteService;
+import com.mrpd.server.global.rsdata.RsData;
+import com.mrpd.server.global.security.CurrentUser;
+import com.mrpd.server.global.security.SecurityUser;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+@Tag(name = "마이콧 로컬루트", description = "로컬루트 정보 관리 API")
+@RestController
+@RequestMapping("/api/v1/routes")
+@RequiredArgsConstructor
+public class RouteController {
+    private final RouteService routeService;
+
+    @Operation(
+            summary = "로컬 루트 생성",
+            description = "새로운 로컬 루트 정보를 등록합니다. 대표 이미지와 일정별 이미지를 포함할 수 있습니다.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(
+                        responseCode = "200",
+                        description = "로컬 루트 생성 성공",
+                        content = @Content(schema = @Schema(implementation = RsData.class))),
+                @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
+                @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자"),
+                @ApiResponse(responseCode = "404", description = "사용자를 찾을 수 없음")
+            })
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public RsData<?> createRoute(
+            @RequestPart("request") CreateRouteRequest request,
+            @RequestPart(value = "coverImage", required = false) MultipartFile coverImage,
+            @RequestPart(value = "itemImages", required = false) List<MultipartFile> itemImages,
+            @CurrentUser SecurityUser user) {
+        return routeService.create(request, coverImage, itemImages, user.getId());
+    }
+
+    @Operation(summary = "로컬 루트 상세 조회", description = "ID를 통해 특정 로컬 루트의 모든 상세 정보와 태그를 조회합니다.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(
+                        responseCode = "200",
+                        description = "조회 성공",
+                        content = @Content(schema = @Schema(implementation = RsData.class))),
+                @ApiResponse(responseCode = "404", description = "해당 ID의 코스를 찾을 수 없음")
+            })
+    @GetMapping("/{id}")
+    public RsData<RouteDetailResponse> getDetail(
+            @Parameter(description = "조회할 루트의 ID", example = "1") @PathVariable("id") Long id) {
+        return routeService.getDetail(id);
+    }
+
+    @Operation(summary = "로컬 루트 목록 조회", description = "등록된 모든 로컬 루트 목록을 조회합니다.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(
+                        responseCode = "200",
+                        description = "조회 성공",
+                        content = @Content(schema = @Schema(implementation = RsData.class))),
+                @ApiResponse(responseCode = "404", description = "목록을 조회할 수 없음")
+            })
+    @GetMapping
+    public RsData<List<RouteListResponse>> getList(
+            @Parameter(description = "필터링할 테마") @RequestParam(value = "theme", required = false)
+                    Route.RouteTheme theme) {
+        return routeService.getList(theme);
+    }
+}
