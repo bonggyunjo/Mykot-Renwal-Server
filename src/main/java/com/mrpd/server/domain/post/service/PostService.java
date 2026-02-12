@@ -132,7 +132,7 @@ public class PostService {
             if (keyword != null && !keyword.trim().isEmpty()) {
                 postPage = postRepository.findByContentContaining(keyword, pageable);
             } else {
-                postPage = postRepository.findAll(pageable);
+                postPage = postRepository.findAllCommunityPosts(pageable);
             }
         }
 
@@ -257,6 +257,7 @@ public class PostService {
                         .userId(post.getUser().getId())
                         .createdAt(post.getCreatedAt())
                         .id(postId)
+                        .friendsId(post.getFriendsId())
                         .content(post.getContent())
                         .category(post.getCategory())
                         .categoryName(
