@@ -3,12 +3,11 @@ package com.mrpd.server.domain.localroute.dto.response;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Getter
 @Builder
@@ -40,10 +39,15 @@ public class RouteListResponse {
                 .coverImagePath(fileStorageService.getRouteImageUrl(route.getCoverImagePath()))
                 .duration(route.getDuration())
                 .estimatedBudget(route.getEstimatedBudget())
-                .tags(route.getRouteTags().stream()
-                        .map(tag -> tag.getTheme() != null ? tag.getTheme().getDescription() : tag.getTagName())
-                        .limit(3)
-                        .collect(Collectors.toList()))
+                .tags(
+                        route.getRouteTags().stream()
+                                .map(
+                                        tag ->
+                                                tag.getTheme() != null
+                                                        ? tag.getTheme().getDescription()
+                                                        : tag.getTagName())
+                                .limit(3)
+                                .collect(Collectors.toList()))
                 .build();
     }
 }
