@@ -22,8 +22,11 @@ import com.mrpd.server.global.util.Ut;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -241,7 +244,12 @@ public class UserService {
                                                 .name(user.getName())
                                                 .id(user.getId())
                                                 .email(user.getEmail())
-                                                .role(user.getRole().getValue())
+                                                .role(
+                                                        user.getRoles().stream()
+                                                                .map(Role::getValue)
+                                                                .collect(
+                                                                        java.util.stream.Collectors
+                                                                                .joining(", ")))
                                                 .accountId(user.getAccountId())
                                                 .phoneNum(user.getPhone())
                                                 .createdAt(user.getCreatedAt())
@@ -272,7 +280,7 @@ public class UserService {
                         .nickname(user.getNickname())
                         .phone(user.getPhone())
                         .profile(fullProfileUrl)
-                        .role(user.getRole())
+                        .roles(user.getRoles())
                         .ssoProvider(user.getSsoProvider())
                         .createdAt(user.getCreatedAt())
                         .modifiedAt(user.getModifiedAt())
@@ -310,7 +318,8 @@ public class UserService {
             user.setProfile(request.getProfile());
         }
         if (request.getRole() != null) {
-            user.setRole(request.getRole());
+            user.getRoles().clear();
+            user.getRoles().add(request.getRole());
         }
         if (request.getName() != null) {
             user.setName(request.getName());
@@ -327,7 +336,7 @@ public class UserService {
                         .name(saved.getName())
                         .phone(saved.getPhone())
                         .profile(saved.getProfile())
-                        .role(saved.getRole())
+                        .roles(saved.getRoles())
                         .ssoProvider(saved.getSsoProvider())
                         .createdAt(saved.getCreatedAt())
                         .modifiedAt(saved.getModifiedAt())
@@ -350,7 +359,10 @@ public class UserService {
         WithdrawalLog log =
                 WithdrawalLog.builder()
                         .userId(user.getId())
-                        .userRole(user.getRole().name())
+                        .userRole(
+                                user.getRoles().stream()
+                                        .map(Enum::name)
+                                        .collect(Collectors.joining(",")))
                         .reasonType(User.WithdrawalReasonType.OTHER)
                         .withdrawalType(WithdrawalLog.WithdrawalType.ADMIN_FORCED)
                         .detailReason("운영자에 의한 강제 탈퇴")
@@ -436,7 +448,10 @@ public class UserService {
         WithdrawalLog log =
                 WithdrawalLog.builder()
                         .userId(user.getId())
-                        .userRole(user.getRole().name())
+                        .userRole(
+                                user.getRoles().stream()
+                                        .map(Enum::name)
+                                        .collect(Collectors.joining(",")))
                         .reasonType(request.getReasonType())
                         .detailReason(request.getDetailReason())
                         .withdrawalType(WithdrawalLog.WithdrawalType.USER_SELF)
@@ -500,7 +515,7 @@ public class UserService {
                                                             ? nickname
                                                             : provider + "_" + accountId)
                                             .ssoProvider(provider)
-                                            .role(Role.USER)
+                                            .roles(new HashSet<>(Set.of(Role.USER)))
                                             .build());
                         });
     }

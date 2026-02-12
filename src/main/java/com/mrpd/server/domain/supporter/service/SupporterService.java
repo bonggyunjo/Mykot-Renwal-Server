@@ -159,7 +159,8 @@ public class SupporterService {
 
         if (status == Status.APPROVED) {
             User user = supporter.getUser();
-            user.setRole(Role.SUPPORTER);
+            user.getRoles().add(Role.SUPPORTER);
+            userRepository.save(user);
         }
     }
 
@@ -183,6 +184,13 @@ public class SupporterService {
         }
 
         SupporterResponse response = supporterMapper.toResponse(supporter);
+
+        if (response.getServiceRate() == null && supporter.getAccountHolder() != null) {
+            try {
+                response.setServiceRate(Long.parseLong(supporter.getAccountHolder()));
+            } catch (NumberFormatException e) {
+            }
+        }
 
         response.setBankName(null);
         response.setAccountNumber(null);

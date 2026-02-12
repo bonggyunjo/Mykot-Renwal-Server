@@ -9,7 +9,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
-@Translate
 @Getter
 @Setter
 @Schema(description = "로컬메이트 신청 상세 응답 데이터")
@@ -21,24 +20,30 @@ public class SupporterResponse {
     @Schema(description = "파트너 유형", example = "EXPERT")
     private String partnerType;
 
+    @Translate
     @Schema(description = "성명", example = "홍길동")
     private String name;
 
     @Schema(description = "이메일 (사용자 계정)", example = "user@example.com")
     private String email;
 
+    @Translate
     @Schema(description = "연락처", example = "010-1234-5678")
     private String phoneNumber;
 
+    @Translate
     @Schema(description = "대학교 (대학생인 경우)")
     private String university;
 
+    @Translate
     @Schema(description = "전공 (대학생인 경우)")
     private String major;
 
+    @Translate
     @Schema(description = "직업/분야 (전문가인 경우)")
     private String jobTitle;
 
+    @Translate
     @Schema(description = "자격증명 (전문가인 경우)")
     private String licenseName;
 
@@ -66,12 +71,14 @@ public class SupporterResponse {
     @Schema(description = "첨부 파일 목록 (다중 첨부된 PDF/이미지)")
     private List<AttachmentDto> attachments;
 
+    @Translate
     @Schema(description = "자기소개")
     private String introduction;
 
     @Schema(description = "심사 상태", example = "PENDING")
     private Status status;
 
+    @Translate
     @Schema(description = "관리자 심사평", example = "자격증 확인 완료.")
     private String adminComment;
 
@@ -82,7 +89,7 @@ public class SupporterResponse {
     @Setter
     public static class CategoryDto {
         private Long id;
-        private String name;
+        @Translate private String name;
         private String code;
         private String icon;
     }
@@ -101,6 +108,7 @@ public class SupporterResponse {
         private String fileType;
     }
 
+    @Translate
     @Schema(description = "운전 가능 여부")
     private boolean drivingAvailable;
 }
