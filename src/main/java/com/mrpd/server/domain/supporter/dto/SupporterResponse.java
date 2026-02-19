@@ -111,4 +111,7 @@ public class SupporterResponse {
     @Translate
     @Schema(description = "운전 가능 여부")
     private boolean drivingAvailable;
+
+    @Schema(description = "로컬메이트 프로필 이미지 사진")
+    private String profileImageUrl;
 }

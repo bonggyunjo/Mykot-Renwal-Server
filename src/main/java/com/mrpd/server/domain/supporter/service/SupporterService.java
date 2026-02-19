@@ -129,7 +129,16 @@ public class SupporterService {
 
         return supporters.stream()
                 .distinct()
-                .map(supporterMapper::toResponse)
+                .map(supporter -> {
+                    SupporterResponse response = supporterMapper.toResponse(supporter);
+                    if (supporter.getProfileImageUrl() != null) {
+                        response.setProfileImageUrl(
+                                fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl())
+                        );
+                    }
+                    return response;
+                })
+
                 .collect(Collectors.toList());
     }
 
