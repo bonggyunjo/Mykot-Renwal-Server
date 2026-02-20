@@ -15,6 +15,7 @@ import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -40,8 +41,19 @@ public class SupporterService {
             MultipartFile profileImage,
             List<MultipartFile> attachmentFiles) {
 
-        if (supporterRepository.existsByUserId(userId)) {
-            throw new BusinessLogicException(ExceptionCode.ALREADY_APPLIED_SUPPORTER);
+        Optional<Supporter> existingSupporter = supporterRepository.findByUserId(userId);
+
+        if (existingSupporter.isPresent()) {
+            Status currentStatus = existingSupporter.get().getStatus();
+
+            if (currentStatus == Status.PENDING || currentStatus == Status.APPROVED) {
+                throw new BusinessLogicException(ExceptionCode.ALREADY_APPLIED_SUPPORTER);
+            }
+
+            if (currentStatus == Status.REJECTED) {
+                supporterRepository.delete(existingSupporter.get());
+                supporterRepository.flush();
+            }
         }
 
         User user = userRepository.findById(userId)
@@ -58,6 +70,8 @@ public class SupporterService {
                 .name(request.getName())
                 .phoneNumber(request.getPhoneNumber())
                 .profileImageUrl(profileImageUrl)
+                .experience(request.getExperience())
+                .shortIntro(request.getShortIntro())
                 .introduction(request.getIntroduction())
                 .drivingAvailable(request.isDrivingAvailable())
                 .status(Status.PENDING)

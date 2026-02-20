@@ -30,7 +30,14 @@ public class Supporter extends BaseEntity {
     private String name;
 
     private String phoneNumber;
+    
     private String profileImageUrl;
+
+    @Column(columnDefinition = "TEXT")
+    private String experience;
+
+    @Column(length = 500)
+    private String shortIntro;
 
     /** 대학생 서포터즈 전용 */
     private String university;

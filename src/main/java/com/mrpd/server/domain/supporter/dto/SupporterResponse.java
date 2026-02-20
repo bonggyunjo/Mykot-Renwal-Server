@@ -114,4 +114,9 @@ public class SupporterResponse {
 
     @Schema(description = "로컬메이트 프로필 이미지 사진")
     private String profileImageUrl;
+
+    @Schema(description = "경력")
+    private String experience;
+    @Schema(description = "짧은 소개(상세)")
+    private String shortIntro;
 }
