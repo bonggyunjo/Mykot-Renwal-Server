@@ -5,6 +5,8 @@ import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
+
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -44,8 +46,24 @@ public class UpdateBenefitPartnerRequest {
     @Schema(description = "연락처", example = "010-1234-5678")
     private String contactNumber;
 
-    @Schema(description = "영업 시간", example = "매일 10:00 ~ 22:00")
-    private String businessHours;
+
+    @Schema(description = "영업시간 정보")
+    private List<BusinessHourRequest> businessHours;
+
+    @Data
+    public static class BusinessHourRequest {
+        @Schema(description = "요일", example = "MON")
+        private String dayOfWeek;
+
+        @Schema(description = "오픈 시간", example = "09:00")
+        private String openTime;
+
+        @Schema(description = "마감 시간", example = "22:00")
+        private String closeTime;
+
+        @Schema(description = "휴무 여부", example = "false")
+        private boolean isClosed;
+    }
 
     @Schema(description = "브레이크 타임", example = "15:00 ~ 17:00")
     private String breakTime;

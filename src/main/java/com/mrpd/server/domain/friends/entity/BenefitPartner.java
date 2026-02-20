@@ -49,8 +49,14 @@ public class BenefitPartner extends BaseEntity {
     @Column(name = "contactNumber", nullable = false)
     private String contactNumber;
 
-    @Column(name = "businessHours", nullable = false)
-    private String businessHours;
+    @OneToMany(mappedBy = "benefitPartner", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<FriendsBusinessHour> businessHourList = new ArrayList<>();
+
+    public void addBusinessHour(FriendsBusinessHour businessHour) {
+        this.businessHourList.add(businessHour);
+        businessHour.setBenefitPartner(this);
+    }
 
     private String offDays;
     private String breakTime;

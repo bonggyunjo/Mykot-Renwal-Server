@@ -155,6 +155,20 @@ public class BenefitPartnerService {
 
         response.setLicenseImages(licenseResponses);
 
+        if (request.getBusinessHours() != null && !request.getBusinessHours().isEmpty()) {
+            for (var bhRequest : request.getBusinessHours()) {
+                FriendsBusinessHour businessHourEntity = FriendsBusinessHour.builder()
+                        .dayOfWeek(bhRequest.getDayOfWeek())
+                        .openTime(bhRequest.getOpenTime())
+                        .closeTime(bhRequest.getCloseTime())
+                        .isClosed(bhRequest.isClosed())
+                        .benefitPartner(benefitPartner) // 연관관계 설정
+                        .build();
+
+                benefitPartner.getBusinessHourList().add(businessHourEntity);
+            }
+        }
+
         return new RsData<>("201", "마이콧 프렌즈 정보가 등록되었습니다.", response);
     }
 
@@ -460,6 +474,21 @@ public class BenefitPartnerService {
                 } else {
                     response.getMenus().get(i).setPhoto(null);
                 }
+            }
+        }
+
+        if (request.getBusinessHours() != null) {
+            benefitPartner.getBusinessHourList().clear();
+            for (var bhRequest : request.getBusinessHours()) {
+                FriendsBusinessHour businessHourEntity = FriendsBusinessHour.builder()
+                        .dayOfWeek(bhRequest.getDayOfWeek())
+                        .openTime(bhRequest.getOpenTime())
+                        .closeTime(bhRequest.getCloseTime())
+                        .isClosed(bhRequest.isClosed())
+                        .benefitPartner(benefitPartner)
+                        .build();
+
+                benefitPartner.getBusinessHourList().add(businessHourEntity);
             }
         }
 
