@@ -88,9 +88,6 @@ public class BenefitPartnerDetailResponse {
         private boolean mainService;
     }
 
-    private String googleRating;
-    private String googleReviewCount;
-
     private LocalDateTime createdAt;
     private String rejectionReason;
 

@@ -1,19 +1,20 @@
 package com.mrpd.server.domain.friends.service;
 
 import com.mrpd.server.domain.friends.dto.request.CreateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.request.FriendsEditInformationRequest;
 import com.mrpd.server.domain.friends.dto.request.FriendsSearchRequest;
 import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
-import com.mrpd.server.domain.friends.dto.request.UpdateGoogleReviewRequest;
 import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
 import com.mrpd.server.domain.friends.dto.response.CreateBenefitPartnerResponse;
 import com.mrpd.server.domain.friends.dto.response.MyFriendsResponse;
 import com.mrpd.server.domain.friends.entity.*;
 import com.mrpd.server.domain.friends.mapper.BenefitPartnerMapper;
 import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
+import com.mrpd.server.domain.friends.repository.FriendsEditInformationRepository;
 import com.mrpd.server.domain.friends.repository.FriendsImageRepository;
-import com.mrpd.server.domain.friends.repository.GoogleReviewsRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.post.service.PostService;
+import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
@@ -47,8 +48,8 @@ public class BenefitPartnerService {
     private final BenefitPartnerMapper benefitPartnerMapper;
     private final FileStorageService fileStorageService;
     private final PostService postService;
-    private final GoogleReviewsRepository googleReviewsRepository;
     private final FriendsImageRepository friendsImageRepository;
+    private final FriendsEditInformationRepository friendsEditInformationRepository;
 
     /**
      * 새로운 베네핏 파트너 정보를 생성합니다. 현재 로그인한 사용자가 베네핏 파트너를 등록합니다.
@@ -691,55 +692,6 @@ public class BenefitPartnerService {
         return new RsData<>("200", "베네핏 파트너 정보를 조회했습니다.", convertPathsToUrls(response));
     }
 
-    /** 구글 리뷰 갱신 로직 */
-    @Transactional
-    public void updateGoogleReviews(Long partnerId, UpdateGoogleReviewRequest request) {
-        BenefitPartner partner =
-                benefitPartnerRepository
-                        .findById(partnerId)
-                        .orElseThrow(
-                                () ->
-                                        new BusinessLogicException(
-                                                ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
-
-        partner.setGoogleRating(request.getRating());
-        partner.setGoogleReviewCount(request.getReviewCount());
-
-        partner.getGoogleReviews().clear();
-
-        if (request.getReviews() != null) {
-            for (UpdateGoogleReviewRequest.GoogleReviewItem item : request.getReviews()) {
-                GoogleReviews googleReview =
-                        GoogleReviews.builder()
-                                .author(item.getAuthor())
-                                .rating(item.getRating())
-                                .content(item.getContent())
-                                .wroteAt(item.getWroteAt())
-                                .benefitPartner(partner)
-                                .build();
-                partner.addGoogleReview(googleReview);
-            }
-        }
-
-        benefitPartnerRepository.save(partner);
-    }
-
-    /** 구글 리뷰 조회 로직 */
-    public List<UpdateGoogleReviewRequest.GoogleReviewItem> getGoogleReviews(Long partnerId) {
-        return googleReviewsRepository.findByBenefitPartnerId(partnerId).stream()
-                .map(
-                        review -> {
-                            UpdateGoogleReviewRequest.GoogleReviewItem item =
-                                    new UpdateGoogleReviewRequest.GoogleReviewItem();
-                            item.setAuthor(review.getAuthor());
-                            item.setRating(review.getRating());
-                            item.setContent(review.getContent());
-                            item.setWroteAt(review.getWroteAt());
-                            return item;
-                        })
-                .collect(Collectors.toList());
-    }
-
     /**
      * 특정 사용자가 등록한 매장 목록을 조회합니다. (마이페이지용) 이미지 경로 보정 및 반려 사유를 포함하여 반환합니다.
      *
@@ -804,7 +756,7 @@ public class BenefitPartnerService {
 
         Sort sort;
         if ("rating".equals(sortType)) {
-            sort = Sort.by(Sort.Direction.DESC, "googleRating", "googleReviewCount");
+            sort = Sort.by(Sort.Direction.DESC, "createdAt");
         } else if ("review".equals(sortType)) {
             sort = Sort.by(Sort.Direction.DESC, "createdAt");
         } else {
@@ -980,5 +932,49 @@ public class BenefitPartnerService {
         if (!pathsToDelete.isEmpty()) {
             fileStorageService.deleteImages(pathsToDelete);
         }
+    }
+
+    public Long createUpdateRequest(FriendsEditInformationRequest dto, List<MultipartFile> images, Long userId) {
+        BenefitPartner partner = benefitPartnerRepository.findById(dto.getFriendsId())
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
+
+        User user = userService.findById(userId);
+
+        List<String> imagePaths = fileStorageService.saveImages(images);
+
+        FriendsEditInformation updateRequest = FriendsEditInformation.builder()
+                .benefitPartner(partner)
+                .user(user)
+                .content(dto.getContent())
+                .status(FriendsEditInformation.RequestStatus.PENDING)
+                .images(new ArrayList<>())
+                .build();
+
+        imagePaths.forEach(path -> {
+            FriendsEditInformationImage imgEntity = FriendsEditInformationImage.builder()
+                    .imagePath(path)
+                    .updateRequest(updateRequest)
+                    .build();
+            updateRequest.getImages().add(imgEntity);
+        });
+
+        return friendsEditInformationRepository.save(updateRequest).getId();
+    }
+
+    public List<FriendsEditInformation> getAdminEditRequests(String status) {
+        if (status == null || status.equals("ALL") || status.isEmpty()) {
+            return friendsEditInformationRepository.findAllByOrderByCreatedAtDesc();
+        }
+        FriendsEditInformation.RequestStatus requestStatus = FriendsEditInformation.RequestStatus.valueOf(status);
+        return friendsEditInformationRepository.findAllByStatusOrderByCreatedAtDesc(requestStatus);
+    }
+
+    @Transactional
+    public void updateRequestStatus(Long requestId, String status, String reason) {
+        FriendsEditInformation request = friendsEditInformationRepository.findById(requestId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.REQUEST_NOT_FOUND));
+
+        FriendsEditInformation.RequestStatus requestStatus = FriendsEditInformation.RequestStatus.valueOf(status);
+        request.updateStatus(requestStatus, reason);
     }
 }
