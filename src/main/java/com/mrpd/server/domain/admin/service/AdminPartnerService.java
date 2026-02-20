@@ -2,6 +2,8 @@ package com.mrpd.server.domain.admin.service;
 
 import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
 import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
+import com.mrpd.server.domain.friends.dto.response.FriendsEditInformationResponse;
+import com.mrpd.server.domain.friends.entity.FriendsEditInformation;
 import com.mrpd.server.domain.friends.mapper.BenefitPartnerMapper;
 import com.mrpd.server.domain.friends.service.BenefitPartnerService;
 import com.mrpd.server.domain.image.service.FileStorageService;
@@ -44,5 +46,21 @@ public class AdminPartnerService {
     /** 관리자 전용: 베네핏 파트너 정보 삭제 권한 체크는 컨트롤러에서 @PreAuthorize로 처리 */
     public RsData<?> deletePartner(Long partnerId) {
         return benefitPartnerService.deleteBenefitPartnerByAdmin(partnerId);
+    }
+
+    public RsData<List<FriendsEditInformationResponse>> getEditRequestList(String status) {
+        List<FriendsEditInformation> requests = benefitPartnerService.getAdminEditRequests(status);
+
+        List<FriendsEditInformationResponse> response =
+                requests.stream()
+                        .map(req -> FriendsEditInformationResponse.from(req, fileStorageService))
+                        .toList();
+
+        return new RsData<>("200", "정보 수정 요청 목록 조회 성공", response);
+    }
+
+    public RsData<Void> changeEditRequestStatus(Long requestId, String status, String reason) {
+        benefitPartnerService.updateRequestStatus(requestId, status, reason);
+        return new RsData<>("200", "상태 변경 완료", null);
     }
 }

@@ -37,7 +37,17 @@ public class BenefitPartnerDetailResponse {
     private String storeIntroduction;
     private PartnerCategory category; // Enum 응답
 
-    private String businessHours;
+    private List<BusinessHourResponse> businessHours;
+
+    @Data
+    @Builder
+    public static class BusinessHourResponse {
+        private String dayOfWeek;
+        private String openTime;
+        private String closeTime;
+        private boolean isClosed;
+    }
+
     private String offDays;
     private String breakTime;
     private String contactNumber;
@@ -87,9 +97,6 @@ public class BenefitPartnerDetailResponse {
         private boolean isMain;
         private boolean mainService;
     }
-
-    private String googleRating;
-    private String googleReviewCount;
 
     private LocalDateTime createdAt;
     private String rejectionReason;

@@ -49,8 +49,14 @@ public class BenefitPartner extends BaseEntity {
     @Column(name = "contactNumber", nullable = false)
     private String contactNumber;
 
-    @Column(name = "businessHours", nullable = false)
-    private String businessHours;
+    @OneToMany(mappedBy = "benefitPartner", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<FriendsBusinessHour> businessHourList = new ArrayList<>();
+
+    public void addBusinessHour(FriendsBusinessHour businessHour) {
+        this.businessHourList.add(businessHour);
+        businessHour.setBenefitPartner(this);
+    }
 
     private String offDays;
     private String breakTime;
@@ -112,21 +118,6 @@ public class BenefitPartner extends BaseEntity {
             image.setBenefitPartner(this);
         }
     }
-
-    @OneToMany(mappedBy = "benefitPartner", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private List<GoogleReviews> googleReviews = new ArrayList<>();
-
-    public void addGoogleReview(GoogleReviews review) {
-        this.googleReviews.add(review);
-        review.setBenefitPartner(this);
-    }
-
-    @Column(name = "google_rating")
-    private String googleRating;
-
-    @Column(name = "google_review_count")
-    private String googleReviewCount;
 
     @Column(columnDefinition = "TEXT")
     private String rejectionReason;

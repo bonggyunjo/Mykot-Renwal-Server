@@ -2,27 +2,25 @@ package com.mrpd.server.domain.friends.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-public class GoogleReviews {
+@SuperBuilder
+@Table(name = "friends_update_images")
+public class FriendsEditInformationImage {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String author;
-    private int rating;
-
-    @Column(columnDefinition = "TEXT")
-    private String content;
-
-    private String wroteAt;
+    @Column(nullable = false)
+    private String imagePath;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "friends_id")
-    private BenefitPartner benefitPartner;
+    @JoinColumn(name = "request_id")
+    private FriendsEditInformation updateRequest;
 }

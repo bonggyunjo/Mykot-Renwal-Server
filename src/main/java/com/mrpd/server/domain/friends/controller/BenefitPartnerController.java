@@ -1,15 +1,17 @@
 package com.mrpd.server.domain.friends.controller;
 
 import com.mrpd.server.domain.friends.dto.request.CreateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.request.FriendsEditInformationRequest;
 import com.mrpd.server.domain.friends.dto.request.FriendsSearchRequest;
 import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
-import com.mrpd.server.domain.friends.dto.request.UpdateGoogleReviewRequest;
 import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
 import com.mrpd.server.domain.friends.dto.response.CreateBenefitPartnerResponse;
 import com.mrpd.server.domain.friends.dto.response.MyFriendsResponse;
 import com.mrpd.server.domain.friends.service.BenefitPartnerService;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.service.PostService;
+import com.mrpd.server.global.exeption.BusinessLogicException;
+import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
@@ -189,29 +191,6 @@ public class BenefitPartnerController {
         return postService.getReviewsByPartner(partnerId);
     }
 
-    /** 파이썬 크롤러로부터 구글 리뷰 데이터를 받아 갱신합니다. */
-    @Operation(
-            summary = "구글 리뷰 갱신",
-            description = "외부 크롤러로부터 수집된 구글 리뷰 데이터를 받아 매장 정보를 최신 상태로 갱신합니다.")
-    @PostMapping("/{id}/google-reviews")
-    public RsData<?> updateGoogleReviews(
-            @Parameter(description = "프랜즈 ID", required = true) @PathVariable Long id,
-            @RequestBody @Valid UpdateGoogleReviewRequest request) {
-
-        benefitPartnerService.updateGoogleReviews(id, request);
-        return new RsData<>("200", "구글 리뷰가 최신 상태로 갱신되었습니다.", null);
-    }
-
-    /** 구글 리뷰 목록을 조회합니다. */
-    @Operation(summary = "구글 리뷰 조회", description = "특정 매장에 등록된 구글 리뷰 목록을 조회합니다.")
-    @GetMapping("/{partnerId}/google-reviews")
-    public ResponseEntity<?> getGoogleReviews(
-            @Parameter(description = "프랜즈 ID", required = true) @PathVariable Long partnerId) {
-        List<UpdateGoogleReviewRequest.GoogleReviewItem> reviews =
-                benefitPartnerService.getGoogleReviews(partnerId);
-        return ResponseEntity.ok(new RsData<>("200", "구글 리뷰 조회를 성공하였습니다.", reviews));
-    }
-
     /** 마이페이지: 현재 로그인한 사용자가 등록한 매장 목록을 조회합니다. */
     @Operation(
             summary = "내 매장 목록 조회 (마이페이지)",
@@ -230,5 +209,32 @@ public class BenefitPartnerController {
             @CurrentUser SecurityUser user) {
         RsData<List<MyFriendsResponse>> response = benefitPartnerService.getMyStores(user.getId());
         return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "프랜즈 정보 수정 요청 제출",
+            description = "일반 사용자가 매장의 틀린 정보를 수정해달라고 사진과 함께 요청을 보냅니다.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(
+                        responseCode = "200",
+                        description = "수정 요청 제출 성공",
+                        content = @Content(schema = @Schema(implementation = Long.class))),
+                @ApiResponse(responseCode = "400", description = "이미지가 첨부되지 않았거나 잘못된 데이터"),
+                @ApiResponse(responseCode = "404", description = "프랜즈 정보를 찾을 수 없음")
+            })
+    @PostMapping(value = "/report", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<RsData<Long>> reportUpdate(
+            @RequestPart("request") @Valid FriendsEditInformationRequest requestDto,
+            @RequestPart("images") List<MultipartFile> images,
+            @CurrentUser SecurityUser user) {
+
+        if (images == null || images.isEmpty() || images.get(0).isEmpty()) {
+            throw new BusinessLogicException(ExceptionCode.FILE_EMPTY);
+        }
+
+        Long savedId = benefitPartnerService.createUpdateRequest(requestDto, images, user.getId());
+
+        return ResponseEntity.ok(new RsData<>("200", "정보 수정 요청이 제출되었습니다.", savedId));
     }
 }

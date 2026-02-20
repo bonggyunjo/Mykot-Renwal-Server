@@ -4,10 +4,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 import lombok.Getter;
+import lombok.Setter;
 
 /**
  * 혜택 파트너 정보 생성을 위한 요청 DTO 새로운 혜택 파트너 등록 시 필요한 모든 정보를 담습니다.
@@ -35,8 +38,21 @@ public class CreateBenefitPartnerRequest {
     @NotNull(message = "업체 카테고리는 필수입니다.")
     private PartnerCategory category;
 
-    @NotBlank(message = "영업시간은 필수입니다.")
-    private String businessHours;
+    @NotNull(message = "영업시간 정보는 필수입니다.")
+    @Size(min = 1, message = "최소 하나 이상의 영업시간 설정이 필요합니다.")
+    @Valid
+    private List<BusinessHourRequest> businessHours;
+
+    @Getter
+    @Setter
+    public static class BusinessHourRequest {
+        @NotBlank(message = "요일 정보는 필수입니다.")
+        private String dayOfWeek;
+
+        private String openTime;
+        private String closeTime;
+        private boolean isClosed;
+    }
 
     private String offDays;
     private String breakTime;

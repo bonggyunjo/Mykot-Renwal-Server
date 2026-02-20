@@ -5,6 +5,7 @@ import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
 import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
 import com.mrpd.server.domain.friends.dto.response.CreateBenefitPartnerResponse;
 import com.mrpd.server.domain.friends.entity.BenefitPartner;
+import com.mrpd.server.domain.friends.entity.FriendsBusinessHour;
 import com.mrpd.server.domain.friends.entity.FriendsImage;
 import com.mrpd.server.domain.friends.entity.PartnerMenu;
 import org.mapstruct.Mapper;
@@ -40,7 +41,11 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "images", source = "images")
     @Mapping(target = "reviewCount", ignore = true)
     @Mapping(target = "isOfficial", ignore = true)
+    @Mapping(target = "businessHours", source = "businessHourList")
     BenefitPartnerDetailResponse toDetailDto(BenefitPartner benefitPartner);
+
+    BenefitPartnerDetailResponse.BusinessHourResponse toBusinessHourResponse(
+            FriendsBusinessHour partnerBusinessHour);
 
     BenefitPartnerDetailResponse.FriendsImageResponse toImageResponseDto(FriendsImage image);
 
@@ -59,14 +64,14 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "modifiedAt", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "images", ignore = true)
-    @Mapping(target = "googleReviews", ignore = true)
-    @Mapping(target = "googleRating", ignore = true)
-    @Mapping(target = "googleReviewCount", ignore = true)
     @Mapping(target = "rejectionReason", ignore = true)
     @Mapping(target = "businessNumber", ignore = true)
     @Mapping(target = "licenseImages", ignore = true)
     @Mapping(target = "minPrice", ignore = true)
     @Mapping(target = "isOfficial", ignore = true)
+    @Mapping(target = "businessHourList", ignore = true)
+    @Mapping(target = "externalId", ignore = true)
+    @Mapping(target = "source", ignore = true)
     BenefitPartner toEntity(CreateBenefitPartnerRequest request);
 
     /**
@@ -83,13 +88,14 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "menus", ignore = true)
     @Mapping(target = "photo", ignore = true)
     @Mapping(target = "images", ignore = true)
-    @Mapping(target = "googleReviews", ignore = true)
-    @Mapping(target = "googleRating", ignore = true)
-    @Mapping(target = "googleReviewCount", ignore = true)
     @Mapping(target = "rejectionReason", ignore = true)
     @Mapping(target = "businessNumber", ignore = true)
     @Mapping(target = "licenseImages", ignore = true)
     @Mapping(target = "minPrice", ignore = true)
+    @Mapping(target = "businessHourList", ignore = true)
+    @Mapping(target = "official", ignore = true)
+    @Mapping(target = "externalId", ignore = true)
+    @Mapping(target = "source", ignore = true)
     void updateEntity(
             UpdateBenefitPartnerRequest request, @MappingTarget BenefitPartner benefitPartner);
 

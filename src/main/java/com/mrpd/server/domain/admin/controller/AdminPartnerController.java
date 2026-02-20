@@ -2,11 +2,14 @@ package com.mrpd.server.domain.admin.controller;
 
 import com.mrpd.server.domain.admin.service.AdminPartnerService;
 import com.mrpd.server.domain.friends.dto.request.UpdateBenefitPartnerRequest;
+import com.mrpd.server.domain.friends.dto.response.FriendsEditInformationResponse;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.rsdata.RsData;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -67,5 +70,26 @@ public class AdminPartnerController {
     public RsData<?> deletePartner(
             @Parameter(description = "베네핏 파트너 ID", required = true) @PathVariable Long partnerId) {
         return adminPartnerService.deletePartner(partnerId);
+    }
+
+    @GetMapping("/edit-requests")
+    @PreAuthorize("hasRole('ADMIN')")
+    public RsData<List<FriendsEditInformationResponse>> getEditRequestList(
+            @RequestParam(value = "status", required = false) String status) {
+        return adminPartnerService.getEditRequestList(status);
+    }
+
+    @PutMapping("/edit-requests/{requestId}/status")
+    @PreAuthorize("hasRole('ADMIN')")
+    public RsData<Void> changeEditRequestStatus(
+            @PathVariable Long requestId, @RequestBody Map<String, String> body) {
+        String status = body.get("status");
+        String reason = body.get("reason");
+
+        System.out.println("DEBUG: requestId = " + requestId);
+        System.out.println("DEBUG: status = " + status);
+        System.out.println("DEBUG: reason = " + reason);
+
+        return adminPartnerService.changeEditRequestStatus(requestId, status, reason);
     }
 }
