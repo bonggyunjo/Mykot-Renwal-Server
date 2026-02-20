@@ -24,6 +24,5 @@ public class FriendsBusinessHour {
     private String openTime;
     private String closeTime;
 
-    @Builder.Default
-    private boolean isClosed = false;
+    @Builder.Default private boolean isClosed = false;
 }

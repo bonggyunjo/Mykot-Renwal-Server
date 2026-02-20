@@ -47,7 +47,7 @@ public enum ExceptionCode {
     TRANSLATION_KEY_MISSING(401, "번역 API 키가 설정되지 않았거나 유효하지 않습니다."),
     TRANSLATION_QUOTA_EXCEEDED(429, "번역 API의 할당량을 초과했습니다."),
     TRANSLATION_BAD_REQUEST(400, "번역 요청 형식이 올바르지 않습니다."),
-    REQUEST_NOT_FOUND(404,"요청을 찾을 수 없습니다.");
+    REQUEST_NOT_FOUND(404, "요청을 찾을 수 없습니다.");
 
     @Getter private int status;
 

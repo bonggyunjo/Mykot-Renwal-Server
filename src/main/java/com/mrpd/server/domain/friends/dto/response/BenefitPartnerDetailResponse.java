@@ -38,6 +38,7 @@ public class BenefitPartnerDetailResponse {
     private PartnerCategory category; // Enum 응답
 
     private List<BusinessHourResponse> businessHours;
+
     @Data
     @Builder
     public static class BusinessHourResponse {
@@ -46,6 +47,7 @@ public class BenefitPartnerDetailResponse {
         private String closeTime;
         private boolean isClosed;
     }
+
     private String offDays;
     private String breakTime;
     private String contactNumber;

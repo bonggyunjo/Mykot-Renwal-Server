@@ -44,7 +44,8 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "businessHours", source = "businessHourList")
     BenefitPartnerDetailResponse toDetailDto(BenefitPartner benefitPartner);
 
-    BenefitPartnerDetailResponse.BusinessHourResponse toBusinessHourResponse(FriendsBusinessHour partnerBusinessHour);
+    BenefitPartnerDetailResponse.BusinessHourResponse toBusinessHourResponse(
+            FriendsBusinessHour partnerBusinessHour);
 
     BenefitPartnerDetailResponse.FriendsImageResponse toImageResponseDto(FriendsImage image);
 

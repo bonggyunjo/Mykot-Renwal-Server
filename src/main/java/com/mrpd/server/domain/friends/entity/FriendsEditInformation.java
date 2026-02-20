@@ -3,11 +3,10 @@ package com.mrpd.server.domain.friends.entity;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import lombok.*;
-import lombok.experimental.SuperBuilder;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 @Entity
 @Getter
@@ -42,7 +41,9 @@ public class FriendsEditInformation extends BaseEntity {
     private List<FriendsEditInformationImage> images = new ArrayList<>();
 
     public enum RequestStatus {
-        PENDING, APPROVED, REJECTED
+        PENDING,
+        APPROVED,
+        REJECTED
     }
 
     @Column(columnDefinition = "TEXT")

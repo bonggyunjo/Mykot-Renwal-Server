@@ -5,7 +5,6 @@ import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
-
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
@@ -45,7 +44,6 @@ public class UpdateBenefitPartnerRequest {
 
     @Schema(description = "연락처", example = "010-1234-5678")
     private String contactNumber;
-
 
     @Schema(description = "영업시간 정보")
     private List<BusinessHourRequest> businessHours;

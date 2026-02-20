@@ -8,12 +8,11 @@ import com.mrpd.server.global.rsdata.RsData;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Map;
 
 @Tag(name = "관리자 - 베네핏 파트너 관리", description = "관리자 전용 베네핏 파트너 관리 API")
 @RestController
@@ -83,8 +82,7 @@ public class AdminPartnerController {
     @PutMapping("/edit-requests/{requestId}/status")
     @PreAuthorize("hasRole('ADMIN')")
     public RsData<Void> changeEditRequestStatus(
-            @PathVariable Long requestId,
-            @RequestBody Map<String, String> body) {
+            @PathVariable Long requestId, @RequestBody Map<String, String> body) {
         String status = body.get("status");
         String reason = body.get("reason");
 
@@ -92,5 +90,6 @@ public class AdminPartnerController {
         System.out.println("DEBUG: status = " + status);
         System.out.println("DEBUG: reason = " + reason);
 
-        return adminPartnerService.changeEditRequestStatus(requestId, status, reason);}
+        return adminPartnerService.changeEditRequestStatus(requestId, status, reason);
+    }
 }

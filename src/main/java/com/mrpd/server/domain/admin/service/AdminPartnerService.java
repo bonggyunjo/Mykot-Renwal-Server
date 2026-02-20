@@ -51,9 +51,10 @@ public class AdminPartnerService {
     public RsData<List<FriendsEditInformationResponse>> getEditRequestList(String status) {
         List<FriendsEditInformation> requests = benefitPartnerService.getAdminEditRequests(status);
 
-        List<FriendsEditInformationResponse> response = requests.stream()
-                .map(req -> FriendsEditInformationResponse.from(req, fileStorageService))
-                .toList();
+        List<FriendsEditInformationResponse> response =
+                requests.stream()
+                        .map(req -> FriendsEditInformationResponse.from(req, fileStorageService))
+                        .toList();
 
         return new RsData<>("200", "정보 수정 요청 목록 조회 성공", response);
     }

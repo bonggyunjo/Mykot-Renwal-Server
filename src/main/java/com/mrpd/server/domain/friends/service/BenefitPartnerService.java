@@ -157,13 +157,14 @@ public class BenefitPartnerService {
 
         if (request.getBusinessHours() != null && !request.getBusinessHours().isEmpty()) {
             for (var bhRequest : request.getBusinessHours()) {
-                FriendsBusinessHour businessHourEntity = FriendsBusinessHour.builder()
-                        .dayOfWeek(bhRequest.getDayOfWeek())
-                        .openTime(bhRequest.getOpenTime())
-                        .closeTime(bhRequest.getCloseTime())
-                        .isClosed(bhRequest.isClosed())
-                        .benefitPartner(benefitPartner) // 연관관계 설정
-                        .build();
+                FriendsBusinessHour businessHourEntity =
+                        FriendsBusinessHour.builder()
+                                .dayOfWeek(bhRequest.getDayOfWeek())
+                                .openTime(bhRequest.getOpenTime())
+                                .closeTime(bhRequest.getCloseTime())
+                                .isClosed(bhRequest.isClosed())
+                                .benefitPartner(benefitPartner) // 연관관계 설정
+                                .build();
 
                 benefitPartner.getBusinessHourList().add(businessHourEntity);
             }
@@ -480,13 +481,14 @@ public class BenefitPartnerService {
         if (request.getBusinessHours() != null) {
             benefitPartner.getBusinessHourList().clear();
             for (var bhRequest : request.getBusinessHours()) {
-                FriendsBusinessHour businessHourEntity = FriendsBusinessHour.builder()
-                        .dayOfWeek(bhRequest.getDayOfWeek())
-                        .openTime(bhRequest.getOpenTime())
-                        .closeTime(bhRequest.getCloseTime())
-                        .isClosed(bhRequest.isClosed())
-                        .benefitPartner(benefitPartner)
-                        .build();
+                FriendsBusinessHour businessHourEntity =
+                        FriendsBusinessHour.builder()
+                                .dayOfWeek(bhRequest.getDayOfWeek())
+                                .openTime(bhRequest.getOpenTime())
+                                .closeTime(bhRequest.getCloseTime())
+                                .isClosed(bhRequest.isClosed())
+                                .benefitPartner(benefitPartner)
+                                .build();
 
                 benefitPartner.getBusinessHourList().add(businessHourEntity);
             }
@@ -963,29 +965,38 @@ public class BenefitPartnerService {
         }
     }
 
-    public Long createUpdateRequest(FriendsEditInformationRequest dto, List<MultipartFile> images, Long userId) {
-        BenefitPartner partner = benefitPartnerRepository.findById(dto.getFriendsId())
-                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
+    public Long createUpdateRequest(
+            FriendsEditInformationRequest dto, List<MultipartFile> images, Long userId) {
+        BenefitPartner partner =
+                benefitPartnerRepository
+                        .findById(dto.getFriendsId())
+                        .orElseThrow(
+                                () ->
+                                        new BusinessLogicException(
+                                                ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
         User user = userService.findById(userId);
 
         List<String> imagePaths = fileStorageService.saveImages(images);
 
-        FriendsEditInformation updateRequest = FriendsEditInformation.builder()
-                .benefitPartner(partner)
-                .user(user)
-                .content(dto.getContent())
-                .status(FriendsEditInformation.RequestStatus.PENDING)
-                .images(new ArrayList<>())
-                .build();
+        FriendsEditInformation updateRequest =
+                FriendsEditInformation.builder()
+                        .benefitPartner(partner)
+                        .user(user)
+                        .content(dto.getContent())
+                        .status(FriendsEditInformation.RequestStatus.PENDING)
+                        .images(new ArrayList<>())
+                        .build();
 
-        imagePaths.forEach(path -> {
-            FriendsEditInformationImage imgEntity = FriendsEditInformationImage.builder()
-                    .imagePath(path)
-                    .updateRequest(updateRequest)
-                    .build();
-            updateRequest.getImages().add(imgEntity);
-        });
+        imagePaths.forEach(
+                path -> {
+                    FriendsEditInformationImage imgEntity =
+                            FriendsEditInformationImage.builder()
+                                    .imagePath(path)
+                                    .updateRequest(updateRequest)
+                                    .build();
+                    updateRequest.getImages().add(imgEntity);
+                });
 
         return friendsEditInformationRepository.save(updateRequest).getId();
     }
@@ -994,16 +1005,21 @@ public class BenefitPartnerService {
         if (status == null || status.equals("ALL") || status.isEmpty()) {
             return friendsEditInformationRepository.findAllByOrderByCreatedAtDesc();
         }
-        FriendsEditInformation.RequestStatus requestStatus = FriendsEditInformation.RequestStatus.valueOf(status);
+        FriendsEditInformation.RequestStatus requestStatus =
+                FriendsEditInformation.RequestStatus.valueOf(status);
         return friendsEditInformationRepository.findAllByStatusOrderByCreatedAtDesc(requestStatus);
     }
 
     @Transactional
     public void updateRequestStatus(Long requestId, String status, String reason) {
-        FriendsEditInformation request = friendsEditInformationRepository.findById(requestId)
-                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.REQUEST_NOT_FOUND));
+        FriendsEditInformation request =
+                friendsEditInformationRepository
+                        .findById(requestId)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.REQUEST_NOT_FOUND));
 
-        FriendsEditInformation.RequestStatus requestStatus = FriendsEditInformation.RequestStatus.valueOf(status);
+        FriendsEditInformation.RequestStatus requestStatus =
+                FriendsEditInformation.RequestStatus.valueOf(status);
         request.updateStatus(requestStatus, reason);
     }
 }

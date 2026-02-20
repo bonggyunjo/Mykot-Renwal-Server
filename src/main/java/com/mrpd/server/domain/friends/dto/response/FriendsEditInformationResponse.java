@@ -2,10 +2,9 @@ package com.mrpd.server.domain.friends.dto.response;
 
 import com.mrpd.server.domain.friends.entity.FriendsEditInformation;
 import com.mrpd.server.domain.image.service.FileStorageService;
-import lombok.*;
-
 import java.time.LocalDateTime;
 import java.util.List;
+import lombok.*;
 
 @Getter
 @Builder
@@ -21,7 +20,8 @@ public class FriendsEditInformationResponse {
     private List<String> imageUrls;
     private LocalDateTime createdAt;
 
-    public static FriendsEditInformationResponse from(FriendsEditInformation entity, FileStorageService fileStorageService) {
+    public static FriendsEditInformationResponse from(
+            FriendsEditInformation entity, FileStorageService fileStorageService) {
         return FriendsEditInformationResponse.builder()
                 .requestId(entity.getId())
                 .partnerId(entity.getBenefitPartner().getId())
@@ -30,9 +30,13 @@ public class FriendsEditInformationResponse {
                 .businessName(entity.getBenefitPartner().getBusinessName())
                 .content(entity.getContent())
                 .reason(entity.getReason())
-                .imageUrls(entity.getImages().stream()
-                        .map(img -> fileStorageService.getFriendsImageUrl(img.getImagePath()))
-                        .toList())
+                .imageUrls(
+                        entity.getImages().stream()
+                                .map(
+                                        img ->
+                                                fileStorageService.getFriendsImageUrl(
+                                                        img.getImagePath()))
+                                .toList())
                 .createdAt(entity.getCreatedAt())
                 .build();
     }

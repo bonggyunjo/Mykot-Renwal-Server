@@ -216,12 +216,12 @@ public class BenefitPartnerController {
             description = "일반 사용자가 매장의 틀린 정보를 수정해달라고 사진과 함께 요청을 보냅니다.")
     @ApiResponses(
             value = {
-                    @ApiResponse(
-                            responseCode = "200",
-                            description = "수정 요청 제출 성공",
-                            content = @Content(schema = @Schema(implementation = Long.class))),
-                    @ApiResponse(responseCode = "400", description = "이미지가 첨부되지 않았거나 잘못된 데이터"),
-                    @ApiResponse(responseCode = "404", description = "프랜즈 정보를 찾을 수 없음")
+                @ApiResponse(
+                        responseCode = "200",
+                        description = "수정 요청 제출 성공",
+                        content = @Content(schema = @Schema(implementation = Long.class))),
+                @ApiResponse(responseCode = "400", description = "이미지가 첨부되지 않았거나 잘못된 데이터"),
+                @ApiResponse(responseCode = "404", description = "프랜즈 정보를 찾을 수 없음")
             })
     @PostMapping(value = "/report", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<RsData<Long>> reportUpdate(
