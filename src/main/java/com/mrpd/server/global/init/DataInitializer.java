@@ -20,25 +20,21 @@ public class DataInitializer implements CommandLineRunner {
                 Category.builder()
                         .code("FOOD_CAFE")
                         .name("맛집/카페")
-                        .icon("🍱")
                         .sortOrder(1)
                         .build(),
                 Category.builder()
                         .code("SHOPPING")
                         .name("쇼핑")
-                        .icon("🛍️")
                         .sortOrder(2)
                         .build(),
                 Category.builder()
                         .code("ACCOMMODATION")
                         .name("숙박")
-                        .icon("🏨")
                         .sortOrder(3)
                         .build(),
                 Category.builder()
                         .code("BEAUTY_WELLNESS")
                         .name("뷰티/웰니스")
-                        .icon("💆")
                         .sortOrder(4)
                         .build()
             );
