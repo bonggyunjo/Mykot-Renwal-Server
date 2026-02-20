@@ -39,32 +39,29 @@ public class SupporterService {
             SupporterRequest request,
             MultipartFile profileImage,
             List<MultipartFile> attachmentFiles) {
-        if (supporterRepository.existsByUserIdAndStatus(userId, Status.PENDING)) {
+
+        if (supporterRepository.existsByUserId(userId)) {
             throw new BusinessLogicException(ExceptionCode.ALREADY_APPLIED_SUPPORTER);
         }
 
-        User user =
-                userRepository
-                        .findById(userId)
-                        .orElseThrow(
-                                () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
         String profileImageUrl = null;
         if (profileImage != null && !profileImage.isEmpty()) {
             profileImageUrl = fileStorageService.saveProfileImage(profileImage);
         }
 
-        Supporter supporter =
-                Supporter.builder()
-                        .user(user)
-                        .partnerType(PartnerType.valueOf(request.getPartnerType().toUpperCase()))
-                        .name(request.getName())
-                        .phoneNumber(request.getPhoneNumber())
-                        .profileImageUrl(profileImageUrl)
-                        .introduction(request.getIntroduction())
-                        .drivingAvailable(request.isDrivingAvailable())
-                        .status(Status.PENDING)
-                        .build();
+        Supporter supporter = Supporter.builder()
+                .user(user)
+                .partnerType(PartnerType.valueOf(request.getPartnerType().toUpperCase()))
+                .name(request.getName())
+                .phoneNumber(request.getPhoneNumber())
+                .profileImageUrl(profileImageUrl)
+                .introduction(request.getIntroduction())
+                .drivingAvailable(request.isDrivingAvailable())
+                .status(Status.PENDING)
+                .build();
 
         if (supporter.getPartnerType() == PartnerType.STUDENT) {
             supporter.setUniversity(request.getUniversity());
@@ -80,10 +77,9 @@ public class SupporterService {
         }
 
         if (request.getLanguages() != null) {
-            Set<SupporterLanguage> languages =
-                    request.getLanguages().stream()
-                            .map(l -> new SupporterLanguage(l.getLanguageCode(), l.getLevel()))
-                            .collect(Collectors.toSet());
+            Set<SupporterLanguage> languages = request.getLanguages().stream()
+                    .map(l -> new SupporterLanguage(l.getLanguageCode(), l.getLevel()))
+                    .collect(Collectors.toSet());
             supporter.setLanguages(languages);
         }
 
@@ -95,16 +91,12 @@ public class SupporterService {
         if (attachmentFiles != null && !attachmentFiles.isEmpty()) {
             for (MultipartFile file : attachmentFiles) {
                 String fileUrl = fileStorageService.saveExpertDocument(file);
-                SupporterAttachment attachment =
-                        SupporterAttachment.builder()
-                                .supporter(supporter)
-                                .fileUrl(fileUrl)
-                                .fileName(file.getOriginalFilename())
-                                .fileType(
-                                        supporter.getPartnerType() == PartnerType.STUDENT
-                                                ? "PROOF"
-                                                : "LICENSE")
-                                .build();
+                SupporterAttachment attachment = SupporterAttachment.builder()
+                        .supporter(supporter)
+                        .fileUrl(fileUrl)
+                        .fileName(file.getOriginalFilename())
+                        .fileType(supporter.getPartnerType() == PartnerType.STUDENT ? "PROOF" : "LICENSE")
+                        .build();
                 supporter.getAttachments().add(attachment);
             }
         }
@@ -121,47 +113,35 @@ public class SupporterService {
         if (search != null && !search.trim().isEmpty()) {
             supporters = supporterRepository.findApprovedMatesWithSearch(status, search);
         } else {
-            supporters =
-                    (status != null)
-                            ? supporterRepository.findAllByStatusOrderByCreatedAtDesc(status)
-                            : supporterRepository.findAll();
+            supporters = (status != null)
+                    ? supporterRepository.findAllByStatusOrderByCreatedAtDesc(status)
+                    : supporterRepository.findAll();
         }
 
         return supporters.stream()
                 .distinct()
-                .map(supporter -> {
-                    SupporterResponse response = supporterMapper.toResponse(supporter);
-                    if (supporter.getProfileImageUrl() != null) {
-                        response.setProfileImageUrl(
-                                fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl())
-                        );
-                    }
-                    return response;
-                })
-
+                .map(this::convertToResponseWithFullUrls)
                 .collect(Collectors.toList());
     }
 
     public SupporterResponse getApplication(Long id) {
-        Supporter supporter =
-                supporterRepository
-                        .findById(id)
-                        .orElseThrow(
-                                () ->
-                                        new BusinessLogicException(
-                                                ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
-        return supporterMapper.toResponse(supporter);
+        Supporter supporter = supporterRepository.findById(id)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
+        return convertToResponseWithFullUrls(supporter);
+    }
+
+    private SupporterResponse convertToResponseWithFullUrls(Supporter supporter) {
+        SupporterResponse response = supporterMapper.toResponse(supporter);
+        if (supporter.getProfileImageUrl() != null) {
+            response.setProfileImageUrl(fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl()));
+        }
+        return response;
     }
 
     @Transactional
     public void evaluate(Long id, Status status, String comment) {
-        Supporter supporter =
-                supporterRepository
-                        .findById(id)
-                        .orElseThrow(
-                                () ->
-                                        new BusinessLogicException(
-                                                ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
+        Supporter supporter = supporterRepository.findById(id)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
 
         supporter.setStatus(status);
         supporter.setAdminComment(comment);
@@ -180,19 +160,14 @@ public class SupporterService {
     }
 
     public SupporterResponse getApprovedMateDetail(Long id) {
-        Supporter supporter =
-                supporterRepository
-                        .findById(id)
-                        .orElseThrow(
-                                () ->
-                                        new BusinessLogicException(
-                                                ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
+        Supporter supporter = supporterRepository.findById(id)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
 
         if (supporter.getStatus() != Status.APPROVED) {
             throw new BusinessLogicException(ExceptionCode.SUPPORTER_NOT_APPROVED);
         }
 
-        SupporterResponse response = supporterMapper.toResponse(supporter);
+        SupporterResponse response = convertToResponseWithFullUrls(supporter);
 
         if (response.getServiceRate() == null && supporter.getAccountHolder() != null) {
             try {

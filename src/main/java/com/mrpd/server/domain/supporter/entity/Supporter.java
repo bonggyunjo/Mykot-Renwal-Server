@@ -18,8 +18,8 @@ import lombok.experimental.SuperBuilder;
 @Table(name = "supporters")
 public class Supporter extends BaseEntity {
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
     /** 유형 구분 (STUDENT, EXPERT) */
