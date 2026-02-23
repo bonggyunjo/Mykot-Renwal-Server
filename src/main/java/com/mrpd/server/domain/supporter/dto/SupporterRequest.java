@@ -70,8 +70,10 @@ public class SupporterRequest {
     @Schema(description = "경력 사항", example = "3년")
     private String experience;
 
-    @Schema(description = "3줄 요악 소개", example = "8시간 이용시 추가 요금 있습니다. 상세하게 안내해드립니다. 매번 최선을 다해 안내해드리겠습니다.")
-    private String shortIntro;    // 3줄 요약 소개 (HTML UI 반영용)
+    @Schema(
+            description = "3줄 요악 소개",
+            example = "8시간 이용시 추가 요금 있습니다. 상세하게 안내해드립니다. 매번 최선을 다해 안내해드리겠습니다.")
+    private String shortIntro; // 3줄 요약 소개 (HTML UI 반영용)
 
     @Getter
     @Setter

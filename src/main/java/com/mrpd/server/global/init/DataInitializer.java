@@ -16,28 +16,20 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         if (categoryRepository.count() == 0) {
-            List<Category> categories = List.of(
-                Category.builder()
-                        .code("FOOD_CAFE")
-                        .name("맛집/카페")
-                        .sortOrder(1)
-                        .build(),
-                Category.builder()
-                        .code("SHOPPING")
-                        .name("쇼핑")
-                        .sortOrder(2)
-                        .build(),
-                Category.builder()
-                        .code("ACCOMMODATION")
-                        .name("숙박")
-                        .sortOrder(3)
-                        .build(),
-                Category.builder()
-                        .code("BEAUTY_WELLNESS")
-                        .name("뷰티/웰니스")
-                        .sortOrder(4)
-                        .build()
-            );
+            List<Category> categories =
+                    List.of(
+                            Category.builder().code("FOOD_CAFE").name("맛집/카페").sortOrder(1).build(),
+                            Category.builder().code("SHOPPING").name("쇼핑").sortOrder(2).build(),
+                            Category.builder()
+                                    .code("ACCOMMODATION")
+                                    .name("숙박")
+                                    .sortOrder(3)
+                                    .build(),
+                            Category.builder()
+                                    .code("BEAUTY_WELLNESS")
+                                    .name("뷰티/웰니스")
+                                    .sortOrder(4)
+                                    .build());
 
             categoryRepository.saveAll(categories);
             System.out.println("새로운 카테고리 데이터(4종)가 생성되었습니다.");
