@@ -5,12 +5,14 @@ import com.mrpd.server.domain.supporter.dto.SupporterResponse;
 import com.mrpd.server.domain.supporter.entity.Category;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.entity.SupporterAttachment;
+import com.mrpd.server.domain.supporter.entity.SupporterLanguage;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface SupporterMapper {
+
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "user", ignore = true)
     @Mapping(target = "status", ignore = true)
@@ -26,6 +28,8 @@ public interface SupporterMapper {
     SupporterResponse toResponse(Supporter supporter);
 
     SupporterResponse.CategoryDto toCategoryDto(Category category);
+
+    SupporterRequest.LanguageDto toLanguageDto(SupporterLanguage language);
 
     @Mapping(target = "fileUrl", source = "fileUrl")
     @Mapping(target = "fileName", source = "fileName")

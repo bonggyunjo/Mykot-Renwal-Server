@@ -10,6 +10,7 @@ import com.mrpd.server.domain.passwordchage.entity.PasswordReset;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.postcomment.entity.PostComment;
 import com.mrpd.server.domain.postlike.entity.PostLike;
+import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -190,4 +191,11 @@ public class User extends BaseEntity {
             return description;
         }
     }
+
+    @OneToOne(
+            mappedBy = "user",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.LAZY)
+    private Supporter supporter;
 }
