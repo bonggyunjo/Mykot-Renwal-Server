@@ -117,6 +117,7 @@ public class SupporterResponse {
 
     @Schema(description = "경력")
     private String experience;
+
     @Schema(description = "짧은 소개(상세)")
     private String shortIntro;
 }

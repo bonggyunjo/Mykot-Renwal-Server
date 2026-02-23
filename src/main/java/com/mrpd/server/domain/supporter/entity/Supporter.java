@@ -30,7 +30,7 @@ public class Supporter extends BaseEntity {
     private String name;
 
     private String phoneNumber;
-    
+
     private String profileImageUrl;
 
     @Column(columnDefinition = "TEXT")
