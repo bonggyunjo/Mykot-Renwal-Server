@@ -26,7 +26,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  *   <li>JWT 인증 필터 적용
  *   <li>API 엔드포인트별 권한 부여
  *   <li>CORS 설정
- *   <li>세션 관리 비활성화
+ *   <li>세션 관리 비활성화 (Stateless)
  * </ul>
  */
 @Configuration
