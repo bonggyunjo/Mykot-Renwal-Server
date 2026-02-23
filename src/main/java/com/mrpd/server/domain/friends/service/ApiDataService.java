@@ -12,6 +12,8 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -31,6 +33,18 @@ public class ApiDataService {
     private String serviceKey;
 
     private final String BASE_URL = "http://apis.data.go.kr/6260000/FoodService/getFoodKr";
+
+    @EventListener(ApplicationReadyEvent.class)
+    public void initData() {
+        if (repository.count() == 0) {
+            log.info("DB가 비어있어 데이터를 자동으로 수집합니다.");
+            fetchAndSaveBusanFoodData();
+            fetchAndSaveHaeundaeShoppingData();
+            fetchAndSaveBusanBeautyData();
+        } else {
+            log.info("이미 데이터가 존재하여 자동 수집을 건너뜁니다.");
+        }
+    }
 
     @Transactional
     @SuppressWarnings("unchecked")
