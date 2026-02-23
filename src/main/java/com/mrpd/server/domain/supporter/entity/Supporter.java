@@ -18,8 +18,8 @@ import lombok.experimental.SuperBuilder;
 @Table(name = "supporters")
 public class Supporter extends BaseEntity {
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
     /** 유형 구분 (STUDENT, EXPERT) */
@@ -30,7 +30,14 @@ public class Supporter extends BaseEntity {
     private String name;
 
     private String phoneNumber;
+
     private String profileImageUrl;
+
+    @Column(columnDefinition = "TEXT")
+    private String experience;
+
+    @Column(length = 500)
+    private String shortIntro;
 
     /** 대학생 서포터즈 전용 */
     private String university;

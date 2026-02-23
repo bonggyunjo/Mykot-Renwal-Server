@@ -3,6 +3,7 @@ package com.mrpd.server.domain.supporter.repository;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.global.Status;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -10,25 +11,27 @@ import org.springframework.data.repository.query.Param;
 
 public interface SupporterRepository extends JpaRepository<Supporter, Long> {
 
-    /** 특정 상태의 신청자 수 카운트 (Admin 대시보드용) */
+    /** 특정 상태의 신청자 수 카운트 */
     long countByStatus(Status status);
 
-    /** 특정 유저의 중복 신청 확인 */
-    boolean existsByUserIdAndStatus(Long userId, Status status);
+    /** 1:1 관계 -> 특정 유저의 서포터 등록 여부 확인 */
+    boolean existsByUserId(Long userId);
 
-    /** [성능 최적화] categories와 languages를 Join Fetch로 한 번에 가져옴. */
-    @EntityGraph(attributePaths = {"categories", "languages"})
+    /** 유저 ID로 서포터 정보 조회 */
+    @EntityGraph(attributePaths = {"user", "categories", "languages"})
+    Optional<Supporter> findByUserId(Long userId);
+
+    /** user, categories, languages를 한 번에 가져옴 (N+1 방지) */
+    @EntityGraph(attributePaths = {"user", "categories", "languages"})
     @Query("SELECT DISTINCT s FROM Supporter s WHERE s.status = :status ORDER BY s.createdAt DESC")
     List<Supporter> findAllByStatusOrderByCreatedAtDesc(@Param("status") Status status);
 
-    /** 전체 조회가 필요할 경우 (Admin) */
     @Override
-    @EntityGraph(attributePaths = {"categories", "languages"})
+    @EntityGraph(attributePaths = {"user", "categories", "languages"})
     @Query("SELECT DISTINCT s FROM Supporter s")
     List<Supporter> findAll();
 
-    /** [통합 검색] 이름, 자기소개, 직업(전문가), 대학교(대학생) 필드에서 검색 */
-    @EntityGraph(attributePaths = {"categories", "languages"})
+    @EntityGraph(attributePaths = {"user", "categories", "languages"})
     @Query(
             "SELECT DISTINCT s FROM Supporter s WHERE s.status = :status "
                     + "AND (LOWER(s.name) LIKE LOWER(CONCAT('%', :search, '%')) "

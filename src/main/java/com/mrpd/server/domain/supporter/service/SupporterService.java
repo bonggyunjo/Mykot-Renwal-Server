@@ -15,6 +15,7 @@ import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -39,8 +40,20 @@ public class SupporterService {
             SupporterRequest request,
             MultipartFile profileImage,
             List<MultipartFile> attachmentFiles) {
-        if (supporterRepository.existsByUserIdAndStatus(userId, Status.PENDING)) {
-            throw new BusinessLogicException(ExceptionCode.ALREADY_APPLIED_SUPPORTER);
+
+        Optional<Supporter> existingSupporter = supporterRepository.findByUserId(userId);
+
+        if (existingSupporter.isPresent()) {
+            Status currentStatus = existingSupporter.get().getStatus();
+
+            if (currentStatus == Status.PENDING || currentStatus == Status.APPROVED) {
+                throw new BusinessLogicException(ExceptionCode.ALREADY_APPLIED_SUPPORTER);
+            }
+
+            if (currentStatus == Status.REJECTED) {
+                supporterRepository.delete(existingSupporter.get());
+                supporterRepository.flush();
+            }
         }
 
         User user =
@@ -61,6 +74,8 @@ public class SupporterService {
                         .name(request.getName())
                         .phoneNumber(request.getPhoneNumber())
                         .profileImageUrl(profileImageUrl)
+                        .experience(request.getExperience())
+                        .shortIntro(request.getShortIntro())
                         .introduction(request.getIntroduction())
                         .drivingAvailable(request.isDrivingAvailable())
                         .status(Status.PENDING)
@@ -129,7 +144,7 @@ public class SupporterService {
 
         return supporters.stream()
                 .distinct()
-                .map(supporterMapper::toResponse)
+                .map(this::convertToResponseWithFullUrls)
                 .collect(Collectors.toList());
     }
 
@@ -141,7 +156,16 @@ public class SupporterService {
                                 () ->
                                         new BusinessLogicException(
                                                 ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
-        return supporterMapper.toResponse(supporter);
+        return convertToResponseWithFullUrls(supporter);
+    }
+
+    private SupporterResponse convertToResponseWithFullUrls(Supporter supporter) {
+        SupporterResponse response = supporterMapper.toResponse(supporter);
+        if (supporter.getProfileImageUrl() != null) {
+            response.setProfileImageUrl(
+                    fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl()));
+        }
+        return response;
     }
 
     @Transactional
@@ -183,7 +207,7 @@ public class SupporterService {
             throw new BusinessLogicException(ExceptionCode.SUPPORTER_NOT_APPROVED);
         }
 
-        SupporterResponse response = supporterMapper.toResponse(supporter);
+        SupporterResponse response = convertToResponseWithFullUrls(supporter);
 
         if (response.getServiceRate() == null && supporter.getAccountHolder() != null) {
             try {
