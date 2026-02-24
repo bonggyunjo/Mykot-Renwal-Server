@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.friends.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.entity.BaseEntity;
@@ -124,7 +125,8 @@ public class BenefitPartner extends BaseEntity {
 
     @Builder.Default
     @Column(nullable = false)
-    private boolean isOfficial = false;
+    @JsonProperty("is_official")
+    private boolean official = false;
 
     @Column(unique = true)
     private String externalId;
@@ -136,4 +138,7 @@ public class BenefitPartner extends BaseEntity {
         TOUR_API,
         USER_REG
     }
+
+    @Column(columnDefinition = "TEXT")
+    private String officialBusinessHours;
 }
