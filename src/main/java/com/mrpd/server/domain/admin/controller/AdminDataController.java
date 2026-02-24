@@ -1,11 +1,10 @@
 package com.mrpd.server.domain.admin.controller;
 
 import com.mrpd.server.domain.friends.service.ApiDataService;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/admin/data")
@@ -13,21 +12,35 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminDataController {
     private final ApiDataService apiDataService;
 
-    @GetMapping("/fetch-food")
-    public ResponseEntity<String> fetchFoodData() {
+    @PostMapping("/fetch-food")
+    public ResponseEntity<String> fetchFoodData(@RequestBody Map<String, String> body) {
+        String adminKey = body.get("adminKey");
+        apiDataService.validateAdminKey(adminKey);
         apiDataService.fetchAndSaveBusanFoodData();
-        return ResponseEntity.ok("Redtable API 데이터 수집이 시작되었습니다. 서버 로그를 확인하세요.");
+        return ResponseEntity.ok(" 데이터 수집이 완료되었습니다.");
     }
 
-    @GetMapping("/fetch-shopping")
-    public ResponseEntity<String> fetchShoppingData() {
-        apiDataService.fetchAndSaveHaeundaeShoppingData();
-        return ResponseEntity.ok("Redtable API 데이터 수집이 시작되었습니다. 서버 로그를 확인하세요.");
+    @PostMapping("/fetch-shopping")
+    public ResponseEntity<String> fetchShoppingData(@RequestBody Map<String, String> body) {
+        String adminKey = body.get("adminKey");
+        apiDataService.validateAdminKey(adminKey);
+        apiDataService.fetchAndSaveShoppingData();
+        return ResponseEntity.ok("데이터 수집이 완료되었습니다.");
     }
 
-    @GetMapping("/fetch-beauty")
-    public ResponseEntity<String> fetchBeautyData() {
+    @PostMapping("/fetch-beauty")
+    public ResponseEntity<String> fetchBeautyData(@RequestBody Map<String, String> body) {
+        String adminKey = body.get("adminKey");
+        apiDataService.validateAdminKey(adminKey);
         apiDataService.fetchAndSaveBusanBeautyData();
-        return ResponseEntity.ok("Redtable API 데이터 수집이 시작되었습니다. 서버 로그를 확인하세요.");
+        return ResponseEntity.ok("데이터 수집이 완료되었습니다.");
+    }
+
+    @PostMapping("/fetch-stay")
+    public ResponseEntity<String> fetchStayData(@RequestBody Map<String, String> body) {
+        String adminKey = body.get("adminKey");
+        apiDataService.validateAdminKey(adminKey);
+        apiDataService.fetchAndSaveAllDistrictStayData();
+        return ResponseEntity.ok("데이터 수집이 완료되었습니다.");
     }
 }

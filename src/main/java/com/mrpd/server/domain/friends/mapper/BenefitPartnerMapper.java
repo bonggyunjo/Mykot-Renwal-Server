@@ -40,10 +40,11 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "rating", ignore = true)
     @Mapping(target = "images", source = "images")
     @Mapping(target = "reviewCount", ignore = true)
-    @Mapping(target = "isOfficial", ignore = true)
+    @Mapping(target = "official", source = "official")
     @Mapping(target = "businessHours", source = "businessHourList")
     BenefitPartnerDetailResponse toDetailDto(BenefitPartner benefitPartner);
 
+    @Mapping(source = "closed", target = "isClosed")
     BenefitPartnerDetailResponse.BusinessHourResponse toBusinessHourResponse(
             FriendsBusinessHour partnerBusinessHour);
 
@@ -68,10 +69,11 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "businessNumber", ignore = true)
     @Mapping(target = "licenseImages", ignore = true)
     @Mapping(target = "minPrice", ignore = true)
-    @Mapping(target = "isOfficial", ignore = true)
+    @Mapping(target = "official", ignore = true)
     @Mapping(target = "businessHourList", ignore = true)
     @Mapping(target = "externalId", ignore = true)
     @Mapping(target = "source", ignore = true)
+    @Mapping(target = "officialBusinessHours", ignore = true)
     BenefitPartner toEntity(CreateBenefitPartnerRequest request);
 
     /**
@@ -96,6 +98,7 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "official", ignore = true)
     @Mapping(target = "externalId", ignore = true)
     @Mapping(target = "source", ignore = true)
+    @Mapping(target = "officialBusinessHours", ignore = true)
     void updateEntity(
             UpdateBenefitPartnerRequest request, @MappingTarget BenefitPartner benefitPartner);
 

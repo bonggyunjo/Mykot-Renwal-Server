@@ -95,3 +95,7 @@ google:
 
 api:
   service-key: ${TOUR_API_KEY:fallback_key_for_build}
+
+admin:
+  api:
+    key: ${ADMIN_FETCH_KEY:}

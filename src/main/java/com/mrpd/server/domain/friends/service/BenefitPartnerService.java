@@ -572,6 +572,24 @@ public class BenefitPartnerService {
 
         benefitPartnerMapper.updateEntity(request, benefitPartner);
 
+        if (request.getBusinessHours() != null) {
+            benefitPartner.getBusinessHourList().clear();
+            for (var bhRequest : request.getBusinessHours()) {
+                System.out.println(
+                        "요일: " + bhRequest.getDayOfWeek() + " / 휴무여부: " + bhRequest.isClosed());
+                FriendsBusinessHour businessHourEntity =
+                        FriendsBusinessHour.builder()
+                                .dayOfWeek(bhRequest.getDayOfWeek())
+                                .openTime(bhRequest.getOpenTime())
+                                .closeTime(bhRequest.getCloseTime())
+                                .isClosed(bhRequest.isClosed())
+                                .benefitPartner(benefitPartner)
+                                .build();
+
+                benefitPartner.getBusinessHourList().add(businessHourEntity);
+            }
+        }
+
         BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(saved);
 

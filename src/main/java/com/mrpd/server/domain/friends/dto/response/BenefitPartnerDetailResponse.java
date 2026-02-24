@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.friends.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.annotation.Translate;
@@ -80,7 +81,6 @@ public class BenefitPartnerDetailResponse {
 
     private Integer minPrice;
 
-    // 메뉴 정보 포함
     private List<MenuResponse> menus;
 
     @Data
@@ -102,5 +102,8 @@ public class BenefitPartnerDetailResponse {
     private String rejectionReason;
 
     @Schema(description = "공식 데이터 여부")
-    private boolean isOfficial;
+    @JsonProperty("is_official")
+    private boolean official;
+
+    private String officialBusinessHours;
 }

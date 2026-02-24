@@ -60,7 +60,8 @@ public class UpdateBenefitPartnerRequest {
         private String closeTime;
 
         @Schema(description = "휴무 여부", example = "false")
-        private boolean isClosed;
+        @JsonProperty("isClosed")
+        private boolean closed;
     }
 
     @Schema(description = "브레이크 타임", example = "15:00 ~ 17:00")
