@@ -342,9 +342,15 @@ public class ApiDataService {
     @SuppressWarnings("unchecked")
     public void fetchAndSaveAllDistrictStayData() {
         Map<String, String> districtApis = new LinkedHashMap<>();
-        districtApis.put("해운대구", "https://api.odcloud.kr/api/3072179/v1/uddi:b7069543-4810-4670-bdb6-c03168ae3992");
-        districtApis.put("기장군", "https://api.odcloud.kr/api/3072179/v1/uddi:0c25c4fa-0553-4af4-8349-bda8214af150");
-        districtApis.put("진구", "https://api.odcloud.kr/api/15025674/v1/uddi:24bb5c75-4f5e-4cef-b432-ad3efbfabd1a");
+        districtApis.put(
+                "해운대구",
+                "https://api.odcloud.kr/api/3072179/v1/uddi:b7069543-4810-4670-bdb6-c03168ae3992");
+        districtApis.put(
+                "기장군",
+                "https://api.odcloud.kr/api/3072179/v1/uddi:0c25c4fa-0553-4af4-8349-bda8214af150");
+        districtApis.put(
+                "진구",
+                "https://api.odcloud.kr/api/15025674/v1/uddi:24bb5c75-4f5e-4cef-b432-ad3efbfabd1a");
 
         int totalSaved = 0;
 
