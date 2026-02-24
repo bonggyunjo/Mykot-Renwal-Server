@@ -14,8 +14,6 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -153,19 +151,21 @@ public class ApiDataService {
     @SuppressWarnings("unchecked")
     public void fetchAndSaveShoppingData() {
         try {
-            URI uri = UriComponentsBuilder.fromUriString(SHOPPING_BASE_URL)
-                    .queryParam("serviceKey", serviceKey.trim())
-                    .queryParam("numOfRows", 1000)
-                    .queryParam("pageNo", 1)
-                    .queryParam("resultType", "json")
-                    .build(true)
-                    .toUri();
+            URI uri =
+                    UriComponentsBuilder.fromUriString(SHOPPING_BASE_URL)
+                            .queryParam("serviceKey", serviceKey.trim())
+                            .queryParam("numOfRows", 1000)
+                            .queryParam("pageNo", 1)
+                            .queryParam("resultType", "json")
+                            .build(true)
+                            .toUri();
 
             ResponseEntity<Map> response = restTemplate.getForEntity(uri, Map.class);
             Map<String, Object> responseBody = response.getBody();
 
             if (response.getStatusCode() == HttpStatus.OK && responseBody != null) {
-                Map<String, Object> getShoppingKr = (Map<String, Object>) responseBody.get("getShoppingKr");
+                Map<String, Object> getShoppingKr =
+                        (Map<String, Object>) responseBody.get("getShoppingKr");
                 if (getShoppingKr == null) return;
 
                 Object itemObj = getShoppingKr.get("item");
@@ -197,27 +197,30 @@ public class ApiDataService {
                         fileUrl = fileUrl.replace("http://", "https://");
                     }
 
-                    BenefitPartner partner = BenefitPartner.builder()
-                            .businessName(storeName)
-                            .roadAddress(String.valueOf(item.get("ADDR1")))
-                            .businessNumber("OFFICIAL-" + externalId)
-                            .contactNumber("null".equals(tel) ? "" : tel)
-                            .zipCode("00000")
-                            .photo("null".equals(fileUrl) ? "" : fileUrl)
-                            .externalId(externalId)
-                            .official(true)
-                            .status(Status.APPROVED)
-                            .category(PartnerCategory.SHOPPING)
-                            .source(BenefitPartner.DataSource.TOUR_API)
-                            .officialBusinessHours("null".equals(businessHours) ? "정보 없음" : businessHours)
-                            .storeIntroduction(String.valueOf(item.get("ITEMCNTNTS")))
-                            .build();
+                    BenefitPartner partner =
+                            BenefitPartner.builder()
+                                    .businessName(storeName)
+                                    .roadAddress(String.valueOf(item.get("ADDR1")))
+                                    .businessNumber("OFFICIAL-" + externalId)
+                                    .contactNumber("null".equals(tel) ? "" : tel)
+                                    .zipCode("00000")
+                                    .photo("null".equals(fileUrl) ? "" : fileUrl)
+                                    .externalId(externalId)
+                                    .official(true)
+                                    .status(Status.APPROVED)
+                                    .category(PartnerCategory.SHOPPING)
+                                    .source(BenefitPartner.DataSource.TOUR_API)
+                                    .officialBusinessHours(
+                                            "null".equals(businessHours) ? "정보 없음" : businessHours)
+                                    .storeIntroduction(String.valueOf(item.get("ITEMCNTNTS")))
+                                    .build();
 
                     if (partner.getPhoto() != null && !partner.getPhoto().isEmpty()) {
-                        FriendsImage detailImg = FriendsImage.builder()
-                                .imagePath(partner.getPhoto())
-                                .benefitPartner(partner)
-                                .build();
+                        FriendsImage detailImg =
+                                FriendsImage.builder()
+                                        .imagePath(partner.getPhoto())
+                                        .benefitPartner(partner)
+                                        .build();
                         partner.addImage(detailImg);
                     }
 
@@ -327,7 +330,9 @@ public class ApiDataService {
         Map<String, String> districtApis = new LinkedHashMap<>();
         districtApis.put("해운대구", "https://api.odcloud.kr/api/3072179/v1/getStayList");
         districtApis.put("중구", "https://api.odcloud.kr/api/3075790/v1/getStayList");
-        districtApis.put("진구", "https://api.odcloud.kr/api/15025674/v1/uddi:63864433-28f1-4648-8991-645831969e6b");
+        districtApis.put(
+                "진구",
+                "https://api.odcloud.kr/api/15025674/v1/uddi:63864433-28f1-4648-8991-645831969e6b");
 
         int totalSaved = 0;
 
@@ -336,18 +341,20 @@ public class ApiDataService {
             String apiUrl = entry.getValue();
 
             try {
-                URI uri = UriComponentsBuilder.fromUriString(apiUrl)
-                        .queryParam("serviceKey", serviceKey.trim())
-                        .queryParam("page", 1)
-                        .queryParam("perPage", 10)
-                        .build(true)
-                        .toUri();
+                URI uri =
+                        UriComponentsBuilder.fromUriString(apiUrl)
+                                .queryParam("serviceKey", serviceKey.trim())
+                                .queryParam("page", 1)
+                                .queryParam("perPage", 10)
+                                .build(true)
+                                .toUri();
 
                 ResponseEntity<Map> response = restTemplate.getForEntity(uri, Map.class);
                 Map<String, Object> responseBody = response.getBody();
 
                 if (response.getStatusCode() == HttpStatus.OK && responseBody != null) {
-                    List<Map<String, Object>> items = (List<Map<String, Object>>) responseBody.get("data");
+                    List<Map<String, Object>> items =
+                            (List<Map<String, Object>>) responseBody.get("data");
 
                     if (items == null || items.isEmpty()) {
                         log.warn("{} 데이터를 찾을 수 없습니다.", districtName);
@@ -358,24 +365,26 @@ public class ApiDataService {
                         String storeName = getFirstValidKey(item, "업소명", "시설명", "상호명");
                         if (storeName == null) continue;
 
-                        String externalId = "STAY-" + districtName + "-" + Math.abs(storeName.hashCode());
+                        String externalId =
+                                "STAY-" + districtName + "-" + Math.abs(storeName.hashCode());
                         if (repository.existsByExternalId(externalId)) continue;
 
                         String addr = getFirstValidKey(item, "소재지도로명주소", "주소", "도로명주소");
                         String tel = getFirstValidKey(item, "연락처", "전화번호");
 
-                        BenefitPartner partner = BenefitPartner.builder()
-                                .businessName(storeName)
-                                .roadAddress(addr != null ? addr : districtName + " 내")
-                                .businessNumber("OFFICIAL-" + externalId)
-                                .contactNumber(tel != null ? tel : "")
-                                .externalId(externalId)
-                                .official(true)
-                                .status(Status.APPROVED)
-                                .category(PartnerCategory.STAY)
-                                .source(BenefitPartner.DataSource.TOUR_API)
-                                .officialBusinessHours("체크인 시간 확인 필요")
-                                .build();
+                        BenefitPartner partner =
+                                BenefitPartner.builder()
+                                        .businessName(storeName)
+                                        .roadAddress(addr != null ? addr : districtName + " 내")
+                                        .businessNumber("OFFICIAL-" + externalId)
+                                        .contactNumber(tel != null ? tel : "")
+                                        .externalId(externalId)
+                                        .official(true)
+                                        .status(Status.APPROVED)
+                                        .category(PartnerCategory.STAY)
+                                        .source(BenefitPartner.DataSource.TOUR_API)
+                                        .officialBusinessHours("체크인 시간 확인 필요")
+                                        .build();
 
                         repository.save(partner);
                         totalSaved++;
@@ -392,7 +401,9 @@ public class ApiDataService {
     private String getFirstValidKey(Map<String, Object> item, String... keys) {
         for (String key : keys) {
             Object val = item.get(key);
-            if (val != null && !String.valueOf(val).isEmpty() && !"null".equals(String.valueOf(val))) {
+            if (val != null
+                    && !String.valueOf(val).isEmpty()
+                    && !"null".equals(String.valueOf(val))) {
                 return String.valueOf(val).trim();
             }
         }

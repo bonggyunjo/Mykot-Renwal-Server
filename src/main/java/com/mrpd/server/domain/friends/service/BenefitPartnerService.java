@@ -575,7 +575,8 @@ public class BenefitPartnerService {
         if (request.getBusinessHours() != null) {
             benefitPartner.getBusinessHourList().clear();
             for (var bhRequest : request.getBusinessHours()) {
-                System.out.println("요일: " + bhRequest.getDayOfWeek() + " / 휴무여부: " + bhRequest.isClosed());
+                System.out.println(
+                        "요일: " + bhRequest.getDayOfWeek() + " / 휴무여부: " + bhRequest.isClosed());
                 FriendsBusinessHour businessHourEntity =
                         FriendsBusinessHour.builder()
                                 .dayOfWeek(bhRequest.getDayOfWeek())
