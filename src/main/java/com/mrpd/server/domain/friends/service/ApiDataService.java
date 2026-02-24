@@ -83,6 +83,13 @@ public class ApiDataService {
                                         : rawPath;
                     }
 
+                    if (fullPath.isEmpty()) {
+                        continue;
+                    }
+                    if (fullPath.startsWith("http://")) {
+                        fullPath = fullPath.replace("http://", "https://");
+                    }
+
                     Object usageObj = item.get("USAGE_DAY_WEEK_AND_TIME");
                     String usageTimeRaw = (usageObj != null) ? String.valueOf(usageObj).trim() : "";
 
@@ -191,9 +198,13 @@ public class ApiDataService {
 
                     String tel = String.valueOf(item.get("CNTCT_TEL"));
                     String businessHours = String.valueOf(item.get("USAGE_DAY_WEEK_AND_TIME"));
-                    String fileUrl = String.valueOf(item.get("MAIN_IMG_NORMAL"));
 
-                    if (fileUrl != null && fileUrl.startsWith("http://")) {
+                    Object rawUrl = item.get("MAIN_IMG_NORMAL");
+                    String fileUrl = (rawUrl != null) ? String.valueOf(rawUrl).trim() : null;
+                    if (fileUrl == null || fileUrl.isEmpty() || "null".equalsIgnoreCase(fileUrl)) {
+                        continue;
+                    }
+                    if (fileUrl.startsWith("http://")) {
                         fileUrl = fileUrl.replace("http://", "https://");
                     }
 
@@ -288,7 +299,10 @@ public class ApiDataService {
                                     ? String.valueOf(photoObj)
                                     : "";
 
-                    if (!photoUrl.isEmpty() && photoUrl.startsWith("http://")) {
+                    if (photoUrl.isEmpty()) {
+                        continue;
+                    }
+                    if (photoUrl.startsWith("http://")) {
                         photoUrl = photoUrl.replace("http://", "https://");
                     }
 
@@ -325,9 +339,9 @@ public class ApiDataService {
     @SuppressWarnings("unchecked")
     public void fetchAndSaveAllDistrictStayData() {
         Map<String, String> districtApis = new LinkedHashMap<>();
-        districtApis.put("해운대구", "https://api.odcloud.kr/api/3072179/v1/getStayList");
-        districtApis.put("중구", "https://api.odcloud.kr/api/3075790/v1/getStayList");
-        districtApis.put("진구", "https://api.odcloud.kr/api/15025674/v1/uddi:63864433-28f1-4648-8991-645831969e6b");
+        districtApis.put("해운대구", "https://api.odcloud.kr/api/3072179/v1/uddi:b7069543-4810-4670-bdb6-c03168ae3992");
+        districtApis.put("기장군", "https://api.odcloud.kr/api/3072179/v1/uddi:0c25c4fa-0553-4af4-8349-bda8214af150");
+        districtApis.put("진구", "https://api.odcloud.kr/api/15025674/v1/uddi:24bb5c75-4f5e-4cef-b432-ad3efbfabd1a");
 
         int totalSaved = 0;
 
