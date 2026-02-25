@@ -212,7 +212,7 @@ public class ApiDataService {
                             BenefitPartner.builder()
                                     .businessName(storeName)
                                     .roadAddress(String.valueOf(item.get("ADDR1")))
-                                    .businessNumber("OFFICIAL-" + externalId)
+                                    .businessNumber("OFFICIAL-FOOD-" + externalId)
                                     .contactNumber("null".equals(tel) ? "" : tel)
                                     .zipCode("00000")
                                     .photo("null".equals(fileUrl) ? "" : fileUrl)
@@ -249,92 +249,100 @@ public class ApiDataService {
     @Transactional
     @SuppressWarnings("unchecked")
     public void fetchAndSaveBusanBeautyData() {
+        fetchBeautyData();
+        fetchMedicalData();
+    }
+
+    private void fetchBeautyData() {
         try {
+            URI uri = UriComponentsBuilder.fromUriString(WELLNESS_BASE_URL)
+                    .queryParam("serviceKey", serviceKey.trim())
+                    .queryParam("numOfRows", 1000)
+                    .queryParam("pageNo", 1)
+                    .queryParam("MobileOS", "ETC")
+                    .queryParam("MobileApp", "MyKotApp")
+                    .queryParam("lDongRegnCd", "26")
+                    .queryParam("wellnessThemaCd", "EX050500")
+                    .queryParam("langDivCd", "KOR")
+                    .queryParam("_type", "json")
+                    .build(true)
+                    .toUri();
 
-            URI uri =
-                    UriComponentsBuilder.fromUriString(WELLNESS_BASE_URL)
-                            .queryParam("serviceKey", serviceKey.trim())
-                            .queryParam("numOfRows", 1000)
-                            .queryParam("pageNo", 1)
-                            .queryParam("MobileOS", "ETC")
-                            .queryParam("MobileApp", "MyKotApp")
-                            .queryParam("lDongRegnCd", "26")
-                            .queryParam("wellnessThemaCd", "EX050500")
-                            .queryParam("langDivCd", "KOR")
-                            .queryParam("_type", "json")
-                            .build(true)
-                            .toUri();
-
-            log.info("요청 URI: {}", uri);
-
-            ResponseEntity<Map> response = restTemplate.getForEntity(uri, Map.class);
-            Map<String, Object> responseBody = response.getBody();
-
-            if (response.getStatusCode() == HttpStatus.OK && responseBody != null) {
-                if (responseBody.containsKey("resultCode")
-                        && !"0000".equals(String.valueOf(responseBody.get("resultCode")))) {
-                    return;
-                }
-                Map<String, Object> resWrapper = (Map<String, Object>) responseBody.get("response");
-                if (resWrapper == null) {
-                    return;
-                }
-
-                Map<String, Object> body = (Map<String, Object>) resWrapper.get("body");
-                if (body == null) {
-                    return;
-                }
-
-                Map<String, Object> itemsMap = (Map<String, Object>) body.get("items");
-                if (itemsMap == null || itemsMap.get("item") == null) {
-                    return;
-                }
-
-                List<Map<String, Object>> items = (List<Map<String, Object>>) itemsMap.get("item");
-
-                for (Map<String, Object> item : items) {
-                    String externalId = String.valueOf(item.get("contentId"));
-                    if (repository.existsByExternalId(externalId)) continue;
-
-                    Object photoObj = item.get("orgImage");
-                    String photoUrl =
-                            (photoObj != null && !"null".equals(String.valueOf(photoObj)))
-                                    ? String.valueOf(photoObj)
-                                    : "";
-
-                    if (photoUrl.isEmpty()) {
-                        continue;
-                    }
-                    if (photoUrl.startsWith("http://")) {
-                        photoUrl = photoUrl.replace("http://", "https://");
-                    }
-
-                    Object telObj = item.get("tel");
-                    String tel =
-                            (telObj != null && !"null".equals(String.valueOf(telObj)))
-                                    ? String.valueOf(telObj)
-                                    : "";
-
-                    BenefitPartner partner =
-                            BenefitPartner.builder()
-                                    .businessName(String.valueOf(item.get("title")))
-                                    .roadAddress(String.valueOf(item.get("baseAddr")))
-                                    .businessNumber("OFFICIAL-BEAUTY-" + externalId)
-                                    .contactNumber(tel)
-                                    .zipCode(String.valueOf(item.get("zipCd")))
-                                    .photo(photoUrl)
-                                    .externalId(externalId)
-                                    .official(true)
-                                    .status(Status.APPROVED)
-                                    .category(PartnerCategory.BEAUTY)
-                                    .source(BenefitPartner.DataSource.TOUR_API)
-                                    .build();
-
-                    repository.save(partner);
-                }
-            }
+            processAndSave(uri, PartnerCategory.BEAUTY, "OFFICIAL-BEAUTY-", "orgImage", "contentId", "baseAddr");
         } catch (Exception e) {
             log.error("부산 뷰티 API 데이터 수집 중 오류 발생", e);
+        }
+    }
+
+    private void fetchMedicalData() {
+        try {
+            String medicalUrl = "http://apis.data.go.kr/B551011/MdclTursmService/areaBasedList";
+            URI uri = UriComponentsBuilder.fromUriString(medicalUrl)
+                    .queryParam("serviceKey", serviceKey.trim())
+                    .queryParam("MobileApp", "AppTest")
+                    .queryParam("MobileOS", "ETC")
+                    .queryParam("_type", "json")
+                    .queryParam("lDongRegnCd", "26")
+                    .queryParam("langDivCd", "KOR")
+                    .queryParam("numOfRows", 1000)
+                    .queryParam("pageNo", 1)
+                    .build(true)
+                    .toUri();
+
+            processAndSave(uri, PartnerCategory.BEAUTY, "OFFICIAL-MEDICAL-", "orgImage", "contentid", "baseAddr");
+        } catch (Exception e) {
+            log.error("부산 의료 API 데이터 수집 중 오류 발생", e);
+        }
+    }
+
+    private void processAndSave(URI uri, PartnerCategory category, String idPrefix, String imageKey, String idKey, String addrKey) {
+        ResponseEntity<Map> response = restTemplate.getForEntity(uri, Map.class);
+        Map<String, Object> responseBody = response.getBody();
+
+        if (response.getStatusCode() == HttpStatus.OK && responseBody != null) {
+            Map<String, Object> resWrapper = (Map<String, Object>) responseBody.get("response");
+            if (resWrapper == null || resWrapper.get("body") == null) return;
+
+            Map<String, Object> body = (Map<String, Object>) resWrapper.get("body");
+            Map<String, Object> itemsMap = (Map<String, Object>) body.get("items");
+            if (itemsMap == null || itemsMap.get("item") == null) return;
+
+            List<Map<String, Object>> items = (List<Map<String, Object>>) itemsMap.get("item");
+
+            for (Map<String, Object> item : items) {
+                String externalId = String.valueOf(item.get(idKey));
+                if (repository.existsByExternalId(externalId)) continue;
+
+                Object photoObj = item.get(imageKey);
+                String photoUrl = (photoObj != null && !"null".equals(String.valueOf(photoObj)))
+                        ? String.valueOf(photoObj).trim()
+                        : "";
+
+                if (photoUrl.isEmpty()) continue;
+
+                if (photoUrl.startsWith("http://")) {
+                    photoUrl = photoUrl.replace("http://", "https://");
+                }
+
+                Object telObj = item.get("tel");
+                String tel = (telObj != null && !"null".equals(String.valueOf(telObj))) ? String.valueOf(telObj) : "";
+
+                BenefitPartner partner = BenefitPartner.builder()
+                        .businessName(String.valueOf(item.get("title")))
+                        .roadAddress(String.valueOf(item.get(addrKey)))
+                        .businessNumber(idPrefix + externalId)
+                        .contactNumber(tel)
+                        .zipCode(item.get("zipCd") != null ? String.valueOf(item.get("zipCd")) : "")
+                        .photo(photoUrl)
+                        .externalId(externalId)
+                        .official(true)
+                        .status(Status.APPROVED)
+                        .category(category)
+                        .source(BenefitPartner.DataSource.TOUR_API)
+                        .build();
+
+                repository.save(partner);
+            }
         }
     }
 
@@ -344,7 +352,7 @@ public class ApiDataService {
         Map<String, String> districtApis = new LinkedHashMap<>();
         districtApis.put(
                 "해운대구",
-                "https://api.odcloud.kr/api/3072179/v1/uddi:b7069543-4810-4670-bdb6-c03168ae3992");
+                "https://api.odcloud.kr/api/3075790/v1/uddi:b7069543-4810-4670-bdb6-c03168ae3992");
         districtApis.put(
                 "기장군",
                 "https://api.odcloud.kr/api/3072179/v1/uddi:0c25c4fa-0553-4af4-8349-bda8214af150");
@@ -380,21 +388,22 @@ public class ApiDataService {
                     }
 
                     for (Map<String, Object> item : items) {
-                        String storeName = getFirstValidKey(item, "업소명", "시설명", "상호명");
+                        String storeName = getFirstValidKey(item, "업소명", "상호");
                         if (storeName == null) continue;
 
                         String externalId =
                                 "STAY-" + districtName + "-" + Math.abs(storeName.hashCode());
                         if (repository.existsByExternalId(externalId)) continue;
 
-                        String addr = getFirstValidKey(item, "소재지도로명주소", "주소", "도로명주소");
-                        String tel = getFirstValidKey(item, "연락처", "전화번호");
+                        String addr = getFirstValidKey(item, "영업소 주소(도로명)", "소재지(도로명)");
+                        String tel = getFirstValidKey(item, "소재지전화", "전화번호");
 
                         BenefitPartner partner =
                                 BenefitPartner.builder()
                                         .businessName(storeName)
                                         .roadAddress(addr != null ? addr : districtName + " 내")
-                                        .businessNumber("OFFICIAL-" + externalId)
+                                        .zipCode(item.get("zipCd") != null ? String.valueOf(item.get("zipCd")) : "")
+                                        .businessNumber("OFFICIAL-STAY-" + externalId)
                                         .contactNumber(tel != null ? tel : "")
                                         .externalId(externalId)
                                         .official(true)
