@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.friends.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -24,5 +25,8 @@ public class FriendsBusinessHour {
     private String openTime;
     private String closeTime;
 
-    @Builder.Default private boolean isClosed = false;
+    @Builder.Default
+    @Column(name = "is_closed", nullable = false)
+    @JsonProperty("isClosed")
+    private boolean isClosed = false;
 }
