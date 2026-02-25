@@ -51,6 +51,7 @@ public class CreateBenefitPartnerRequest {
 
         private String openTime;
         private String closeTime;
+
         @JsonProperty("isClosed")
         private boolean isClosed;
     }
