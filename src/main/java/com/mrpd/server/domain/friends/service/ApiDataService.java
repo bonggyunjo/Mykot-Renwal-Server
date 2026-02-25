@@ -391,6 +391,11 @@ public class ApiDataService {
                         String storeName = getFirstValidKey(item, "업소명", "상호");
                         if (storeName == null) continue;
 
+                        String photoUrl = getFirstValidKey(item, "사진URL", "이미지경로", "대표이미지");
+                        if (photoUrl == null || photoUrl.isEmpty()) {
+                            continue;
+                        }
+
                         String externalId =
                                 "STAY-" + districtName + "-" + Math.abs(storeName.hashCode());
                         if (repository.existsByExternalId(externalId)) continue;
@@ -405,6 +410,7 @@ public class ApiDataService {
                                         .zipCode(item.get("zipCd") != null ? String.valueOf(item.get("zipCd")) : "")
                                         .businessNumber("OFFICIAL-STAY-" + externalId)
                                         .contactNumber(tel != null ? tel : "")
+                                        .photo(photoUrl)
                                         .externalId(externalId)
                                         .official(true)
                                         .status(Status.APPROVED)
