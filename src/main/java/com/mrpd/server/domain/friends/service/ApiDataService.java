@@ -255,20 +255,27 @@ public class ApiDataService {
 
     private void fetchBeautyData() {
         try {
-            URI uri = UriComponentsBuilder.fromUriString(WELLNESS_BASE_URL)
-                    .queryParam("serviceKey", serviceKey.trim())
-                    .queryParam("numOfRows", 1000)
-                    .queryParam("pageNo", 1)
-                    .queryParam("MobileOS", "ETC")
-                    .queryParam("MobileApp", "MyKotApp")
-                    .queryParam("lDongRegnCd", "26")
-                    .queryParam("wellnessThemaCd", "EX050500")
-                    .queryParam("langDivCd", "KOR")
-                    .queryParam("_type", "json")
-                    .build(true)
-                    .toUri();
+            URI uri =
+                    UriComponentsBuilder.fromUriString(WELLNESS_BASE_URL)
+                            .queryParam("serviceKey", serviceKey.trim())
+                            .queryParam("numOfRows", 1000)
+                            .queryParam("pageNo", 1)
+                            .queryParam("MobileOS", "ETC")
+                            .queryParam("MobileApp", "MyKotApp")
+                            .queryParam("lDongRegnCd", "26")
+                            .queryParam("wellnessThemaCd", "EX050500")
+                            .queryParam("langDivCd", "KOR")
+                            .queryParam("_type", "json")
+                            .build(true)
+                            .toUri();
 
-            processAndSave(uri, PartnerCategory.BEAUTY, "OFFICIAL-BEAUTY-", "orgImage", "contentId", "baseAddr");
+            processAndSave(
+                    uri,
+                    PartnerCategory.BEAUTY,
+                    "OFFICIAL-BEAUTY-",
+                    "orgImage",
+                    "contentId",
+                    "baseAddr");
         } catch (Exception e) {
             log.error("부산 뷰티 API 데이터 수집 중 오류 발생", e);
         }
@@ -277,25 +284,38 @@ public class ApiDataService {
     private void fetchMedicalData() {
         try {
             String medicalUrl = "http://apis.data.go.kr/B551011/MdclTursmService/areaBasedList";
-            URI uri = UriComponentsBuilder.fromUriString(medicalUrl)
-                    .queryParam("serviceKey", serviceKey.trim())
-                    .queryParam("MobileApp", "AppTest")
-                    .queryParam("MobileOS", "ETC")
-                    .queryParam("_type", "json")
-                    .queryParam("lDongRegnCd", "26")
-                    .queryParam("langDivCd", "KOR")
-                    .queryParam("numOfRows", 1000)
-                    .queryParam("pageNo", 1)
-                    .build(true)
-                    .toUri();
+            URI uri =
+                    UriComponentsBuilder.fromUriString(medicalUrl)
+                            .queryParam("serviceKey", serviceKey.trim())
+                            .queryParam("MobileApp", "AppTest")
+                            .queryParam("MobileOS", "ETC")
+                            .queryParam("_type", "json")
+                            .queryParam("lDongRegnCd", "26")
+                            .queryParam("langDivCd", "KOR")
+                            .queryParam("numOfRows", 1000)
+                            .queryParam("pageNo", 1)
+                            .build(true)
+                            .toUri();
 
-            processAndSave(uri, PartnerCategory.BEAUTY, "OFFICIAL-MEDICAL-", "orgImage", "contentid", "baseAddr");
+            processAndSave(
+                    uri,
+                    PartnerCategory.BEAUTY,
+                    "OFFICIAL-MEDICAL-",
+                    "orgImage",
+                    "contentid",
+                    "baseAddr");
         } catch (Exception e) {
             log.error("부산 의료 API 데이터 수집 중 오류 발생", e);
         }
     }
 
-    private void processAndSave(URI uri, PartnerCategory category, String idPrefix, String imageKey, String idKey, String addrKey) {
+    private void processAndSave(
+            URI uri,
+            PartnerCategory category,
+            String idPrefix,
+            String imageKey,
+            String idKey,
+            String addrKey) {
         ResponseEntity<Map> response = restTemplate.getForEntity(uri, Map.class);
         Map<String, Object> responseBody = response.getBody();
 
@@ -314,9 +334,10 @@ public class ApiDataService {
                 if (repository.existsByExternalId(externalId)) continue;
 
                 Object photoObj = item.get(imageKey);
-                String photoUrl = (photoObj != null && !"null".equals(String.valueOf(photoObj)))
-                        ? String.valueOf(photoObj).trim()
-                        : "";
+                String photoUrl =
+                        (photoObj != null && !"null".equals(String.valueOf(photoObj)))
+                                ? String.valueOf(photoObj).trim()
+                                : "";
 
                 if (photoUrl.isEmpty()) continue;
 
@@ -325,21 +346,28 @@ public class ApiDataService {
                 }
 
                 Object telObj = item.get("tel");
-                String tel = (telObj != null && !"null".equals(String.valueOf(telObj))) ? String.valueOf(telObj) : "";
+                String tel =
+                        (telObj != null && !"null".equals(String.valueOf(telObj)))
+                                ? String.valueOf(telObj)
+                                : "";
 
-                BenefitPartner partner = BenefitPartner.builder()
-                        .businessName(String.valueOf(item.get("title")))
-                        .roadAddress(String.valueOf(item.get(addrKey)))
-                        .businessNumber(idPrefix + externalId)
-                        .contactNumber(tel)
-                        .zipCode(item.get("zipCd") != null ? String.valueOf(item.get("zipCd")) : "")
-                        .photo(photoUrl)
-                        .externalId(externalId)
-                        .official(true)
-                        .status(Status.APPROVED)
-                        .category(category)
-                        .source(BenefitPartner.DataSource.TOUR_API)
-                        .build();
+                BenefitPartner partner =
+                        BenefitPartner.builder()
+                                .businessName(String.valueOf(item.get("title")))
+                                .roadAddress(String.valueOf(item.get(addrKey)))
+                                .businessNumber(idPrefix + externalId)
+                                .contactNumber(tel)
+                                .zipCode(
+                                        item.get("zipCd") != null
+                                                ? String.valueOf(item.get("zipCd"))
+                                                : "")
+                                .photo(photoUrl)
+                                .externalId(externalId)
+                                .official(true)
+                                .status(Status.APPROVED)
+                                .category(category)
+                                .source(BenefitPartner.DataSource.TOUR_API)
+                                .build();
 
                 repository.save(partner);
             }
@@ -402,7 +430,10 @@ public class ApiDataService {
                                 BenefitPartner.builder()
                                         .businessName(storeName)
                                         .roadAddress(addr != null ? addr : districtName + " 내")
-                                        .zipCode(item.get("zipCd") != null ? String.valueOf(item.get("zipCd")) : "")
+                                        .zipCode(
+                                                item.get("zipCd") != null
+                                                        ? String.valueOf(item.get("zipCd"))
+                                                        : "")
                                         .businessNumber("OFFICIAL-STAY-" + externalId)
                                         .contactNumber(tel != null ? tel : "")
                                         .externalId(externalId)
