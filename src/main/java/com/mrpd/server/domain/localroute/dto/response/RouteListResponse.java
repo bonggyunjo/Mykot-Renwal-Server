@@ -2,6 +2,7 @@ package com.mrpd.server.domain.localroute.dto.response;
 
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
+import com.mrpd.server.domain.localroute.entity.RouteItem;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -32,6 +33,15 @@ public class RouteListResponse {
     @Schema(description = "요약 태그 리스트")
     private List<String> tags;
 
+    @Schema(description = "작성자 닉네임")
+    private String authorName;
+
+    @Schema(description = "작성자 프로필 이미지 URL")
+    private String userProfileUrl;
+
+    @Schema(description = "방문 장소 이름 리스트")
+    private List<String> placeNames;
+
     public static RouteListResponse from(Route route, FileStorageService fileStorageService) {
         return RouteListResponse.builder()
                 .id(route.getId())
@@ -39,6 +49,12 @@ public class RouteListResponse {
                 .coverImagePath(fileStorageService.getRouteImageUrl(route.getCoverImagePath()))
                 .duration(route.getDuration())
                 .estimatedBudget(route.getEstimatedBudget())
+                .authorName(route.getUser().getNickname())
+                .userProfileUrl(fileStorageService.getProfileImageUrl(route.getUser().getProfile()))
+                .placeNames(
+                        route.getRouteItems().stream()
+                                .map(RouteItem::getPlaceName)
+                                .collect(Collectors.toList()))
                 .tags(
                         route.getRouteTags().stream()
                                 .map(
