@@ -51,9 +51,10 @@ public class RouteListResponse {
                 .estimatedBudget(route.getEstimatedBudget())
                 .authorName(route.getUser().getNickname())
                 .userProfileUrl(fileStorageService.getProfileImageUrl(route.getUser().getProfile()))
-                .placeNames(route.getRouteItems().stream()
-                        .map(RouteItem::getPlaceName)
-                        .collect(Collectors.toList()))
+                .placeNames(
+                        route.getRouteItems().stream()
+                                .map(RouteItem::getPlaceName)
+                                .collect(Collectors.toList()))
                 .tags(
                         route.getRouteTags().stream()
                                 .map(
