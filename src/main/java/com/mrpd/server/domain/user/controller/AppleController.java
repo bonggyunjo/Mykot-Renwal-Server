@@ -51,7 +51,7 @@ public class AppleController {
         try {
             User user = appleService.findOrCreateAppleUser(idToken);
 
-            String accessToken = tokenService.makeAuthCookies(user, response);
+            String accessToken = tokenService.makeAuthCookies(user, response, true);
 
             boolean isNewUser = (user.getName() == null || user.getName().isBlank());
 

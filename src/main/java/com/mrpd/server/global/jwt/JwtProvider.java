@@ -81,7 +81,7 @@ public class JwtProvider {
      * @return 생성된 Refresh Token
      */
     public String genRefreshToken(User user) {
-        return genToken(user, 60 * 60);
+        return genToken(user, 60 * 60 * 24 * 30);
     }
 
     /**

@@ -59,7 +59,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
                             .orElseThrow(
                                     () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
-            String accessToken = tokenService.makeAuthCookies(user, response);
+            String accessToken = tokenService.makeAuthCookies(user, response, true);
 
             userRepository.save(user);
 

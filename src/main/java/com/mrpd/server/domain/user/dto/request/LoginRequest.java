@@ -18,4 +18,7 @@ public class LoginRequest {
 
     @Schema(description = "사용자 비밀번호", example = "password123!")
     private String password;
+
+    @Schema(description = "로그인 유지 여부", example = "false")
+    private boolean keepLogin;
 }
