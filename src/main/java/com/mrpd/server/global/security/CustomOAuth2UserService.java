@@ -51,6 +51,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                             userInfo.getEmail(),
                             registrationId,
                             userInfo.getId(),
+                            userInfo.getName(),
                             userInfo.getNickname());
 
             String securityUsername =
@@ -84,6 +85,6 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
      */
     private User findOrCreateUser(OAuth2UserInfo userInfo, String registrationId) {
         return userService.findOrCreateSocialUser(
-                userInfo.getEmail(), registrationId, userInfo.getId(), userInfo.getNickname());
+                userInfo.getEmail(), registrationId, userInfo.getId(), userInfo.getNickname(), userInfo.getName());
     }
 }

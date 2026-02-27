@@ -205,6 +205,13 @@ public class UserService {
             user.setLanguage(request.getLanguage());
         }
 
+        if (request.getName() != null) {
+            user.setName(request.getName());
+        }
+        if (request.getPhone() != null) {
+            user.setPhone(request.getPhone());
+        }
+
         if (Boolean.TRUE.equals(request.getIsProfileDeleted())) {
             if (user.getProfile() != null) {
                 fileStorageService.deleteProfileImage(user.getProfile());
@@ -487,7 +494,7 @@ public class UserService {
     }
 
     public User findOrCreateSocialUser(
-            String email, String provider, String accountId, String nickname) {
+            String email, String provider, String accountId, String nickname, String name) {
         return userRepository
                 .findByEmail(email)
                 .map(
@@ -501,11 +508,13 @@ public class UserService {
                                 user.setSsoProvider(provider);
                                 return userRepository.save(user);
                             }
+                            if (name != null && (user.getName() == null)) {
+                                user.setName(name);
+                            }
                             return user;
                         })
                 .orElseGet(
                         () -> {
-                            // 신규 가입 로직
                             return userRepository.save(
                                     User.builder()
                                             .accountId(provider + "_" + accountId)
@@ -515,6 +524,7 @@ public class UserService {
                                                             ? nickname
                                                             : provider + "_" + accountId)
                                             .ssoProvider(provider)
+                                            .name(name)
                                             .roles(new HashSet<>(Set.of(Role.USER)))
                                             .build());
                         });

@@ -1,5 +1,7 @@
 package com.mrpd.server.domain.user.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.AppleService;
 import com.mrpd.server.global.jwt.TokenService;
@@ -46,10 +48,17 @@ public class AppleController {
     public void appleLogin(
             @RequestParam("id_token") String idToken,
             @RequestParam(value = "code", required = false) String code,
+            @RequestParam(value = "user", required = false) String userJson,
             HttpServletResponse response)
             throws IOException {
+
         try {
-            User user = appleService.findOrCreateAppleUser(idToken);
+            String fullName = null;
+            if (userJson != null) {
+                fullName = extractAppleName(userJson);
+            }
+
+            User user = appleService.findOrCreateAppleUser(idToken, fullName);
 
             String accessToken = tokenService.makeAuthCookies(user, response, true);
 
@@ -78,6 +87,22 @@ public class AppleController {
             response.sendRedirect(errorUrl);
         } catch (Exception e) {
             response.sendRedirect(frontUrl + "/login");
+        }
+    }
+
+    private String extractAppleName(String userJson) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            JsonNode root = objectMapper.readTree(userJson);
+            JsonNode nameNode = root.path("name");
+
+            String lastName = nameNode.path("lastName").asText("");
+            String firstName = nameNode.path("firstName").asText("");
+
+            String fullName = lastName + firstName;
+            return fullName.isBlank() ? null : fullName;
+        } catch (Exception e) {
+            return null;
         }
     }
 }

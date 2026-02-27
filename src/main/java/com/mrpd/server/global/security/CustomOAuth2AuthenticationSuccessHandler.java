@@ -67,7 +67,8 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
             boolean isNewUser = false;
 
-            if (user.getName() == null || user.getName().isBlank()) {
+            if (user.getName() == null || user.getName().isBlank() ||
+                    user.getPhone() == null || user.getPhone().isBlank()) {
                 isNewUser = true;
             }
             targetUrl =
@@ -76,6 +77,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
                             .queryParam("accessToken", accessToken)
                             .queryParam("provider", provider)
                             .queryParam("isNewUser", isNewUser)
+                            .queryParam("name", user.getName())
                             .build()
                             .toUriString();
         }
