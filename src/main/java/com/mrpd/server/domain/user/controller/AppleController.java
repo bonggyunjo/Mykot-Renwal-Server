@@ -8,10 +8,12 @@ import com.mrpd.server.global.jwt.TokenService;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/auth/apple")
@@ -62,7 +64,8 @@ public class AppleController {
 
             String accessToken = tokenService.makeAuthCookies(user, response, true);
 
-            boolean isNewUser = (user.getName() == null || user.getName().isBlank());
+            boolean isNewUser = (user.getName() == null || user.getName().isBlank() ||
+                    user.getPhone() == null || user.getPhone().isBlank());
 
             String targetUrl =
                     UriComponentsBuilder.fromUriString(frontUrl)
@@ -70,6 +73,8 @@ public class AppleController {
                             .queryParam("accessToken", accessToken)
                             .queryParam("provider", "APPLE")
                             .queryParam("isNewUser", isNewUser)
+                            .queryParam("name", user.getName())
+                            .encode()
                             .build()
                             .toUriString();
 
@@ -96,8 +101,8 @@ public class AppleController {
             JsonNode root = objectMapper.readTree(userJson);
             JsonNode nameNode = root.path("name");
 
-            String lastName = nameNode.path("lastName").asText("");
-            String firstName = nameNode.path("firstName").asText("");
+            String lastName = nameNode.path("lastName").asText("").trim();
+            String firstName = nameNode.path("firstName").asText("").trim();
 
             String fullName = lastName + firstName;
             return fullName.isBlank() ? null : fullName;
