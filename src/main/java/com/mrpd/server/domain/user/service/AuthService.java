@@ -115,14 +115,4 @@ public class AuthService {
         // 5분 = 300초 이내에 만료되면 true
         return remainingSeconds > 0 && remainingSeconds <= 300;
     }
-
-    @Transactional
-    public void extendUserSession(Long userId, HttpServletResponse response) {
-        User user =
-                userRepository
-                        .findById(userId)
-                        .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
-
-        tokenService.extendSessionIfNecessary(user, response);
-    }
 }

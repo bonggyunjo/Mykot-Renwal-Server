@@ -1,5 +1,6 @@
 package com.mrpd.server.global.security;
 
+import com.mrpd.server.domain.user.dto.request.LoginRequest;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.exeption.BusinessLogicException;
@@ -59,7 +60,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
                             .orElseThrow(
                                     () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
-            String accessToken = tokenService.makeAuthCookies(user, response);
+            String accessToken = tokenService.makeAuthCookies(user, response, true);
 
             userRepository.save(user);
 

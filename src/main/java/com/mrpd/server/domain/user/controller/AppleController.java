@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.user.controller;
 
+import com.mrpd.server.domain.user.dto.request.LoginRequest;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.AppleService;
 import com.mrpd.server.global.jwt.TokenService;
@@ -51,7 +52,7 @@ public class AppleController {
         try {
             User user = appleService.findOrCreateAppleUser(idToken);
 
-            String accessToken = tokenService.makeAuthCookies(user, response);
+            String accessToken = tokenService.makeAuthCookies(user, response, true);
 
             boolean isNewUser = (user.getName() == null || user.getName().isBlank());
 

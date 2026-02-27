@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ import org.springframework.util.StringUtils;
  *   <li>요청에서 토큰 추출 (Header, Cookie)
  * </ul>
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TokenService {
@@ -35,14 +37,15 @@ public class TokenService {
     private boolean isSecure;
 
     /** 사용자 정보를 기반으로 Access Token과 Refresh Token을 생성하고 쿠키에 설정합니다. */
-    public String makeAuthCookies(User user, HttpServletResponse response) {
+    public String makeAuthCookies(User user, HttpServletResponse response, boolean isKeepLogin) {
         String accessToken = jwtProvider.genAccessToken(user);
         String refreshToken = jwtProvider.genRefreshToken(user);
 
         user.setRefreshToken(refreshToken);
 
-        setCookie(response, "accessToken", accessToken);
-        setCookie(response, "refreshToken", refreshToken);
+        setCookie(response, "accessToken", accessToken, 3600);
+        int refreshTokenMaxAge = isKeepLogin ? 60 * 60 * 24 * 30 : -1;
+        setCookie(response, "refreshToken", refreshToken, refreshTokenMaxAge);
         return accessToken;
     }
 
@@ -52,14 +55,14 @@ public class TokenService {
      * @param name 쿠키 이름
      * @param value 쿠키 값
      */
-    public void setCookie(HttpServletResponse response, String name, String value) {
+    public void setCookie(HttpServletResponse response, String name, String value, int maxAge) {
         ResponseCookie cookie =
                 ResponseCookie.from(name, value)
                         .path("/")
                         .sameSite("Lax")
                         .secure(isSecure)
                         .httpOnly(true)
-                        .maxAge(3600)
+                        .maxAge(maxAge)
                         .build();
         response.addHeader("Set-Cookie", cookie.toString());
     }
@@ -116,24 +119,5 @@ public class TokenService {
         }
 
         return null;
-    }
-
-    public void extendSessionIfNecessary(User user, HttpServletResponse response) {
-        String refreshToken = getTokenFromRequest();
-
-        if (refreshToken == null || !jwtProvider.verify(refreshToken)) return;
-
-        long remainingSeconds = jwtProvider.getRemainingSeconds(refreshToken);
-
-        if (remainingSeconds > 0 && remainingSeconds <= 1200) {
-            String newAccessToken = jwtProvider.genAccessToken(user);
-            String newRefreshToken = jwtProvider.genRefreshToken(user);
-
-            user.setRefreshToken(newRefreshToken);
-            userRepository.save(user);
-
-            setCookie(response, "accessToken", newAccessToken);
-            setCookie(response, "refreshToken", newRefreshToken);
-        }
     }
 }

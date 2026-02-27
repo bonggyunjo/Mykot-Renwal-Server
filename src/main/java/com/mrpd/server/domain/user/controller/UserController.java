@@ -205,24 +205,4 @@ public class UserController {
             @Parameter(hidden = true) @CurrentUser SecurityUser user) {
         return userService.getUserStats(user.getId());
     }
-
-    @Tag(name = "토큰 세션 연장 API")
-    @Operation(
-            summary = "세션 유효 기간 연장",
-            description = "리프레시 토큰의 만료 임계치에 도달했을 때 새로운 토큰 쿠키를 발급하여 로그인 상태를 유지합니다.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "세션 연장 성공"),
-        @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자 (로그인 필요)")
-    })
-    @PostMapping("/extend-session")
-    public ResponseEntity<RsData<Void>> extendSession(
-            @Parameter(hidden = true) @CurrentUser SecurityUser user,
-            HttpServletResponse response) {
-        if (user != null) {
-            authService.extendUserSession(user.getId(), response);
-            loginHistoryService.updateActivityByUserId(user.getId());
-            return ResponseEntity.ok(new RsData<>("200", "세션이 확인/연장되었습니다."));
-        }
-        return ResponseEntity.status(401).build();
-    }
 }
