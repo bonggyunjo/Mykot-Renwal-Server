@@ -29,7 +29,7 @@ public class GoogleOAuth2UserInfo extends OAuth2UserInfo {
      */
     @Override
     public String getNickname() {
-        return (String) attributes.get("name");
+        return null;
     }
 
     /**
@@ -50,5 +50,16 @@ public class GoogleOAuth2UserInfo extends OAuth2UserInfo {
     @Override
     public String getProfileImageUrl() {
         return (String) attributes.get("picture");
+    }
+
+    @Override
+    public String getName() {
+        String familyName = (String) attributes.get("family_name");
+        String givenName = (String) attributes.get("given_name");
+
+        if (familyName != null && givenName != null) {
+            return familyName + givenName;
+        }
+        return givenName != null ? givenName : (String) attributes.get("name");
     }
 }

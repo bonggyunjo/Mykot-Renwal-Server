@@ -14,12 +14,15 @@ public class AppleService {
     private final UserService userService;
 
     @Transactional
-    public User findOrCreateAppleUser(String idToken) {
+    public User findOrCreateAppleUser(String idToken, String nameFromClient) {
         Map<String, String> appleInfo = appleTokenParser.parseAppleIdToken(idToken);
-
         String email = appleInfo.get("email");
         String sub = appleInfo.get("sub");
-        String nickname = appleInfo.getOrDefault("name", "apple_" + sub.substring(0, 5));
-        return userService.findOrCreateSocialUser(email, "apple", sub, nickname);
+
+        String nickname =
+                (nameFromClient != null && !nameFromClient.isBlank())
+                        ? nameFromClient
+                        : "apple_" + sub;
+        return userService.findOrCreateSocialUser(email, "apple", sub, nickname, nameFromClient);
     }
 }

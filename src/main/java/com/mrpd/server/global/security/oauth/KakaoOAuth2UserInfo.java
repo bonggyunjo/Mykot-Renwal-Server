@@ -72,4 +72,13 @@ public class KakaoOAuth2UserInfo extends OAuth2UserInfo {
 
         return defaultProfileUrl;
     }
+
+    @Override
+    public String getName() {
+        Map<String, Object> kakaoAccount = (Map<String, Object>) attributes.get("kakao_account");
+        if (kakaoAccount != null && kakaoAccount.get("name") != null) {
+            return (String) kakaoAccount.get("name");
+        }
+        return getNickname();
+    }
 }

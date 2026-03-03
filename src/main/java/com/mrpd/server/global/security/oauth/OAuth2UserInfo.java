@@ -42,4 +42,6 @@ public abstract class OAuth2UserInfo {
      * @return 프로필 이미지 URL
      */
     public abstract String getProfileImageUrl();
+
+    public abstract String getName();
 }
