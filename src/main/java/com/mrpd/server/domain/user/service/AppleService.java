@@ -19,9 +19,10 @@ public class AppleService {
         String email = appleInfo.get("email");
         String sub = appleInfo.get("sub");
 
-        String nickname = (nameFromClient != null && !nameFromClient.isBlank())
-                ? nameFromClient
-                : "apple_" + sub;
+        String nickname =
+                (nameFromClient != null && !nameFromClient.isBlank())
+                        ? nameFromClient
+                        : "apple_" + sub;
         return userService.findOrCreateSocialUser(email, "apple", sub, nickname, nameFromClient);
     }
 }

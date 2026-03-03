@@ -67,7 +67,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
             boolean isNewUser = false;
 
-            if (user.getNickname() != null && user.getNickname().equals(user.getAccountId()))  {
+            if (user.getNickname() != null && user.getNickname().equals(user.getAccountId())) {
                 isNewUser = true;
             }
             targetUrl =

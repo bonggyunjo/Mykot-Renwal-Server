@@ -64,7 +64,8 @@ public class AppleController {
 
             String accessToken = tokenService.makeAuthCookies(user, response, true);
 
-            boolean isNewUser = (user.getNickname() != null && user.getNickname().equals(user.getAccountId()));
+            boolean isNewUser =
+                    (user.getNickname() != null && user.getNickname().equals(user.getAccountId()));
 
             String targetUrl =
                     UriComponentsBuilder.fromUriString(frontUrl)

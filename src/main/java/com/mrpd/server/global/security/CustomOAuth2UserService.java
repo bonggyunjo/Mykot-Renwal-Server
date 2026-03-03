@@ -85,6 +85,10 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
      */
     private User findOrCreateUser(OAuth2UserInfo userInfo, String registrationId) {
         return userService.findOrCreateSocialUser(
-                userInfo.getEmail(), registrationId, userInfo.getId(), userInfo.getNickname(), userInfo.getName());
+                userInfo.getEmail(),
+                registrationId,
+                userInfo.getId(),
+                userInfo.getNickname(),
+                userInfo.getName());
     }
 }

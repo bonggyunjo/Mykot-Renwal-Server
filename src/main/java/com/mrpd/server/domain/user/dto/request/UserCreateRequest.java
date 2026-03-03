@@ -40,13 +40,11 @@ public class UserCreateRequest {
     private String nickname;
 
     @NotBlank(message = "이름은 필수 입력 값입니다.")
-    @Pattern(regexp =  "^[\\p{L}\\p{M} ]{2,20}$", message = "이름은 2~20자의 문자만 가능합니다")
+    @Pattern(regexp = "^[\\p{L}\\p{M} ]{2,20}$", message = "이름은 2~20자의 문자만 가능합니다")
     private String name;
 
     @NotBlank(message = "전화번호는 필수 입력 값입니다.")
-    @Pattern(
-            regexp = "^[0-9\\-+\\s()]{7,20}$",
-            message = "유효한 전화번호 형식이 아닙니다.")
+    @Pattern(regexp = "^[0-9\\-+\\s()]{7,20}$", message = "유효한 전화번호 형식이 아닙니다.")
     private String phone;
 
     @Parameter(description = "프로필 이미지 (선택사항)")
