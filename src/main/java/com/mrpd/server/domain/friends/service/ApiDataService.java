@@ -106,7 +106,7 @@ public class ApiDataService {
                                     .category(PartnerCategory.FOOD)
                                     .officialBusinessHours(usageTimeRaw)
                                     .build();
-
+                    partner.updateSearchName();
                     Object contentObj = item.get("ITEMCNTNTS");
                     if (contentObj != null) {
                         String introduction = String.valueOf(contentObj);
@@ -140,6 +140,7 @@ public class ApiDataService {
                                         .isMain(true)
                                         .benefitPartner(partner)
                                         .build();
+                        menu.updateSearchName();
                         partner.getMenus().add(menu);
                     }
 
@@ -225,7 +226,7 @@ public class ApiDataService {
                                             "null".equals(businessHours) ? "정보 없음" : businessHours)
                                     .storeIntroduction(String.valueOf(item.get("ITEMCNTNTS")))
                                     .build();
-
+                    partner.updateSearchName();
                     if (partner.getPhoto() != null && !partner.getPhoto().isEmpty()) {
                         FriendsImage detailImg =
                                 FriendsImage.builder()
@@ -368,6 +369,7 @@ public class ApiDataService {
                                 .category(category)
                                 .source(BenefitPartner.DataSource.TOUR_API)
                                 .build();
+                partner.updateSearchName();
 
                 repository.save(partner);
             }
@@ -449,6 +451,7 @@ public class ApiDataService {
                                         .source(BenefitPartner.DataSource.TOUR_API)
                                         .officialBusinessHours("체크인 시간 확인 필요")
                                         .build();
+                        partner.updateSearchName();
 
                         repository.save(partner);
                         totalSaved++;

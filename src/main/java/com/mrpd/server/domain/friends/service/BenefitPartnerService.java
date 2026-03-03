@@ -73,6 +73,7 @@ public class BenefitPartnerService {
         }
 
         BenefitPartner benefitPartner = benefitPartnerMapper.toEntity(request);
+        benefitPartner.updateSearchName();
         benefitPartner.setUser(userService.findById(userId));
         benefitPartner.setBusinessNumber(request.getBusinessNumber());
 
@@ -102,6 +103,7 @@ public class BenefitPartnerService {
             for (int i = 0; i < request.getMenus().size(); i++) {
                 var menuRequest = request.getMenus().get(i);
                 var menuEntity = benefitPartner.getMenus().get(i);
+                menuEntity.updateSearchName();
                 menuEntity.setHalal(menuRequest.isHalal());
                 menuEntity.setVegan(menuRequest.isVegan());
                 menuEntity.setSpicyLevel(menuRequest.getSpicyLevel());
@@ -401,6 +403,7 @@ public class BenefitPartnerService {
                         .ifPresent(
                                 menu -> {
                                     menu.setMenuName(menuDto.getMenuName());
+                                    menu.updateSearchName();
                                     menu.setPrice(menuDto.getPrice());
                                     menu.setMenuDescription(menuDto.getMenuDescription());
                                     menu.setHalal(menuDto.isHalal());
@@ -431,6 +434,7 @@ public class BenefitPartnerService {
             } else {
                 PartnerMenu newMenu = new PartnerMenu();
                 newMenu.setMenuName(menuDto.getMenuName());
+                newMenu.updateSearchName();
                 newMenu.setPrice(menuDto.getPrice());
                 newMenu.setMenuDescription(menuDto.getMenuDescription());
                 newMenu.setHalal(menuDto.isHalal());
@@ -458,6 +462,7 @@ public class BenefitPartnerService {
         }
 
         benefitPartnerMapper.updateEntity(request, benefitPartner);
+        benefitPartner.updateSearchName();
         benefitPartner.setBusinessNumber(request.getBusinessNumber());
 
         BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
@@ -790,9 +795,9 @@ public class BenefitPartnerService {
         String categoryStr = request.getCategory();
 
         if (keyword != null && !keyword.isBlank()) {
-            String lowerKeyword = keyword.toLowerCase();
-            isVegan = VEGAN_KEYWORDS.stream().anyMatch(lowerKeyword::contains);
-            isHalal = HALAL_KEYWORDS.stream().anyMatch(lowerKeyword::contains);
+            keyword = keyword.replaceAll("\\s+", "").toLowerCase();
+            isVegan = VEGAN_KEYWORDS.stream().anyMatch(keyword::contains);
+            isHalal = HALAL_KEYWORDS.stream().anyMatch(keyword::contains);
         }
 
         if (categoryStr != null && !categoryStr.isBlank()) {
@@ -803,14 +808,7 @@ public class BenefitPartnerService {
             }
         }
 
-        Sort sort;
-        if ("rating".equals(sortType)) {
-            sort = Sort.by(Sort.Direction.DESC, "createdAt");
-        } else if ("review".equals(sortType)) {
-            sort = Sort.by(Sort.Direction.DESC, "createdAt");
-        } else {
-            sort = Sort.by(Sort.Direction.DESC, "createdAt");
-        }
+        Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
 
         List<BenefitPartner> partners;
 
@@ -881,6 +879,13 @@ public class BenefitPartnerService {
                                 })
                         .map(this::convertPathsToUrls)
                         .collect(Collectors.toList());
+
+        if ("rating".equals(sortType)) {
+            response = response.stream()
+                    .sorted(Comparator.comparingDouble(BenefitPartnerDetailResponse::getRating)
+                            .reversed())
+                    .collect(Collectors.toList());
+        }
 
         if ("review".equals(sortType)) {
             response =

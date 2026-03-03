@@ -58,8 +58,9 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
                     + "WHERE b.status = 'APPROVED' "
                     + "AND (:category IS NULL OR b.category = :category) "
                     + "AND (:keyword IS NULL OR :keyword = '' "
-                    + "  OR b.businessName LIKE %:keyword% "
+                    + "  OR b.searchName LIKE %:keyword% "
                     + "  OR b.storeTagline LIKE %:keyword% "
+                    + "  OR m.searchMenuName LIKE %:keyword% "
                     + "  OR ( (:isVegan = true AND m.isVegan = true) OR (:isHalal = true AND m.isHalal = true) ) "
                     + ")")
     List<BenefitPartner> searchSmart(

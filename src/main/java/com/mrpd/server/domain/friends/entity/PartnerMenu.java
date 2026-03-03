@@ -42,4 +42,12 @@ public class PartnerMenu {
 
     @Column(nullable = false)
     private boolean mainService = false;
+
+    @Column(name = "search_name")
+    private String searchMenuName;
+    public void updateSearchName() {
+        if (this.menuName != null) {
+            this.searchMenuName = this.menuName.replaceAll("\\s+", "").toLowerCase();
+        }
+    }
 }
