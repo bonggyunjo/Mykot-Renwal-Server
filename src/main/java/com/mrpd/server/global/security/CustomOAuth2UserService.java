@@ -51,8 +51,8 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                             userInfo.getEmail(),
                             registrationId,
                             userInfo.getId(),
-                            userInfo.getName(),
-                            userInfo.getNickname());
+                            userInfo.getNickname(),
+                            userInfo.getName());
 
             String securityUsername =
                     (user.getNickname() != null && !user.getNickname().isBlank())

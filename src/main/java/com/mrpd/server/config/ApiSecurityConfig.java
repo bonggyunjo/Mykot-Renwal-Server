@@ -182,8 +182,6 @@ public class ApiSecurityConfig {
                                         .hasAnyRole("USER", "ADMIN")
                                         .requestMatchers(HttpMethod.POST, "/api/*/users/heartbeat")
                                         .authenticated()
-                                        .requestMatchers(HttpMethod.PATCH, "/api/*/users/*")
-                                        .hasAnyRole("USER", "ADMIN")
                                         .requestMatchers(HttpMethod.PATCH, "/api/*/users/password")
                                         .authenticated()
                                         .requestMatchers(
@@ -199,6 +197,8 @@ public class ApiSecurityConfig {
                                         .authenticated()
                                         .requestMatchers(
                                                 HttpMethod.POST, "/api/*/users/extend-session")
+                                        .authenticated()
+                                        .requestMatchers(HttpMethod.PATCH, "/api/*/users/*")
                                         .authenticated()
 
                                         // 이메일 인증
