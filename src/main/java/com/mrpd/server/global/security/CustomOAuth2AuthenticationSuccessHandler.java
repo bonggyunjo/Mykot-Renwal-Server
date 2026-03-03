@@ -78,6 +78,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
                             .queryParam("provider", provider)
                             .queryParam("isNewUser", isNewUser)
                             .queryParam("name", user.getName())
+                            .encode()
                             .build()
                             .toUriString();
         }

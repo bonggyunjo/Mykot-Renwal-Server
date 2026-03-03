@@ -36,17 +36,17 @@ public class UserCreateRequest {
     private String email;
 
     @Size(min = 2, max = 10, message = "닉네임은 2자 이상 10자 이하로 입력해주세요.")
-    @Pattern(regexp = "^[가-힣a-zA-Z0-9]*$", message = "닉네임은 한글, 영문, 숫자만 포함할 수 있습니다.")
+    @Pattern(regexp = "^[\\p{L}\\p{N}]{2,10}$", message = "닉네임은 2~10자의 문자와 숫자만 가능합니다.")
     private String nickname;
 
     @NotBlank(message = "이름은 필수 입력 값입니다.")
-    @Pattern(regexp = "^[가-힣a-zA-Z]*$", message = "이름은 한글과 영문만 입력 가능합니다.")
+    @Pattern(regexp =  "^[\\p{L}\\p{M} ]{2,20}$", message = "이름은 2~20자의 문자만 가능합니다")
     private String name;
 
     @NotBlank(message = "전화번호는 필수 입력 값입니다.")
     @Pattern(
-            regexp = "^01(?:0|1|[6-9])-(?:\\d{3}|\\d{4})-\\d{4}$",
-            message = "유효한 휴대폰 번호 형식이 아닙니다. (예: 010-1234-5678)")
+            regexp = "^[0-9\\-+\\s()]{7,20}$",
+            message = "유효한 전화번호 형식이 아닙니다.")
     private String phone;
 
     @Parameter(description = "프로필 이미지 (선택사항)")
