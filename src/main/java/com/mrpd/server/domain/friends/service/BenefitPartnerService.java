@@ -13,6 +13,8 @@ import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
 import com.mrpd.server.domain.friends.repository.FriendsEditInformationRepository;
 import com.mrpd.server.domain.friends.repository.FriendsImageRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
+import com.mrpd.server.domain.post.entity.Post;
+import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
@@ -24,6 +26,7 @@ import jakarta.persistence.EntityNotFoundException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -50,6 +53,7 @@ public class BenefitPartnerService {
     private final PostService postService;
     private final FriendsImageRepository friendsImageRepository;
     private final FriendsEditInformationRepository friendsEditInformationRepository;
+    private final PostRepository postRepository;
 
     /**
      * 새로운 베네핏 파트너 정보를 생성합니다. 현재 로그인한 사용자가 베네핏 파트너를 등록합니다.
@@ -279,6 +283,20 @@ public class BenefitPartnerService {
                 }
             }
         }
+
+        List<Post> allReviews = postRepository.findAllByFriendsId(partnerId);
+
+        Map<String, Long> counts = allReviews.stream()
+                .filter(p -> p.getSelectedKeywords() != null)
+                .flatMap(p -> p.getSelectedKeywords().stream())
+                .collect(Collectors.groupingBy(k -> k, Collectors.counting()));
+
+        List<BenefitPartnerDetailResponse.KeywordStatResponse> stats = counts.entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                .map(entry -> new BenefitPartnerDetailResponse.KeywordStatResponse(entry.getKey(), entry.getValue().intValue()))
+                .collect(Collectors.toList());
+
+        response.setKeywordStats(stats);
 
         return new RsData<>("200", "베네핏 파트너 정보를 조회했습니다.", response);
     }
