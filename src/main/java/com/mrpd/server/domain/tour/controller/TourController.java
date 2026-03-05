@@ -1,9 +1,11 @@
 package com.mrpd.server.domain.tour.controller;
 
 import com.mrpd.server.domain.friends.service.ApiDataService;
+import com.mrpd.server.domain.tour.dto.response.TourInfoOfficeResponse;
 import com.mrpd.server.domain.tour.dto.response.TourPhotoResponse;
 import com.mrpd.server.domain.tour.dto.response.TourPlaceResponse;
 import com.mrpd.server.domain.tour.entity.TourPlace;
+import com.mrpd.server.domain.tour.repository.TourInfoOfficeRepository;
 import com.mrpd.server.domain.tour.repository.TourPhotoRepository;
 import com.mrpd.server.domain.tour.repository.TourPlaceRepository;
 import com.mrpd.server.domain.tour.service.TourApiDataService;
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Tag(name = "마이콧 관광정보", description = "관광정보 관리 API")
 @RestController
@@ -36,6 +39,7 @@ public class TourController {
     private final ApiDataService apiDataService;
     private final TourPhotoRepository tourEventRepository;
     private final TourPlaceRepository tourPlaceRepository;
+    private final TourInfoOfficeRepository tourInfoOfficeRepository;
 
     @Operation(summary = "관광 데이터 수집", description = "타입(PHOTO/PLACE)에 따라 데이터를 수집합니다.")
     @PostMapping("/fetch")
@@ -52,6 +56,9 @@ public class TourController {
             tourApiDataService.fetchAndSaveTourPlaces();
             tourApiDataService.fetchFestivalsForCurrentYear();
             return ResponseEntity.ok("관광지/축제/코스 데이터 수집이 완료되었습니다.");
+        } else if ("INFO".equals(type)) {
+            tourApiDataService.fetchAndSaveInfoOffices();
+            return ResponseEntity.ok("안내소 데이터 수집이 완료되었습니다.");
         }
 
         return ResponseEntity.badRequest().body("올바르지 않은 수집 타입입니다.");
@@ -101,5 +108,15 @@ public class TourController {
                 .map(TourPlaceResponse::new);
 
         return new RsData<>("200", "조회 성공", new PagedModel<>(places));
+    }
+
+    @GetMapping("/info")
+    public ResponseEntity<List<TourInfoOfficeResponse>> getAllOffices() {
+        List<TourInfoOfficeResponse> offices = tourInfoOfficeRepository.findAll()
+                .stream()
+                .map(TourInfoOfficeResponse::from)
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(offices);
     }
 }

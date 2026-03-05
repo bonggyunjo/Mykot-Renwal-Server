@@ -1,8 +1,10 @@
 package com.mrpd.server.domain.tour.service;
 
 
+import com.mrpd.server.domain.tour.entity.TourInfoOffice;
 import com.mrpd.server.domain.tour.entity.TourPhoto;
 import com.mrpd.server.domain.tour.entity.TourPlace;
+import com.mrpd.server.domain.tour.repository.TourInfoOfficeRepository;
 import com.mrpd.server.domain.tour.repository.TourPhotoRepository;
 import com.mrpd.server.domain.tour.repository.TourPlaceRepository;
 import lombok.RequiredArgsConstructor;
@@ -168,10 +170,25 @@ public class TourApiDataService {
     }
 
     private List<Map<String, Object>> extractItems(Map<String, Object> response) {
+        if (response == null) return List.of();
         Map<String, Object> res = (Map<String, Object>) response.get("response");
+        if (res == null) res = (Map<String, Object>) response.get("getInfoOfficeKr");
+        if (res == null) return List.of();
+
         Map<String, Object> body = (Map<String, Object>) res.get("body");
+        if (body == null) return List.of();
+
         Map<String, Object> itemsMap = (Map<String, Object>) body.get("items");
-        return (List<Map<String, Object>>) itemsMap.get("item");
+        if (itemsMap == null || itemsMap.get("item") == null) return List.of();
+
+        Object itemObj = itemsMap.get("item");
+        if (itemObj instanceof List) {
+            return (List<Map<String, Object>>) itemObj;
+        } else if (itemObj instanceof Map) {
+            return List.of((Map<String, Object>) itemObj);
+        }
+
+        return List.of();
     }
 
     private Map<String, Object> fetchCommonInfo(String contentId) {
@@ -257,6 +274,64 @@ public class TourApiDataService {
             log.info("2026년 부산 축제 데이터 수집 완료");
         } catch (Exception e) {
             log.error("축제 데이터 수집 에러", e);
+        }
+    }
+
+    private final TourInfoOfficeRepository infoOfficeRepository;
+    private final String INFO_OFFICE_URL = "http://apis.data.go.kr/6260000/InfoOfficeService/getInfoOfficeKr";
+
+    @Transactional
+    @SuppressWarnings("unchecked")
+    public void fetchAndSaveInfoOffices() {
+        try {
+            URI uri = UriComponentsBuilder.fromUriString(INFO_OFFICE_URL)
+                    .queryParam("serviceKey", serviceKey.trim())
+                    .queryParam("numOfRows", 100)
+                    .queryParam("pageNo", 1)
+                    .queryParam("resultType", "json")
+                    .encode()
+                    .build()
+                    .toUri();
+
+            Map<String, Object> response = restTemplate.getForObject(uri, Map.class);
+
+            if (response == null || !response.containsKey("getInfoOfficeKr")) {
+                return;
+            }
+
+            Map<String, Object> infoOfficeKr = (Map<String, Object>) response.get("getInfoOfficeKr");
+            List<Map<String, Object>> items = (List<Map<String, Object>>) infoOfficeKr.get("item");
+
+            if (items == null || items.isEmpty()) {
+                return;
+            }
+
+            for (Map<String, Object> item : items) {
+                String uioSeq = String.valueOf(item.get("UIO_SEQ"));
+
+                if (item.get("NM") == null || "null".equals(String.valueOf(item.get("NM")))) {
+                    continue;
+                }
+
+                if (infoOfficeRepository.existsByUioSeq(uioSeq)) continue;
+
+                TourInfoOffice office = TourInfoOffice.builder()
+                        .uioSeq(uioSeq)
+                        .name(String.valueOf(item.get("NM")))
+                        .address(String.valueOf(item.get("ADDR1")))
+                        .tel(String.valueOf(item.get("INQRY_TEL")))
+                        .opTime(String.valueOf(item.get("OP_TIME")))
+                        .lat(String.valueOf(item.get("LAT")))
+                        .lng(String.valueOf(item.get("LNG")))
+                        .foreignLang(String.valueOf(item.get("FGGG")))
+                        .introduction(String.valueOf(item.get("INFOFC_INTRCN")))
+                        .build();
+
+                infoOfficeRepository.save(office);
+            }
+            log.info("부산 관광안내소 데이터 {}건 동기화 완료", items.size());
+        } catch (Exception e) {
+            log.error("관광안내소 데이터 수집 중 오류 발생", e);
         }
     }
 }
