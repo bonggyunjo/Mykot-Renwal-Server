@@ -144,6 +144,7 @@ public class BenefitPartner extends BaseEntity {
 
     @Column(name = "search_name")
     private String searchName;
+
     public void updateSearchName() {
         if (this.businessName != null) {
             this.searchName = this.businessName.replaceAll("\\s+", "").toLowerCase();

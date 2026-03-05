@@ -286,15 +286,20 @@ public class BenefitPartnerService {
 
         List<Post> allReviews = postRepository.findAllByFriendsId(partnerId);
 
-        Map<String, Long> counts = allReviews.stream()
-                .filter(p -> p.getSelectedKeywords() != null)
-                .flatMap(p -> p.getSelectedKeywords().stream())
-                .collect(Collectors.groupingBy(k -> k, Collectors.counting()));
+        Map<String, Long> counts =
+                allReviews.stream()
+                        .filter(p -> p.getSelectedKeywords() != null)
+                        .flatMap(p -> p.getSelectedKeywords().stream())
+                        .collect(Collectors.groupingBy(k -> k, Collectors.counting()));
 
-        List<BenefitPartnerDetailResponse.KeywordStatResponse> stats = counts.entrySet().stream()
-                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-                .map(entry -> new BenefitPartnerDetailResponse.KeywordStatResponse(entry.getKey(), entry.getValue().intValue()))
-                .collect(Collectors.toList());
+        List<BenefitPartnerDetailResponse.KeywordStatResponse> stats =
+                counts.entrySet().stream()
+                        .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                        .map(
+                                entry ->
+                                        new BenefitPartnerDetailResponse.KeywordStatResponse(
+                                                entry.getKey(), entry.getValue().intValue()))
+                        .collect(Collectors.toList());
 
         response.setKeywordStats(stats);
 
@@ -899,10 +904,13 @@ public class BenefitPartnerService {
                         .collect(Collectors.toList());
 
         if ("rating".equals(sortType)) {
-            response = response.stream()
-                    .sorted(Comparator.comparingDouble(BenefitPartnerDetailResponse::getRating)
-                            .reversed())
-                    .collect(Collectors.toList());
+            response =
+                    response.stream()
+                            .sorted(
+                                    Comparator.comparingDouble(
+                                                    BenefitPartnerDetailResponse::getRating)
+                                            .reversed())
+                            .collect(Collectors.toList());
         }
 
         if ("review".equals(sortType)) {

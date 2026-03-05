@@ -1,8 +1,8 @@
 package com.mrpd.server.domain.tour.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
 import java.time.LocalDateTime;
+import lombok.*;
 
 @Entity
 @Getter
@@ -56,5 +56,4 @@ public class TourPlace {
 
     private String bookingPlace;
     private String useTimeFestival;
-
 }

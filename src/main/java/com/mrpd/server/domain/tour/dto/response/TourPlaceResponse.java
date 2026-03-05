@@ -30,7 +30,6 @@ public class TourPlaceResponse {
     private final String bookingPlace;
     private final String useTimeFestival;
 
-
     public TourPlaceResponse(TourPlace tourPlace) {
         this.id = tourPlace.getId();
         this.contentId = tourPlace.getContentId();

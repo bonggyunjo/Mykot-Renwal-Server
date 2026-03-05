@@ -1,12 +1,14 @@
 package com.mrpd.server.domain.tour.service;
 
-
 import com.mrpd.server.domain.tour.entity.TourInfoOffice;
 import com.mrpd.server.domain.tour.entity.TourPhoto;
 import com.mrpd.server.domain.tour.entity.TourPlace;
 import com.mrpd.server.domain.tour.repository.TourInfoOfficeRepository;
 import com.mrpd.server.domain.tour.repository.TourPhotoRepository;
 import com.mrpd.server.domain.tour.repository.TourPlaceRepository;
+import java.net.URI;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,10 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
-
-import java.net.URI;
-import java.util.List;
-import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -41,24 +39,26 @@ public class TourApiDataService {
     @Value("${api.service-key}")
     private String serviceKey;
 
-    private final String SEARCH_URL = "http://apis.data.go.kr/B551011/PhotoGalleryService1/gallerySearchList1";
+    private final String SEARCH_URL =
+            "http://apis.data.go.kr/B551011/PhotoGalleryService1/gallerySearchList1";
 
     @Transactional
     @SuppressWarnings("unchecked")
     public void fetchAndSaveBusanPhotos() {
         try {
-            URI uri = UriComponentsBuilder.fromUriString(SEARCH_URL)
-                    .queryParam("serviceKey", serviceKey.trim())
-                    .queryParam("numOfRows", 1000)
-                    .queryParam("pageNo", 1)
-                    .queryParam("MobileOS", "ETC")
-                    .queryParam("MobileApp", "MyKotApp")
-                    .queryParam("arrange", "A")
-                    .queryParam("keyword", "부산")
-                    .queryParam("_type", "json")
-                    .encode()
-                    .build()
-                    .toUri();
+            URI uri =
+                    UriComponentsBuilder.fromUriString(SEARCH_URL)
+                            .queryParam("serviceKey", serviceKey.trim())
+                            .queryParam("numOfRows", 1000)
+                            .queryParam("pageNo", 1)
+                            .queryParam("MobileOS", "ETC")
+                            .queryParam("MobileApp", "MyKotApp")
+                            .queryParam("arrange", "A")
+                            .queryParam("keyword", "부산")
+                            .queryParam("_type", "json")
+                            .encode()
+                            .build()
+                            .toUri();
 
             Map<String, Object> response = restTemplate.getForObject(uri, Map.class);
 
@@ -71,15 +71,16 @@ public class TourApiDataService {
                 String externalId = String.valueOf(item.get("galContentId"));
                 if (repository.existsByExternalId(externalId)) continue;
 
-                TourPhoto tourEvent = TourPhoto.builder()
-                        .externalId(externalId)
-                        .title(String.valueOf(item.get("galTitle")))
-                        .imageUrl(String.valueOf(item.get("galWebImageUrl")))
-                        .location(String.valueOf(item.get("galPhotographyLocation")))
-                        .photographer(String.valueOf(item.get("galPhotographer")))
-                        .eventMonth(String.valueOf(item.get("galPhotographyMonth")))
-                        .searchKeywords(String.valueOf(item.get("galSearchKeyword")))
-                        .build();
+                TourPhoto tourEvent =
+                        TourPhoto.builder()
+                                .externalId(externalId)
+                                .title(String.valueOf(item.get("galTitle")))
+                                .imageUrl(String.valueOf(item.get("galWebImageUrl")))
+                                .location(String.valueOf(item.get("galPhotographyLocation")))
+                                .photographer(String.valueOf(item.get("galPhotographer")))
+                                .eventMonth(String.valueOf(item.get("galPhotographyMonth")))
+                                .searchKeywords(String.valueOf(item.get("galSearchKeyword")))
+                                .build();
 
                 repository.save(tourEvent);
             }
@@ -103,70 +104,74 @@ public class TourApiDataService {
     @Transactional
     @SuppressWarnings("unchecked")
     public void fetchAndSaveTourPlaces() {
-        List<String> targetTypes = List.of("12","25");
-        for(String typeId : targetTypes) {
+        List<String> targetTypes = List.of("12", "25");
+        for (String typeId : targetTypes) {
             int pageNo = 1;
             boolean hasMore = true;
             try {
-            URI uri = UriComponentsBuilder.fromUriString(LIST_URL)
-                    .queryParam("serviceKey", serviceKey.trim())
-                    .queryParam("numOfRows", 100)
-                    .queryParam("pageNo", 1)
-                    .queryParam("MobileOS", "ETC")
-                    .queryParam("MobileApp", "MyKotApp")
-                    .queryParam("lDongRegnCd", "26")
-                    .queryParam("contentTypeId", typeId)
-                    .queryParam("arrange", "R")
-                    .queryParam("_type", "json")
-                    .encode()
-                    .build()
-                    .toUri();
+                URI uri =
+                        UriComponentsBuilder.fromUriString(LIST_URL)
+                                .queryParam("serviceKey", serviceKey.trim())
+                                .queryParam("numOfRows", 100)
+                                .queryParam("pageNo", 1)
+                                .queryParam("MobileOS", "ETC")
+                                .queryParam("MobileApp", "MyKotApp")
+                                .queryParam("lDongRegnCd", "26")
+                                .queryParam("contentTypeId", typeId)
+                                .queryParam("arrange", "R")
+                                .queryParam("_type", "json")
+                                .encode()
+                                .build()
+                                .toUri();
 
-            Map<String, Object> response = restTemplate.getForObject(uri, Map.class);
-            List<Map<String, Object>> items = extractItems(response);
+                Map<String, Object> response = restTemplate.getForObject(uri, Map.class);
+                List<Map<String, Object>> items = extractItems(response);
 
-            for (Map<String, Object> item : items) {
-                String contentId = String.valueOf(item.get("contentid"));
-                if (tourPlaceRepository.existsByContentId(contentId)) continue;
+                for (Map<String, Object> item : items) {
+                    String contentId = String.valueOf(item.get("contentid"));
+                    if (tourPlaceRepository.existsByContentId(contentId)) continue;
 
-                Map<String, Object> commonInfo = fetchCommonInfo(contentId);
-                Map<String, Object> introInfo = fetchIntroInfo(contentId, typeId);
+                    Map<String, Object> commonInfo = fetchCommonInfo(contentId);
+                    Map<String, Object> introInfo = fetchIntroInfo(contentId, typeId);
 
-                String firstImage = (item.get("firstimage") != null) ? String.valueOf(item.get("firstimage")) : "";
+                    String firstImage =
+                            (item.get("firstimage") != null)
+                                    ? String.valueOf(item.get("firstimage"))
+                                    : "";
 
-                if (firstImage == null || firstImage.trim().isEmpty()) {
-                    continue;
+                    if (firstImage == null || firstImage.trim().isEmpty()) {
+                        continue;
+                    }
+
+                    TourPlace place =
+                            TourPlace.builder()
+                                    .contentId(contentId)
+                                    .contentTypeId(String.valueOf(item.get("contenttypeid")))
+                                    .title(String.valueOf(item.get("title")))
+                                    .addr1(String.valueOf(item.get("addr1")))
+                                    .zipcode(String.valueOf(item.get("zipcode")))
+                                    .mapx(String.valueOf(item.get("mapx")))
+                                    .mapy(String.valueOf(item.get("mapy")))
+                                    .tel(String.valueOf(item.get("tel")))
+                                    .firstImage(firstImage)
+                                    .modifiedTime(String.valueOf(item.get("modifiedtime")))
+                                    .overview(String.valueOf(commonInfo.get("overview")))
+                                    .parking(String.valueOf(introInfo.get("parking")))
+                                    .restDate(String.valueOf(introInfo.get("restdate")))
+                                    .distance(String.valueOf(introInfo.get("distance")))
+                                    .schedule(String.valueOf(introInfo.get("schedule")))
+                                    .takeTime(String.valueOf(introInfo.get("taketime")))
+                                    .theme(String.valueOf(introInfo.get("theme")))
+                                    .build();
+
+                    tourPlaceRepository.save(place);
                 }
-
-                TourPlace place = TourPlace.builder()
-                        .contentId(contentId)
-                        .contentTypeId(String.valueOf(item.get("contenttypeid")))
-                        .title(String.valueOf(item.get("title")))
-                        .addr1(String.valueOf(item.get("addr1")))
-                        .zipcode(String.valueOf(item.get("zipcode")))
-                        .mapx(String.valueOf(item.get("mapx")))
-                        .mapy(String.valueOf(item.get("mapy")))
-                        .tel(String.valueOf(item.get("tel")))
-                        .firstImage(firstImage)
-                        .modifiedTime(String.valueOf(item.get("modifiedtime")))
-                        .overview(String.valueOf(commonInfo.get("overview")))
-                        .parking(String.valueOf(introInfo.get("parking")))
-                        .restDate(String.valueOf(introInfo.get("restdate")))
-                        .distance(String.valueOf(introInfo.get("distance")))
-                        .schedule(String.valueOf(introInfo.get("schedule")))
-                        .takeTime(String.valueOf(introInfo.get("taketime")))
-                        .theme(String.valueOf(introInfo.get("theme")))
-                        .build();
-
-                tourPlaceRepository.save(place);
-            }
-            log.info("부산 지역 관광지 데이터 수집 완료");
-        } catch (Exception e) {
+                log.info("부산 지역 관광지 데이터 수집 완료");
+            } catch (Exception e) {
                 log.error("{} 타입 수집 중 오류 발생", typeId, e);
                 hasMore = false;
+            }
         }
-        }
-
     }
 
     private List<Map<String, Object>> extractItems(Map<String, Object> response) {
@@ -192,13 +197,15 @@ public class TourApiDataService {
     }
 
     private Map<String, Object> fetchCommonInfo(String contentId) {
-        URI uri = UriComponentsBuilder.fromUriString(COMMON_URL)
-                .queryParam("serviceKey", serviceKey.trim())
-                .queryParam("MobileOS", "ETC")
-                .queryParam("MobileApp", "MyKotApp")
-                .queryParam("contentId", contentId)
-                .queryParam("_type", "json")
-                .build().toUri();
+        URI uri =
+                UriComponentsBuilder.fromUriString(COMMON_URL)
+                        .queryParam("serviceKey", serviceKey.trim())
+                        .queryParam("MobileOS", "ETC")
+                        .queryParam("MobileApp", "MyKotApp")
+                        .queryParam("contentId", contentId)
+                        .queryParam("_type", "json")
+                        .build()
+                        .toUri();
 
         Map<String, Object> response = restTemplate.getForObject(uri, Map.class);
         List<Map<String, Object>> items = extractItems(response);
@@ -206,14 +213,16 @@ public class TourApiDataService {
     }
 
     private Map<String, Object> fetchIntroInfo(String contentId, String contentTypeId) {
-        URI uri = UriComponentsBuilder.fromUriString(INTRO_URL)
-                .queryParam("serviceKey", serviceKey.trim())
-                .queryParam("MobileOS", "ETC")
-                .queryParam("MobileApp", "MyKotApp")
-                .queryParam("contentId", contentId)
-                .queryParam("contentTypeId", contentTypeId)
-                .queryParam("_type", "json")
-                .build().toUri();
+        URI uri =
+                UriComponentsBuilder.fromUriString(INTRO_URL)
+                        .queryParam("serviceKey", serviceKey.trim())
+                        .queryParam("MobileOS", "ETC")
+                        .queryParam("MobileApp", "MyKotApp")
+                        .queryParam("contentId", contentId)
+                        .queryParam("contentTypeId", contentTypeId)
+                        .queryParam("_type", "json")
+                        .build()
+                        .toUri();
 
         Map<String, Object> response = restTemplate.getForObject(uri, Map.class);
         List<Map<String, Object>> items = extractItems(response);
@@ -226,19 +235,21 @@ public class TourApiDataService {
         String currentYearEnd = "20261231";
 
         try {
-            URI uri = UriComponentsBuilder.fromUriString("http://apis.data.go.kr/B551011/KorService2/searchFestival2")
-                    .queryParam("serviceKey", serviceKey.trim())
-                    .queryParam("numOfRows", 100)
-                    .queryParam("pageNo", 1)
-                    .queryParam("MobileOS", "ETC")
-                    .queryParam("MobileApp", "MyKotApp")
-                    .queryParam("lDongRegnCd", "26")
-                    .queryParam("eventStartDate", currentYearStart)
-                    .queryParam("eventEndDate", currentYearEnd)
-                    .queryParam("_type", "json")
-                    .encode()
-                    .build()
-                    .toUri();
+            URI uri =
+                    UriComponentsBuilder.fromUriString(
+                                    "http://apis.data.go.kr/B551011/KorService2/searchFestival2")
+                            .queryParam("serviceKey", serviceKey.trim())
+                            .queryParam("numOfRows", 100)
+                            .queryParam("pageNo", 1)
+                            .queryParam("MobileOS", "ETC")
+                            .queryParam("MobileApp", "MyKotApp")
+                            .queryParam("lDongRegnCd", "26")
+                            .queryParam("eventStartDate", currentYearStart)
+                            .queryParam("eventEndDate", currentYearEnd)
+                            .queryParam("_type", "json")
+                            .encode()
+                            .build()
+                            .toUri();
 
             Map<String, Object> response = restTemplate.getForObject(uri, Map.class);
             List<Map<String, Object>> items = extractItems(response);
@@ -248,26 +259,30 @@ public class TourApiDataService {
                 if (tourPlaceRepository.existsByContentId(contentId)) continue;
 
                 Map<String, Object> commonInfo = fetchCommonInfo(contentId);
-                Map<String, Object> introInfo = fetchIntroInfo(contentId,"15");
+                Map<String, Object> introInfo = fetchIntroInfo(contentId, "15");
 
-                String firstImage = (item.get("firstimage") != null) ? String.valueOf(item.get("firstimage")) : "";
+                String firstImage =
+                        (item.get("firstimage") != null)
+                                ? String.valueOf(item.get("firstimage"))
+                                : "";
                 if (firstImage.isEmpty()) continue;
 
-                TourPlace festival = TourPlace.builder()
-                        .contentId(contentId)
-                        .contentTypeId("15")
-                        .title(String.valueOf(item.get("title")))
-                        .addr1(String.valueOf(item.get("addr1")))
-                        .firstImage(firstImage)
-                        .mapx(String.valueOf(item.get("mapx")))
-                        .mapy(String.valueOf(item.get("mapy")))
-                        .eventStartDate(String.valueOf(item.get("eventstartdate")))
-                        .eventEndDate(String.valueOf(item.get("eventenddate")))
-                        .overview(String.valueOf(commonInfo.get("overview")))
-                        .modifiedTime(String.valueOf(item.get("modifiedtime")))
-                        .bookingPlace(String.valueOf(introInfo.get("bookingplace")))
-                        .useTimeFestival(String.valueOf(introInfo.get("usetimefestival")))
-                        .build();
+                TourPlace festival =
+                        TourPlace.builder()
+                                .contentId(contentId)
+                                .contentTypeId("15")
+                                .title(String.valueOf(item.get("title")))
+                                .addr1(String.valueOf(item.get("addr1")))
+                                .firstImage(firstImage)
+                                .mapx(String.valueOf(item.get("mapx")))
+                                .mapy(String.valueOf(item.get("mapy")))
+                                .eventStartDate(String.valueOf(item.get("eventstartdate")))
+                                .eventEndDate(String.valueOf(item.get("eventenddate")))
+                                .overview(String.valueOf(commonInfo.get("overview")))
+                                .modifiedTime(String.valueOf(item.get("modifiedtime")))
+                                .bookingPlace(String.valueOf(introInfo.get("bookingplace")))
+                                .useTimeFestival(String.valueOf(introInfo.get("usetimefestival")))
+                                .build();
 
                 tourPlaceRepository.save(festival);
             }
@@ -278,20 +293,22 @@ public class TourApiDataService {
     }
 
     private final TourInfoOfficeRepository infoOfficeRepository;
-    private final String INFO_OFFICE_URL = "http://apis.data.go.kr/6260000/InfoOfficeService/getInfoOfficeKr";
+    private final String INFO_OFFICE_URL =
+            "http://apis.data.go.kr/6260000/InfoOfficeService/getInfoOfficeKr";
 
     @Transactional
     @SuppressWarnings("unchecked")
     public void fetchAndSaveInfoOffices() {
         try {
-            URI uri = UriComponentsBuilder.fromUriString(INFO_OFFICE_URL)
-                    .queryParam("serviceKey", serviceKey.trim())
-                    .queryParam("numOfRows", 100)
-                    .queryParam("pageNo", 1)
-                    .queryParam("resultType", "json")
-                    .encode()
-                    .build()
-                    .toUri();
+            URI uri =
+                    UriComponentsBuilder.fromUriString(INFO_OFFICE_URL)
+                            .queryParam("serviceKey", serviceKey.trim())
+                            .queryParam("numOfRows", 100)
+                            .queryParam("pageNo", 1)
+                            .queryParam("resultType", "json")
+                            .encode()
+                            .build()
+                            .toUri();
 
             Map<String, Object> response = restTemplate.getForObject(uri, Map.class);
 
@@ -299,7 +316,8 @@ public class TourApiDataService {
                 return;
             }
 
-            Map<String, Object> infoOfficeKr = (Map<String, Object>) response.get("getInfoOfficeKr");
+            Map<String, Object> infoOfficeKr =
+                    (Map<String, Object>) response.get("getInfoOfficeKr");
             List<Map<String, Object>> items = (List<Map<String, Object>>) infoOfficeKr.get("item");
 
             if (items == null || items.isEmpty()) {
@@ -315,17 +333,18 @@ public class TourApiDataService {
 
                 if (infoOfficeRepository.existsByUioSeq(uioSeq)) continue;
 
-                TourInfoOffice office = TourInfoOffice.builder()
-                        .uioSeq(uioSeq)
-                        .name(String.valueOf(item.get("NM")))
-                        .address(String.valueOf(item.get("ADDR1")))
-                        .tel(String.valueOf(item.get("INQRY_TEL")))
-                        .opTime(String.valueOf(item.get("OP_TIME")))
-                        .lat(String.valueOf(item.get("LAT")))
-                        .lng(String.valueOf(item.get("LNG")))
-                        .foreignLang(String.valueOf(item.get("FGGG")))
-                        .introduction(String.valueOf(item.get("INFOFC_INTRCN")))
-                        .build();
+                TourInfoOffice office =
+                        TourInfoOffice.builder()
+                                .uioSeq(uioSeq)
+                                .name(String.valueOf(item.get("NM")))
+                                .address(String.valueOf(item.get("ADDR1")))
+                                .tel(String.valueOf(item.get("INQRY_TEL")))
+                                .opTime(String.valueOf(item.get("OP_TIME")))
+                                .lat(String.valueOf(item.get("LAT")))
+                                .lng(String.valueOf(item.get("LNG")))
+                                .foreignLang(String.valueOf(item.get("FGGG")))
+                                .introduction(String.valueOf(item.get("INFOFC_INTRCN")))
+                                .build();
 
                 infoOfficeRepository.save(office);
             }
