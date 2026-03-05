@@ -53,4 +53,7 @@ public class CreatePostRequest {
 
     @Schema(description = "기존 게시글 동영상")
     private List<String> keepVideoUrls;
+
+    @Schema(description = "선택된 리뷰 키워드 목록", example = "['taste', 'kind']")
+    private List<String> selectedKeywords;
 }

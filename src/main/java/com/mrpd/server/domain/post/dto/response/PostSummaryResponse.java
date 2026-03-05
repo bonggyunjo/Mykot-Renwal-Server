@@ -76,4 +76,6 @@ public class PostSummaryResponse {
     @Schema(description = "커뮤니티 동시 노출 여부", example = "true")
     @JsonProperty("isShared")
     private boolean isShared;
+
+    private List<String> selectedKeywords;
 }

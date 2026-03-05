@@ -13,6 +13,8 @@ import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
 import com.mrpd.server.domain.friends.repository.FriendsEditInformationRepository;
 import com.mrpd.server.domain.friends.repository.FriendsImageRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
+import com.mrpd.server.domain.post.entity.Post;
+import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
@@ -24,6 +26,7 @@ import jakarta.persistence.EntityNotFoundException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -50,6 +53,7 @@ public class BenefitPartnerService {
     private final PostService postService;
     private final FriendsImageRepository friendsImageRepository;
     private final FriendsEditInformationRepository friendsEditInformationRepository;
+    private final PostRepository postRepository;
 
     /**
      * 새로운 베네핏 파트너 정보를 생성합니다. 현재 로그인한 사용자가 베네핏 파트너를 등록합니다.
@@ -73,6 +77,7 @@ public class BenefitPartnerService {
         }
 
         BenefitPartner benefitPartner = benefitPartnerMapper.toEntity(request);
+        benefitPartner.updateSearchName();
         benefitPartner.setUser(userService.findById(userId));
         benefitPartner.setBusinessNumber(request.getBusinessNumber());
 
@@ -102,6 +107,7 @@ public class BenefitPartnerService {
             for (int i = 0; i < request.getMenus().size(); i++) {
                 var menuRequest = request.getMenus().get(i);
                 var menuEntity = benefitPartner.getMenus().get(i);
+                menuEntity.updateSearchName();
                 menuEntity.setHalal(menuRequest.isHalal());
                 menuEntity.setVegan(menuRequest.isVegan());
                 menuEntity.setSpicyLevel(menuRequest.getSpicyLevel());
@@ -278,6 +284,25 @@ public class BenefitPartnerService {
             }
         }
 
+        List<Post> allReviews = postRepository.findAllByFriendsId(partnerId);
+
+        Map<String, Long> counts =
+                allReviews.stream()
+                        .filter(p -> p.getSelectedKeywords() != null)
+                        .flatMap(p -> p.getSelectedKeywords().stream())
+                        .collect(Collectors.groupingBy(k -> k, Collectors.counting()));
+
+        List<BenefitPartnerDetailResponse.KeywordStatResponse> stats =
+                counts.entrySet().stream()
+                        .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                        .map(
+                                entry ->
+                                        new BenefitPartnerDetailResponse.KeywordStatResponse(
+                                                entry.getKey(), entry.getValue().intValue()))
+                        .collect(Collectors.toList());
+
+        response.setKeywordStats(stats);
+
         return new RsData<>("200", "베네핏 파트너 정보를 조회했습니다.", response);
     }
 
@@ -401,6 +426,7 @@ public class BenefitPartnerService {
                         .ifPresent(
                                 menu -> {
                                     menu.setMenuName(menuDto.getMenuName());
+                                    menu.updateSearchName();
                                     menu.setPrice(menuDto.getPrice());
                                     menu.setMenuDescription(menuDto.getMenuDescription());
                                     menu.setHalal(menuDto.isHalal());
@@ -431,6 +457,7 @@ public class BenefitPartnerService {
             } else {
                 PartnerMenu newMenu = new PartnerMenu();
                 newMenu.setMenuName(menuDto.getMenuName());
+                newMenu.updateSearchName();
                 newMenu.setPrice(menuDto.getPrice());
                 newMenu.setMenuDescription(menuDto.getMenuDescription());
                 newMenu.setHalal(menuDto.isHalal());
@@ -458,6 +485,7 @@ public class BenefitPartnerService {
         }
 
         benefitPartnerMapper.updateEntity(request, benefitPartner);
+        benefitPartner.updateSearchName();
         benefitPartner.setBusinessNumber(request.getBusinessNumber());
 
         BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
@@ -790,9 +818,9 @@ public class BenefitPartnerService {
         String categoryStr = request.getCategory();
 
         if (keyword != null && !keyword.isBlank()) {
-            String lowerKeyword = keyword.toLowerCase();
-            isVegan = VEGAN_KEYWORDS.stream().anyMatch(lowerKeyword::contains);
-            isHalal = HALAL_KEYWORDS.stream().anyMatch(lowerKeyword::contains);
+            keyword = keyword.replaceAll("\\s+", "").toLowerCase();
+            isVegan = VEGAN_KEYWORDS.stream().anyMatch(keyword::contains);
+            isHalal = HALAL_KEYWORDS.stream().anyMatch(keyword::contains);
         }
 
         if (categoryStr != null && !categoryStr.isBlank()) {
@@ -803,14 +831,7 @@ public class BenefitPartnerService {
             }
         }
 
-        Sort sort;
-        if ("rating".equals(sortType)) {
-            sort = Sort.by(Sort.Direction.DESC, "createdAt");
-        } else if ("review".equals(sortType)) {
-            sort = Sort.by(Sort.Direction.DESC, "createdAt");
-        } else {
-            sort = Sort.by(Sort.Direction.DESC, "createdAt");
-        }
+        Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
 
         List<BenefitPartner> partners;
 
@@ -881,6 +902,16 @@ public class BenefitPartnerService {
                                 })
                         .map(this::convertPathsToUrls)
                         .collect(Collectors.toList());
+
+        if ("rating".equals(sortType)) {
+            response =
+                    response.stream()
+                            .sorted(
+                                    Comparator.comparingDouble(
+                                                    BenefitPartnerDetailResponse::getRating)
+                                            .reversed())
+                            .collect(Collectors.toList());
+        }
 
         if ("review".equals(sortType)) {
             response =
