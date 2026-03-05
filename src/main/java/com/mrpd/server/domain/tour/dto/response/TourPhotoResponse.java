@@ -1,10 +1,10 @@
 package com.mrpd.server.domain.tour.dto.response;
 
-import com.mrpd.server.domain.tour.entity.TourEvent;
+import com.mrpd.server.domain.tour.entity.TourPhoto;
 import lombok.Getter;
 
 @Getter
-public class TourEventResponse {
+public class TourPhotoResponse {
     private final Long id;
     private final String title;
     private final String imageUrl;
@@ -13,7 +13,7 @@ public class TourEventResponse {
     private final String photographer;
     private final String[] keywords;
 
-    public TourEventResponse(TourEvent entity) {
+    public TourPhotoResponse(TourPhoto entity) {
         this.id = entity.getId();
         this.title = entity.getTitle();
         this.imageUrl = entity.getImageUrl();

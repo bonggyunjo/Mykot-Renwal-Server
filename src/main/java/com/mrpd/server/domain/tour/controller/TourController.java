@@ -1,9 +1,11 @@
 package com.mrpd.server.domain.tour.controller;
 
 import com.mrpd.server.domain.friends.service.ApiDataService;
-import com.mrpd.server.domain.tour.dto.response.TourEventResponse;
-import com.mrpd.server.domain.tour.entity.TourEvent;
-import com.mrpd.server.domain.tour.repository.TourEventRepository;
+import com.mrpd.server.domain.tour.dto.response.TourPhotoResponse;
+import com.mrpd.server.domain.tour.dto.response.TourPlaceResponse;
+import com.mrpd.server.domain.tour.entity.TourPlace;
+import com.mrpd.server.domain.tour.repository.TourPhotoRepository;
+import com.mrpd.server.domain.tour.repository.TourPlaceRepository;
 import com.mrpd.server.domain.tour.service.TourApiDataService;
 import com.mrpd.server.global.rsdata.RsData;
 import io.swagger.v3.oas.annotations.Operation;
@@ -16,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -31,22 +34,27 @@ public class TourController {
 
     private final TourApiDataService tourApiDataService;
     private final ApiDataService apiDataService;
-    private final TourEventRepository tourEventRepository;
+    private final TourPhotoRepository tourEventRepository;
+    private final TourPlaceRepository tourPlaceRepository;
 
-    @Operation(summary = "관광공사 사진 등록", description = "관광공사 사진 api를 불러옵니다.")
-    @ApiResponses(
-            value = {
-                    @ApiResponse(
-                            responseCode = "200",
-                            description = "등록 성공",
-                            content = @Content(schema = @Schema(implementation = RsData.class))),
-            })
-    @PostMapping("/fetch-tour-photos")
-    public ResponseEntity<String> fetchTourEvents(@RequestBody Map<String, String> body) {
+    @Operation(summary = "관광 데이터 수집", description = "타입(PHOTO/PLACE)에 따라 데이터를 수집합니다.")
+    @PostMapping("/fetch")
+    public ResponseEntity<String> fetchTourData(@RequestBody Map<String, String> body) {
         String adminKey = body.get("adminKey");
+        String type = body.get("type");
+
         apiDataService.validateAdminKey(adminKey);
-        tourApiDataService.fetchAndSaveBusanPhotos();
-        return ResponseEntity.ok("부산 관광사진 및 축제 데이터 수집이 완료되었습니다.");
+
+        if ("PHOTO".equals(type)) {
+            tourApiDataService.fetchAndSaveBusanPhotos();
+            return ResponseEntity.ok("부산 관광사진 데이터 수집이 완료되었습니다.");
+        } else if ("PLACE".equals(type)) {
+            tourApiDataService.fetchAndSaveTourPlaces();
+            tourApiDataService.fetchFestivalsForCurrentYear();
+            return ResponseEntity.ok("관광지/축제/코스 데이터 수집이 완료되었습니다.");
+        }
+
+        return ResponseEntity.badRequest().body("올바르지 않은 수집 타입입니다.");
     }
 
     @Operation(summary = "관광공사 사진 조회", description = "등록된 관광공사 사진 목록을 조회합니다.")
@@ -59,21 +67,39 @@ public class TourController {
                     @ApiResponse(responseCode = "404", description = "목록을 조회할 수 없음")
             })
     @GetMapping("/main")
-    public RsData<List<TourEventResponse>> getMainTourEvents() {
-        List<TourEventResponse> events = tourEventRepository.findTop100ByOrderByIdAsc()
+    public RsData<List<TourPhotoResponse>> getMainTourEvents() {
+        List<TourPhotoResponse> events = tourEventRepository.findTop100ByOrderByIdAsc()
                 .stream()
-                .map(TourEventResponse::new)
+                .map(TourPhotoResponse::new)
                 .toList();
         return new RsData<>("200", "성공", events);
     }
 
     @GetMapping("/photos")
-    public RsData<PagedModel<TourEventResponse>> getPhotos(
+    public RsData<PagedModel<TourPhotoResponse>> getPhotos(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        Pageable pageable = PageRequest.of(page, size);
-        Page<TourEventResponse> eventPage = tourEventRepository.findAll(pageable)
-                .map(TourEventResponse::new);
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
+        Page<TourPhotoResponse> eventPage = tourEventRepository.findAll(pageable)
+                .map(TourPhotoResponse::new);
         return new RsData<>("200", "성공", new PagedModel<>(eventPage));
+    }
+
+    @GetMapping("/places")
+    public RsData<PagedModel<TourPlaceResponse>> getPlaces(
+            @RequestParam(name = "type", defaultValue = "12") String contentTypeId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Sort sort = contentTypeId.equals("15")
+                ? Sort.by(Sort.Direction.ASC, "eventStartDate")
+                : Sort.by(Sort.Direction.ASC, "id");
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
+
+        Page<TourPlaceResponse> places = tourPlaceRepository.findByContentTypeId(contentTypeId, pageable)
+                .map(TourPlaceResponse::new);
+
+        return new RsData<>("200", "조회 성공", new PagedModel<>(places));
     }
 }
