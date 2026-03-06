@@ -194,7 +194,7 @@ public class FileController {
                     .contentType(mediaType)
                     .header(
                             HttpHeaders.CONTENT_DISPOSITION,
-                            "inline; filename=\"" + encodedFileName + "\"")
+                            "attachment; filename=\"" + encodedFileName + "\"")
                     .body(resource);
 
         } catch (BusinessLogicException e) {
@@ -268,6 +268,7 @@ public class FileController {
             };
         } else {
             return switch (extension) {
+                case "pdf" -> MediaType.APPLICATION_PDF;
                 case "mp4" -> MediaType.parseMediaType("video/mp4");
                 case "avi" -> MediaType.parseMediaType("video/x-msvideo");
                 case "mov" -> MediaType.parseMediaType("video/quicktime");
