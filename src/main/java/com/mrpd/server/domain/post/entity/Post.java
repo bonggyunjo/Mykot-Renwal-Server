@@ -84,4 +84,10 @@ public class Post extends BaseEntity {
     /** 커뮤니티(글로벌 라운지) 동시 노출 여부 */
     @Column(name = "is_shared", nullable = false)
     private boolean isShared = true;
+
+    /** 리뷰 선택 키워드 목록 */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "post_keywords", joinColumns = @JoinColumn(name = "post_id"))
+    @Column(name = "keyword")
+    private List<String> selectedKeywords;
 }

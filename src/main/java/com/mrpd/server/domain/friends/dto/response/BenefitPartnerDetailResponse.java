@@ -106,4 +106,13 @@ public class BenefitPartnerDetailResponse {
     private boolean official;
 
     private String officialBusinessHours;
+
+    private List<KeywordStatResponse> keywordStats;
+
+    @Data
+    @AllArgsConstructor
+    public static class KeywordStatResponse {
+        private String id;
+        private int count;
+    }
 }

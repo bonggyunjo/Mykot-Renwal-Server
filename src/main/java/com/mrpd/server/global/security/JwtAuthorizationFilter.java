@@ -39,6 +39,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                                 || requestURI.startsWith("/api/v1/friends")
                                 || requestURI.startsWith("/api/v1/post")
                                 || requestURI.startsWith(("/api/v1/routes"))
+                                || requestURI.startsWith(("/api/v1/tour"))
                                 || requestURI.startsWith("/api/v1/supporters"));
         boolean isPublic = isPublicUri(requestURI) || isResourceAccess;
 
@@ -121,6 +122,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 || uri.startsWith("/v3/api-docs")
                 || uri.contains("/users/check-id")
                 || uri.contains("/users/check-nickname")
+                || uri.contains("/users/find-account-id")
                 || uri.contains("/users/check-email")
                 || uri.startsWith("/api/v1/auth/")
                 || uri.contains("/password")

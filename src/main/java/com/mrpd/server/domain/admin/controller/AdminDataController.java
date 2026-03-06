@@ -25,6 +25,7 @@ public class AdminDataController {
         String adminKey = body.get("adminKey");
         apiDataService.validateAdminKey(adminKey);
         apiDataService.fetchAndSaveShoppingData();
+        apiDataService.fetchAndSaveBusanShoppingTourApi();
         return ResponseEntity.ok("데이터 수집이 완료되었습니다.");
     }
 
@@ -40,7 +41,7 @@ public class AdminDataController {
     public ResponseEntity<String> fetchStayData(@RequestBody Map<String, String> body) {
         String adminKey = body.get("adminKey");
         apiDataService.validateAdminKey(adminKey);
-        apiDataService.fetchAndSaveAllDistrictStayData();
+        apiDataService.fetchAndSaveBusanStayData();
         return ResponseEntity.ok("데이터 수집이 완료되었습니다.");
     }
 }

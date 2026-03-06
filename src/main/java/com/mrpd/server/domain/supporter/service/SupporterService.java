@@ -13,6 +13,7 @@ import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
+import java.time.LocalTime;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -41,6 +42,8 @@ public class SupporterService {
             MultipartFile profileImage,
             List<MultipartFile> attachmentFiles) {
 
+        validateAvailability(request);
+
         Optional<Supporter> existingSupporter = supporterRepository.findByUserId(userId);
 
         if (existingSupporter.isPresent()) {
@@ -62,24 +65,15 @@ public class SupporterService {
                         .orElseThrow(
                                 () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
-        String profileImageUrl = null;
-        if (profileImage != null && !profileImage.isEmpty()) {
-            profileImageUrl = fileStorageService.saveProfileImage(profileImage);
-        }
+        Supporter supporter = supporterMapper.toEntity(request);
 
-        Supporter supporter =
-                Supporter.builder()
-                        .user(user)
-                        .partnerType(PartnerType.valueOf(request.getPartnerType().toUpperCase()))
-                        .name(request.getName())
-                        .phoneNumber(request.getPhoneNumber())
-                        .profileImageUrl(profileImageUrl)
-                        .experience(request.getExperience())
-                        .shortIntro(request.getShortIntro())
-                        .introduction(request.getIntroduction())
-                        .drivingAvailable(request.isDrivingAvailable())
-                        .status(Status.PENDING)
-                        .build();
+        supporter.setUser(user);
+        supporter.setStatus(Status.PENDING);
+        supporter.setPartnerType(PartnerType.valueOf(request.getPartnerType().toUpperCase()));
+
+        if (profileImage != null && !profileImage.isEmpty()) {
+            supporter.setProfileImageUrl(fileStorageService.saveProfileImage(profileImage));
+        }
 
         if (supporter.getPartnerType() == PartnerType.STUDENT) {
             supporter.setUniversity(request.getUniversity());
@@ -93,7 +87,6 @@ public class SupporterService {
             supporter.setAccountNumber(request.getAccountNumber());
             supporter.setAccountHolder(request.getAccountHolder());
         }
-
         if (request.getLanguages() != null) {
             Set<SupporterLanguage> languages =
                     request.getLanguages().stream()
@@ -123,8 +116,37 @@ public class SupporterService {
                 supporter.getAttachments().add(attachment);
             }
         }
-
         supporterRepository.save(supporter);
+    }
+
+    private void validateAvailability(SupporterRequest request) {
+        if (request.isWeekdayAvailable()) {
+            if (request.getWeekdayDays() == null || request.getWeekdayDays().isEmpty()) {
+                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
+            }
+            if (request.getWeekdayStartTime() == null || request.getWeekdayEndTime() == null) {
+                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
+            }
+            LocalTime start = LocalTime.parse(request.getWeekdayStartTime());
+            LocalTime end = LocalTime.parse(request.getWeekdayEndTime());
+            if (start.isAfter(end) || start.equals(end)) {
+                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
+            }
+        }
+
+        if (request.isWeekendAvailable()) {
+            if (request.getWeekendDays() == null || request.getWeekendDays().isEmpty()) {
+                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
+            }
+            if (request.getWeekendStartTime() == null || request.getWeekendEndTime() == null) {
+                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
+            }
+            LocalTime start = LocalTime.parse(request.getWeekendStartTime());
+            LocalTime end = LocalTime.parse(request.getWeekendEndTime());
+            if (start.isAfter(end) || start.equals(end)) {
+                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
+            }
+        }
     }
 
     public List<SupporterResponse> getAllApplications(Status status) {
@@ -208,13 +230,6 @@ public class SupporterService {
         }
 
         SupporterResponse response = convertToResponseWithFullUrls(supporter);
-
-        if (response.getServiceRate() == null && supporter.getAccountHolder() != null) {
-            try {
-                response.setServiceRate(Long.parseLong(supporter.getAccountHolder()));
-            } catch (NumberFormatException e) {
-            }
-        }
 
         response.setBankName(null);
         response.setAccountNumber(null);
