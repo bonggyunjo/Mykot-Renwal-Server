@@ -3,12 +3,11 @@ package com.mrpd.server.domain.supporter.mapper;
 import com.mrpd.server.domain.supporter.dto.SupporterRequest;
 import com.mrpd.server.domain.supporter.dto.SupporterResponse;
 import com.mrpd.server.domain.supporter.entity.*;
+import java.util.Arrays;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface SupporterMapper {
@@ -31,8 +30,12 @@ public interface SupporterMapper {
 
     @Mapping(target = "partnerType", expression = "java(supporter.getPartnerType().name())")
     @Mapping(target = "email", source = "user.email")
-    @Mapping(target = "weekdayDays", expression = "java(mapStringToList(supporter.getWeekdayDays()))")
-    @Mapping(target = "weekendDays", expression = "java(mapStringToList(supporter.getWeekendDays()))")
+    @Mapping(
+            target = "weekdayDays",
+            expression = "java(mapStringToList(supporter.getWeekdayDays()))")
+    @Mapping(
+            target = "weekendDays",
+            expression = "java(mapStringToList(supporter.getWeekendDays()))")
     SupporterResponse toResponse(Supporter supporter);
 
     default String mapListToString(List<String> list) {
@@ -44,6 +47,8 @@ public interface SupporterMapper {
     }
 
     SupporterResponse.CategoryDto toCategoryDto(Category category);
+
     SupporterRequest.LanguageDto toLanguageDto(SupporterLanguage language);
+
     SupporterResponse.AttachmentDto toAttachmentDto(SupporterAttachment attachment);
 }

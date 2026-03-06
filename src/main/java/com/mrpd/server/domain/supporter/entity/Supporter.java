@@ -4,7 +4,6 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
-
 import java.time.LocalTime;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -91,27 +90,27 @@ public class Supporter extends BaseEntity {
 
     @Builder.Default private boolean drivingAvailable = false;
 
-@Column(name = "weekday_available")
+    @Column(name = "weekday_available")
     private boolean weekdayAvailable;
-    
+
     @Column(name = "weekday_start_time")
     private LocalTime weekdayStartTime;
-    
+
     @Column(name = "weekday_end_time")
     private LocalTime weekdayEndTime;
-    
+
     @Column(name = "weekend_available")
     private boolean weekendAvailable;
-    
+
     @Column(name = "weekend_start_time")
     private LocalTime weekendStartTime;
-    
+
     @Column(name = "weekend_end_time")
     private LocalTime weekendEndTime;
 
     @Column(name = "weekday_days")
     private String weekdayDays;
-    
+
     @Column(name = "weekend_days")
     private String weekendDays;
 }
