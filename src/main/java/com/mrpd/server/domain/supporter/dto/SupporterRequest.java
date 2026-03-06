@@ -87,4 +87,28 @@ public class SupporterRequest {
 
     @Schema(description = "운전 가능 여부", example = "true")
     private boolean drivingAvailable;
+
+    @Schema(description = "평일 활동 가능 여부", example = "true")
+    private boolean weekdayAvailable;
+
+    @Schema(description = "평일 시작 시간", example = "09:00")
+    private String weekdayStartTime;
+
+    @Schema(description = "평일 종료 시간", example = "18:00")
+    private String weekdayEndTime;
+
+    @Schema(description = "주말 활동 가능 여부", example = "false")
+    private boolean weekendAvailable;
+
+    @Schema(description = "주말 시작 시간", example = "10:00")
+    private String weekendStartTime;
+
+    @Schema(description = "주말 종료 시간", example = "22:00")
+    private String weekendEndTime;
+
+    @Schema(description = "평일 선택", example = "22:00")
+    private List<String> weekdayDays;
+
+    @Schema(description = "주말 선택", example = "22:00")    
+    private List<String> weekendDays;
 }

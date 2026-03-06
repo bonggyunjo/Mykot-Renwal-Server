@@ -120,4 +120,29 @@ public class SupporterResponse {
 
     @Schema(description = "짧은 소개(상세)")
     private String shortIntro;
+
+    @Schema(description = "평일 활동 가능 여부")
+    private boolean weekdayAvailable;
+
+    @Schema(description = "평일 시작 시간", example = "09:00")
+    private java.time.LocalTime weekdayStartTime;
+
+    @Schema(description = "평일 종료 시간", example = "18:00")
+    private java.time.LocalTime weekdayEndTime;
+
+    @Schema(description = "주말 활동 가능 여부")
+    private boolean weekendAvailable;
+
+    @Schema(description = "주말 시작 시간", example = "10:00")
+    private java.time.LocalTime weekendStartTime;
+
+    @Schema(description = "주말 종료 시간", example = "22:00")
+    private java.time.LocalTime weekendEndTime;
+
+    @Schema(description = "평일 선택", example = "22:00")
+    private List<String> weekdayDays;
+
+    @Schema(description = "주말 선택", example = "22:00")    
+    private List<String> weekendDays;
+    
 }

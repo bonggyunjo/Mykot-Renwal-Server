@@ -13,6 +13,7 @@ import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
+import java.time.LocalTime;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -41,6 +42,8 @@ public class SupporterService {
             MultipartFile profileImage,
             List<MultipartFile> attachmentFiles) {
 
+        validateAvailability(request);
+
         Optional<Supporter> existingSupporter = supporterRepository.findByUserId(userId);
 
         if (existingSupporter.isPresent()) {
@@ -56,30 +59,18 @@ public class SupporterService {
             }
         }
 
-        User user =
-                userRepository
-                        .findById(userId)
-                        .orElseThrow(
-                                () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
-        String profileImageUrl = null;
+        Supporter supporter = supporterMapper.toEntity(request);
+
+        supporter.setUser(user);
+        supporter.setStatus(Status.PENDING);
+        supporter.setPartnerType(PartnerType.valueOf(request.getPartnerType().toUpperCase()));
+
         if (profileImage != null && !profileImage.isEmpty()) {
-            profileImageUrl = fileStorageService.saveProfileImage(profileImage);
+            supporter.setProfileImageUrl(fileStorageService.saveProfileImage(profileImage));
         }
-
-        Supporter supporter =
-                Supporter.builder()
-                        .user(user)
-                        .partnerType(PartnerType.valueOf(request.getPartnerType().toUpperCase()))
-                        .name(request.getName())
-                        .phoneNumber(request.getPhoneNumber())
-                        .profileImageUrl(profileImageUrl)
-                        .experience(request.getExperience())
-                        .shortIntro(request.getShortIntro())
-                        .introduction(request.getIntroduction())
-                        .drivingAvailable(request.isDrivingAvailable())
-                        .status(Status.PENDING)
-                        .build();
 
         if (supporter.getPartnerType() == PartnerType.STUDENT) {
             supporter.setUniversity(request.getUniversity());
@@ -94,37 +85,75 @@ public class SupporterService {
             supporter.setAccountHolder(request.getAccountHolder());
         }
 
+        // 7. 언어 목록 설정
         if (request.getLanguages() != null) {
-            Set<SupporterLanguage> languages =
-                    request.getLanguages().stream()
-                            .map(l -> new SupporterLanguage(l.getLanguageCode(), l.getLevel()))
-                            .collect(Collectors.toSet());
+            Set<SupporterLanguage> languages = request.getLanguages().stream()
+                    .map(l -> new SupporterLanguage(l.getLanguageCode(), l.getLevel()))
+                    .collect(Collectors.toSet());
             supporter.setLanguages(languages);
         }
 
+        // 8. 카테고리(분야) 목록 설정
         if (request.getCategoryIds() != null && !request.getCategoryIds().isEmpty()) {
             List<Category> categoryList = categoryRepository.findAllById(request.getCategoryIds());
             supporter.setCategories(new LinkedHashSet<>(categoryList));
         }
 
+        // 9. 증빙 서류/자격증 첨부 파일 저장
         if (attachmentFiles != null && !attachmentFiles.isEmpty()) {
             for (MultipartFile file : attachmentFiles) {
                 String fileUrl = fileStorageService.saveExpertDocument(file);
-                SupporterAttachment attachment =
-                        SupporterAttachment.builder()
-                                .supporter(supporter)
-                                .fileUrl(fileUrl)
-                                .fileName(file.getOriginalFilename())
-                                .fileType(
-                                        supporter.getPartnerType() == PartnerType.STUDENT
-                                                ? "PROOF"
-                                                : "LICENSE")
-                                .build();
+                SupporterAttachment attachment = SupporterAttachment.builder()
+                        .supporter(supporter)
+                        .fileUrl(fileUrl)
+                        .fileName(file.getOriginalFilename())
+                        .fileType(supporter.getPartnerType() == PartnerType.STUDENT ? "PROOF" : "LICENSE")
+                        .build();
                 supporter.getAttachments().add(attachment);
             }
         }
 
+        // 10. 최종 저장
         supporterRepository.save(supporter);
+    }
+
+    /**
+     * 활동 가능 요일 및 시간대 유효성 검사
+     */
+    private void validateAvailability(SupporterRequest request) {
+        // 평일 가능 선택 시 검증
+        if (request.isWeekdayAvailable()) {
+            // 요일 리스트 확인
+            if (request.getWeekdayDays() == null || request.getWeekdayDays().isEmpty()) {
+                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
+            }
+            // 시간 입력 및 선후 관계 확인
+            if (request.getWeekdayStartTime() == null || request.getWeekdayEndTime() == null) {
+                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
+            }
+            LocalTime start = LocalTime.parse(request.getWeekdayStartTime());
+            LocalTime end = LocalTime.parse(request.getWeekdayEndTime());
+            if (start.isAfter(end) || start.equals(end)) {
+                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
+            }
+        }
+
+        // 주말 가능 선택 시 검증
+        if (request.isWeekendAvailable()) {
+            // 요일 리스트 확인
+            if (request.getWeekendDays() == null || request.getWeekendDays().isEmpty()) {
+                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
+            }
+            // 시간 입력 및 선후 관계 확인
+            if (request.getWeekendStartTime() == null || request.getWeekendEndTime() == null) {
+                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
+            }
+            LocalTime start = LocalTime.parse(request.getWeekendStartTime());
+            LocalTime end = LocalTime.parse(request.getWeekendEndTime());
+            if (start.isAfter(end) || start.equals(end)) {
+                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
+            }
+        }
     }
 
     public List<SupporterResponse> getAllApplications(Status status) {
@@ -136,10 +165,9 @@ public class SupporterService {
         if (search != null && !search.trim().isEmpty()) {
             supporters = supporterRepository.findApprovedMatesWithSearch(status, search);
         } else {
-            supporters =
-                    (status != null)
-                            ? supporterRepository.findAllByStatusOrderByCreatedAtDesc(status)
-                            : supporterRepository.findAll();
+            supporters = (status != null)
+                    ? supporterRepository.findAllByStatusOrderByCreatedAtDesc(status)
+                    : supporterRepository.findAll();
         }
 
         return supporters.stream()
@@ -149,13 +177,8 @@ public class SupporterService {
     }
 
     public SupporterResponse getApplication(Long id) {
-        Supporter supporter =
-                supporterRepository
-                        .findById(id)
-                        .orElseThrow(
-                                () ->
-                                        new BusinessLogicException(
-                                                ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
+        Supporter supporter = supporterRepository.findById(id)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
         return convertToResponseWithFullUrls(supporter);
     }
 
@@ -170,13 +193,8 @@ public class SupporterService {
 
     @Transactional
     public void evaluate(Long id, Status status, String comment) {
-        Supporter supporter =
-                supporterRepository
-                        .findById(id)
-                        .orElseThrow(
-                                () ->
-                                        new BusinessLogicException(
-                                                ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
+        Supporter supporter = supporterRepository.findById(id)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
 
         supporter.setStatus(status);
         supporter.setAdminComment(comment);
@@ -195,13 +213,8 @@ public class SupporterService {
     }
 
     public SupporterResponse getApprovedMateDetail(Long id) {
-        Supporter supporter =
-                supporterRepository
-                        .findById(id)
-                        .orElseThrow(
-                                () ->
-                                        new BusinessLogicException(
-                                                ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
+        Supporter supporter = supporterRepository.findById(id)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
 
         if (supporter.getStatus() != Status.APPROVED) {
             throw new BusinessLogicException(ExceptionCode.SUPPORTER_NOT_APPROVED);
@@ -209,13 +222,7 @@ public class SupporterService {
 
         SupporterResponse response = convertToResponseWithFullUrls(supporter);
 
-        if (response.getServiceRate() == null && supporter.getAccountHolder() != null) {
-            try {
-                response.setServiceRate(Long.parseLong(supporter.getAccountHolder()));
-            } catch (NumberFormatException e) {
-            }
-        }
-
+        // 보안 처리: 상세 조회 시 계좌 정보 및 관리자 메모는 숨김
         response.setBankName(null);
         response.setAccountNumber(null);
         response.setAccountHolder(null);
