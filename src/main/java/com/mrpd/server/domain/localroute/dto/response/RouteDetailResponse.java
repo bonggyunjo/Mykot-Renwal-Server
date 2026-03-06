@@ -54,8 +54,12 @@ public class RouteDetailResponse {
                                 .collect(Collectors.toList()))
                 .authorName(route.getUser().getNickname())
                 .userProfileUrl(fileStorageService.getProfileImageUrl(route.getUser().getProfile()))
-                .targetCompanion(route.getTargetCompanion() != null ? route.getTargetCompanion().name() : null)
-                .targetPriority(route.getTargetPriority() != null ? route.getTargetPriority().name() : null)
+                .targetCompanion(
+                        route.getTargetCompanion() != null
+                                ? route.getTargetCompanion().name()
+                                : null)
+                .targetPriority(
+                        route.getTargetPriority() != null ? route.getTargetPriority().name() : null)
                 .targetStay(route.getTargetStay() != null ? route.getTargetStay().name() : null)
                 .targetType(route.getTargetType() != null ? route.getTargetType().name() : null)
                 .build();

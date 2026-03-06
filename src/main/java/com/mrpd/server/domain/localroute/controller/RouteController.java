@@ -94,11 +94,12 @@ public class RouteController {
     }
 
     @Operation(summary = "로컬 루트 삭제")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "삭제 성공"),
-            @ApiResponse(responseCode = "403", description = "삭제 권한 없음"),
-            @ApiResponse(responseCode = "404", description = "해당 루트를 찾을 수 없음")
-    })
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "200", description = "삭제 성공"),
+                @ApiResponse(responseCode = "403", description = "삭제 권한 없음"),
+                @ApiResponse(responseCode = "404", description = "해당 루트를 찾을 수 없음")
+            })
     @DeleteMapping("/{id}")
     public RsData<?> deleteRoute(
             @Parameter(description = "삭제할 루트의 ID") @PathVariable("id") Long id,
@@ -114,6 +115,7 @@ public class RouteController {
             @RequestParam(required = false) Route.TravelPriority priority,
             @RequestParam(required = false) Route.TravelType travelType,
             @RequestParam(required = false) Route.Transportation transportation) {
-        return routeService.getIntegratedRecommendations(companion, stay, priority, travelType, transportation);
+        return routeService.getIntegratedRecommendations(
+                companion, stay, priority, travelType, transportation);
     }
 }

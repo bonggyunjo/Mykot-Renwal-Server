@@ -117,8 +117,12 @@ public class Route extends BaseEntity {
         tag.setRoute(this);
     }
 
-    public void updateInfo(String title, String duration, Transportation transportation,
-                           Integer estimatedBudget, String introduction) {
+    public void updateInfo(
+            String title,
+            String duration,
+            Transportation transportation,
+            Integer estimatedBudget,
+            String introduction) {
         this.title = title;
         this.duration = duration;
         this.transportation = transportation;
@@ -152,7 +156,8 @@ public class Route extends BaseEntity {
     @RequiredArgsConstructor
     public enum TravelType {
         FIRST("첫방문"),
-        REPEAT("재방문"),;
+        REPEAT("재방문"),
+        ;
         private final String description;
     }
 

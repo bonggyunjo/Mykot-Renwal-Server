@@ -135,6 +135,7 @@ public class RouteService {
 
         return new RsData<>("200", "코스 목록을 조회했습니다.", responses);
     }
+
     @Transactional
     public RsData<?> update(
             Long id,
@@ -145,10 +146,15 @@ public class RouteService {
 
         Route route = routeRepository.findById(id).orElse(null);
         if (route == null) return new RsData<>("404", "로컬 루트를 찾을 수 없습니다.", null);
-        if (!route.getUser().getId().equals(userId)) return new RsData<>("403", "수정 권한이 없습니다.", null);
+        if (!route.getUser().getId().equals(userId))
+            return new RsData<>("403", "수정 권한이 없습니다.", null);
 
-        route.updateInfo(request.getTitle(), request.getDuration(), request.getTransportation(),
-                request.getEstimatedBudget(), request.getIntroduction());
+        route.updateInfo(
+                request.getTitle(),
+                request.getDuration(),
+                request.getTransportation(),
+                request.getEstimatedBudget(),
+                request.getIntroduction());
 
         route.setTargetCompanion(request.getTargetCompanion());
         route.setTargetPriority(request.getTargetPriority());
@@ -162,24 +168,41 @@ public class RouteService {
 
         route.getRouteTags().clear();
         if (request.getThemes() != null) {
-            request.getThemes().forEach(theme ->
-                    route.addRouteTag(Route.RouteTag.builder().route(route).theme(theme).build()));
+            request.getThemes()
+                    .forEach(
+                            theme ->
+                                    route.addRouteTag(
+                                            Route.RouteTag.builder()
+                                                    .route(route)
+                                                    .theme(theme)
+                                                    .build()));
         }
         if (request.getTagNames() != null) {
-            request.getTagNames().forEach(name ->
-                    route.addRouteTag(Route.RouteTag.builder().route(route).tagName(name).build()));
+            request.getTagNames()
+                    .forEach(
+                            name ->
+                                    route.addRouteTag(
+                                            Route.RouteTag.builder()
+                                                    .route(route)
+                                                    .tagName(name)
+                                                    .build()));
         }
 
-        List<String> oldImagePaths = route.getRouteItems().stream()
-                .map(item -> (item.getImages() != null && !item.getImages().isEmpty())
-                        ? item.getImages().get(0).getImagePath() : null)
-                .collect(Collectors.toList());
+        List<String> oldImagePaths =
+                route.getRouteItems().stream()
+                        .map(
+                                item ->
+                                        (item.getImages() != null && !item.getImages().isEmpty())
+                                                ? item.getImages().get(0).getImagePath()
+                                                : null)
+                        .collect(Collectors.toList());
 
         route.getRouteItems().clear();
 
         for (int i = 0; i < request.getItems().size(); i++) {
             CreateRouteRequest.ItemRequest itemReq = request.getItems().get(i);
-            MultipartFile currentFile = (itemImages != null && itemImages.size() > i) ? itemImages.get(i) : null;
+            MultipartFile currentFile =
+                    (itemImages != null && itemImages.size() > i) ? itemImages.get(i) : null;
             String itemImgPath = null;
             if (currentFile != null && !currentFile.isEmpty() && currentFile.getSize() > 0) {
                 itemImgPath = fileStorageService.saveRouteItemImage(currentFile);
@@ -188,27 +211,29 @@ public class RouteService {
                     itemImgPath = oldImagePaths.get(i);
                 }
             }
-            RouteItem item = RouteItem.builder()
-                    .route(route)
-                    .placeName(itemReq.getPlaceName())
-                    .zipNo(itemReq.getZipNo())
-                    .roadAddr(itemReq.getRoadAddr())
-                    .detailAddr(itemReq.getDetailAddr())
-                    .latitude(itemReq.getLatitude())
-                    .longitude(itemReq.getLongitude())
-                    .sequence(itemReq.getSequence())
-                    .visitTime(itemReq.getVisitTime() != null ? LocalTime.parse(itemReq.getVisitTime()) : null)
-                    .transportMethod(itemReq.getTransportMethod())
-                    .transportMemo(itemReq.getTransportMemo())
-                    .content(itemReq.getContent())
-                    .tip(itemReq.getTip())
-                    .build();
+            RouteItem item =
+                    RouteItem.builder()
+                            .route(route)
+                            .placeName(itemReq.getPlaceName())
+                            .zipNo(itemReq.getZipNo())
+                            .roadAddr(itemReq.getRoadAddr())
+                            .detailAddr(itemReq.getDetailAddr())
+                            .latitude(itemReq.getLatitude())
+                            .longitude(itemReq.getLongitude())
+                            .sequence(itemReq.getSequence())
+                            .visitTime(
+                                    itemReq.getVisitTime() != null
+                                            ? LocalTime.parse(itemReq.getVisitTime())
+                                            : null)
+                            .transportMethod(itemReq.getTransportMethod())
+                            .transportMemo(itemReq.getTransportMemo())
+                            .content(itemReq.getContent())
+                            .tip(itemReq.getTip())
+                            .build();
 
             if (itemImgPath != null) {
-                RouteItemImage itemImage = RouteItemImage.builder()
-                        .imagePath(itemImgPath)
-                        .routeItem(item)
-                        .build();
+                RouteItemImage itemImage =
+                        RouteItemImage.builder().imagePath(itemImgPath).routeItem(item).build();
                 item.setImages(List.of(itemImage));
             }
             route.getRouteItems().add(item);
@@ -220,7 +245,8 @@ public class RouteService {
     public RsData<?> delete(Long id, Long userId) {
         Route route = routeRepository.findById(id).orElse(null);
         if (route == null) return new RsData<>("404", "로컬 루트를 찾을 수 없습니다.", null);
-        if (!route.getUser().getId().equals(userId)) return new RsData<>("403", "삭제 권한이 없습니다.", null);
+        if (!route.getUser().getId().equals(userId))
+            return new RsData<>("403", "삭제 권한이 없습니다.", null);
 
         try {
             if (route.getCoverImagePath() != null) {
@@ -250,11 +276,13 @@ public class RouteService {
             Route.TravelType travelType,
             Route.Transportation transportation) {
 
-        List<Route> routes = routeRepository.findRecommendedRoutes(companion, stay, priority, travelType, transportation);
-        List<RouteListResponse> routeResponses = routes.stream()
-                .map(route -> RouteListResponse.from(route, fileStorageService))
-                .toList();
-
+        List<Route> routes =
+                routeRepository.findRecommendedRoutes(
+                        companion, stay, priority, travelType, transportation);
+        List<RouteListResponse> routeResponses =
+                routes.stream()
+                        .map(route -> RouteListResponse.from(route, fileStorageService))
+                        .toList();
 
         RecommendationResponse result = new RecommendationResponse(routeResponses);
         return new RsData<>("200", "추천 정보를 성공적으로 조회했습니다.", result);
