@@ -91,17 +91,27 @@ public class Supporter extends BaseEntity {
 
     @Builder.Default private boolean drivingAvailable = false;
 
-
+@Column(name = "weekday_available")
     private boolean weekdayAvailable;
+    
+    @Column(name = "weekday_start_time")
     private LocalTime weekdayStartTime;
+    
+    @Column(name = "weekday_end_time")
     private LocalTime weekdayEndTime;
+    
+    @Column(name = "weekend_available")
     private boolean weekendAvailable;
+    
+    @Column(name = "weekend_start_time")
     private LocalTime weekendStartTime;
+    
+    @Column(name = "weekend_end_time")
     private LocalTime weekendEndTime;
 
-    @Column
-private String weekdayDays;
-
-@Column
-private String weekendDays;
+    @Column(name = "weekday_days")
+    private String weekdayDays;
+    
+    @Column(name = "weekend_days")
+    private String weekendDays;
 }

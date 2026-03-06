@@ -84,8 +84,6 @@ public class SupporterService {
             supporter.setAccountNumber(request.getAccountNumber());
             supporter.setAccountHolder(request.getAccountHolder());
         }
-
-        // 7. 언어 목록 설정
         if (request.getLanguages() != null) {
             Set<SupporterLanguage> languages = request.getLanguages().stream()
                     .map(l -> new SupporterLanguage(l.getLanguageCode(), l.getLevel()))
@@ -93,13 +91,12 @@ public class SupporterService {
             supporter.setLanguages(languages);
         }
 
-        // 8. 카테고리(분야) 목록 설정
+
         if (request.getCategoryIds() != null && !request.getCategoryIds().isEmpty()) {
             List<Category> categoryList = categoryRepository.findAllById(request.getCategoryIds());
             supporter.setCategories(new LinkedHashSet<>(categoryList));
         }
 
-        // 9. 증빙 서류/자격증 첨부 파일 저장
         if (attachmentFiles != null && !attachmentFiles.isEmpty()) {
             for (MultipartFile file : attachmentFiles) {
                 String fileUrl = fileStorageService.saveExpertDocument(file);
@@ -112,22 +109,14 @@ public class SupporterService {
                 supporter.getAttachments().add(attachment);
             }
         }
-
-        // 10. 최종 저장
         supporterRepository.save(supporter);
     }
 
-    /**
-     * 활동 가능 요일 및 시간대 유효성 검사
-     */
     private void validateAvailability(SupporterRequest request) {
-        // 평일 가능 선택 시 검증
         if (request.isWeekdayAvailable()) {
-            // 요일 리스트 확인
             if (request.getWeekdayDays() == null || request.getWeekdayDays().isEmpty()) {
                 throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
             }
-            // 시간 입력 및 선후 관계 확인
             if (request.getWeekdayStartTime() == null || request.getWeekdayEndTime() == null) {
                 throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
             }
@@ -138,13 +127,10 @@ public class SupporterService {
             }
         }
 
-        // 주말 가능 선택 시 검증
         if (request.isWeekendAvailable()) {
-            // 요일 리스트 확인
             if (request.getWeekendDays() == null || request.getWeekendDays().isEmpty()) {
                 throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
             }
-            // 시간 입력 및 선후 관계 확인
             if (request.getWeekendStartTime() == null || request.getWeekendEndTime() == null) {
                 throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
             }
@@ -222,7 +208,6 @@ public class SupporterService {
 
         SupporterResponse response = convertToResponseWithFullUrls(supporter);
 
-        // 보안 처리: 상세 조회 시 계좌 정보 및 관리자 메모는 숨김
         response.setBankName(null);
         response.setAccountNumber(null);
         response.setAccountHolder(null);
