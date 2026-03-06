@@ -113,4 +113,13 @@ public class Route extends BaseEntity {
         this.routeTags.add(tag);
         tag.setRoute(this);
     }
+
+    public void updateInfo(String title, String duration, Transportation transportation,
+                           Integer estimatedBudget, String introduction) {
+        this.title = title;
+        this.duration = duration;
+        this.transportation = transportation;
+        this.estimatedBudget = estimatedBudget;
+        this.introduction = introduction;
+    }
 }

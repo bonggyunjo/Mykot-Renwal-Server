@@ -12,6 +12,7 @@ import lombok.*;
 @AllArgsConstructor
 public class RouteDetailResponse {
     private Long id;
+    private Long authorId;
     private String title;
     private String coverImagePath;
     private String duration;
@@ -28,6 +29,7 @@ public class RouteDetailResponse {
     public static RouteDetailResponse from(Route route, FileStorageService fileStorageService) {
         return RouteDetailResponse.builder()
                 .id(route.getId())
+                .authorId(route.getUser().getId())
                 .title(route.getTitle())
                 .coverImagePath(fileStorageService.getRouteImageUrl(route.getCoverImagePath()))
                 .duration(route.getDuration())
