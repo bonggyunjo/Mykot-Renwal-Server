@@ -12,6 +12,7 @@ import lombok.*;
 @AllArgsConstructor
 public class RouteDetailResponse {
     private Long id;
+    private Long authorId;
     private String title;
     private String coverImagePath;
     private String duration;
@@ -20,6 +21,10 @@ public class RouteDetailResponse {
     private String introduction;
     private String authorName;
     private String userProfileUrl;
+    private String targetCompanion;
+    private String targetPriority;
+    private String targetStay;
+    private String targetType;
 
     private List<RouteItemResponse> items;
 
@@ -28,6 +33,7 @@ public class RouteDetailResponse {
     public static RouteDetailResponse from(Route route, FileStorageService fileStorageService) {
         return RouteDetailResponse.builder()
                 .id(route.getId())
+                .authorId(route.getUser().getId())
                 .title(route.getTitle())
                 .coverImagePath(fileStorageService.getRouteImageUrl(route.getCoverImagePath()))
                 .duration(route.getDuration())
@@ -48,6 +54,14 @@ public class RouteDetailResponse {
                                 .collect(Collectors.toList()))
                 .authorName(route.getUser().getNickname())
                 .userProfileUrl(fileStorageService.getProfileImageUrl(route.getUser().getProfile()))
+                .targetCompanion(
+                        route.getTargetCompanion() != null
+                                ? route.getTargetCompanion().name()
+                                : null)
+                .targetPriority(
+                        route.getTargetPriority() != null ? route.getTargetPriority().name() : null)
+                .targetStay(route.getTargetStay() != null ? route.getTargetStay().name() : null)
+                .targetType(route.getTargetType() != null ? route.getTargetType().name() : null)
                 .build();
     }
 
