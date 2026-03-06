@@ -24,7 +24,7 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
             "(:stay IS NOT NULL AND r.targetStay = :stay) OR " +
             "(:transportation IS NOT NULL AND (" +
             ":transportation = com.mrpd.server.domain.localroute.entity.Route.Transportation.ALL OR " +
-            "r.targetTransportation = :transportation" +
+            "r.transportation = :transportation" +
             "))")
     List<Route> findRecommendedRoutes(
             @Param("companion") Route.Companion companion,
