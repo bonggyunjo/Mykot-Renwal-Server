@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.localroute.controller;
 
 import com.mrpd.server.domain.localroute.dto.request.CreateRouteRequest;
+import com.mrpd.server.domain.localroute.dto.response.RecommendationResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.Route;
@@ -103,5 +104,16 @@ public class RouteController {
             @Parameter(description = "삭제할 루트의 ID") @PathVariable("id") Long id,
             @CurrentUser SecurityUser user) {
         return routeService.delete(id, user.getId());
+    }
+
+    @Operation(summary = "추천 로컬 루트 조회", description = "조건에 맞는 루트를 추천합니다.")
+    @GetMapping("/recommend")
+    public RsData<RecommendationResponse> getRecommendedRoutes(
+            @RequestParam(required = false) Route.Companion companion,
+            @RequestParam(required = false) Route.TravelStay stay,
+            @RequestParam(required = false) Route.TravelPriority priority,
+            @RequestParam(required = false) Route.TravelType travelType,
+            @RequestParam(required = false) Route.Transportation transportation) {
+        return routeService.getIntegratedRecommendations(companion, stay, priority, travelType, transportation);
     }
 }
