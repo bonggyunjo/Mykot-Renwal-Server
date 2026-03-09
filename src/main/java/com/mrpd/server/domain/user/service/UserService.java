@@ -499,7 +499,12 @@ public class UserService {
     }
 
     public User findOrCreateSocialUser(
-            String email, String provider, String accountId, String nickname, String name, String phone) {
+            String email,
+            String provider,
+            String accountId,
+            String nickname,
+            String name,
+            String phone) {
         return userRepository
                 .findByEmail(email)
                 .map(

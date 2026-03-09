@@ -11,7 +11,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Map;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -73,7 +72,8 @@ public class CustomOAuth2AuthenticationSuccessHandler
             if (user.getRoles() != null && user.getRoles().contains(Role.GUEST)) {
                 isNewUser = true;
             }
-            Map<String, Object> properties = (Map<String, Object>) securityUser.getAttributes().get("properties");
+            Map<String, Object> properties =
+                    (Map<String, Object>) securityUser.getAttributes().get("properties");
             String realNickname = properties != null ? (String) properties.get("nickname") : "";
             targetUrl =
                     UriComponentsBuilder.fromUriString(frontUrl)

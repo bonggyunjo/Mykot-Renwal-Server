@@ -23,6 +23,7 @@ public class AppleService {
                 (nameFromClient != null && !nameFromClient.isBlank())
                         ? nameFromClient
                         : "apple_" + sub;
-        return userService.findOrCreateSocialUser(email, "apple", sub, nickname, nameFromClient,"");
+        return userService.findOrCreateSocialUser(
+                email, "apple", sub, nickname, nameFromClient, "");
     }
 }
