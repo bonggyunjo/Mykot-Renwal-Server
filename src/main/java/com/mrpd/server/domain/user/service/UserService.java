@@ -201,6 +201,11 @@ public class UserService {
 
         userMapper.updateUserFromRequest(request, user);
 
+        if (user.getRoles().contains(Role.GUEST)) {
+            user.getRoles().remove(Role.GUEST);
+            user.getRoles().add(Role.USER);
+        }
+
         if (request.getLanguage() != null && !request.getLanguage().isEmpty()) {
             user.setLanguage(request.getLanguage());
         }
@@ -494,7 +499,7 @@ public class UserService {
     }
 
     public User findOrCreateSocialUser(
-            String email, String provider, String accountId, String nickname, String name) {
+            String email, String provider, String accountId, String nickname, String name, String phone) {
         return userRepository
                 .findByEmail(email)
                 .map(
@@ -525,7 +530,8 @@ public class UserService {
                                                             : provider + "_" + accountId)
                                             .ssoProvider(provider)
                                             .name(name)
-                                            .roles(new HashSet<>(Set.of(Role.USER)))
+                                            .phone(phone)
+                                            .roles(new HashSet<>(Set.of(Role.GUEST)))
                                             .build());
                         });
     }

@@ -62,4 +62,9 @@ public class GoogleOAuth2UserInfo extends OAuth2UserInfo {
         }
         return givenName != null ? givenName : (String) attributes.get("name");
     }
+
+    @Override
+    public String getPhone() {
+        return (String) attributes.get("phone_number");
+    }
 }

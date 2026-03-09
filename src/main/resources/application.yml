@@ -27,6 +27,8 @@ spring:
               - profile_nickname
               - profile_image
               - account_email
+              - name
+              - phone_number
             redirect-uri: "${custom.site.backUrl}/{action}/oauth2/code/{registrationId}"
             client-name: Kakao
         provider:
