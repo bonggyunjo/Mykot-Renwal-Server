@@ -90,6 +90,7 @@ public class PostService {
                                     .isShared(isShared)
                                     .imagePaths(imagePaths != null ? imagePaths : new ArrayList<>())
                                     .videoPaths(videoPaths != null ? videoPaths : new ArrayList<>())
+                                    .selectedKeywords(request.getSelectedKeywords())
                                     .build());
 
             CreatePostResponse response =
@@ -367,6 +368,10 @@ public class PostService {
             post.setImagePaths(finalImagePaths);
             post.setVideoPaths(finalVideoPaths);
 
+            if (request.getSelectedKeywords() != null) {
+                post.setSelectedKeywords(new ArrayList<>(request.getSelectedKeywords()));
+            }
+
             if (request.getFriendsId() != null) {
                 post.setFriendsId(request.getFriendsId());
             }
@@ -383,6 +388,7 @@ public class PostService {
                             .friendsId(post.getFriendsId())
                             .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
                             .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
+                            .selectedKeywords(post.getSelectedKeywords())
                             .build();
 
             return new RsData<>("200", "게시글이 수정되었습니다.", response);
@@ -572,6 +578,7 @@ public class PostService {
                                             .videoUrls(
                                                     fileStorageService.getVideoUrls(
                                                             post.getVideoPaths()))
+                                            .selectedKeywords(post.getSelectedKeywords())
                                             .build();
                                 })
                         .toList();

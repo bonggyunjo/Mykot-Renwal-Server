@@ -141,4 +141,13 @@ public class BenefitPartner extends BaseEntity {
 
     @Column(columnDefinition = "TEXT")
     private String officialBusinessHours;
+
+    @Column(name = "search_name")
+    private String searchName;
+
+    public void updateSearchName() {
+        if (this.businessName != null) {
+            this.searchName = this.businessName.replaceAll("\\s+", "").toLowerCase();
+        }
+    }
 }

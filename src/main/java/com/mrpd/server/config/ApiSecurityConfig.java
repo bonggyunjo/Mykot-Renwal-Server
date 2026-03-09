@@ -226,6 +226,14 @@ public class ApiSecurityConfig {
                                         .permitAll()
                                         .requestMatchers(HttpMethod.POST, "/api/*/routes")
                                         .hasAnyRole("USER", "ADMIN")
+                                        .requestMatchers(HttpMethod.PUT, "/api/*/routes/**")
+                                        .hasAnyRole("USER", "ADMIN")
+                                        .requestMatchers(HttpMethod.DELETE, "/api/*/routes/**")
+                                        .hasAnyRole("SUPPORTER", "ADMIN")
+                                        .requestMatchers(HttpMethod.GET, "/api/*/tour/**")
+                                        .permitAll()
+                                        .requestMatchers(HttpMethod.POST, "/api/*/tour/**")
+                                        .hasAnyRole("USER", "ADMIN")
 
                                         // 관리자 기능
                                         .requestMatchers("/api/*/admin/**")

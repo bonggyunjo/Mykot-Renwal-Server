@@ -44,4 +44,7 @@ public class CreatePostResponse {
     @Schema(description = "커뮤니티 동시 등록 여부", example = "true")
     @JsonProperty("isShared")
     private boolean isShared;
+
+    @Schema(description = "선택된 리뷰 키워드 목록", example = "['taste', 'kind']")
+    private List<String> selectedKeywords;
 }

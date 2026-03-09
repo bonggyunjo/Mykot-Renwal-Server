@@ -54,4 +54,6 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     Page<Post> findAllCommunityPosts(Pageable pageable);
 
     long countByFriendsIdAndCategory(Long friendsId, PostCategory category);
+
+    List<Post> findAllByFriendsId(Long friendsId);
 }

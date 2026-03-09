@@ -109,6 +109,6 @@ public class SupporterRequest {
     @Schema(description = "평일 선택", example = "22:00")
     private List<String> weekdayDays;
 
-    @Schema(description = "주말 선택", example = "22:00")    
+    @Schema(description = "주말 선택", example = "22:00")
     private List<String> weekendDays;
 }
