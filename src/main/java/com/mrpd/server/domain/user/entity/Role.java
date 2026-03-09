@@ -15,7 +15,8 @@ public enum Role {
     /** 일반 사용자 권한 */
     USER("user"),
 
-    SUPPORTER("supporter");
+    SUPPORTER("supporter"),
+    GUEST("guest");
 
     private final String value;
 

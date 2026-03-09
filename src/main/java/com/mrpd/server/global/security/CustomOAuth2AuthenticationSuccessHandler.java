@@ -1,5 +1,6 @@
 package com.mrpd.server.global.security;
 
+import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.exeption.BusinessLogicException;
@@ -9,6 +10,7 @@ import com.mrpd.server.global.jwt.TokenService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -67,9 +69,12 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
             boolean isNewUser = false;
 
-            if (user.getNickname() != null && user.getNickname().equals(user.getAccountId())) {
+            if (user.getRoles() != null && user.getRoles().contains(Role.GUEST)) {
                 isNewUser = true;
             }
+            Map<String, Object> properties =
+                    (Map<String, Object>) securityUser.getAttributes().get("properties");
+            String realNickname = properties != null ? (String) properties.get("nickname") : "";
             targetUrl =
                     UriComponentsBuilder.fromUriString(frontUrl)
                             .path("/login-callback")
@@ -77,6 +82,8 @@ public class CustomOAuth2AuthenticationSuccessHandler
                             .queryParam("provider", provider)
                             .queryParam("isNewUser", isNewUser)
                             .queryParam("name", user.getName())
+                            .queryParam("phone", user.getPhone())
+                            .queryParam("nickname", realNickname)
                             .encode()
                             .build()
                             .toUriString();

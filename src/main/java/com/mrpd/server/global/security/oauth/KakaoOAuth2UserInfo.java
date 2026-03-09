@@ -81,4 +81,18 @@ public class KakaoOAuth2UserInfo extends OAuth2UserInfo {
         }
         return getNickname();
     }
+
+    @Override
+    public String getPhone() {
+        Map<String, Object> kakaoAccount = (Map<String, Object>) attributes.get("kakao_account");
+        if (kakaoAccount != null && kakaoAccount.get("phone_number") != null) {
+            String phoneNumber = (String) kakaoAccount.get("phone_number");
+
+            if (phoneNumber.startsWith("+82")) {
+                return phoneNumber.replace("+82", "0").replaceAll("[- ]", "");
+            }
+            return phoneNumber;
+        }
+        return null;
+    }
 }

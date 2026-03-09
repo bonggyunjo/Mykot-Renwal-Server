@@ -2,6 +2,7 @@ package com.mrpd.server.domain.user.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.AppleService;
 import com.mrpd.server.global.jwt.TokenService;
@@ -64,8 +65,11 @@ public class AppleController {
 
             String accessToken = tokenService.makeAuthCookies(user, response, true);
 
-            boolean isNewUser =
-                    (user.getNickname() != null && user.getNickname().equals(user.getAccountId()));
+            boolean isNewUser = false;
+
+            if (user.getRoles() != null && user.getRoles().contains(Role.GUEST)) {
+                isNewUser = true;
+            }
 
             String targetUrl =
                     UriComponentsBuilder.fromUriString(frontUrl)
