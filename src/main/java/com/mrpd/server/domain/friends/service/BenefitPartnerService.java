@@ -335,14 +335,17 @@ public class BenefitPartnerService {
                                                 ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
         User currentUser = userService.findById(userId);
-        boolean isAdmin = currentUser.getRoles().stream()
-                .anyMatch(role -> {
-                    String roleStr = String.valueOf(role).toUpperCase().trim();
-                    return roleStr.equals("ADMIN") || roleStr.equals("ROLE_ADMIN");
-                });
+        boolean isAdmin =
+                currentUser.getRoles().stream()
+                        .anyMatch(
+                                role -> {
+                                    String roleStr = String.valueOf(role).toUpperCase().trim();
+                                    return roleStr.equals("ADMIN") || roleStr.equals("ROLE_ADMIN");
+                                });
 
         if (!isAdmin) {
-            if (benefitPartner.getUser() == null || !benefitPartner.getUser().getId().equals(userId)) {
+            if (benefitPartner.getUser() == null
+                    || !benefitPartner.getUser().getId().equals(userId)) {
                 throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
             }
         }

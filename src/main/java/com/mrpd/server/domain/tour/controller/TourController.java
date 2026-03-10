@@ -79,8 +79,10 @@ public class TourController {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
         Page<TourPhotoResponse> eventPage;
         if (keyword != null && !keyword.trim().isEmpty() && !keyword.equals("undefined")) {
-            eventPage = tourEventRepository.findByTitleContaining(keyword, pageable)
-                    .map(TourPhotoResponse::new);
+            eventPage =
+                    tourEventRepository
+                            .findByTitleContaining(keyword, pageable)
+                            .map(TourPhotoResponse::new);
         } else {
             eventPage = tourEventRepository.findAll(pageable).map(TourPhotoResponse::new);
         }

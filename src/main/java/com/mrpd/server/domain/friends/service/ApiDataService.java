@@ -535,7 +535,8 @@ public class ApiDataService {
 
                 Map<String, Object> commonInfo = fetchWellnessCommon(externalId);
                 String overview = String.valueOf(commonInfo.getOrDefault("overview", ""));
-                String cleanOverview = overview.replaceAll("<[^>]*>", "").replaceAll("\\s+", " ").trim();
+                String cleanOverview =
+                        overview.replaceAll("<[^>]*>", "").replaceAll("\\s+", " ").trim();
 
                 if (photoUrl.startsWith("http://")) {
                     photoUrl = photoUrl.replace("http://", "https://");
@@ -568,10 +569,11 @@ public class ApiDataService {
                 partner.updateSearchName();
 
                 if (!partner.getPhoto().isEmpty()) {
-                    FriendsImage detailImg = FriendsImage.builder()
-                            .imagePath(partner.getPhoto())
-                            .benefitPartner(partner)
-                            .build();
+                    FriendsImage detailImg =
+                            FriendsImage.builder()
+                                    .imagePath(partner.getPhoto())
+                                    .benefitPartner(partner)
+                                    .build();
                     partner.addImage(detailImg);
                 }
 
@@ -580,28 +582,29 @@ public class ApiDataService {
         }
     }
 
-    private final String WELLNESS_COMMON_URL = "http://apis.data.go.kr/B551011/WellnessTursmService/detailCommon";
+    private final String WELLNESS_COMMON_URL =
+            "http://apis.data.go.kr/B551011/WellnessTursmService/detailCommon";
 
-    /**
-     * 웰니스 관광정보 공통정보 조회 (개요, 홈페이지 등 보충)
-     */
+    /** 웰니스 관광정보 공통정보 조회 (개요, 홈페이지 등 보충) */
     private Map<String, Object> fetchWellnessCommon(String contentId) {
         try {
-            URI uri = UriComponentsBuilder.fromUriString(WELLNESS_COMMON_URL)
-                    .queryParam("serviceKey", serviceKey.trim())
-                    .queryParam("MobileOS", "ETC")
-                    .queryParam("MobileApp", "MyKotApp")
-                    .queryParam("numOfRows", 100)
-                    .queryParam("pageNo", 1)
-                    .queryParam("contentId", contentId)
-                    .queryParam("_type", "json")
-                    .queryParam("langDivCd", "KOR")
-                    .build(true)
-                    .toUri();
+            URI uri =
+                    UriComponentsBuilder.fromUriString(WELLNESS_COMMON_URL)
+                            .queryParam("serviceKey", serviceKey.trim())
+                            .queryParam("MobileOS", "ETC")
+                            .queryParam("MobileApp", "MyKotApp")
+                            .queryParam("numOfRows", 100)
+                            .queryParam("pageNo", 1)
+                            .queryParam("contentId", contentId)
+                            .queryParam("_type", "json")
+                            .queryParam("langDivCd", "KOR")
+                            .build(true)
+                            .toUri();
 
             ResponseEntity<Map> response = restTemplate.getForEntity(uri, Map.class);
             if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
-                Map<String, Object> resWrapper = (Map<String, Object>) response.getBody().get("response");
+                Map<String, Object> resWrapper =
+                        (Map<String, Object>) response.getBody().get("response");
                 Map<String, Object> body = (Map<String, Object>) resWrapper.get("body");
                 Map<String, Object> itemsMap = (Map<String, Object>) body.get("items");
 
@@ -774,24 +777,28 @@ public class ApiDataService {
     public void fetchAndSaveBusanWellnessData() {
         try {
             String url = "https://english.visitkorea.or.kr/svc/pge/pgeDataSetContsList.do";
-            URI uri = UriComponentsBuilder.fromUriString(url)
-                    .queryParam("dataSetId", "116")
-                    .queryParam("menuSn", "923")
-                    .queryParam("page", "1")
-                    .queryParam("pageSize", "100")
-                    .build().toUri();
+            URI uri =
+                    UriComponentsBuilder.fromUriString(url)
+                            .queryParam("dataSetId", "116")
+                            .queryParam("menuSn", "923")
+                            .queryParam("page", "1")
+                            .queryParam("pageSize", "100")
+                            .build()
+                            .toUri();
 
             ResponseEntity<Map> response = restTemplate.getForEntity(uri, Map.class);
             Map<String, Object> responseBody = response.getBody();
 
             if (response.getStatusCode() == HttpStatus.OK && responseBody != null) {
                 Map<String, Object> dataMap = (Map<String, Object>) responseBody.get("data");
-                List<Map<String, Object>> contents = (List<Map<String, Object>>) dataMap.get("contents");
+                List<Map<String, Object>> contents =
+                        (List<Map<String, Object>>) dataMap.get("contents");
 
                 for (Map<String, Object> item : contents) {
                     if (!"Busan".equals(item.get("rprsRgnNm"))) continue;
 
-                    String externalId = "WELLNESS-" + Math.abs(String.valueOf(item.get("contsTtl")).hashCode());
+                    String externalId =
+                            "WELLNESS-" + Math.abs(String.valueOf(item.get("contsTtl")).hashCode());
                     if (repository.existsByExternalId(externalId)) continue;
 
                     String rawTitle = String.valueOf(item.get("contsTtl"));
@@ -802,23 +809,25 @@ public class ApiDataService {
                     String translatedAddr = translationService.translate(rawAddr, "ko");
                     String translatedDesc = translationService.translate(rawDesc, "ko");
 
-                    String rawPhone = String.valueOf(item.get("telno") != null ? item.get("telno") : "");
+                    String rawPhone =
+                            String.valueOf(item.get("telno") != null ? item.get("telno") : "");
                     String cleanPhone = rawPhone.replace("+82-", "0").trim();
 
-                    BenefitPartner partner = BenefitPartner.builder()
-                            .businessName(cleanTitle)
-                            .zipCode("00000")
-                            .roadAddress(translatedAddr)
-                            .contactNumber(cleanPhone)
-                            .photo(String.valueOf(item.get("rprsImgUrl")))
-                            .storeIntroduction(translatedDesc)
-                            .externalId(externalId)
-                            .businessNumber("OFFICIAL-WELLNESS-" + externalId)
-                            .official(true)
-                            .status(Status.APPROVED)
-                            .category(PartnerCategory.BEAUTY)
-                            .source(BenefitPartner.DataSource.TOUR_API)
-                            .build();
+                    BenefitPartner partner =
+                            BenefitPartner.builder()
+                                    .businessName(cleanTitle)
+                                    .zipCode("00000")
+                                    .roadAddress(translatedAddr)
+                                    .contactNumber(cleanPhone)
+                                    .photo(String.valueOf(item.get("rprsImgUrl")))
+                                    .storeIntroduction(translatedDesc)
+                                    .externalId(externalId)
+                                    .businessNumber("OFFICIAL-WELLNESS-" + externalId)
+                                    .official(true)
+                                    .status(Status.APPROVED)
+                                    .category(PartnerCategory.BEAUTY)
+                                    .source(BenefitPartner.DataSource.TOUR_API)
+                                    .build();
 
                     partner.updateSearchName();
                     repository.save(partner);
@@ -834,6 +843,4 @@ public class ApiDataService {
         Matcher matcher = pattern.matcher(rawTitle);
         return matcher.find() ? matcher.group(1) : rawTitle;
     }
-
-
 }
