@@ -24,8 +24,11 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
 
     /** user, categories, languages를 한 번에 가져옴 (N+1 방지) */
     @EntityGraph(attributePaths = {"user", "categories", "languages"})
-    @Query("SELECT DISTINCT s FROM Supporter s WHERE s.status = :status ORDER BY s.createdAt DESC")
-    List<Supporter> findAllByStatusOrderByCreatedAtDesc(@Param("status") Status status);
+    @Query("SELECT DISTINCT s FROM Supporter s " +
+       "LEFT JOIN FETCH s.languages " +
+       "LEFT JOIN FETCH s.categories " +
+       "WHERE s.status = :status")
+       List<Supporter> findAllByStatusOrderByCreatedAtDesc(@Param("status") Status status);
 
     @Override
     @EntityGraph(attributePaths = {"user", "categories", "languages"})

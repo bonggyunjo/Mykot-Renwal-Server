@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
@@ -28,6 +29,23 @@ public interface SupporterMapper {
     @Mapping(target = "weekdayDays", expression = "java(mapListToString(request.getWeekdayDays()))")
     @Mapping(target = "weekendDays", expression = "java(mapListToString(request.getWeekendDays()))")
     Supporter toEntity(SupporterRequest request);
+
+
+    @Mapping(target = "user", ignore = true)
+    @Mapping(target = "status", ignore = true)
+    @Mapping(target = "adminComment", ignore = true)
+    @Mapping(target = "categories", ignore = true)
+    @Mapping(target = "attachments", ignore = true)
+    @Mapping(target = "languages", ignore = true)
+    @Mapping(target = "profileImageUrl", ignore = true)
+    @Mapping(target = "guidingDuration", source = "guidingDuration")
+    @Mapping(target = "weekdayStartTime", source = "weekdayStartTime", dateFormat = "HH:mm")
+    @Mapping(target = "weekdayEndTime", source = "weekdayEndTime", dateFormat = "HH:mm")
+    @Mapping(target = "weekendStartTime", source = "weekendStartTime", dateFormat = "HH:mm")
+    @Mapping(target = "weekendEndTime", source = "weekendEndTime", dateFormat = "HH:mm")
+    @Mapping(target = "weekdayDays", expression = "java(mapListToString(request.getWeekdayDays()))")
+    @Mapping(target = "weekendDays", expression = "java(mapListToString(request.getWeekendDays()))")
+    void updateFromRequest(SupporterRequest request, @MappingTarget Supporter supporter);
 
     @Mapping(target = "partnerType", expression = "java(supporter.getPartnerType().name())")
     @Mapping(target = "email", source = "user.email")
