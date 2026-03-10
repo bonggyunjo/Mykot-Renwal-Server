@@ -341,8 +341,6 @@ public class BenefitPartnerService {
                     return roleStr.equals("ADMIN") || roleStr.equals("ROLE_ADMIN");
                 });
 
-        log.info("현재 유저 ID: {}, 관리자 여부: {}, 보유 권한: {}", userId, isAdmin, currentUser.getRoles());
-
         if (!isAdmin) {
             if (benefitPartner.getUser() == null || !benefitPartner.getUser().getId().equals(userId)) {
                 throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
