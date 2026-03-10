@@ -49,7 +49,7 @@ public class TourApiDataService {
             URI uri =
                     UriComponentsBuilder.fromUriString(SEARCH_URL)
                             .queryParam("serviceKey", serviceKey.trim())
-                            .queryParam("numOfRows", 1000)
+                            .queryParam("numOfRows", 100)
                             .queryParam("pageNo", 1)
                             .queryParam("MobileOS", "ETC")
                             .queryParam("MobileApp", "MyKotApp")
@@ -231,8 +231,10 @@ public class TourApiDataService {
 
     @Transactional
     public void fetchFestivalsForCurrentYear() {
-        String currentYearStart = "20260101";
-        String currentYearEnd = "20261231";
+        java.time.LocalDate now = java.time.LocalDate.now();
+        int currentYear = now.getYear();
+        String currentYearStart = currentYear + "0101";
+        String currentYearEnd = currentYear + "1231";
 
         try {
             URI uri =
@@ -290,6 +292,13 @@ public class TourApiDataService {
         } catch (Exception e) {
             log.error("축제 데이터 수집 에러", e);
         }
+    }
+
+    @Scheduled(cron = "0 0 5 1 * *")
+    @Transactional
+    public void scheduledPlaceAndFestivalTask() {
+        log.info("매월 1일 정기 관광지 및 축제 데이터 수집 시작");
+        fetchTourDataByType("PLACE");
     }
 
     private final TourInfoOfficeRepository infoOfficeRepository;

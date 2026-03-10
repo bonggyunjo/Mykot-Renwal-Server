@@ -334,8 +334,20 @@ public class BenefitPartnerService {
                                         new BusinessLogicException(
                                                 ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
-        if (!benefitPartner.getUser().getId().equals(userId)) {
-            throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
+        User currentUser = userService.findById(userId);
+        boolean isAdmin =
+                currentUser.getRoles().stream()
+                        .anyMatch(
+                                role -> {
+                                    String roleStr = String.valueOf(role).toUpperCase().trim();
+                                    return roleStr.equals("ADMIN") || roleStr.equals("ROLE_ADMIN");
+                                });
+
+        if (!isAdmin) {
+            if (benefitPartner.getUser() == null
+                    || !benefitPartner.getUser().getId().equals(userId)) {
+                throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
+            }
         }
 
         String oldPhotoPath = benefitPartner.getPhoto();
@@ -350,9 +362,15 @@ public class BenefitPartnerService {
                             mainImage, request.getBusinessName(), "main");
             benefitPartner.setPhoto(newPath);
         } else if (request.getPhoto() != null) {
-            String relativePath =
-                    request.getPhoto().substring(request.getPhoto().indexOf("images/") + 7);
-            benefitPartner.setPhoto(relativePath);
+            String photoUrl = request.getPhoto();
+            if (photoUrl.startsWith("//")) {
+                benefitPartner.setPhoto("https:" + photoUrl);
+            } else if (photoUrl.contains("images/")) {
+                String relativePath = photoUrl.substring(photoUrl.indexOf("images/") + 7);
+                benefitPartner.setPhoto(relativePath);
+            } else {
+                benefitPartner.setPhoto(photoUrl);
+            }
         }
 
         if (detailImages != null && !detailImages.isEmpty()) {
@@ -522,7 +540,12 @@ public class BenefitPartnerService {
             }
         }
 
-        response.setUserId(saved.getUser().getId());
+        if (saved.getUser() != null) {
+            response.setUserId(saved.getUser().getId());
+        } else {
+            response.setUserId(null);
+        }
+
         return new RsData<>("200", "정보가 성공적으로 수정되었습니다.", response);
     }
 

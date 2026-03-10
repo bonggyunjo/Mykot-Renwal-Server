@@ -71,22 +71,21 @@ public class TourController {
                         content = @Content(schema = @Schema(implementation = RsData.class))),
                 @ApiResponse(responseCode = "404", description = "목록을 조회할 수 없음")
             })
-    @GetMapping("/main")
-    public RsData<List<TourPhotoResponse>> getMainTourEvents() {
-        List<TourPhotoResponse> events =
-                tourEventRepository.findTop100ByOrderByIdAsc().stream()
-                        .map(TourPhotoResponse::new)
-                        .toList();
-        return new RsData<>("200", "성공", events);
-    }
-
     @GetMapping("/photos")
     public RsData<PagedModel<TourPhotoResponse>> getPhotos(
+            @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
-        Page<TourPhotoResponse> eventPage =
-                tourEventRepository.findAll(pageable).map(TourPhotoResponse::new);
+        Page<TourPhotoResponse> eventPage;
+        if (keyword != null && !keyword.trim().isEmpty() && !keyword.equals("undefined")) {
+            eventPage =
+                    tourEventRepository
+                            .findByTitleContaining(keyword, pageable)
+                            .map(TourPhotoResponse::new);
+        } else {
+            eventPage = tourEventRepository.findAll(pageable).map(TourPhotoResponse::new);
+        }
         return new RsData<>("200", "성공", new PagedModel<>(eventPage));
     }
 
