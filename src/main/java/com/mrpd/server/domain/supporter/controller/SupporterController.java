@@ -47,16 +47,18 @@ public class SupporterController {
 
         return new RsData<>("200", "파트너 등록 신청이 완료되었습니다.");
     }
-
-    @Operation(summary = "로컬 메이트 목록 조회", description = "승인(APPROVED)된 서포터즈 목록을 조회합니다.")
+    
+    @Operation(summary = "로컬 메이트 목록 조회", description = "승인(APPROVED)된 서포터즈 목록을 조회합니다. 가이드 기간 필터를 추가로 사용할 수 있습니다.")
     @GetMapping("/mates")
     public RsData<List<SupporterResponse>> getApprovedMates(
             @Parameter(description = "검색어 (이름, 학교, 직업 등)", example = "서울")
                     @RequestParam(value = "search", required = false)
-                    String search) {
-
+                    String search,
+            @Parameter(description = "가이드 가능 기간 (TWO_THREE_DAYS, FOUR_FIVE_DAYS, SIX_DAYS_PLUS)", example = "TWO_THREE_DAYS")
+                    @RequestParam(value = "duration", required = false)
+                    String duration) { 
         List<SupporterResponse> mates =
-                supporterService.getAllApplications(Status.APPROVED, search);
+                supporterService.getAllApplications(Status.APPROVED, search, duration);
 
         return new RsData<>("200", "로컬 메이트 목록 조회 성공", mates);
     }

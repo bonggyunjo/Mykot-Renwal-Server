@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.supporter.repository;
 
+import com.mrpd.server.domain.supporter.entity.GuidingDuration;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.global.Status;
 import java.util.List;
@@ -38,6 +39,8 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
                     + "OR LOWER(s.introduction) LIKE LOWER(CONCAT('%', :search, '%')) "
                     + "OR LOWER(s.jobTitle) LIKE LOWER(CONCAT('%', :search, '%')) "
                     + "OR LOWER(s.university) LIKE LOWER(CONCAT('%', :search, '%')))")
-    List<Supporter> findApprovedMatesWithSearch(
-            @Param("status") Status status, @Param("search") String search);
+List<Supporter> findApprovedMatesWithSearch(
+            @Param("status") Status status, 
+            @Param("search") String search,
+            @Param("duration") GuidingDuration duration);
 }
