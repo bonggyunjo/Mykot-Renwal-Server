@@ -111,4 +111,10 @@ public class SupporterRequest {
 
     @Schema(description = "주말 선택", example = "22:00")
     private List<String> weekendDays;
+
+    @Schema(
+            description = "가이드 가능 기간 (TWO_THREE_DAYS, FOUR_FIVE_DAYS, SIX_DAYS_PLUS)",
+            example = "TWO_THREE_DAYS")
+    @NotBlank(message = "가이드 가능 기간 선택은 필수입니다.")
+    private String guidingDuration;
 }

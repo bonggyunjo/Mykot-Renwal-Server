@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.supporter.repository;
 
+import com.mrpd.server.domain.supporter.entity.GuidingDuration;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.global.Status;
 import java.util.List;
@@ -23,7 +24,11 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
 
     /** user, categories, languages를 한 번에 가져옴 (N+1 방지) */
     @EntityGraph(attributePaths = {"user", "categories", "languages"})
-    @Query("SELECT DISTINCT s FROM Supporter s WHERE s.status = :status ORDER BY s.createdAt DESC")
+    @Query(
+            "SELECT DISTINCT s FROM Supporter s "
+                    + "LEFT JOIN FETCH s.languages "
+                    + "LEFT JOIN FETCH s.categories "
+                    + "WHERE s.status = :status")
     List<Supporter> findAllByStatusOrderByCreatedAtDesc(@Param("status") Status status);
 
     @Override
@@ -39,5 +44,7 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
                     + "OR LOWER(s.jobTitle) LIKE LOWER(CONCAT('%', :search, '%')) "
                     + "OR LOWER(s.university) LIKE LOWER(CONCAT('%', :search, '%')))")
     List<Supporter> findApprovedMatesWithSearch(
-            @Param("status") Status status, @Param("search") String search);
+            @Param("status") Status status,
+            @Param("search") String search,
+            @Param("duration") GuidingDuration duration);
 }
