@@ -236,6 +236,8 @@ public class ApiSecurityConfig {
                                         .hasAnyRole("USER", "ADMIN")
 
                                         // 관리자 기능
+                                        .requestMatchers("/api/*/admin/data/save-wellness")
+                                        .permitAll()
                                         .requestMatchers("/api/*/admin/**")
                                         .hasRole("ADMIN")
                                         .requestMatchers("/api/*/admin/data/**")

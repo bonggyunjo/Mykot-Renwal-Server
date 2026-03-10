@@ -34,6 +34,7 @@ public class AdminDataController {
         String adminKey = body.get("adminKey");
         apiDataService.validateAdminKey(adminKey);
         apiDataService.fetchAndSaveBusanBeautyData();
+        apiDataService.fetchAndSaveBusanWellnessData();
         return ResponseEntity.ok("데이터 수집이 완료되었습니다.");
     }
 

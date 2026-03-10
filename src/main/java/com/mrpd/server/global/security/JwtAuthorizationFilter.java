@@ -33,6 +33,8 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         String method = request.getMethod();
         String accessToken = _getAccessToken(request);
 
+        System.out.println("Request URI: " + requestURI + " | Method: " + method);
+
         boolean isResourceAccess =
                 method.equals("GET")
                         && (requestURI.startsWith("/api/v1/files")
@@ -128,6 +130,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 || uri.contains("/password")
                 || uri.contains("/google-reviews")
                 || uri.contains("/translation")
+                || uri.contains("/admin/data/save-wellness")
                 || List.of("/api/v1/users/login", "/api/v1/users/signup", "/").contains(uri);
     }
 
