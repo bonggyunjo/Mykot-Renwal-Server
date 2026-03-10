@@ -144,4 +144,7 @@ public class SupporterResponse {
 
     @Schema(description = "주말 선택", example = "22:00")
     private List<String> weekendDays;
+
+    @Schema(description = "가이드 가능 기간", example = "2~3일")
+    private String guidingDuration;
 }

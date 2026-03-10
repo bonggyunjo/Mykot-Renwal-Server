@@ -48,15 +48,22 @@ public class SupporterController {
         return new RsData<>("200", "파트너 등록 신청이 완료되었습니다.");
     }
 
-    @Operation(summary = "로컬 메이트 목록 조회", description = "승인(APPROVED)된 서포터즈 목록을 조회합니다.")
+    @Operation(
+            summary = "로컬 메이트 목록 조회",
+            description = "승인(APPROVED)된 서포터즈 목록을 조회합니다. 가이드 기간 필터를 추가로 사용할 수 있습니다.")
     @GetMapping("/mates")
     public RsData<List<SupporterResponse>> getApprovedMates(
             @Parameter(description = "검색어 (이름, 학교, 직업 등)", example = "서울")
                     @RequestParam(value = "search", required = false)
-                    String search) {
-
+                    String search,
+            @Parameter(
+                            description =
+                                    "가이드 가능 기간 (TWO_THREE_DAYS, FOUR_FIVE_DAYS, SIX_DAYS_PLUS)",
+                            example = "TWO_THREE_DAYS")
+                    @RequestParam(value = "duration", required = false)
+                    String duration) {
         List<SupporterResponse> mates =
-                supporterService.getAllApplications(Status.APPROVED, search);
+                supporterService.getAllApplications(Status.APPROVED, search, duration);
 
         return new RsData<>("200", "로컬 메이트 목록 조회 성공", mates);
     }
@@ -75,5 +82,27 @@ public class SupporterController {
         SupporterResponse response = supporterService.getApprovedMateDetail(id);
 
         return new RsData<>("200", "메이트 상세 정보 조회 성공", response);
+    }
+
+    @Operation(summary = "내 로컬메이트 정보 조회", description = "로그인한 사용자가 신청한 로컬메이트 상세 정보를 조회합니다.")
+    @GetMapping("/my")
+    public RsData<SupporterResponse> getMyApplication(@CurrentUser SecurityUser user) {
+        SupporterResponse response = supporterService.getMyApplication(user.getId());
+        return new RsData<>("200", "내 파트너 정보 조회 성공", response);
+    }
+
+    @Operation(
+            summary = "내 로컬메이트 정보 수정",
+            description = "등록된 내 정보를 수정합니다. 수정 시 관리자 재심사(PENDING) 상태로 변경될 수 있습니다.")
+    @PatchMapping(value = "/my", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public RsData<Void> updateMyApplication(
+            @CurrentUser SecurityUser user,
+            @RequestPart("request") @Valid SupporterRequest request,
+            @RequestPart(value = "profileImage", required = false) MultipartFile profileImage,
+            @RequestPart(value = "attachments", required = false) List<MultipartFile> attachments) {
+
+        supporterService.update(user.getId(), request, profileImage, attachments);
+
+        return new RsData<>("200", "파트너 정보 수정이 완료되었습니다.");
     }
 }

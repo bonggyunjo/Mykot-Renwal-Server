@@ -40,6 +40,9 @@ public class Supporter extends BaseEntity {
     @Column(length = 500)
     private String shortIntro;
 
+    @Enumerated(EnumType.STRING)
+    private GuidingDuration guidingDuration;
+
     /** 대학생 서포터즈 전용 */
     private String university;
 
@@ -48,7 +51,9 @@ public class Supporter extends BaseEntity {
     /** 전문가 파트너 전용 */
     private String jobTitle;
 
+    /** 공통 */
     private String licenseName;
+
     private Long serviceRate;
     private String rateType;
 
