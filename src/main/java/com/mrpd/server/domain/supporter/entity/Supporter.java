@@ -53,6 +53,7 @@ public class Supporter extends BaseEntity {
 
     /** 공통 */
     private String licenseName;
+
     private Long serviceRate;
     private String rateType;
 
@@ -117,6 +118,4 @@ public class Supporter extends BaseEntity {
 
     @Column(name = "weekend_days")
     private String weekendDays;
-
-
 }

@@ -35,95 +35,96 @@ public class SupporterService {
     private final SupporterMapper supporterMapper;
     private final FileStorageService fileStorageService;
 
- @Transactional
-public void apply(
-        Long userId,
-        SupporterRequest request,
-        MultipartFile profileImage,
-        List<MultipartFile> attachmentFiles) {
+    @Transactional
+    public void apply(
+            Long userId,
+            SupporterRequest request,
+            MultipartFile profileImage,
+            List<MultipartFile> attachmentFiles) {
 
-    validateAvailability(request);
+        validateAvailability(request);
 
-    Optional<Supporter> existingSupporter = supporterRepository.findByUserId(userId);
+        Optional<Supporter> existingSupporter = supporterRepository.findByUserId(userId);
 
-    if (existingSupporter.isPresent()) {
-        Status currentStatus = existingSupporter.get().getStatus();
+        if (existingSupporter.isPresent()) {
+            Status currentStatus = existingSupporter.get().getStatus();
 
-        if (currentStatus == Status.PENDING || currentStatus == Status.APPROVED) {
-            throw new BusinessLogicException(ExceptionCode.ALREADY_APPLIED_SUPPORTER);
+            if (currentStatus == Status.PENDING || currentStatus == Status.APPROVED) {
+                throw new BusinessLogicException(ExceptionCode.ALREADY_APPLIED_SUPPORTER);
+            }
+
+            if (currentStatus == Status.REJECTED) {
+                supporterRepository.delete(existingSupporter.get());
+                supporterRepository.flush();
+            }
         }
 
-        if (currentStatus == Status.REJECTED) {
-            supporterRepository.delete(existingSupporter.get());
-            supporterRepository.flush();
+        User user =
+                userRepository
+                        .findById(userId)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+
+        Supporter supporter = supporterMapper.toEntity(request);
+
+        supporter.setUser(user);
+        supporter.setStatus(Status.PENDING);
+        supporter.setPartnerType(PartnerType.valueOf(request.getPartnerType().toUpperCase()));
+
+        if (request.getGuidingDuration() != null) {
+            supporter.setGuidingDuration(
+                    GuidingDuration.valueOf(request.getGuidingDuration().toUpperCase()));
         }
-    }
 
-    User user =
-            userRepository
-                    .findById(userId)
-                    .orElseThrow(
-                            () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
-
-    Supporter supporter = supporterMapper.toEntity(request);
-
-    supporter.setUser(user);
-    supporter.setStatus(Status.PENDING);
-    supporter.setPartnerType(PartnerType.valueOf(request.getPartnerType().toUpperCase()));
-
-    if (request.getGuidingDuration() != null) {
-        supporter.setGuidingDuration(GuidingDuration.valueOf(request.getGuidingDuration().toUpperCase()));
-    }
-
-    if (profileImage != null && !profileImage.isEmpty()) {
-        supporter.setProfileImageUrl(fileStorageService.saveProfileImage(profileImage));
-    }
-
-    if (supporter.getPartnerType() == PartnerType.STUDENT) {
-        supporter.setUniversity(request.getUniversity());
-        supporter.setMajor(request.getMajor());
-    } else {
-        supporter.setJobTitle(request.getJobTitle());
-    }
-
-    supporter.setLicenseName(request.getLicenseName());
-    supporter.setServiceRate(request.getServiceRate());
-    supporter.setRateType(request.getRateType());
-    supporter.setBankName(request.getBankName());
-    supporter.setAccountNumber(request.getAccountNumber());
-    supporter.setAccountHolder(request.getAccountHolder());
-
-    if (request.getLanguages() != null) {
-        Set<SupporterLanguage> languages =
-                request.getLanguages().stream()
-                        .map(l -> new SupporterLanguage(l.getLanguageCode(), l.getLevel()))
-                        .collect(Collectors.toSet());
-        supporter.setLanguages(languages);
-    }
-
-    if (request.getCategoryIds() != null && !request.getCategoryIds().isEmpty()) {
-        List<Category> categoryList = categoryRepository.findAllById(request.getCategoryIds());
-        supporter.setCategories(new LinkedHashSet<>(categoryList));
-    }
-
-    if (attachmentFiles != null && !attachmentFiles.isEmpty()) {
-        for (MultipartFile file : attachmentFiles) {
-            String fileUrl = fileStorageService.saveExpertDocument(file);
-            SupporterAttachment attachment =
-                    SupporterAttachment.builder()
-                            .supporter(supporter)
-                            .fileUrl(fileUrl)
-                            .fileName(file.getOriginalFilename())
-                            .fileType(
-                                    supporter.getPartnerType() == PartnerType.STUDENT
-                                            ? "PROOF"
-                                            : "LICENSE")
-                            .build();
-            supporter.getAttachments().add(attachment);
+        if (profileImage != null && !profileImage.isEmpty()) {
+            supporter.setProfileImageUrl(fileStorageService.saveProfileImage(profileImage));
         }
+
+        if (supporter.getPartnerType() == PartnerType.STUDENT) {
+            supporter.setUniversity(request.getUniversity());
+            supporter.setMajor(request.getMajor());
+        } else {
+            supporter.setJobTitle(request.getJobTitle());
+        }
+
+        supporter.setLicenseName(request.getLicenseName());
+        supporter.setServiceRate(request.getServiceRate());
+        supporter.setRateType(request.getRateType());
+        supporter.setBankName(request.getBankName());
+        supporter.setAccountNumber(request.getAccountNumber());
+        supporter.setAccountHolder(request.getAccountHolder());
+
+        if (request.getLanguages() != null) {
+            Set<SupporterLanguage> languages =
+                    request.getLanguages().stream()
+                            .map(l -> new SupporterLanguage(l.getLanguageCode(), l.getLevel()))
+                            .collect(Collectors.toSet());
+            supporter.setLanguages(languages);
+        }
+
+        if (request.getCategoryIds() != null && !request.getCategoryIds().isEmpty()) {
+            List<Category> categoryList = categoryRepository.findAllById(request.getCategoryIds());
+            supporter.setCategories(new LinkedHashSet<>(categoryList));
+        }
+
+        if (attachmentFiles != null && !attachmentFiles.isEmpty()) {
+            for (MultipartFile file : attachmentFiles) {
+                String fileUrl = fileStorageService.saveExpertDocument(file);
+                SupporterAttachment attachment =
+                        SupporterAttachment.builder()
+                                .supporter(supporter)
+                                .fileUrl(fileUrl)
+                                .fileName(file.getOriginalFilename())
+                                .fileType(
+                                        supporter.getPartnerType() == PartnerType.STUDENT
+                                                ? "PROOF"
+                                                : "LICENSE")
+                                .build();
+                supporter.getAttachments().add(attachment);
+            }
+        }
+        supporterRepository.save(supporter);
     }
-    supporterRepository.save(supporter);
-}
 
     private void validateAvailability(SupporterRequest request) {
         if (request.isWeekdayAvailable()) {
@@ -155,38 +156,46 @@ public void apply(
         }
     }
 
-public SupporterResponse getMyApplication(Long userId) {
-        Supporter supporter = supporterRepository.findByUserId(userId)
-                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
-        
+    public SupporterResponse getMyApplication(Long userId) {
+        Supporter supporter =
+                supporterRepository
+                        .findByUserId(userId)
+                        .orElseThrow(
+                                () ->
+                                        new BusinessLogicException(
+                                                ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
+
         return convertToResponseWithFullUrls(supporter);
     }
 
-public List<SupporterResponse> getAllApplications(Status status) {
-    return getAllApplications(status, null, null);
-}
-
-public List<SupporterResponse> getAllApplications(Status status, String search, String duration) {
-    List<Supporter> supporters;
-    
-    GuidingDuration durationEnum = (duration != null && !duration.trim().isEmpty()) 
-            ? GuidingDuration.valueOf(duration.toUpperCase()) 
-            : null;
-
-    if ((search != null && !search.trim().isEmpty()) || durationEnum != null) {
-        supporters = supporterRepository.findApprovedMatesWithSearch(status, search, durationEnum);
-    } else {
-        supporters =
-                (status != null)
-                        ? supporterRepository.findAllByStatusOrderByCreatedAtDesc(status)
-                        : supporterRepository.findAll();
+    public List<SupporterResponse> getAllApplications(Status status) {
+        return getAllApplications(status, null, null);
     }
 
-    return supporters.stream()
-            .distinct()
-            .map(this::convertToResponseWithFullUrls)
-            .collect(Collectors.toList());
-}
+    public List<SupporterResponse> getAllApplications(
+            Status status, String search, String duration) {
+        List<Supporter> supporters;
+
+        GuidingDuration durationEnum =
+                (duration != null && !duration.trim().isEmpty())
+                        ? GuidingDuration.valueOf(duration.toUpperCase())
+                        : null;
+
+        if ((search != null && !search.trim().isEmpty()) || durationEnum != null) {
+            supporters =
+                    supporterRepository.findApprovedMatesWithSearch(status, search, durationEnum);
+        } else {
+            supporters =
+                    (status != null)
+                            ? supporterRepository.findAllByStatusOrderByCreatedAtDesc(status)
+                            : supporterRepository.findAll();
+        }
+
+        return supporters.stream()
+                .distinct()
+                .map(this::convertToResponseWithFullUrls)
+                .collect(Collectors.toList());
+    }
 
     public SupporterResponse getApplication(Long id) {
         Supporter supporter =
@@ -257,63 +266,74 @@ public List<SupporterResponse> getAllApplications(Status status, String search, 
         return response;
     }
 
-@Transactional
-public void update(
-        Long userId,
-        SupporterRequest request,
-        MultipartFile profileImage,
-        List<MultipartFile> attachmentFiles) {
+    @Transactional
+    public void update(
+            Long userId,
+            SupporterRequest request,
+            MultipartFile profileImage,
+            List<MultipartFile> attachmentFiles) {
 
-    Supporter supporter = supporterRepository.findByUserId(userId)
-            .orElseThrow(() -> new BusinessLogicException(ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
+        Supporter supporter =
+                supporterRepository
+                        .findByUserId(userId)
+                        .orElseThrow(
+                                () ->
+                                        new BusinessLogicException(
+                                                ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
 
-    validateAvailability(request);
+        validateAvailability(request);
 
-    if (profileImage != null && !profileImage.isEmpty()) {
-        String oldImageKey = supporter.getProfileImageUrl();
-        if (oldImageKey != null && !oldImageKey.isEmpty()) {
-            fileStorageService.deleteProfileImage(oldImageKey); 
+        if (profileImage != null && !profileImage.isEmpty()) {
+            String oldImageKey = supporter.getProfileImageUrl();
+            if (oldImageKey != null && !oldImageKey.isEmpty()) {
+                fileStorageService.deleteProfileImage(oldImageKey);
+            }
+            supporter.setProfileImageUrl(fileStorageService.saveProfileImage(profileImage));
         }
-        supporter.setProfileImageUrl(fileStorageService.saveProfileImage(profileImage));
-    }
 
-    supporterMapper.updateFromRequest(request, supporter);
+        supporterMapper.updateFromRequest(request, supporter);
 
-    supporter.setPartnerType(PartnerType.valueOf(request.getPartnerType().toUpperCase()));
-    if (request.getGuidingDuration() != null) {
-        supporter.setGuidingDuration(GuidingDuration.valueOf(request.getGuidingDuration().toUpperCase()));
-    }
-
-    if (request.getCategoryIds() != null) {
-        List<Category> categoryList = categoryRepository.findAllById(request.getCategoryIds());
-        supporter.getCategories().clear();
-        supporter.getCategories().addAll(categoryList);
-    }
-
-    if (request.getLanguages() != null) {
-        Set<SupporterLanguage> languages = request.getLanguages().stream()
-                .map(l -> new SupporterLanguage(l.getLanguageCode(), l.getLevel()))
-                .collect(Collectors.toSet());
-        supporter.getLanguages().clear();
-        supporter.getLanguages().addAll(languages);
-    }
-
-    if (attachmentFiles != null && !attachmentFiles.isEmpty()) {
-        for (MultipartFile file : attachmentFiles) {
-            String fileUrl = fileStorageService.saveExpertDocument(file);
-            SupporterAttachment attachment = SupporterAttachment.builder()
-                    .supporter(supporter)
-                    .fileUrl(fileUrl)
-                    .fileName(file.getOriginalFilename())
-                    .fileType(supporter.getPartnerType() == PartnerType.STUDENT ? "PROOF" : "LICENSE")
-                    .build();
-            supporter.getAttachments().add(attachment);
+        supporter.setPartnerType(PartnerType.valueOf(request.getPartnerType().toUpperCase()));
+        if (request.getGuidingDuration() != null) {
+            supporter.setGuidingDuration(
+                    GuidingDuration.valueOf(request.getGuidingDuration().toUpperCase()));
         }
+
+        if (request.getCategoryIds() != null) {
+            List<Category> categoryList = categoryRepository.findAllById(request.getCategoryIds());
+            supporter.getCategories().clear();
+            supporter.getCategories().addAll(categoryList);
+        }
+
+        if (request.getLanguages() != null) {
+            Set<SupporterLanguage> languages =
+                    request.getLanguages().stream()
+                            .map(l -> new SupporterLanguage(l.getLanguageCode(), l.getLevel()))
+                            .collect(Collectors.toSet());
+            supporter.getLanguages().clear();
+            supporter.getLanguages().addAll(languages);
+        }
+
+        if (attachmentFiles != null && !attachmentFiles.isEmpty()) {
+            for (MultipartFile file : attachmentFiles) {
+                String fileUrl = fileStorageService.saveExpertDocument(file);
+                SupporterAttachment attachment =
+                        SupporterAttachment.builder()
+                                .supporter(supporter)
+                                .fileUrl(fileUrl)
+                                .fileName(file.getOriginalFilename())
+                                .fileType(
+                                        supporter.getPartnerType() == PartnerType.STUDENT
+                                                ? "PROOF"
+                                                : "LICENSE")
+                                .build();
+                supporter.getAttachments().add(attachment);
+            }
+        }
+
+        supporter.setStatus(Status.PENDING);
+        supporter.setAdminComment("정보 수정으로 인한 재심사 진행 중");
+
+        supporterRepository.save(supporter);
     }
-
-    supporter.setStatus(Status.PENDING);
-    supporter.setAdminComment("정보 수정으로 인한 재심사 진행 중");
-
-    supporterRepository.save(supporter);
-}
 }

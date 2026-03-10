@@ -91,8 +91,10 @@ public class ApiSecurityConfig {
                                         // 서포터즈
                                         .requestMatchers(HttpMethod.POST, "/api/*/supporters/apply")
                                         .authenticated()
-                                        .requestMatchers(HttpMethod.GET, "/api/*/supporters/my").authenticated()
-                                        .requestMatchers(HttpMethod.PATCH, "/api/*/supporters/my").authenticated()
+                                        .requestMatchers(HttpMethod.GET, "/api/*/supporters/my")
+                                        .authenticated()
+                                        .requestMatchers(HttpMethod.PATCH, "/api/*/supporters/my")
+                                        .authenticated()
                                         .requestMatchers("/api/*/admin/supporters/**")
                                         .hasRole("ADMIN")
                                         .requestMatchers(HttpMethod.GET, "/api/*/supporters/*")

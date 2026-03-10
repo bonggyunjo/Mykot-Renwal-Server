@@ -30,7 +30,6 @@ public interface SupporterMapper {
     @Mapping(target = "weekendDays", expression = "java(mapListToString(request.getWeekendDays()))")
     Supporter toEntity(SupporterRequest request);
 
-
     @Mapping(target = "user", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "adminComment", ignore = true)
@@ -49,7 +48,10 @@ public interface SupporterMapper {
 
     @Mapping(target = "partnerType", expression = "java(supporter.getPartnerType().name())")
     @Mapping(target = "email", source = "user.email")
-    @Mapping(target = "guidingDuration", expression = "java(supporter.getGuidingDuration() != null ? supporter.getGuidingDuration().getDescription() : null)")
+    @Mapping(
+            target = "guidingDuration",
+            expression =
+                    "java(supporter.getGuidingDuration() != null ? supporter.getGuidingDuration().getDescription() : null)")
     @Mapping(
             target = "weekdayDays",
             expression = "java(mapStringToList(supporter.getWeekdayDays()))")

@@ -176,7 +176,7 @@ public class FileStorageService {
     public void deleteExpertDocument(String path) {
         deleteFile(path, expertDocumentUploadPath);
     }
-    
+
     public void deleteImages(List<String> paths) {
         if (paths != null) paths.forEach(this::deleteImage);
     }
