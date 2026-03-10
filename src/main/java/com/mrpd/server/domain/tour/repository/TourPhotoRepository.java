@@ -12,7 +12,7 @@ public interface TourPhotoRepository extends JpaRepository<TourPhoto, Long> {
 
     boolean existsByExternalId(String externalId);
 
-    List<TourPhoto> findTop100ByOrderByIdAsc();
-
     Page<TourPhoto> findAll(Pageable pageable);
+
+    Page<TourPhoto> findByTitleContaining(String title, Pageable pageable);
 }

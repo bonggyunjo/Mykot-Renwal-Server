@@ -33,8 +33,6 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         String method = request.getMethod();
         String accessToken = _getAccessToken(request);
 
-        System.out.println("Request URI: " + requestURI + " | Method: " + method);
-
         boolean isResourceAccess =
                 method.equals("GET")
                         && (requestURI.startsWith("/api/v1/files")
