@@ -9,13 +9,13 @@ import lombok.*;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(
         name = "translation_cache",
-        indexes = {@Index(name = "idx_source_target", columnList = "sourceText, targetLang")})
+        indexes = {@Index(name = "idx_source_target", columnList = "targetLang")})
 public class TranslationCache {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 700)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String sourceText;
 
     @Column(nullable = false, length = 10)

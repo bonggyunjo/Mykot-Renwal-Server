@@ -2,11 +2,14 @@ package com.mrpd.server.domain.friends.service;
 
 import com.mrpd.server.domain.friends.entity.*;
 import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
+import com.mrpd.server.domain.translation.service.TranslationService;
 import com.mrpd.server.global.Status;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,6 +28,7 @@ public class ApiDataService {
 
     private final BenefitPartnerRepository repository;
     private final RestTemplate restTemplate;
+    private final TranslationService translationService;
 
     @Value("${api.service-key}")
     private String serviceKey;
@@ -467,7 +471,6 @@ public class ApiDataService {
     @SuppressWarnings("unchecked")
     public void fetchAndSaveBusanBeautyData() {
         fetchBeautyData();
-        fetchMedicalData();
     }
 
     private void fetchBeautyData() {
@@ -480,7 +483,7 @@ public class ApiDataService {
                             .queryParam("MobileOS", "ETC")
                             .queryParam("MobileApp", "MyKotApp")
                             .queryParam("lDongRegnCd", "26")
-                            .queryParam("wellnessThemaCd", "EX050500")
+                            .queryParam("contentTypeId", "12")
                             .queryParam("langDivCd", "KOR")
                             .queryParam("_type", "json")
                             .build(true)
@@ -495,34 +498,6 @@ public class ApiDataService {
                     "baseAddr");
         } catch (Exception e) {
             log.error("부산 뷰티 API 데이터 수집 중 오류 발생", e);
-        }
-    }
-
-    private void fetchMedicalData() {
-        try {
-            String medicalUrl = "http://apis.data.go.kr/B551011/MdclTursmService/areaBasedList";
-            URI uri =
-                    UriComponentsBuilder.fromUriString(medicalUrl)
-                            .queryParam("serviceKey", serviceKey.trim())
-                            .queryParam("MobileApp", "AppTest")
-                            .queryParam("MobileOS", "ETC")
-                            .queryParam("_type", "json")
-                            .queryParam("lDongRegnCd", "26")
-                            .queryParam("langDivCd", "KOR")
-                            .queryParam("numOfRows", 100)
-                            .queryParam("pageNo", 1)
-                            .build(true)
-                            .toUri();
-
-            processAndSave(
-                    uri,
-                    PartnerCategory.BEAUTY,
-                    "OFFICIAL-MEDICAL-",
-                    "orgImage",
-                    "contentid",
-                    "baseAddr");
-        } catch (Exception e) {
-            log.error("부산 의료 API 데이터 수집 중 오류 발생", e);
         }
     }
 
@@ -558,6 +533,11 @@ public class ApiDataService {
 
                 if (photoUrl.isEmpty()) continue;
 
+                Map<String, Object> commonInfo = fetchWellnessCommon(externalId);
+                String overview = String.valueOf(commonInfo.getOrDefault("overview", ""));
+                String cleanOverview =
+                        overview.replaceAll("<[^>]*>", "").replaceAll("\\s+", " ").trim();
+
                 if (photoUrl.startsWith("http://")) {
                     photoUrl = photoUrl.replace("http://", "https://");
                 }
@@ -584,12 +564,63 @@ public class ApiDataService {
                                 .status(Status.APPROVED)
                                 .category(category)
                                 .source(BenefitPartner.DataSource.TOUR_API)
+                                .storeIntroduction(cleanOverview)
                                 .build();
                 partner.updateSearchName();
+
+                if (!partner.getPhoto().isEmpty()) {
+                    FriendsImage detailImg =
+                            FriendsImage.builder()
+                                    .imagePath(partner.getPhoto())
+                                    .benefitPartner(partner)
+                                    .build();
+                    partner.addImage(detailImg);
+                }
 
                 repository.save(partner);
             }
         }
+    }
+
+    private final String WELLNESS_COMMON_URL =
+            "http://apis.data.go.kr/B551011/WellnessTursmService/detailCommon";
+
+    /** 웰니스 관광정보 공통정보 조회 (개요, 홈페이지 등 보충) */
+    private Map<String, Object> fetchWellnessCommon(String contentId) {
+        try {
+            URI uri =
+                    UriComponentsBuilder.fromUriString(WELLNESS_COMMON_URL)
+                            .queryParam("serviceKey", serviceKey.trim())
+                            .queryParam("MobileOS", "ETC")
+                            .queryParam("MobileApp", "MyKotApp")
+                            .queryParam("numOfRows", 100)
+                            .queryParam("pageNo", 1)
+                            .queryParam("contentId", contentId)
+                            .queryParam("_type", "json")
+                            .queryParam("langDivCd", "KOR")
+                            .build(true)
+                            .toUri();
+
+            ResponseEntity<Map> response = restTemplate.getForEntity(uri, Map.class);
+            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+                Map<String, Object> resWrapper =
+                        (Map<String, Object>) response.getBody().get("response");
+                Map<String, Object> body = (Map<String, Object>) resWrapper.get("body");
+                Map<String, Object> itemsMap = (Map<String, Object>) body.get("items");
+
+                if (itemsMap != null && itemsMap.get("item") != null) {
+                    Object itemObj = itemsMap.get("item");
+                    if (itemObj instanceof List) {
+                        return ((List<Map<String, Object>>) itemObj).get(0);
+                    } else {
+                        return (Map<String, Object>) itemObj;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.error("웰니스 공통정보 수집 실패 contentId: {}", contentId);
+        }
+        return Map.of();
     }
 
     private final String STAY_BASE_URL = "http://apis.data.go.kr/B551011/KorService2/searchStay2";
@@ -740,5 +771,76 @@ public class ApiDataService {
             log.error("상세 정보 수집 실패 - contentId: {}, type: {}", contentId, contentTypeId, e);
         }
         return Map.of();
+    }
+
+    @Transactional
+    public void fetchAndSaveBusanWellnessData() {
+        try {
+            String url = "https://english.visitkorea.or.kr/svc/pge/pgeDataSetContsList.do";
+            URI uri =
+                    UriComponentsBuilder.fromUriString(url)
+                            .queryParam("dataSetId", "116")
+                            .queryParam("menuSn", "923")
+                            .queryParam("page", "1")
+                            .queryParam("pageSize", "100")
+                            .build()
+                            .toUri();
+
+            ResponseEntity<Map> response = restTemplate.getForEntity(uri, Map.class);
+            Map<String, Object> responseBody = response.getBody();
+
+            if (response.getStatusCode() == HttpStatus.OK && responseBody != null) {
+                Map<String, Object> dataMap = (Map<String, Object>) responseBody.get("data");
+                List<Map<String, Object>> contents =
+                        (List<Map<String, Object>>) dataMap.get("contents");
+
+                for (Map<String, Object> item : contents) {
+                    if (!"Busan".equals(item.get("rprsRgnNm"))) continue;
+
+                    String externalId =
+                            "WELLNESS-" + Math.abs(String.valueOf(item.get("contsTtl")).hashCode());
+                    if (repository.existsByExternalId(externalId)) continue;
+
+                    String rawTitle = String.valueOf(item.get("contsTtl"));
+                    String cleanTitle = extractKoreanTitle(rawTitle);
+
+                    String rawAddr = String.valueOf(item.get("contsAddr"));
+                    String rawDesc = String.valueOf(item.get("contsExpln"));
+                    String translatedAddr = translationService.translate(rawAddr, "ko");
+                    String translatedDesc = translationService.translate(rawDesc, "ko");
+
+                    String rawPhone =
+                            String.valueOf(item.get("telno") != null ? item.get("telno") : "");
+                    String cleanPhone = rawPhone.replace("+82-", "0").trim();
+
+                    BenefitPartner partner =
+                            BenefitPartner.builder()
+                                    .businessName(cleanTitle)
+                                    .zipCode("00000")
+                                    .roadAddress(translatedAddr)
+                                    .contactNumber(cleanPhone)
+                                    .photo(String.valueOf(item.get("rprsImgUrl")))
+                                    .storeIntroduction(translatedDesc)
+                                    .externalId(externalId)
+                                    .businessNumber("OFFICIAL-WELLNESS-" + externalId)
+                                    .official(true)
+                                    .status(Status.APPROVED)
+                                    .category(PartnerCategory.BEAUTY)
+                                    .source(BenefitPartner.DataSource.TOUR_API)
+                                    .build();
+
+                    partner.updateSearchName();
+                    repository.save(partner);
+                }
+            }
+        } catch (Exception e) {
+            log.error("부산 웰니스 데이터 자바 통합 수집 중 오류 발생", e);
+        }
+    }
+
+    private String extractKoreanTitle(String rawTitle) {
+        Pattern pattern = Pattern.compile("\\((.*?)\\)");
+        Matcher matcher = pattern.matcher(rawTitle);
+        return matcher.find() ? matcher.group(1) : rawTitle;
     }
 }
