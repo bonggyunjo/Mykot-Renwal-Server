@@ -19,6 +19,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import java.util.Map;
+
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -65,8 +68,10 @@ public class RouteController {
             })
     @GetMapping("/{id}")
     public RsData<RouteDetailResponse> getDetail(
-            @Parameter(description = "조회할 루트의 ID", example = "1") @PathVariable("id") Long id) {
-        return routeService.getDetail(id);
+            @Parameter(description = "조회할 루트의 ID", example = "1") @PathVariable("id") Long id,
+            @CurrentUser SecurityUser user) {
+        Long currentUserId = (user != null) ? user.getId() : null;
+        return routeService.getDetail(id, currentUserId);
     }
 
     @Operation(summary = "로컬 루트 목록 조회", description = "등록된 모든 로컬 루트 목록을 조회합니다.")
@@ -81,8 +86,10 @@ public class RouteController {
     @GetMapping
     public RsData<List<RouteListResponse>> getList(
             @Parameter(description = "필터링할 테마") @RequestParam(value = "theme", required = false)
-                    Route.RouteTheme theme) {
-        return routeService.getList(theme);
+                    Route.RouteTheme theme,
+            @CurrentUser SecurityUser user) {
+        Long currentUserId = (user != null) ? user.getId() : null;
+        return routeService.getList(theme, currentUserId);
     }
 
     @Operation(summary = "로컬 루트 수정")
@@ -114,5 +121,27 @@ public class RouteController {
     @GetMapping("/{routeId}/reviews")
     public RsData<List<PostSummaryResponse>> getRouteReviews(@PathVariable Long routeId) {
         return postService.getReviewsByRoute(routeId);
+    }
+
+    @Operation(summary = "로컬 루트 좋아요(추천) 토글")
+    @PostMapping("/{id}/like")
+    public RsData<Map<String, Object>> toggleLike(
+            @PathVariable("id") Long id,
+            @CurrentUser SecurityUser user) {
+
+        if (user == null) {
+            return new RsData<>("401", "로그인이 필요합니다.", null);
+        }
+
+        return routeService.toggleLike(id, user.getId());
+    }
+
+    @Operation(summary = "메인 홈 화면 좋아요 순 목록 (TOP 10)")
+    @GetMapping("/recommend")
+    public RsData<List<RouteListResponse>> getRecommendedRoutes(
+            @CurrentUser SecurityUser user) {
+
+        Long currentUserId = (user != null) ? user.getId() : null;
+        return routeService.getRecommendedRoutes(currentUserId);
     }
 }

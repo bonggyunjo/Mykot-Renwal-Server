@@ -129,4 +129,14 @@ public class Route extends BaseEntity {
         this.estimatedBudget = estimatedBudget;
         this.introduction = introduction;
     }
+
+    @OneToMany(mappedBy = "route", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<RouteLike> routeLikes = new ArrayList<>();
+
+    public long getActiveLikeCount() {
+        return routeLikes.stream()
+                .filter(RouteLike::isActive)
+                .count();
+    }
 }

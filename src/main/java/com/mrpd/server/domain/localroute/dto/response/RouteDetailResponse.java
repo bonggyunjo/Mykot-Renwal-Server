@@ -29,8 +29,11 @@ public class RouteDetailResponse {
     private Double averageRating;
     private Long reviewCount;
 
+    private Long likeCount;
+    private Boolean isLiked;
+
     public static RouteDetailResponse from(Route route, FileStorageService fileStorageService, Double averageRating,
-                                           Long reviewCount) {
+                                           Long reviewCount, Long likeCount, Boolean isLiked) {
         return RouteDetailResponse.builder()
                 .id(route.getId())
                 .authorId(route.getUser().getId())
@@ -56,6 +59,8 @@ public class RouteDetailResponse {
                 .userProfileUrl(fileStorageService.getProfileImageUrl(route.getUser().getProfile()))
                 .averageRating(averageRating)
                 .reviewCount(reviewCount)
+                .likeCount(likeCount)
+                .isLiked(isLiked)
                 .build();
     }
 
