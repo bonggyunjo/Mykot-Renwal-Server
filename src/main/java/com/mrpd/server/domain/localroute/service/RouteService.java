@@ -2,7 +2,6 @@ package com.mrpd.server.domain.localroute.service;
 
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.dto.request.CreateRouteRequest;
-import com.mrpd.server.domain.localroute.dto.response.RecommendationResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.*;
@@ -47,13 +46,7 @@ public class RouteService {
                         .transportation(request.getTransportation())
                         .estimatedBudget(request.getEstimatedBudget())
                         .introduction(request.getIntroduction())
-                        .targetCompanion(request.getTargetCompanion())
-                        .targetStay(request.getTargetStay())
-                        .targetPriority(request.getTargetPriority())
-                        .targetType(request.getTargetType())
                         .build();
-
-        route.updateTargetStayFromDuration();
 
         List<RouteItem> items = new ArrayList<>();
         for (int i = 0; i < request.getItems().size(); i++) {
@@ -155,11 +148,6 @@ public class RouteService {
                 request.getTransportation(),
                 request.getEstimatedBudget(),
                 request.getIntroduction());
-
-        route.setTargetCompanion(request.getTargetCompanion());
-        route.setTargetPriority(request.getTargetPriority());
-        route.setTargetType(request.getTargetType());
-        route.updateTargetStayFromDuration();
 
         if (coverImage != null && !coverImage.isEmpty()) {
             String newPath = fileStorageService.saveRouteCover(coverImage);
@@ -267,24 +255,5 @@ public class RouteService {
         routeRepository.delete(route);
 
         return new RsData<>("200", "로컬 루트와 관련 파일이 모두 삭제되었습니다.", null);
-    }
-
-    public RsData<RecommendationResponse> getIntegratedRecommendations(
-            Route.Companion companion,
-            Route.TravelStay stay,
-            Route.TravelPriority priority,
-            Route.TravelType travelType,
-            Route.Transportation transportation) {
-
-        List<Route> routes =
-                routeRepository.findRecommendedRoutes(
-                        companion, stay, priority, travelType, transportation);
-        List<RouteListResponse> routeResponses =
-                routes.stream()
-                        .map(route -> RouteListResponse.from(route, fileStorageService))
-                        .toList();
-
-        RecommendationResponse result = new RecommendationResponse(routeResponses);
-        return new RsData<>("200", "추천 정보를 성공적으로 조회했습니다.", result);
     }
 }
