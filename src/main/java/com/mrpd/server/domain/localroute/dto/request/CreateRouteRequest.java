@@ -45,5 +45,6 @@ public class CreateRouteRequest {
         private String transportMemo;
         private String content;
         private String tip;
+        private String linkUrl;
     }
 }

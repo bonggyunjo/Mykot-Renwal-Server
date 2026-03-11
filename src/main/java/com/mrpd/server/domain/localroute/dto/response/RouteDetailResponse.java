@@ -26,7 +26,11 @@ public class RouteDetailResponse {
 
     private List<String> tags;
 
-    public static RouteDetailResponse from(Route route, FileStorageService fileStorageService) {
+    private Double averageRating;
+    private Long reviewCount;
+
+    public static RouteDetailResponse from(Route route, FileStorageService fileStorageService, Double averageRating,
+                                           Long reviewCount) {
         return RouteDetailResponse.builder()
                 .id(route.getId())
                 .authorId(route.getUser().getId())
@@ -50,6 +54,8 @@ public class RouteDetailResponse {
                                 .collect(Collectors.toList()))
                 .authorName(route.getUser().getNickname())
                 .userProfileUrl(fileStorageService.getProfileImageUrl(route.getUser().getProfile()))
+                .averageRating(averageRating)
+                .reviewCount(reviewCount)
                 .build();
     }
 
@@ -69,6 +75,7 @@ public class RouteDetailResponse {
         private String content;
         private String tip;
         private List<String> itemImages;
+        private String linkUrl;
 
         public static RouteItemResponse from(
                 RouteItem item, FileStorageService fileStorageService) {
@@ -91,6 +98,7 @@ public class RouteDetailResponse {
                                                     fileStorageService.getRouteImageUrl(
                                                             img.getImagePath()))
                                     .collect(Collectors.toList()))
+                    .linkUrl(item.getLinkUrl())
                     .build();
         }
     }

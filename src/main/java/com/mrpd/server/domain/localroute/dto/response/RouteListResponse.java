@@ -42,7 +42,13 @@ public class RouteListResponse {
     @Schema(description = "방문 장소 이름 리스트")
     private List<String> placeNames;
 
-    public static RouteListResponse from(Route route, FileStorageService fileStorageService) {
+    @Schema(description = "평균 별점")
+    private Double averageRating;
+
+    @Schema(description = "리뷰 개수")
+    private Long reviewCount;
+
+    public static RouteListResponse from(Route route, FileStorageService fileStorageService, Double averageRating, Long reviewCount) {
         return RouteListResponse.builder()
                 .id(route.getId())
                 .title(route.getTitle())
@@ -64,6 +70,8 @@ public class RouteListResponse {
                                                         : tag.getTagName())
                                 .limit(3)
                                 .collect(Collectors.toList()))
+                .averageRating(averageRating)
+                .reviewCount(reviewCount)
                 .build();
     }
 }

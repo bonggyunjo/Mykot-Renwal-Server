@@ -6,6 +6,7 @@ import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.*;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
+import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import java.time.LocalTime;
@@ -26,6 +27,7 @@ public class RouteService {
     private final RouteRepository routeRepository;
     private final FileStorageService fileStorageService;
     private final UserService userService;
+    private final PostService postService;
 
     @Transactional
     public RsData<?> create(
@@ -75,6 +77,7 @@ public class RouteService {
                             .transportMemo(itemReq.getTransportMemo())
                             .content(itemReq.getContent())
                             .tip(itemReq.getTip())
+                            .linkUrl(itemReq.getLinkUrl())
                             .build();
             if (itemImgPath != null) {
                 RouteItemImage itemImage =
@@ -110,7 +113,11 @@ public class RouteService {
             return new RsData<>("404", "로컬 루트를 찾을 수 없습니다.", null);
         }
 
-        RouteDetailResponse response = RouteDetailResponse.from(route, fileStorageService);
+        Double avgRating = postService.getRouteAverageRating(id);
+        Long revCount = postService.getRouteReviewCount(id);
+
+        RouteDetailResponse response = RouteDetailResponse.from(route, fileStorageService, avgRating,
+                revCount);
 
         return new RsData<>("200", "코스 상세 정보를 조회했습니다.", response);
     }
@@ -121,12 +128,15 @@ public class RouteService {
                         ? routeRepository.findByRouteTagsTheme(theme)
                         : routeRepository.findAll();
 
-        List<RouteListResponse> responses =
-                routes.stream()
-                        .map(route -> RouteListResponse.from(route, fileStorageService))
-                        .collect(Collectors.toList());
+        List<RouteListResponse> response = routes.stream()
+                .map(route -> {
+                    Double avg = postService.getRouteAverageRating(route.getId());
+                    Long count = postService.getRouteReviewCount(route.getId());
+                    return RouteListResponse.from(route, fileStorageService, avg, count);
+                })
+                .collect(Collectors.toList());
 
-        return new RsData<>("200", "코스 목록을 조회했습니다.", responses);
+        return new RsData<>("200", "코스 목록을 조회했습니다.", response);
     }
 
     @Transactional
@@ -217,6 +227,7 @@ public class RouteService {
                             .transportMemo(itemReq.getTransportMemo())
                             .content(itemReq.getContent())
                             .tip(itemReq.getTip())
+                            .linkUrl(itemReq.getLinkUrl())
                             .build();
 
             if (itemImgPath != null) {

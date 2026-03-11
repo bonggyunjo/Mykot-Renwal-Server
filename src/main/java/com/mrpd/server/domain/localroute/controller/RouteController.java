@@ -5,6 +5,9 @@ import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.service.RouteService;
+import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
+import com.mrpd.server.domain.post.entity.Post;
+import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
@@ -27,6 +30,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 public class RouteController {
     private final RouteService routeService;
+    private final PostService postService;
 
     @Operation(
             summary = "로컬 루트 생성",
@@ -104,5 +108,11 @@ public class RouteController {
             @Parameter(description = "삭제할 루트의 ID") @PathVariable("id") Long id,
             @CurrentUser SecurityUser user) {
         return routeService.delete(id, user.getId());
+    }
+
+    @Operation(summary = "루트별 리뷰 조회", description = "특정 루트에 작성된 리뷰 목록을 가져옵니다.")
+    @GetMapping("/{routeId}/reviews")
+    public RsData<List<PostSummaryResponse>> getRouteReviews(@PathVariable Long routeId) {
+        return postService.getReviewsByRoute(routeId);
     }
 }
