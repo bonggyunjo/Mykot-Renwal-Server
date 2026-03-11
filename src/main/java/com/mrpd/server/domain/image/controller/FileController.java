@@ -124,11 +124,9 @@ public class FileController {
             })
     @GetMapping("/expert-documents/{year}/{month}/{filename:.+}")
     public ResponseEntity<Resource> getExpertDocument(
-        @PathVariable String year,
-        @PathVariable String month,
-        @PathVariable String filename) {
-            return getFile(year, month, filename, expertDocumentUploadPath, false); 
-        }
+            @PathVariable String year, @PathVariable String month, @PathVariable String filename) {
+        return getFile(year, month, filename, expertDocumentUploadPath, false);
+    }
 
     /**
      * 사용자 프로필 이미지 파일을 제공합니다. account_id를 파일명으로 사용하는 프로필 이미지를 제공합니다.
