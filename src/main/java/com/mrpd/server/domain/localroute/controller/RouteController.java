@@ -68,7 +68,8 @@ public class RouteController {
             })
     @GetMapping("/{id}")
     public RsData<RouteDetailResponse> getDetail(
-            @Parameter(description = "조회할 루트의 ID", example = "1") @PathVariable("id") Long id,
+            @Parameter(description = "조회할 루트의 ID", example = "1")
+            @PathVariable("id") Long id,
             @CurrentUser SecurityUser user) {
         Long currentUserId = (user != null) ? user.getId() : null;
         return routeService.getDetail(id, currentUserId);
@@ -85,8 +86,7 @@ public class RouteController {
             })
     @GetMapping
     public RsData<List<RouteListResponse>> getList(
-            @Parameter(description = "필터링할 테마") @RequestParam(value = "theme", required = false)
-                    Route.RouteTheme theme,
+            @Parameter(description = "필터링할 테마")@RequestParam(value = "theme", required = false) Route.RouteTheme theme,
             @CurrentUser SecurityUser user) {
         Long currentUserId = (user != null) ? user.getId() : null;
         return routeService.getList(theme, currentUserId);
