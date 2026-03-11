@@ -78,4 +78,7 @@ public class PostSummaryResponse {
     private boolean isShared;
 
     private List<String> selectedKeywords;
+
+    @Schema(description = "리뷰 대상 루트 고유 식별자(ID)", example = "10")
+    private Long routeId;
 }

@@ -2,16 +2,19 @@ package com.mrpd.server.domain.localroute.service;
 
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.dto.request.CreateRouteRequest;
-import com.mrpd.server.domain.localroute.dto.response.RecommendationResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.*;
+import com.mrpd.server.domain.localroute.repository.RouteLikeRepository;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
+import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +30,8 @@ public class RouteService {
     private final RouteRepository routeRepository;
     private final FileStorageService fileStorageService;
     private final UserService userService;
+    private final PostService postService;
+    private final RouteLikeRepository routeLikeRepository;
 
     @Transactional
     public RsData<?> create(
@@ -47,13 +52,7 @@ public class RouteService {
                         .transportation(request.getTransportation())
                         .estimatedBudget(request.getEstimatedBudget())
                         .introduction(request.getIntroduction())
-                        .targetCompanion(request.getTargetCompanion())
-                        .targetStay(request.getTargetStay())
-                        .targetPriority(request.getTargetPriority())
-                        .targetType(request.getTargetType())
                         .build();
-
-        route.updateTargetStayFromDuration();
 
         List<RouteItem> items = new ArrayList<>();
         for (int i = 0; i < request.getItems().size(); i++) {
@@ -82,6 +81,7 @@ public class RouteService {
                             .transportMemo(itemReq.getTransportMemo())
                             .content(itemReq.getContent())
                             .tip(itemReq.getTip())
+                            .linkUrl(itemReq.getLinkUrl())
                             .build();
             if (itemImgPath != null) {
                 RouteItemImage itemImage =
@@ -110,30 +110,60 @@ public class RouteService {
         return new RsData<>("201", "로컬 루트가 등록되었습니다.", route.getId());
     }
 
-    public RsData<RouteDetailResponse> getDetail(Long id) {
+    public RsData<RouteDetailResponse> getDetail(Long id, Long currentUserId) {
         Route route = routeRepository.findById(id).orElse(null);
 
         if (route == null) {
             return new RsData<>("404", "로컬 루트를 찾을 수 없습니다.", null);
         }
 
-        RouteDetailResponse response = RouteDetailResponse.from(route, fileStorageService);
+        Double avgRating = postService.getRouteAverageRating(id);
+        Long revCount = postService.getRouteReviewCount(id);
+
+        long likeCount = routeLikeRepository.countByRouteIdAndIsActiveTrue(id);
+        boolean isLiked =
+                currentUserId != null
+                        && routeLikeRepository.existsByRouteIdAndUserIdAndIsActiveTrue(
+                                id, currentUserId);
+
+        RouteDetailResponse response =
+                RouteDetailResponse.from(
+                        route, fileStorageService, avgRating, revCount, likeCount, isLiked);
 
         return new RsData<>("200", "코스 상세 정보를 조회했습니다.", response);
     }
 
-    public RsData<List<RouteListResponse>> getList(Route.RouteTheme theme) {
+    public RsData<List<RouteListResponse>> getList(Route.RouteTheme theme, Long currentUserId) {
         List<Route> routes =
                 (theme != null)
                         ? routeRepository.findByRouteTagsTheme(theme)
                         : routeRepository.findAll();
 
-        List<RouteListResponse> responses =
+        List<RouteListResponse> response =
                 routes.stream()
-                        .map(route -> RouteListResponse.from(route, fileStorageService))
+                        .map(
+                                route -> {
+                                    Double avg = postService.getRouteAverageRating(route.getId());
+                                    Long count = postService.getRouteReviewCount(route.getId());
+                                    long likeCount =
+                                            routeLikeRepository.countByRouteIdAndIsActiveTrue(
+                                                    route.getId());
+                                    boolean isLiked =
+                                            currentUserId != null
+                                                    && routeLikeRepository
+                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                                    route.getId(), currentUserId);
+                                    return RouteListResponse.from(
+                                            route,
+                                            fileStorageService,
+                                            avg,
+                                            count,
+                                            likeCount,
+                                            isLiked);
+                                })
                         .collect(Collectors.toList());
 
-        return new RsData<>("200", "코스 목록을 조회했습니다.", responses);
+        return new RsData<>("200", "코스 목록을 조회했습니다.", response);
     }
 
     @Transactional
@@ -155,11 +185,6 @@ public class RouteService {
                 request.getTransportation(),
                 request.getEstimatedBudget(),
                 request.getIntroduction());
-
-        route.setTargetCompanion(request.getTargetCompanion());
-        route.setTargetPriority(request.getTargetPriority());
-        route.setTargetType(request.getTargetType());
-        route.updateTargetStayFromDuration();
 
         if (coverImage != null && !coverImage.isEmpty()) {
             String newPath = fileStorageService.saveRouteCover(coverImage);
@@ -229,6 +254,7 @@ public class RouteService {
                             .transportMemo(itemReq.getTransportMemo())
                             .content(itemReq.getContent())
                             .tip(itemReq.getTip())
+                            .linkUrl(itemReq.getLinkUrl())
                             .build();
 
             if (itemImgPath != null) {
@@ -269,22 +295,72 @@ public class RouteService {
         return new RsData<>("200", "로컬 루트와 관련 파일이 모두 삭제되었습니다.", null);
     }
 
-    public RsData<RecommendationResponse> getIntegratedRecommendations(
-            Route.Companion companion,
-            Route.TravelStay stay,
-            Route.TravelPriority priority,
-            Route.TravelType travelType,
-            Route.Transportation transportation) {
+    @Transactional
+    public RsData<Map<String, Object>> toggleLike(Long routeId, Long userId) {
+        Route route = routeRepository.findById(routeId).orElse(null);
+        if (route == null) return new RsData<>("404", "로컬 루트를 찾을 수 없습니다.", null);
 
-        List<Route> routes =
-                routeRepository.findRecommendedRoutes(
-                        companion, stay, priority, travelType, transportation);
-        List<RouteListResponse> routeResponses =
+        RouteLike routeLike =
+                routeLikeRepository.findByRouteIdAndUserId(routeId, userId).orElse(null);
+
+        if (routeLike == null) {
+            routeLikeRepository.save(
+                    RouteLike.builder()
+                            .route(route)
+                            .user(userService.findById(userId))
+                            .isActive(true)
+                            .build());
+        } else {
+            routeLike.toggle();
+        }
+
+        long likeCount = routeLikeRepository.countByRouteIdAndIsActiveTrue(routeId);
+        boolean isLiked =
+                routeLikeRepository.existsByRouteIdAndUserIdAndIsActiveTrue(routeId, userId);
+
+        return new RsData<>(
+                "200",
+                "추천 상태가 변경되었습니다.",
+                Map.of(
+                        "isLiked", isLiked,
+                        "likeCount", likeCount));
+    }
+
+    public RsData<List<RouteListResponse>> getRecommendedRoutes(Long currentUserId) {
+        List<Route> routes = routeRepository.findAll();
+
+        return new RsData<>(
+                "200",
+                "추천 코스 목록을 조회했습니다.",
                 routes.stream()
-                        .map(route -> RouteListResponse.from(route, fileStorageService))
-                        .toList();
+                        .map(
+                                route -> {
+                                    Double avg = postService.getRouteAverageRating(route.getId());
+                                    Long count = postService.getRouteReviewCount(route.getId());
+                                    long likeCount =
+                                            routeLikeRepository.countByRouteIdAndIsActiveTrue(
+                                                    route.getId());
+                                    boolean isLiked =
+                                            currentUserId != null
+                                                    && routeLikeRepository
+                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                                    route.getId(), currentUserId);
 
-        RecommendationResponse result = new RecommendationResponse(routeResponses);
-        return new RsData<>("200", "추천 정보를 성공적으로 조회했습니다.", result);
+                                    return RouteListResponse.from(
+                                            route,
+                                            fileStorageService,
+                                            avg,
+                                            count,
+                                            likeCount,
+                                            isLiked);
+                                })
+                        .sorted(
+                                Comparator.comparing(RouteListResponse::getLikeCount)
+                                        .reversed()
+                                        .thenComparing(
+                                                Comparator.comparing(RouteListResponse::getId)
+                                                        .reversed()))
+                        .limit(10)
+                        .collect(Collectors.toList()));
     }
 }

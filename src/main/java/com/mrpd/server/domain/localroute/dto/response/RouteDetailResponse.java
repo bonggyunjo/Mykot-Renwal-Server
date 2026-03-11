@@ -21,16 +21,24 @@ public class RouteDetailResponse {
     private String introduction;
     private String authorName;
     private String userProfileUrl;
-    private String targetCompanion;
-    private String targetPriority;
-    private String targetStay;
-    private String targetType;
 
     private List<RouteItemResponse> items;
 
     private List<String> tags;
 
-    public static RouteDetailResponse from(Route route, FileStorageService fileStorageService) {
+    private Double averageRating;
+    private Long reviewCount;
+
+    private Long likeCount;
+    private Boolean isLiked;
+
+    public static RouteDetailResponse from(
+            Route route,
+            FileStorageService fileStorageService,
+            Double averageRating,
+            Long reviewCount,
+            Long likeCount,
+            Boolean isLiked) {
         return RouteDetailResponse.builder()
                 .id(route.getId())
                 .authorId(route.getUser().getId())
@@ -54,14 +62,10 @@ public class RouteDetailResponse {
                                 .collect(Collectors.toList()))
                 .authorName(route.getUser().getNickname())
                 .userProfileUrl(fileStorageService.getProfileImageUrl(route.getUser().getProfile()))
-                .targetCompanion(
-                        route.getTargetCompanion() != null
-                                ? route.getTargetCompanion().name()
-                                : null)
-                .targetPriority(
-                        route.getTargetPriority() != null ? route.getTargetPriority().name() : null)
-                .targetStay(route.getTargetStay() != null ? route.getTargetStay().name() : null)
-                .targetType(route.getTargetType() != null ? route.getTargetType().name() : null)
+                .averageRating(averageRating)
+                .reviewCount(reviewCount)
+                .likeCount(likeCount)
+                .isLiked(isLiked)
                 .build();
     }
 
@@ -81,6 +85,7 @@ public class RouteDetailResponse {
         private String content;
         private String tip;
         private List<String> itemImages;
+        private String linkUrl;
 
         public static RouteItemResponse from(
                 RouteItem item, FileStorageService fileStorageService) {
@@ -103,6 +108,7 @@ public class RouteDetailResponse {
                                                     fileStorageService.getRouteImageUrl(
                                                             img.getImagePath()))
                                     .collect(Collectors.toList()))
+                    .linkUrl(item.getLinkUrl())
                     .build();
         }
     }

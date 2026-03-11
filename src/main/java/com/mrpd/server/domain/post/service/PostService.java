@@ -91,6 +91,7 @@ public class PostService {
                                     .imagePaths(imagePaths != null ? imagePaths : new ArrayList<>())
                                     .videoPaths(videoPaths != null ? videoPaths : new ArrayList<>())
                                     .selectedKeywords(request.getSelectedKeywords())
+                                    .routeId(request.getRouteId())
                                     .build());
 
             CreatePostResponse response =
@@ -259,6 +260,7 @@ public class PostService {
                         .createdAt(post.getCreatedAt())
                         .id(postId)
                         .friendsId(post.getFriendsId())
+                        .routeId(post.getRouteId())
                         .content(post.getContent())
                         .category(post.getCategory())
                         .categoryName(
@@ -603,5 +605,60 @@ public class PostService {
 
     public long getReviewCount(Long friendsId) {
         return postRepository.countByFriendsIdAndCategory(friendsId, PostCategory.REVIEW);
+    }
+
+    /** 특정 루트(Route)에 작성된 리뷰 목록을 조회합니다. */
+    @Transactional(readOnly = true)
+    public RsData<List<PostSummaryResponse>> getReviewsByRoute(Long routeId) {
+        List<Post> reviews =
+                postRepository.findAllByRouteIdAndCategoryOrderByCreatedAtDesc(
+                        routeId, PostCategory.REVIEW);
+
+        List<PostSummaryResponse> response =
+                reviews.stream()
+                        .map(
+                                post -> {
+                                    String fullProfileUrl =
+                                            fileStorageService.getProfileImageUrl(
+                                                    post.getUser().getProfile());
+
+                                    return PostSummaryResponse.builder()
+                                            .id(post.getId())
+                                            .userId(post.getUser().getId())
+                                            .author(post.getUser().getNickname())
+                                            .authorProfile(fullProfileUrl)
+                                            .content(post.getContent())
+                                            .rating(post.getRating())
+                                            .isShared(post.isShared())
+                                            .createdAt(post.getCreatedAt())
+                                            .imageUrls(
+                                                    fileStorageService.getImageUrls(
+                                                            post.getImagePaths()))
+                                            .videoUrls(
+                                                    fileStorageService.getVideoUrls(
+                                                            post.getVideoPaths()))
+                                            .build();
+                                })
+                        .toList();
+
+        return new RsData<>("200", "코스 리뷰 목록을 조회했습니다.", response);
+    }
+
+    public double getRouteAverageRating(Long routeId) {
+        List<Post> reviews =
+                postRepository.findAllByRouteIdAndCategoryOrderByCreatedAtDesc(
+                        routeId, PostCategory.REVIEW);
+
+        if (reviews.isEmpty()) return 0.0;
+        double sum =
+                reviews.stream()
+                        .mapToInt(post -> post.getRating() != null ? post.getRating() : 0)
+                        .sum();
+
+        return Math.round((sum / reviews.size()) * 10) / 10.0;
+    }
+
+    public long getRouteReviewCount(Long routeId) {
+        return postRepository.countByRouteIdAndCategory(routeId, PostCategory.REVIEW);
     }
 }

@@ -90,4 +90,7 @@ public class Post extends BaseEntity {
     @CollectionTable(name = "post_keywords", joinColumns = @JoinColumn(name = "post_id"))
     @Column(name = "keyword")
     private List<String> selectedKeywords;
+
+    @Column(name = "route_id")
+    private Long routeId;
 }

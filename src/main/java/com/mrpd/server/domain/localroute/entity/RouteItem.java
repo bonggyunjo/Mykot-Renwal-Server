@@ -52,4 +52,6 @@ public class RouteItem {
     private List<RouteItemImage> images;
 
     private String tip;
+
+    private String linkUrl;
 }

@@ -1,11 +1,12 @@
 package com.mrpd.server.domain.localroute.controller;
 
 import com.mrpd.server.domain.localroute.dto.request.CreateRouteRequest;
-import com.mrpd.server.domain.localroute.dto.response.RecommendationResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.service.RouteService;
+import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
+import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import com.mrpd.server.global.security.SecurityUser;
@@ -17,6 +18,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -28,6 +30,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 public class RouteController {
     private final RouteService routeService;
+    private final PostService postService;
 
     @Operation(
             summary = "로컬 루트 생성",
@@ -62,8 +65,10 @@ public class RouteController {
             })
     @GetMapping("/{id}")
     public RsData<RouteDetailResponse> getDetail(
-            @Parameter(description = "조회할 루트의 ID", example = "1") @PathVariable("id") Long id) {
-        return routeService.getDetail(id);
+            @Parameter(description = "조회할 루트의 ID", example = "1") @PathVariable("id") Long id,
+            @CurrentUser SecurityUser user) {
+        Long currentUserId = (user != null) ? user.getId() : null;
+        return routeService.getDetail(id, currentUserId);
     }
 
     @Operation(summary = "로컬 루트 목록 조회", description = "등록된 모든 로컬 루트 목록을 조회합니다.")
@@ -78,8 +83,10 @@ public class RouteController {
     @GetMapping
     public RsData<List<RouteListResponse>> getList(
             @Parameter(description = "필터링할 테마") @RequestParam(value = "theme", required = false)
-                    Route.RouteTheme theme) {
-        return routeService.getList(theme);
+                    Route.RouteTheme theme,
+            @CurrentUser SecurityUser user) {
+        Long currentUserId = (user != null) ? user.getId() : null;
+        return routeService.getList(theme, currentUserId);
     }
 
     @Operation(summary = "로컬 루트 수정")
@@ -107,15 +114,29 @@ public class RouteController {
         return routeService.delete(id, user.getId());
     }
 
-    @Operation(summary = "추천 로컬 루트 조회", description = "조건에 맞는 루트를 추천합니다.")
+    @Operation(summary = "루트별 리뷰 조회", description = "특정 루트에 작성된 리뷰 목록을 가져옵니다.")
+    @GetMapping("/{routeId}/reviews")
+    public RsData<List<PostSummaryResponse>> getRouteReviews(@PathVariable Long routeId) {
+        return postService.getReviewsByRoute(routeId);
+    }
+
+    @Operation(summary = "로컬 루트 좋아요(추천) 토글")
+    @PostMapping("/{id}/like")
+    public RsData<Map<String, Object>> toggleLike(
+            @PathVariable("id") Long id, @CurrentUser SecurityUser user) {
+
+        if (user == null) {
+            return new RsData<>("401", "로그인이 필요합니다.", null);
+        }
+
+        return routeService.toggleLike(id, user.getId());
+    }
+
+    @Operation(summary = "메인 홈 화면 좋아요 순 목록 (TOP 10)")
     @GetMapping("/recommend")
-    public RsData<RecommendationResponse> getRecommendedRoutes(
-            @RequestParam(required = false) Route.Companion companion,
-            @RequestParam(required = false) Route.TravelStay stay,
-            @RequestParam(required = false) Route.TravelPriority priority,
-            @RequestParam(required = false) Route.TravelType travelType,
-            @RequestParam(required = false) Route.Transportation transportation) {
-        return routeService.getIntegratedRecommendations(
-                companion, stay, priority, travelType, transportation);
+    public RsData<List<RouteListResponse>> getRecommendedRoutes(@CurrentUser SecurityUser user) {
+
+        Long currentUserId = (user != null) ? user.getId() : null;
+        return routeService.getRecommendedRoutes(currentUserId);
     }
 }

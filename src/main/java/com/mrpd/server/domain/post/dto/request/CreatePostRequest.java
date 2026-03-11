@@ -56,4 +56,7 @@ public class CreatePostRequest {
 
     @Schema(description = "선택된 리뷰 키워드 목록", example = "['taste', 'kind']")
     private List<String> selectedKeywords;
+
+    @Schema(description = "연관 루트 ID")
+    private Long routeId;
 }

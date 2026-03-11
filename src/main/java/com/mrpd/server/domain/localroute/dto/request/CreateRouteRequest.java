@@ -45,10 +45,6 @@ public class CreateRouteRequest {
         private String transportMemo;
         private String content;
         private String tip;
+        private String linkUrl;
     }
-
-    private Route.Companion targetCompanion;
-    private Route.TravelStay targetStay;
-    private Route.TravelPriority targetPriority;
-    private Route.TravelType targetType;
 }
