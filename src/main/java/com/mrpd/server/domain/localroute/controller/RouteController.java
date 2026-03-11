@@ -6,7 +6,6 @@ import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.service.RouteService;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
-import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
@@ -20,8 +19,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.Map;
-
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -68,8 +65,7 @@ public class RouteController {
             })
     @GetMapping("/{id}")
     public RsData<RouteDetailResponse> getDetail(
-            @Parameter(description = "조회할 루트의 ID", example = "1")
-            @PathVariable("id") Long id,
+            @Parameter(description = "조회할 루트의 ID", example = "1") @PathVariable("id") Long id,
             @CurrentUser SecurityUser user) {
         Long currentUserId = (user != null) ? user.getId() : null;
         return routeService.getDetail(id, currentUserId);
@@ -86,7 +82,8 @@ public class RouteController {
             })
     @GetMapping
     public RsData<List<RouteListResponse>> getList(
-            @Parameter(description = "필터링할 테마")@RequestParam(value = "theme", required = false) Route.RouteTheme theme,
+            @Parameter(description = "필터링할 테마") @RequestParam(value = "theme", required = false)
+                    Route.RouteTheme theme,
             @CurrentUser SecurityUser user) {
         Long currentUserId = (user != null) ? user.getId() : null;
         return routeService.getList(theme, currentUserId);
@@ -126,8 +123,7 @@ public class RouteController {
     @Operation(summary = "로컬 루트 좋아요(추천) 토글")
     @PostMapping("/{id}/like")
     public RsData<Map<String, Object>> toggleLike(
-            @PathVariable("id") Long id,
-            @CurrentUser SecurityUser user) {
+            @PathVariable("id") Long id, @CurrentUser SecurityUser user) {
 
         if (user == null) {
             return new RsData<>("401", "로그인이 필요합니다.", null);
@@ -138,8 +134,7 @@ public class RouteController {
 
     @Operation(summary = "메인 홈 화면 좋아요 순 목록 (TOP 10)")
     @GetMapping("/recommend")
-    public RsData<List<RouteListResponse>> getRecommendedRoutes(
-            @CurrentUser SecurityUser user) {
+    public RsData<List<RouteListResponse>> getRecommendedRoutes(@CurrentUser SecurityUser user) {
 
         Long currentUserId = (user != null) ? user.getId() : null;
         return routeService.getRecommendedRoutes(currentUserId);

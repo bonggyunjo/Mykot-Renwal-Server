@@ -121,31 +121,47 @@ public class RouteService {
         Long revCount = postService.getRouteReviewCount(id);
 
         long likeCount = routeLikeRepository.countByRouteIdAndIsActiveTrue(id);
-        boolean isLiked = currentUserId != null &&
-                routeLikeRepository.existsByRouteIdAndUserIdAndIsActiveTrue(id, currentUserId);
+        boolean isLiked =
+                currentUserId != null
+                        && routeLikeRepository.existsByRouteIdAndUserIdAndIsActiveTrue(
+                                id, currentUserId);
 
-        RouteDetailResponse response = RouteDetailResponse.from(route, fileStorageService, avgRating,
-                revCount, likeCount, isLiked);
+        RouteDetailResponse response =
+                RouteDetailResponse.from(
+                        route, fileStorageService, avgRating, revCount, likeCount, isLiked);
 
         return new RsData<>("200", "코스 상세 정보를 조회했습니다.", response);
     }
 
-    public RsData<List<RouteListResponse>> getList(Route.RouteTheme theme,  Long currentUserId) {
+    public RsData<List<RouteListResponse>> getList(Route.RouteTheme theme, Long currentUserId) {
         List<Route> routes =
                 (theme != null)
                         ? routeRepository.findByRouteTagsTheme(theme)
                         : routeRepository.findAll();
 
-        List<RouteListResponse> response = routes.stream()
-                .map(route -> {
-                    Double avg = postService.getRouteAverageRating(route.getId());
-                    Long count = postService.getRouteReviewCount(route.getId());
-                    long likeCount = routeLikeRepository.countByRouteIdAndIsActiveTrue(route.getId());
-                    boolean isLiked = currentUserId != null &&
-                            routeLikeRepository.existsByRouteIdAndUserIdAndIsActiveTrue(route.getId(), currentUserId);
-                    return RouteListResponse.from(route, fileStorageService, avg, count, likeCount, isLiked);
-                })
-                .collect(Collectors.toList());
+        List<RouteListResponse> response =
+                routes.stream()
+                        .map(
+                                route -> {
+                                    Double avg = postService.getRouteAverageRating(route.getId());
+                                    Long count = postService.getRouteReviewCount(route.getId());
+                                    long likeCount =
+                                            routeLikeRepository.countByRouteIdAndIsActiveTrue(
+                                                    route.getId());
+                                    boolean isLiked =
+                                            currentUserId != null
+                                                    && routeLikeRepository
+                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                                    route.getId(), currentUserId);
+                                    return RouteListResponse.from(
+                                            route,
+                                            fileStorageService,
+                                            avg,
+                                            count,
+                                            likeCount,
+                                            isLiked);
+                                })
+                        .collect(Collectors.toList());
 
         return new RsData<>("200", "코스 목록을 조회했습니다.", response);
     }
@@ -284,45 +300,67 @@ public class RouteService {
         Route route = routeRepository.findById(routeId).orElse(null);
         if (route == null) return new RsData<>("404", "로컬 루트를 찾을 수 없습니다.", null);
 
-        RouteLike routeLike = routeLikeRepository.findByRouteIdAndUserId(routeId, userId).orElse(null);
+        RouteLike routeLike =
+                routeLikeRepository.findByRouteIdAndUserId(routeId, userId).orElse(null);
 
         if (routeLike == null) {
-            routeLikeRepository.save(RouteLike.builder()
-                    .route(route)
-                    .user(userService.findById(userId))
-                    .isActive(true)
-                    .build());
+            routeLikeRepository.save(
+                    RouteLike.builder()
+                            .route(route)
+                            .user(userService.findById(userId))
+                            .isActive(true)
+                            .build());
         } else {
             routeLike.toggle();
         }
 
         long likeCount = routeLikeRepository.countByRouteIdAndIsActiveTrue(routeId);
-        boolean isLiked = routeLikeRepository.existsByRouteIdAndUserIdAndIsActiveTrue(routeId, userId);
+        boolean isLiked =
+                routeLikeRepository.existsByRouteIdAndUserIdAndIsActiveTrue(routeId, userId);
 
-        return new RsData<>("200", "추천 상태가 변경되었습니다.", Map.of(
-                "isLiked", isLiked,
-                "likeCount", likeCount
-        ));
+        return new RsData<>(
+                "200",
+                "추천 상태가 변경되었습니다.",
+                Map.of(
+                        "isLiked", isLiked,
+                        "likeCount", likeCount));
     }
+
     public RsData<List<RouteListResponse>> getRecommendedRoutes(Long currentUserId) {
         List<Route> routes = routeRepository.findAll();
 
-        return new RsData<>("200", "추천 코스 목록을 조회했습니다.",
+        return new RsData<>(
+                "200",
+                "추천 코스 목록을 조회했습니다.",
                 routes.stream()
-                        .map(route -> {
-                            Double avg = postService.getRouteAverageRating(route.getId());
-                            Long count = postService.getRouteReviewCount(route.getId());
-                            long likeCount = routeLikeRepository.countByRouteIdAndIsActiveTrue(route.getId());
-                            boolean isLiked = currentUserId != null &&
-                                    routeLikeRepository.existsByRouteIdAndUserIdAndIsActiveTrue(route.getId(), currentUserId);
+                        .map(
+                                route -> {
+                                    Double avg = postService.getRouteAverageRating(route.getId());
+                                    Long count = postService.getRouteReviewCount(route.getId());
+                                    long likeCount =
+                                            routeLikeRepository.countByRouteIdAndIsActiveTrue(
+                                                    route.getId());
+                                    boolean isLiked =
+                                            currentUserId != null
+                                                    && routeLikeRepository
+                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                                    route.getId(), currentUserId);
 
-                            return RouteListResponse.from(route, fileStorageService, avg, count, likeCount, isLiked);
-                        })
-                        .sorted(Comparator.comparing(RouteListResponse::getLikeCount).reversed()
-                                .thenComparing(Comparator.comparing(RouteListResponse::getId).reversed()))
+                                    return RouteListResponse.from(
+                                            route,
+                                            fileStorageService,
+                                            avg,
+                                            count,
+                                            likeCount,
+                                            isLiked);
+                                })
+                        .sorted(
+                                Comparator.comparing(RouteListResponse::getLikeCount)
+                                        .reversed()
+                                        .thenComparing(
+                                                Comparator.comparing(RouteListResponse::getId)
+                                                        .reversed()))
                         .limit(10)
-                        .collect(Collectors.toList())
-        );
+                        .collect(Collectors.toList()));
     }
-
 }

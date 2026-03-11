@@ -54,8 +54,13 @@ public class RouteListResponse {
     @Schema(description = "현재 사용자 좋아요 여부")
     private Boolean isLiked;
 
-    public static RouteListResponse from(Route route, FileStorageService fileStorageService, Double averageRating, Long reviewCount, Long likeCount,
-                                         Boolean isLiked) {
+    public static RouteListResponse from(
+            Route route,
+            FileStorageService fileStorageService,
+            Double averageRating,
+            Long reviewCount,
+            Long likeCount,
+            Boolean isLiked) {
         return RouteListResponse.builder()
                 .id(route.getId())
                 .title(route.getTitle())

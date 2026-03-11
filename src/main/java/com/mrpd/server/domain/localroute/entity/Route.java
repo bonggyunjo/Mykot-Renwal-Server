@@ -135,8 +135,6 @@ public class Route extends BaseEntity {
     private List<RouteLike> routeLikes = new ArrayList<>();
 
     public long getActiveLikeCount() {
-        return routeLikes.stream()
-                .filter(RouteLike::isActive)
-                .count();
+        return routeLikes.stream().filter(RouteLike::isActive).count();
     }
 }
