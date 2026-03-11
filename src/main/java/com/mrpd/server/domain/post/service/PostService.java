@@ -260,6 +260,7 @@ public class PostService {
                         .createdAt(post.getCreatedAt())
                         .id(postId)
                         .friendsId(post.getFriendsId())
+                        .routeId(post.getRouteId())
                         .content(post.getContent())
                         .category(post.getCategory())
                         .categoryName(
