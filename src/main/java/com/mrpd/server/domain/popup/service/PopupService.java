@@ -43,4 +43,8 @@ public class PopupService {
         fileStorageService.deletePopupImage(popup.getImageUrl());
         popupRepository.delete(popup);
     }
+
+    public List<Popup> getAllPopups() {
+    return popupRepository.findAll();
+}
 }
