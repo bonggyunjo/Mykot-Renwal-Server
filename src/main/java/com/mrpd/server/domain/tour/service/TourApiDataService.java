@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -128,49 +129,48 @@ public class TourApiDataService {
                 List<Map<String, Object>> items = extractItems(response);
 
                 for (Map<String, Object> item : items) {
-                    String contentId = String.valueOf(item.get("contentid"));
-                    if (tourPlaceRepository.existsByContentId(contentId)) continue;
-
-                    Map<String, Object> commonInfo = fetchCommonInfo(contentId);
-                    Map<String, Object> introInfo = fetchIntroInfo(contentId, typeId);
-
-                    String firstImage =
-                            (item.get("firstimage") != null)
-                                    ? String.valueOf(item.get("firstimage"))
-                                    : "";
-
-                    if (firstImage == null || firstImage.trim().isEmpty()) {
-                        continue;
-                    }
-
-                    TourPlace place =
-                            TourPlace.builder()
-                                    .contentId(contentId)
-                                    .contentTypeId(String.valueOf(item.get("contenttypeid")))
-                                    .title(String.valueOf(item.get("title")))
-                                    .addr1(String.valueOf(item.get("addr1")))
-                                    .zipcode(String.valueOf(item.get("zipcode")))
-                                    .mapx(String.valueOf(item.get("mapx")))
-                                    .mapy(String.valueOf(item.get("mapy")))
-                                    .tel(String.valueOf(item.get("tel")))
-                                    .firstImage(firstImage)
-                                    .modifiedTime(String.valueOf(item.get("modifiedtime")))
-                                    .overview(String.valueOf(commonInfo.get("overview")))
-                                    .parking(String.valueOf(introInfo.get("parking")))
-                                    .restDate(String.valueOf(introInfo.get("restdate")))
-                                    .distance(String.valueOf(introInfo.get("distance")))
-                                    .schedule(String.valueOf(introInfo.get("schedule")))
-                                    .takeTime(String.valueOf(introInfo.get("taketime")))
-                                    .theme(String.valueOf(introInfo.get("theme")))
-                                    .build();
-
-                    tourPlaceRepository.save(place);
+                    saveIndividualPlace(item, typeId);
                 }
                 log.info("부산 지역 관광지 데이터 수집 완료");
             } catch (Exception e) {
                 log.error("{} 타입 수집 중 오류 발생", typeId, e);
                 hasMore = false;
             }
+        }
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void saveIndividualPlace(Map<String, Object> item, String typeId) {
+        try {
+            String contentId = String.valueOf(item.get("contentid"));
+
+            if (tourPlaceRepository.existsByContentId(contentId)) return;
+
+            String firstImage = (item.get("firstimage") != null) ? String.valueOf(item.get("firstimage")) : "";
+            if (firstImage.trim().isEmpty()) return;
+
+            Map<String, Object> commonInfo = fetchCommonInfo(contentId);
+            Map<String, Object> introInfo = fetchIntroInfo(contentId, typeId);
+
+            TourPlace place = TourPlace.builder()
+                    .contentId(contentId)
+                    .contentTypeId(typeId)
+                    .title(String.valueOf(item.get("title")))
+                    .addr1(String.valueOf(item.get("addr1")))
+                    .zipcode(String.valueOf(item.get("zipcode")))
+                    .mapx(String.valueOf(item.get("mapx")))
+                    .mapy(String.valueOf(item.get("mapy")))
+                    .tel(String.valueOf(item.get("tel")))
+                    .firstImage(firstImage)
+                    .modifiedTime(String.valueOf(item.get("modifiedtime")))
+                    .overview(String.valueOf(commonInfo.get("overview")))
+                    .parking(String.valueOf(introInfo.get("parking")))
+                    .restDate(String.valueOf(introInfo.get("restdate")))
+                    .build();
+
+            tourPlaceRepository.save(place);
+        } catch (Exception e) {
+            log.warn("아이템 저장 실패 (contentId: {}): {}", item.get("contentid"), e.getMessage());
         }
     }
 

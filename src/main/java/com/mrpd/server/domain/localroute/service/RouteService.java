@@ -8,13 +8,12 @@ import com.mrpd.server.domain.localroute.entity.*;
 import com.mrpd.server.domain.localroute.repository.RouteLikeRepository;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
 import com.mrpd.server.domain.post.service.PostService;
+import com.mrpd.server.domain.supporter.entity.Supporter;
+import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +31,7 @@ public class RouteService {
     private final UserService userService;
     private final PostService postService;
     private final RouteLikeRepository routeLikeRepository;
+    private final SupporterRepository supporterRepository;
 
     @Transactional
     public RsData<?> create(
@@ -117,6 +117,10 @@ public class RouteService {
             return new RsData<>("404", "로컬 루트를 찾을 수 없습니다.", null);
         }
 
+        String profileUrl = supporterRepository.findByUserId(route.getUser().getId())
+                .map(supporter -> fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl()))
+                .orElse(null);
+
         Double avgRating = postService.getRouteAverageRating(id);
         Long revCount = postService.getRouteReviewCount(id);
 
@@ -128,7 +132,7 @@ public class RouteService {
 
         RouteDetailResponse response =
                 RouteDetailResponse.from(
-                        route, fileStorageService, avgRating, revCount, likeCount, isLiked);
+                        route, fileStorageService, avgRating, revCount, likeCount, isLiked, profileUrl);
 
         return new RsData<>("200", "코스 상세 정보를 조회했습니다.", response);
     }

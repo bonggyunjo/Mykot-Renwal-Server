@@ -38,7 +38,8 @@ public class RouteDetailResponse {
             Double averageRating,
             Long reviewCount,
             Long likeCount,
-            Boolean isLiked) {
+            Boolean isLiked,
+            String userProfileUrl) {
         return RouteDetailResponse.builder()
                 .id(route.getId())
                 .authorId(route.getUser().getId())
@@ -61,7 +62,7 @@ public class RouteDetailResponse {
                                                         : tag.getTagName())
                                 .collect(Collectors.toList()))
                 .authorName(route.getUser().getNickname())
-                .userProfileUrl(fileStorageService.getProfileImageUrl(route.getUser().getProfile()))
+                .userProfileUrl(userProfileUrl)
                 .averageRating(averageRating)
                 .reviewCount(reviewCount)
                 .likeCount(likeCount)
