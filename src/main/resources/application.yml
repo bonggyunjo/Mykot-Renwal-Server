@@ -90,6 +90,9 @@ file:
       profile: ${file.upload.dir}/user/profile
     expert:
       document: ${file.upload.dir}/expert/document
+  upload:
+    popup:
+      image: ${file.upload.base-path}/popup
 
 google:
   api:

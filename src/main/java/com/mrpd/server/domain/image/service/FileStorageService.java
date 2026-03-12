@@ -35,6 +35,9 @@ public class FileStorageService {
     @Value("${custom.site.backUrl:}")
     private String baseUrl;
 
+    @Value("${file.upload.popup.image}")
+    private String popupUploadPath;
+
     private static final int MAX_WIDTH = 1280;
     private static final float COMPRESSION_QUALITY = 0.75f;
     private static final String TARGET_IMAGE_EXT = "jpg";
@@ -289,5 +292,18 @@ public class FileStorageService {
         return paths == null
                 ? new ArrayList<>()
                 : paths.stream().map(this::getRouteImageUrl).filter(Objects::nonNull).toList();
+    }
+
+    public String savePopupImage(MultipartFile file) {
+        return saveProcessedImage(file, popupUploadPath);
+    }
+
+    public String getPopupImageUrl(String path) {
+        if (path == null || path.isEmpty()) return null;
+        return buildFileUrl(path, "images");
+    }
+
+    public void deletePopupImage(String path) {
+        deleteFile(path, popupUploadPath);
     }
 }
