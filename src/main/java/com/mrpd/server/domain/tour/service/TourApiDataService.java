@@ -146,27 +146,29 @@ public class TourApiDataService {
 
             if (tourPlaceRepository.existsByContentId(contentId)) return;
 
-            String firstImage = (item.get("firstimage") != null) ? String.valueOf(item.get("firstimage")) : "";
+            String firstImage =
+                    (item.get("firstimage") != null) ? String.valueOf(item.get("firstimage")) : "";
             if (firstImage.trim().isEmpty()) return;
 
             Map<String, Object> commonInfo = fetchCommonInfo(contentId);
             Map<String, Object> introInfo = fetchIntroInfo(contentId, typeId);
 
-            TourPlace place = TourPlace.builder()
-                    .contentId(contentId)
-                    .contentTypeId(typeId)
-                    .title(String.valueOf(item.get("title")))
-                    .addr1(String.valueOf(item.get("addr1")))
-                    .zipcode(String.valueOf(item.get("zipcode")))
-                    .mapx(String.valueOf(item.get("mapx")))
-                    .mapy(String.valueOf(item.get("mapy")))
-                    .tel(String.valueOf(item.get("tel")))
-                    .firstImage(firstImage)
-                    .modifiedTime(String.valueOf(item.get("modifiedtime")))
-                    .overview(String.valueOf(commonInfo.get("overview")))
-                    .parking(String.valueOf(introInfo.get("parking")))
-                    .restDate(String.valueOf(introInfo.get("restdate")))
-                    .build();
+            TourPlace place =
+                    TourPlace.builder()
+                            .contentId(contentId)
+                            .contentTypeId(typeId)
+                            .title(String.valueOf(item.get("title")))
+                            .addr1(String.valueOf(item.get("addr1")))
+                            .zipcode(String.valueOf(item.get("zipcode")))
+                            .mapx(String.valueOf(item.get("mapx")))
+                            .mapy(String.valueOf(item.get("mapy")))
+                            .tel(String.valueOf(item.get("tel")))
+                            .firstImage(firstImage)
+                            .modifiedTime(String.valueOf(item.get("modifiedtime")))
+                            .overview(String.valueOf(commonInfo.get("overview")))
+                            .parking(String.valueOf(introInfo.get("parking")))
+                            .restDate(String.valueOf(introInfo.get("restdate")))
+                            .build();
 
             tourPlaceRepository.save(place);
         } catch (Exception e) {
