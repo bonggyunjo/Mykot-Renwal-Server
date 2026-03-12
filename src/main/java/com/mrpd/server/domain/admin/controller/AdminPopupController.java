@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
@@ -72,4 +73,21 @@ public class AdminPopupController {
                 .displayOrder(popup.getDisplayOrder())
                 .build();
     }
+
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public RsData<PopupResponse> update(
+        @PathVariable Long id,
+        @RequestPart("request") PopupRequest request,
+        @RequestPart(value = "image", required = false) MultipartFile image) {
+            
+            Popup popup = popupService.updatePopup(
+            id, 
+            request.getTitle(), 
+            request.getLinkUrl(), 
+            request.getDisplayOrder(), 
+            request.isActive(), 
+            image);
+    
+    return new RsData<>("200", "팝업이 수정되었습니다.", convertToResponse(popup));
+}
 }

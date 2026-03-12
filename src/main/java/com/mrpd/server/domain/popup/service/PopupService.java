@@ -3,6 +3,9 @@ package com.mrpd.server.domain.popup.service;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.popup.entity.Popup;
 import com.mrpd.server.domain.popup.repository.PopupRepository;
+import com.mrpd.server.global.exeption.BusinessLogicException;
+import com.mrpd.server.global.exeption.ExceptionCode;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +33,25 @@ public class PopupService {
                 .build();
         
         return popupRepository.save(popup);
+    }
+
+    @Transactional
+    public Popup updatePopup(Long id, String title, String linkUrl, int order, boolean active, MultipartFile image) {
+        Popup popup = popupRepository.findById(id)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POPUP_NOT_FOUND));
+
+        if (image != null && !image.isEmpty()) {
+            fileStorageService.deletePopupImage(popup.getImageUrl());
+            String savedPath = fileStorageService.savePopupImage(image);
+            popup.setImageUrl(savedPath);
+        }
+
+        popup.setTitle(title);
+        popup.setLinkUrl(linkUrl);
+        popup.setDisplayOrder(order);
+        popup.setActive(active);
+
+        return popup;
     }
 
     public List<Popup> getActivePopups() {

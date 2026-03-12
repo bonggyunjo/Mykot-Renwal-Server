@@ -48,7 +48,9 @@ public enum ExceptionCode {
     TRANSLATION_QUOTA_EXCEEDED(429, "번역 API의 할당량을 초과했습니다."),
     TRANSLATION_BAD_REQUEST(400, "번역 요청 형식이 올바르지 않습니다."),
     REQUEST_NOT_FOUND(404, "요청을 찾을 수 없습니다."),
+    POPUP_NOT_FOUND(404, "해당 아이디의 팝업 정보를 찾을 수 없습니다."),
     INVALID_TIME_RANGE(400, "시작 시간은 종료 시간보다 빨라야 합니다.");
+
 
     @Getter private int status;
 
