@@ -35,24 +35,26 @@ public class PopupService {
         return popupRepository.save(popup);
     }
 
-    @Transactional
-    public Popup updatePopup(Long id, String title, String linkUrl, int order, boolean active, MultipartFile image) {
-        Popup popup = popupRepository.findById(id)
-                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POPUP_NOT_FOUND));
+@Transactional
+public Popup updatePopup(Long id, String title, String linkUrl, int order, boolean active, MultipartFile image) {
+    Popup popup = popupRepository.findById(id)
+            .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POPUP_NOT_FOUND));
 
-        if (image != null && !image.isEmpty()) {
+    if (image != null && !image.isEmpty()) {
+        if (popup.getImageUrl() != null) {
             fileStorageService.deletePopupImage(popup.getImageUrl());
-            String savedPath = fileStorageService.savePopupImage(image);
-            popup.setImageUrl(savedPath);
         }
-
-        popup.setTitle(title);
-        popup.setLinkUrl(linkUrl);
-        popup.setDisplayOrder(order);
-        popup.setActive(active);
-
-        return popup;
+        String savedPath = fileStorageService.savePopupImage(image);
+        popup.setImageUrl(savedPath);
     }
+
+    popup.setTitle(title);
+    popup.setLinkUrl(linkUrl);
+    popup.setDisplayOrder(order);
+    popup.setActive(active);
+
+    return popupRepository.save(popup); 
+}
 
     public List<Popup> getActivePopups() {
         List<Popup> popups = popupRepository.findAllByIsActiveTrueOrderByDisplayOrderAsc();
