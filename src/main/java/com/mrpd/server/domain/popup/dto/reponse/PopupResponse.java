@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.popup.dto.reponse;
 
 import com.mrpd.server.domain.popup.entity.Popup;
+import com.mrpd.server.global.annotation.Translate;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,6 +10,7 @@ import lombok.Getter;
 @Getter 
 @AllArgsConstructor 
 @Builder
+@Translate
 public class PopupResponse {
     private Long id;
     private String title;
