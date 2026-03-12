@@ -149,6 +149,11 @@ public class ApiSecurityConfig {
                                         .requestMatchers(HttpMethod.POST, "/api/*/post/*/like")
                                         .hasAnyRole("USER", "ADMIN")
 
+                                        
+                                        // 팝업 광고
+                                        .requestMatchers(HttpMethod.GET, "/api/*/popups/active").permitAll()
+                                        .requestMatchers("/api/*/admin/popups/**").hasRole("ADMIN")
+
                                         // 파일
                                         .requestMatchers(HttpMethod.GET, "/api/v1/files/**")
                                         .permitAll()
@@ -229,8 +234,6 @@ public class ApiSecurityConfig {
                                         .requestMatchers(HttpMethod.GET, "/api/*/routes/**")
                                         .permitAll()
                                         .requestMatchers(HttpMethod.POST, "/api/*/routes")
-                                        .hasAnyRole("USER", "ADMIN")
-                                        .requestMatchers(HttpMethod.POST, "/api/*/routes/**")
                                         .hasAnyRole("USER", "ADMIN")
                                         .requestMatchers(HttpMethod.PUT, "/api/*/routes/**")
                                         .hasAnyRole("USER", "ADMIN")
