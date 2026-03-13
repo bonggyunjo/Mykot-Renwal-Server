@@ -80,7 +80,7 @@ public class RouteListResponse {
                                 .map(
                                         tag ->
                                                 tag.getTheme() != null
-                                                        ? tag.getTheme().getDescription()
+                                                        ? tag.getTheme().name()
                                                         : tag.getTagName())
                                 .limit(3)
                                 .collect(Collectors.toList()))

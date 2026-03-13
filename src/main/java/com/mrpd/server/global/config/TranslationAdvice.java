@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.lang.reflect.Field;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;
@@ -17,20 +18,19 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
 @RestControllerAdvice
 @RequiredArgsConstructor
+@Slf4j
 public class TranslationAdvice implements ResponseBodyAdvice<Object> {
 
     private final TranslationService translationService;
 
-    private static class TranslationTarget {
-        Object obj;
-        Field field;
+    private abstract static class TranslationTarget {
         String text;
 
-        public TranslationTarget(Object obj, Field field, String text) {
-            this.obj = obj;
-            this.field = field;
+        public TranslationTarget(String text) {
             this.text = text;
         }
+
+        public abstract void update(String translated);
     }
 
     @Override
@@ -68,10 +68,7 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
         for (TranslationTarget target : targets) {
             String translated = translatedMap.get(target.text);
             if (translated != null) {
-                try {
-                    target.field.set(target.obj, translated);
-                } catch (Exception ignored) {
-                }
+                target.update(translated);
             }
         }
 
@@ -79,20 +76,37 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
     }
 
     private void collectTargets(Object obj, List<TranslationTarget> targets, Set<Object> visited) {
-        if (obj == null || visited.contains(obj)) return;
+        if (obj == null) return;
+
+        if (obj instanceof String || obj.getClass().isPrimitive() || obj instanceof Number || obj instanceof Boolean || obj.getClass().isEnum()) {
+            return;
+        }
+
+        if (visited.contains(obj)) return;
         visited.add(obj);
 
         if (obj instanceof Iterable<?>) {
             for (Object item : (Iterable<?>) obj) collectTargets(item, targets, visited);
             return;
         }
-        if (obj instanceof Map<?, ?>) {
-            for (Object value : ((Map<?, ?>) obj).values()) collectTargets(value, targets, visited);
+        if (obj instanceof Map<?, ?> map) {
+            for (Object value : map.values()) collectTargets(value, targets, visited);
+            return;
+        }
+
+        if (obj.getClass().isArray() && !(obj instanceof String[])) {
+            int length = java.lang.reflect.Array.getLength(obj);
+            for (int i = 0; i < length; i++) {
+                collectTargets(java.lang.reflect.Array.get(obj, i), targets, visited);
+            }
             return;
         }
 
         Class<?> clazz = obj.getClass();
-        if (clazz.getName().startsWith("java.") || clazz.getName().startsWith("org.spring")) return;
+        String className = clazz.getName();
+        if (className.startsWith("java.") || className.startsWith("org.hibernate") || className.contains("$$HibernateProxy")) {
+            return;
+        }
 
         boolean isClassAnnotated = clazz.isAnnotationPresent(Translate.class);
 
@@ -103,15 +117,53 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
                     Object value = field.get(obj);
                     if (value == null) continue;
 
+                    boolean isTargetField = isClassAnnotated || field.isAnnotationPresent(Translate.class);
+
                     if (value instanceof String text) {
-                        if (isClassAnnotated || field.isAnnotationPresent(Translate.class)) {
-                            targets.add(new TranslationTarget(obj, field, text));
+                        if (isTargetField) {
+                            targets.add(new TranslationTarget(text) {
+                                @Override
+                                public void update(String translated) {
+                                    try {
+                                        field.set(obj, translated);
+                                    } catch (Exception ignored) {}
+                                }
+                            });
+                        }
+                    } else if (value instanceof String[] array) {
+                        if (isTargetField) {
+                            for (int i = 0; i < array.length; i++) {
+                                if (array[i] == null) continue;
+                                final int index = i;
+                                targets.add(new TranslationTarget(array[i]) {
+                                    @Override
+                                    public void update(String translated) {
+                                        array[index] = translated;
+                                    }
+                                });
+                            }
+                        }
+                    }  else if (value instanceof List<?> list && !list.isEmpty()) {
+                        if (isTargetField && list.get(0) instanceof String) {
+                            for (int i = 0; i < list.size(); i++) {
+                                final int index = i;
+                                String originalText = (String) list.get(i);
+                                if (originalText == null) continue;
+
+                                targets.add(new TranslationTarget(originalText) {
+                                    @Override
+                                    public void update(String translated) {
+                                        ((List<String>) value).set(index, translated);
+                                    }
+                                });
+                            }
+                        } else {
+                            collectTargets(value, targets, visited);
                         }
                     } else {
                         collectTargets(value, targets, visited);
                     }
-                } catch (Exception ignored) {
-                }
+                } catch (Exception ignored) {}
             }
             clazz = clazz.getSuperclass();
         }

@@ -82,9 +82,9 @@ public class TourController {
             eventPage =
                     tourEventRepository
                             .findByTitleContaining(keyword, pageable)
-                            .map(TourPhotoResponse::new);
+                            .map(TourPhotoResponse::from);
         } else {
-            eventPage = tourEventRepository.findAll(pageable).map(TourPhotoResponse::new);
+            eventPage = tourEventRepository.findAll(pageable).map(TourPhotoResponse::from);
         }
         return new RsData<>("200", "성공", new PagedModel<>(eventPage));
     }
@@ -105,7 +105,7 @@ public class TourController {
         Page<TourPlaceResponse> places =
                 tourPlaceRepository
                         .findByContentTypeId(contentTypeId, pageable)
-                        .map(TourPlaceResponse::new);
+                        .map(TourPlaceResponse::from);
 
         return new RsData<>("200", "조회 성공", new PagedModel<>(places));
     }

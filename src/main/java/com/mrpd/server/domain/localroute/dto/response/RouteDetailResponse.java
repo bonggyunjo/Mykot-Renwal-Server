@@ -61,7 +61,7 @@ public class RouteDetailResponse {
                                 .map(
                                         tag ->
                                                 tag.getTheme() != null
-                                                        ? tag.getTheme().getDescription()
+                                                        ? tag.getTheme().name()
                                                         : tag.getTagName())
                                 .collect(Collectors.toList()))
                 .authorName(route.getUser().getNickname())

@@ -2,36 +2,53 @@ package com.mrpd.server.domain.tour.dto.response;
 
 import com.mrpd.server.domain.tour.entity.TourPhoto;
 import com.mrpd.server.global.annotation.Translate;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
-
+@Translate
 @Getter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class TourPhotoResponse {
-    private final Long id;
-    private final String title;
-    private final String imageUrl;
-    private final String location;
-    private final String eventMonth;
-    private final String photographer;
-    private final String[] keywords;
+    private Long id;
 
-    public TourPhotoResponse(TourPhoto entity) {
-        this.id = entity.getId();
-        this.title = entity.getTitle();
-        this.imageUrl = entity.getImageUrl();
-        this.location = entity.getLocation();
-        this.photographer = entity.getPhotographer();
+    @Translate
+    private String title;
 
-        this.eventMonth =
-                entity.getEventMonth() != null && entity.getEventMonth().length() >= 6
-                        ? entity.getEventMonth().substring(0, 4)
-                                + "."
-                                + entity.getEventMonth().substring(4, 6)
-                        : entity.getEventMonth();
+    private String imageUrl;
 
-        this.keywords =
-                entity.getSearchKeywords() != null
-                        ? entity.getSearchKeywords().split(",\\s*")
-                        : new String[0];
+    @Translate
+    private String addr1;
+
+    private String eventMonth;
+
+    @Translate
+    private String photographer;
+
+    @Translate
+    private String[] keywords;
+
+    public static TourPhotoResponse from(TourPhoto entity) {
+        String formattedMonth = entity.getEventMonth();
+        if (formattedMonth != null && formattedMonth.length() >= 6) {
+            formattedMonth = formattedMonth.substring(0, 4) + "." + formattedMonth.substring(4, 6);
+        }
+
+        String[] keywordArray = entity.getSearchKeywords() != null
+                ? entity.getSearchKeywords().split(",\\s*")
+                : new String[0];
+
+        return TourPhotoResponse.builder()
+                .id(entity.getId())
+                .title(entity.getTitle())
+                .imageUrl(entity.getImageUrl())
+                .addr1(entity.getAddr1())
+                .photographer(entity.getPhotographer())
+                .eventMonth(formattedMonth)
+                .keywords(keywordArray)
+                .build();
     }
 }

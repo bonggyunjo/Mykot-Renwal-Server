@@ -2,58 +2,89 @@ package com.mrpd.server.domain.tour.dto.response;
 
 import com.mrpd.server.domain.tour.entity.TourPlace;
 import com.mrpd.server.global.annotation.Translate;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
-
+@Translate
 @Getter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class TourPlaceResponse {
-    private final Long id;
-    private final String contentId;
-    private final String contentTypeId;
-    private final String title;
-    private final String addr1;
-    private final String addr2;
-    private final String zipcode;
-    private final String mapx;
-    private final String mapy;
-    private final String firstImage;
-    private final String overview;
-    private final String tel;
-    private final String eventStartDate;
-    private final String eventEndDate;
-    private final String parking;
-    private final String restDate;
+    private Long id;
+    private String contentId;
+    private String contentTypeId;
 
-    private final String distance;
-    private final String schedule;
-    private final String takeTime;
-    private final String theme;
+    @Translate
+    private String title;
 
-    private final String bookingPlace;
-    private final String useTimeFestival;
+    @Translate
+    private String addr1;
 
-    public TourPlaceResponse(TourPlace tourPlace) {
-        this.id = tourPlace.getId();
-        this.contentId = tourPlace.getContentId();
-        this.contentTypeId = tourPlace.getContentTypeId();
-        this.title = tourPlace.getTitle();
-        this.addr1 = tourPlace.getAddr1();
-        this.addr2 = tourPlace.getAddr2();
-        this.zipcode = tourPlace.getZipcode();
-        this.mapx = tourPlace.getMapx();
-        this.mapy = tourPlace.getMapy();
-        this.firstImage = tourPlace.getFirstImage();
-        this.overview = tourPlace.getOverview();
-        this.tel = tourPlace.getTel();
-        this.eventStartDate = tourPlace.getEventStartDate();
-        this.eventEndDate = tourPlace.getEventEndDate();
-        this.parking = tourPlace.getParking();
-        this.restDate = tourPlace.getRestDate();
-        this.distance = tourPlace.getDistance();
-        this.schedule = tourPlace.getSchedule();
-        this.takeTime = tourPlace.getTakeTime();
-        this.theme = tourPlace.getTheme();
-        this.bookingPlace = tourPlace.getBookingPlace();
-        this.useTimeFestival = tourPlace.getUseTimeFestival();
+    @Translate
+    private String addr2;
+
+    private String zipcode;
+    private String mapx;
+    private String mapy;
+    private String firstImage;
+
+    @Translate
+    private String overview;
+
+    private String tel;
+    private String eventStartDate;
+    private String eventEndDate;
+
+    @Translate
+    private String parking;
+
+    @Translate
+    private String restDate;
+
+    private String distance;
+
+    @Translate
+    private String schedule;
+
+    @Translate
+    private String takeTime;
+
+    @Translate
+    private String theme;
+
+    @Translate
+    private String bookingPlace;
+
+    @Translate
+    private String useTimeFestival;
+
+    public static TourPlaceResponse from(TourPlace tourPlace) {
+        return TourPlaceResponse.builder()
+                .id(tourPlace.getId())
+                .contentId(tourPlace.getContentId())
+                .contentTypeId(tourPlace.getContentTypeId())
+                .title(tourPlace.getTitle())
+                .addr1(tourPlace.getAddr1())
+                .addr2(tourPlace.getAddr2())
+                .zipcode(tourPlace.getZipcode())
+                .mapx(tourPlace.getMapx())
+                .mapy(tourPlace.getMapy())
+                .firstImage(tourPlace.getFirstImage())
+                .overview(tourPlace.getOverview())
+                .tel(tourPlace.getTel())
+                .eventStartDate(tourPlace.getEventStartDate())
+                .eventEndDate(tourPlace.getEventEndDate())
+                .parking(tourPlace.getParking())
+                .restDate(tourPlace.getRestDate())
+                .distance(tourPlace.getDistance())
+                .schedule(tourPlace.getSchedule())
+                .takeTime(tourPlace.getTakeTime())
+                .theme(tourPlace.getTheme())
+                .bookingPlace(tourPlace.getBookingPlace())
+                .useTimeFestival(tourPlace.getUseTimeFestival())
+                .build();
     }
 }
