@@ -7,7 +7,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-@Translate
+
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -15,13 +15,18 @@ import lombok.NoArgsConstructor;
 public class TourInfoOfficeResponse {
 
     private String uioSeq;
+    @Translate
     private String name;
+    @Translate
     private String address;
+    @Translate
     private String tel;
     private String opTime;
     private Double lat;
     private Double lng;
+    @Translate
     private String foreignLang;
+    @Translate
     private String introduction;
 
     public static TourInfoOfficeResponse from(TourInfoOffice office) {
