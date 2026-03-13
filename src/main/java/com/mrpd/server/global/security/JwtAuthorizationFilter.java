@@ -35,12 +35,13 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         boolean isResourceAccess =
                 method.equals("GET")
-                        && (requestURI.startsWith("/api/v1/files")
-                                || requestURI.startsWith("/api/v1/friends")
-                                || requestURI.startsWith("/api/v1/post")
-                                || requestURI.startsWith(("/api/v1/routes"))
-                                || requestURI.startsWith(("/api/v1/tour"))
-                                || requestURI.startsWith("/api/v1/supporters"));
+                                && (requestURI.startsWith("/api/v1/files")
+                                        || requestURI.startsWith("/api/v1/friends")
+                                        || requestURI.startsWith("/api/v1/post")
+                                        || requestURI.startsWith(("/api/v1/routes"))
+                                        || requestURI.startsWith(("/api/v1/tour"))
+                                        || requestURI.startsWith("/api/v1/supporters"))
+                        || requestURI.startsWith("/api/v1/popups");
         boolean isPublic = isPublicUri(requestURI) || isResourceAccess;
 
         if (accessToken.isBlank()) {
