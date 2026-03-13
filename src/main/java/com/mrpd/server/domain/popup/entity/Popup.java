@@ -1,7 +1,6 @@
 package com.mrpd.server.domain.popup.entity;
 
 import com.mrpd.server.global.entity.BaseEntity;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import lombok.AccessLevel;
@@ -24,11 +23,10 @@ public class Popup extends BaseEntity {
 
     @Column(name = "is_active")
     private boolean isActive;
-    
+
     private int displayOrder;
 
-    public void updateStatus(boolean isActive){
+    public void updateStatus(boolean isActive) {
         this.isActive = isActive;
     }
-    
 }

@@ -1,12 +1,10 @@
 package com.mrpd.server.domain.popup.mapper;
 
-import org.springframework.stereotype.Component;
-
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.popup.dto.reponse.PopupResponse;
 import com.mrpd.server.domain.popup.entity.Popup;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor

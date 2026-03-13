@@ -7,8 +7,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 
-@Getter 
-@AllArgsConstructor 
+@Getter
+@AllArgsConstructor
 @Builder
 @Translate
 public class PopupResponse {
@@ -19,7 +19,7 @@ public class PopupResponse {
 
     @JsonProperty("isActive")
     private boolean active;
-    
+
     private int displayOrder;
 
     public static PopupResponse of(Popup popup) {
