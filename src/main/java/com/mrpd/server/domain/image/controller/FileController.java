@@ -47,6 +47,9 @@ public class FileController {
     @Value("${file.upload.user.profile}")
     private String profileUploadPath;
 
+    @Value("${file.upload.popup.image}")
+    private String popupUploadPath;
+
     /**
      * 이미지 파일을 제공합니다. 게시글 조회 API에서 받은 imageUrls의 URL을 통해 접근할 수 있습니다.
      *
@@ -134,22 +137,31 @@ public class FileController {
      * @param filename 파일명 (account_id.확장자 형식, 예: user123.jpg)
      * @return 이미지 파일
      */
-    @Operation(summary = "프로필 이미지 조회", description = "사용자 프로필 이미지를 조회합니다. account_id를 파일명으로 사용합니다.")
-    @ApiResponses(
-            value = {
-                @ApiResponse(responseCode = "200", description = "프로필 이미지 조회 성공"),
-                @ApiResponse(responseCode = "404", description = "파일을 찾을 수 없음"),
-                @ApiResponse(responseCode = "400", description = "잘못된 파일 경로 또는 파일명")
-            })
-    @GetMapping("/user/profile/{filename:.+}")
+    @Operation(summary = "프로필 이미지 조회", description = "사용자 프로필 이미지를 조회합니다.")
+    @GetMapping({"/user/profile/{year}/{month}/{filename:.+}", "/user/profile/{filename:.+}"})
     public ResponseEntity<Resource> getProfileImage(
-            @Parameter(
-                            description = "파일명 (account_id.확장자)",
-                            required = true,
-                            example = "user123.jpg")
-                    @PathVariable
-                    String filename) {
+            @PathVariable(required = false) String year,
+            @PathVariable(required = false) String month,
+            @PathVariable String filename) {
+
+        if (year != null && month != null) {
+            return getFile(year, month, filename, profileUploadPath, true);
+        }
         return getProfileFile(filename);
+    }
+
+    /** 팝업 이미지 파일을 제공합니다. */
+    @Operation(summary = "팝업 이미지 조회", description = "등록된 팝업 이미지를 조회합니다.")
+    @GetMapping({"/popup/{year}/{month}/{filename:.+}", "/popup/{filename:.+}"})
+    public ResponseEntity<Resource> getPopupImage(
+            @PathVariable(required = false) String year,
+            @PathVariable(required = false) String month,
+            @PathVariable String filename) {
+
+        if (year != null && month != null) {
+            return getFile(year, month, filename, popupUploadPath, true);
+        }
+        return getFile("", "", filename, popupUploadPath, true);
     }
 
     /**
