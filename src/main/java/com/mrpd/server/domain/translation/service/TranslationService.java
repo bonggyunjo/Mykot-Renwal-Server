@@ -60,9 +60,10 @@ public class TranslationService {
 
             for (int j = 0; j < batch.size(); j++) {
                 String source = batch.get(j);
-                String translated = (batchResults != null && j < batchResults.size())
-                        ? batchResults.get(j)
-                        : source;
+                String translated =
+                        (batchResults != null && j < batchResults.size())
+                                ? batchResults.get(j)
+                                : source;
 
                 resultMap.put(source, translated);
 

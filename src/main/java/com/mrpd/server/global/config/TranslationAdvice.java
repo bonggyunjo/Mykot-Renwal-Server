@@ -78,7 +78,11 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
     private void collectTargets(Object obj, List<TranslationTarget> targets, Set<Object> visited) {
         if (obj == null) return;
 
-        if (obj instanceof String || obj.getClass().isPrimitive() || obj instanceof Number || obj instanceof Boolean || obj.getClass().isEnum()) {
+        if (obj instanceof String
+                || obj.getClass().isPrimitive()
+                || obj instanceof Number
+                || obj instanceof Boolean
+                || obj.getClass().isEnum()) {
             return;
         }
 
@@ -104,7 +108,9 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
 
         Class<?> clazz = obj.getClass();
         String className = clazz.getName();
-        if (className.startsWith("java.") || className.startsWith("org.hibernate") || className.contains("$$HibernateProxy")) {
+        if (className.startsWith("java.")
+                || className.startsWith("org.hibernate")
+                || className.contains("$$HibernateProxy")) {
             return;
         }
 
@@ -117,45 +123,50 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
                     Object value = field.get(obj);
                     if (value == null) continue;
 
-                    boolean isTargetField = isClassAnnotated || field.isAnnotationPresent(Translate.class);
+                    boolean isTargetField =
+                            isClassAnnotated || field.isAnnotationPresent(Translate.class);
 
                     if (value instanceof String text) {
                         if (isTargetField) {
-                            targets.add(new TranslationTarget(text) {
-                                @Override
-                                public void update(String translated) {
-                                    try {
-                                        field.set(obj, translated);
-                                    } catch (Exception ignored) {}
-                                }
-                            });
+                            targets.add(
+                                    new TranslationTarget(text) {
+                                        @Override
+                                        public void update(String translated) {
+                                            try {
+                                                field.set(obj, translated);
+                                            } catch (Exception ignored) {
+                                            }
+                                        }
+                                    });
                         }
                     } else if (value instanceof String[] array) {
                         if (isTargetField) {
                             for (int i = 0; i < array.length; i++) {
                                 if (array[i] == null) continue;
                                 final int index = i;
-                                targets.add(new TranslationTarget(array[i]) {
-                                    @Override
-                                    public void update(String translated) {
-                                        array[index] = translated;
-                                    }
-                                });
+                                targets.add(
+                                        new TranslationTarget(array[i]) {
+                                            @Override
+                                            public void update(String translated) {
+                                                array[index] = translated;
+                                            }
+                                        });
                             }
                         }
-                    }  else if (value instanceof List<?> list && !list.isEmpty()) {
+                    } else if (value instanceof List<?> list && !list.isEmpty()) {
                         if (isTargetField && list.get(0) instanceof String) {
                             for (int i = 0; i < list.size(); i++) {
                                 final int index = i;
                                 String originalText = (String) list.get(i);
                                 if (originalText == null) continue;
 
-                                targets.add(new TranslationTarget(originalText) {
-                                    @Override
-                                    public void update(String translated) {
-                                        ((List<String>) value).set(index, translated);
-                                    }
-                                });
+                                targets.add(
+                                        new TranslationTarget(originalText) {
+                                            @Override
+                                            public void update(String translated) {
+                                                ((List<String>) value).set(index, translated);
+                                            }
+                                        });
                             }
                         } else {
                             collectTargets(value, targets, visited);
@@ -163,7 +174,8 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
                     } else {
                         collectTargets(value, targets, visited);
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) {
+                }
             }
             clazz = clazz.getSuperclass();
         }

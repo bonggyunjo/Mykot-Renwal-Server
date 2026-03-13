@@ -2,9 +2,8 @@ package com.mrpd.server.domain.localroute.dto.request;
 
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;
-import java.util.List;
-
 import com.mrpd.server.global.annotation.Translate;
+import java.util.List;
 import lombok.*;
 
 @Translate

@@ -2,10 +2,9 @@ package com.mrpd.server.domain.friends.dto.response;
 
 import com.mrpd.server.domain.friends.entity.FriendsEditInformation;
 import com.mrpd.server.domain.image.service.FileStorageService;
+import com.mrpd.server.global.annotation.Translate;
 import java.time.LocalDateTime;
 import java.util.List;
-
-import com.mrpd.server.global.annotation.Translate;
 import lombok.*;
 
 @Getter
