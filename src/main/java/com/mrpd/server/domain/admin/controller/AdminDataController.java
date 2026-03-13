@@ -12,37 +12,16 @@ import org.springframework.web.bind.annotation.*;
 public class AdminDataController {
     private final ApiDataService apiDataService;
 
-    @PostMapping("/fetch-food")
+    @PostMapping("/fetch")
     public ResponseEntity<String> fetchFoodData(@RequestBody Map<String, String> body) {
         String adminKey = body.get("adminKey");
         apiDataService.validateAdminKey(adminKey);
         apiDataService.fetchAndSaveBusanFoodData();
-        return ResponseEntity.ok(" 데이터 수집이 완료되었습니다.");
-    }
-
-    @PostMapping("/fetch-shopping")
-    public ResponseEntity<String> fetchShoppingData(@RequestBody Map<String, String> body) {
-        String adminKey = body.get("adminKey");
-        apiDataService.validateAdminKey(adminKey);
         apiDataService.fetchAndSaveShoppingData();
         apiDataService.fetchAndSaveBusanShoppingTourApi();
-        return ResponseEntity.ok("데이터 수집이 완료되었습니다.");
-    }
-
-    @PostMapping("/fetch-beauty")
-    public ResponseEntity<String> fetchBeautyData(@RequestBody Map<String, String> body) {
-        String adminKey = body.get("adminKey");
-        apiDataService.validateAdminKey(adminKey);
         apiDataService.fetchAndSaveBusanBeautyData();
         apiDataService.fetchAndSaveBusanWellnessData();
-        return ResponseEntity.ok("데이터 수집이 완료되었습니다.");
-    }
-
-    @PostMapping("/fetch-stay")
-    public ResponseEntity<String> fetchStayData(@RequestBody Map<String, String> body) {
-        String adminKey = body.get("adminKey");
-        apiDataService.validateAdminKey(adminKey);
         apiDataService.fetchAndSaveBusanStayData();
-        return ResponseEntity.ok("데이터 수집이 완료되었습니다.");
+        return ResponseEntity.ok(" 데이터 수집이 완료되었습니다.");
     }
 }
