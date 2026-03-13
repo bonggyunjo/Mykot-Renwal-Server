@@ -13,5 +13,5 @@ public interface TourPhotoRepository extends JpaRepository<TourPhoto, Long> {
 
     Page<TourPhoto> findAll(Pageable pageable);
 
-    Page<TourPhoto> findByTitleContaining(String title, Pageable pageable);
+    Page<TourPhoto> findByTitleContainingOrAddr1Containing(String title, String addr1, Pageable pageable);
 }
