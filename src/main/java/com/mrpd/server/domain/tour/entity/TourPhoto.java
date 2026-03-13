@@ -20,7 +20,7 @@ public class TourPhoto {
 
     private String title;
     private String imageUrl;
-    private String location;
+    private String addr1;
     private String eventMonth;
 
     @Column(length = 1000)

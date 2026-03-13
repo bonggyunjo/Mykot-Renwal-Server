@@ -6,6 +6,7 @@ import com.mrpd.server.domain.tour.entity.TourPlace;
 import com.mrpd.server.domain.tour.repository.TourInfoOfficeRepository;
 import com.mrpd.server.domain.tour.repository.TourPhotoRepository;
 import com.mrpd.server.domain.tour.repository.TourPlaceRepository;
+import com.mrpd.server.domain.translation.service.TranslationService;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +28,7 @@ public class TourApiDataService {
     private final TourPhotoRepository repository;
     private final RestTemplate restTemplate;
     private final TourPlaceRepository tourPlaceRepository;
+    private final TranslationService translationService;
 
     @Transactional
     public void fetchTourDataByType(String type) {
@@ -35,6 +37,14 @@ public class TourApiDataService {
         } else if (type.equals("PLACE")) {
             fetchAndSaveTourPlaces();
         }
+    }
+
+    private String stripHtml(String html) {
+        if (html == null || html.isBlank()) return "";
+        return html.replaceAll("<[^>]*>", " ")
+                .replaceAll("&nbsp;", " ")
+                .replaceAll("\\s+", " ")
+                .trim();
     }
 
     @Value("${api.service-key}")
@@ -66,6 +76,7 @@ public class TourApiDataService {
             Map<String, Object> resWrapper = (Map<String, Object>) response.get("response");
             Map<String, Object> body = (Map<String, Object>) resWrapper.get("body");
             Map<String, Object> itemsMap = (Map<String, Object>) body.get("items");
+            if (itemsMap == null || itemsMap.get("item") == null) return;
             List<Map<String, Object>> items = (List<Map<String, Object>>) itemsMap.get("item");
 
             for (Map<String, Object> item : items) {
@@ -77,7 +88,7 @@ public class TourApiDataService {
                                 .externalId(externalId)
                                 .title(String.valueOf(item.get("galTitle")))
                                 .imageUrl(String.valueOf(item.get("galWebImageUrl")))
-                                .location(String.valueOf(item.get("galPhotographyLocation")))
+                                .addr1(String.valueOf(item.get("galPhotographyLocation")))
                                 .photographer(String.valueOf(item.get("galPhotographer")))
                                 .eventMonth(String.valueOf(item.get("galPhotographyMonth")))
                                 .searchKeywords(String.valueOf(item.get("galSearchKeyword")))
@@ -153,6 +164,8 @@ public class TourApiDataService {
             Map<String, Object> commonInfo = fetchCommonInfo(contentId);
             Map<String, Object> introInfo = fetchIntroInfo(contentId, typeId);
 
+            String cleanOverview = stripHtml(String.valueOf(commonInfo.get("overview")));
+
             TourPlace place =
                     TourPlace.builder()
                             .contentId(contentId)
@@ -165,7 +178,7 @@ public class TourApiDataService {
                             .tel(String.valueOf(item.get("tel")))
                             .firstImage(firstImage)
                             .modifiedTime(String.valueOf(item.get("modifiedtime")))
-                            .overview(String.valueOf(commonInfo.get("overview")))
+                            .overview(cleanOverview)
                             .parking(String.valueOf(introInfo.get("parking")))
                             .restDate(String.valueOf(introInfo.get("restdate")))
                             .build();

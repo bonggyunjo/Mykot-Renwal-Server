@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.tour.dto.response;
 
 import com.mrpd.server.domain.tour.entity.TourInfoOffice;
+import com.mrpd.server.global.annotation.Translate;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -13,14 +14,14 @@ import lombok.NoArgsConstructor;
 public class TourInfoOfficeResponse {
 
     private String uioSeq;
-    private String name;
-    private String address;
-    private String tel;
+    @Translate private String name;
+    @Translate private String address;
+    @Translate private String tel;
     private String opTime;
     private Double lat;
     private Double lng;
-    private String foreignLang;
-    private String introduction;
+    @Translate private String foreignLang;
+    @Translate private String introduction;
 
     public static TourInfoOfficeResponse from(TourInfoOffice office) {
         return TourInfoOfficeResponse.builder()

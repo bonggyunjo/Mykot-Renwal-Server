@@ -49,25 +49,32 @@ public class TranslationService {
 
         if (missingTexts.isEmpty()) return resultMap;
 
-        List<String> translatedResults = callGoogleApiBulk(missingTexts, targetLang);
-
+        int batchSize = 100;
         List<TranslationCache> newCaches = new ArrayList<>();
-        for (int i = 0; i < missingTexts.size(); i++) {
-            String source = missingTexts.get(i);
-            String translated =
-                    (translatedResults != null && i < translatedResults.size())
-                            ? translatedResults.get(i)
-                            : source;
 
-            resultMap.put(source, translated);
+        for (int i = 0; i < missingTexts.size(); i += batchSize) {
+            int end = Math.min(i + batchSize, missingTexts.size());
+            List<String> batch = missingTexts.subList(i, end);
 
-            if (!source.equals(translated)) {
-                newCaches.add(
-                        TranslationCache.builder()
-                                .sourceText(source)
-                                .targetLang(targetLang)
-                                .translatedText(translated)
-                                .build());
+            List<String> batchResults = callGoogleApiBulk(batch, targetLang);
+
+            for (int j = 0; j < batch.size(); j++) {
+                String source = batch.get(j);
+                String translated =
+                        (batchResults != null && j < batchResults.size())
+                                ? batchResults.get(j)
+                                : source;
+
+                resultMap.put(source, translated);
+
+                if (!source.equals(translated)) {
+                    newCaches.add(
+                            TranslationCache.builder()
+                                    .sourceText(source)
+                                    .targetLang(targetLang)
+                                    .translatedText(translated)
+                                    .build());
+                }
             }
         }
 

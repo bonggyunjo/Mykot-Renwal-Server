@@ -3,10 +3,12 @@ package com.mrpd.server.domain.localroute.dto.response;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;
+import com.mrpd.server.global.annotation.Translate;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.*;
 
+@Translate
 @Getter
 @Builder
 @AllArgsConstructor
@@ -58,7 +60,7 @@ public class RouteDetailResponse {
                                 .map(
                                         tag ->
                                                 tag.getTheme() != null
-                                                        ? tag.getTheme().getDescription()
+                                                        ? tag.getTheme().name()
                                                         : tag.getTagName())
                                 .collect(Collectors.toList()))
                 .authorName(route.getUser().getNickname())
@@ -70,6 +72,7 @@ public class RouteDetailResponse {
                 .build();
     }
 
+    @Translate
     @Getter
     @Builder
     @AllArgsConstructor
