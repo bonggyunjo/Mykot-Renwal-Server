@@ -83,6 +83,7 @@ custom:
 file:
   upload:
     dir: ${user.home}/uploads/mykot
+    
     post:
       image: ${file.upload.dir}/post/images
       video: ${file.upload.dir}/post/videos
@@ -90,6 +91,8 @@ file:
       profile: ${file.upload.dir}/user/profile
     expert:
       document: ${file.upload.dir}/expert/document
+    popup:
+      image: ${file.upload.dir}/popup
 
 google:
   api:
