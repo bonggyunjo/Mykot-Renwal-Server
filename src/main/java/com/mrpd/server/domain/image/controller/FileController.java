@@ -143,23 +143,21 @@ public class FileController {
             @PathVariable(required = false) String year,
             @PathVariable(required = false) String month,
             @PathVariable String filename) {
-        
+
         if (year != null && month != null) {
             return getFile(year, month, filename, profileUploadPath, true);
         }
         return getProfileFile(filename);
     }
 
-    /**
-     * 팝업 이미지 파일을 제공합니다.
-     */
+    /** 팝업 이미지 파일을 제공합니다. */
     @Operation(summary = "팝업 이미지 조회", description = "등록된 팝업 이미지를 조회합니다.")
     @GetMapping({"/popup/{year}/{month}/{filename:.+}", "/popup/{filename:.+}"})
     public ResponseEntity<Resource> getPopupImage(
             @PathVariable(required = false) String year,
             @PathVariable(required = false) String month,
             @PathVariable String filename) {
-        
+
         if (year != null && month != null) {
             return getFile(year, month, filename, popupUploadPath, true);
         }

@@ -300,7 +300,7 @@ public class FileStorageService {
 
     public String getPopupImageUrl(String path) {
         if (path == null || path.isEmpty()) return null;
-        return buildFileUrl(path, "popup"); 
+        return buildFileUrl(path, "popup");
     }
 
     public void deletePopupImage(String path) {
