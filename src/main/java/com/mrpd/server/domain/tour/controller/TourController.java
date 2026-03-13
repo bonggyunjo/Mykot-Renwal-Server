@@ -96,7 +96,9 @@ public class TourController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(name = "keyword", required = false) String keyword) {
 
-        String currentDate = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"));
+        String currentDate =
+                java.time.LocalDate.now()
+                        .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"));
 
         Sort sort =
                 contentTypeId.equals("15")
@@ -107,18 +109,22 @@ public class TourController {
         Page<TourPlaceResponse> places;
 
         if (keyword != null && !keyword.trim().isEmpty() && !keyword.equals("undefined")) {
-            places = tourPlaceRepository
-                    .findByContentTypeIdAndTitleContainingOrContentTypeIdAndAddr1Containing(
-                            contentTypeId, keyword, contentTypeId, keyword, pageable)
-                    .map(TourPlaceResponse::from);
-        }  else if (contentTypeId.equals("15")) {
-            places = tourPlaceRepository
-                    .findByContentTypeIdAndEventEndDateGreaterThanEqual(contentTypeId, currentDate, pageable)
-                    .map(TourPlaceResponse::from);
+            places =
+                    tourPlaceRepository
+                            .findByContentTypeIdAndTitleContainingOrContentTypeIdAndAddr1Containing(
+                                    contentTypeId, keyword, contentTypeId, keyword, pageable)
+                            .map(TourPlaceResponse::from);
+        } else if (contentTypeId.equals("15")) {
+            places =
+                    tourPlaceRepository
+                            .findByContentTypeIdAndEventEndDateGreaterThanEqual(
+                                    contentTypeId, currentDate, pageable)
+                            .map(TourPlaceResponse::from);
         } else {
-            places = tourPlaceRepository
-                    .findByContentTypeId(contentTypeId, pageable)
-                    .map(TourPlaceResponse::from);
+            places =
+                    tourPlaceRepository
+                            .findByContentTypeId(contentTypeId, pageable)
+                            .map(TourPlaceResponse::from);
         }
 
         return new RsData<>("200", "조회 성공", new PagedModel<>(places));
