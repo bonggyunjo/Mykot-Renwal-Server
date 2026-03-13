@@ -15,21 +15,17 @@ import lombok.NoArgsConstructor;
 public class TourPhotoResponse {
     private Long id;
 
-    @Translate
-    private String title;
+    @Translate private String title;
 
     private String imageUrl;
 
-    @Translate
-    private String addr1;
+    @Translate private String addr1;
 
     private String eventMonth;
 
-    @Translate
-    private String photographer;
+    @Translate private String photographer;
 
-    @Translate
-    private String[] keywords;
+    @Translate private String[] keywords;
 
     public static TourPhotoResponse from(TourPhoto entity) {
         String formattedMonth = entity.getEventMonth();
@@ -37,9 +33,10 @@ public class TourPhotoResponse {
             formattedMonth = formattedMonth.substring(0, 4) + "." + formattedMonth.substring(4, 6);
         }
 
-        String[] keywordArray = entity.getSearchKeywords() != null
-                ? entity.getSearchKeywords().split(",\\s*")
-                : new String[0];
+        String[] keywordArray =
+                entity.getSearchKeywords() != null
+                        ? entity.getSearchKeywords().split(",\\s*")
+                        : new String[0];
 
         return TourPhotoResponse.builder()
                 .id(entity.getId())

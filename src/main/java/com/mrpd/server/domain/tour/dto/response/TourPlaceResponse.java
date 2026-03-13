@@ -17,49 +17,38 @@ public class TourPlaceResponse {
     private String contentId;
     private String contentTypeId;
 
-    @Translate
-    private String title;
+    @Translate private String title;
 
-    @Translate
-    private String addr1;
+    @Translate private String addr1;
 
-    @Translate
-    private String addr2;
+    @Translate private String addr2;
 
     private String zipcode;
     private String mapx;
     private String mapy;
     private String firstImage;
 
-    @Translate
-    private String overview;
+    @Translate private String overview;
 
     private String tel;
     private String eventStartDate;
     private String eventEndDate;
 
-    @Translate
-    private String parking;
+    @Translate private String parking;
 
-    @Translate
-    private String restDate;
+    @Translate private String restDate;
 
     private String distance;
 
-    @Translate
-    private String schedule;
+    @Translate private String schedule;
 
-    @Translate
-    private String takeTime;
+    @Translate private String takeTime;
 
-    @Translate
-    private String theme;
+    @Translate private String theme;
 
-    @Translate
-    private String bookingPlace;
+    @Translate private String bookingPlace;
 
-    @Translate
-    private String useTimeFestival;
+    @Translate private String useTimeFestival;
 
     public static TourPlaceResponse from(TourPlace tourPlace) {
         return TourPlaceResponse.builder()
