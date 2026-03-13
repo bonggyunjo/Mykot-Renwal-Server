@@ -11,4 +11,10 @@ public interface TourPlaceRepository extends JpaRepository<TourPlace, Long> {
     boolean existsByContentId(String contentId);
 
     Page<TourPlace> findByContentTypeId(String contentTypeId, Pageable pageable);
+
+    Page<TourPlace> findByContentTypeIdAndTitleContainingOrContentTypeIdAndAddr1Containing(
+            String typeId1, String title, String typeId2, String addr1, Pageable pageable);
+
+    Page<TourPlace> findByContentTypeIdAndEventEndDateGreaterThanEqual(
+            String contentTypeId, String currentDate, Pageable pageable);
 }
