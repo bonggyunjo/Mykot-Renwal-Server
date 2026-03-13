@@ -1,8 +1,10 @@
 package com.mrpd.server.domain.tour.dto.response;
 
 import com.mrpd.server.domain.tour.entity.TourPlace;
+import com.mrpd.server.global.annotation.Translate;
 import lombok.Getter;
 
+@Translate
 @Getter
 public class TourPlaceResponse {
     private final Long id;

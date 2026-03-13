@@ -5,8 +5,11 @@ import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import com.mrpd.server.global.annotation.Translate;
 import lombok.*;
 
+@Translate
 @Getter
 @Builder
 @AllArgsConstructor
@@ -70,6 +73,7 @@ public class RouteDetailResponse {
                 .build();
     }
 
+    @Translate
     @Getter
     @Builder
     @AllArgsConstructor

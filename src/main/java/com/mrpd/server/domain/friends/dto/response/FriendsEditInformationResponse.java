@@ -4,10 +4,13 @@ import com.mrpd.server.domain.friends.entity.FriendsEditInformation;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import java.time.LocalDateTime;
 import java.util.List;
+
+import com.mrpd.server.global.annotation.Translate;
 import lombok.*;
 
 @Getter
 @Builder
+@Translate
 public class FriendsEditInformationResponse {
     private Long requestId;
     private Long partnerId;

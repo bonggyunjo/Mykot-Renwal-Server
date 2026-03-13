@@ -1,11 +1,13 @@
 package com.mrpd.server.domain.tour.dto.response;
 
 import com.mrpd.server.domain.tour.entity.TourInfoOffice;
+import com.mrpd.server.global.annotation.Translate;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+@Translate
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor

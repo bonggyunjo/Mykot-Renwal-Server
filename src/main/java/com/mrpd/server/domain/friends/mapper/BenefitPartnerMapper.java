@@ -28,6 +28,7 @@ public interface BenefitPartnerMapper {
      * @param benefitPartner 변환할 베네핏 파트너 엔티티 객체
      * @return 변환된 {@link CreateBenefitPartnerResponse} DTO 객체
      */
+    @Mapping(target = "businessHours", ignore = true)
     CreateBenefitPartnerResponse toCreateBenefitPartnerDto(BenefitPartner benefitPartner);
 
     /**
@@ -42,6 +43,7 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "reviewCount", ignore = true)
     @Mapping(target = "official", source = "official")
     @Mapping(target = "businessHours", source = "businessHourList")
+    @Mapping(target = "keywordStats", ignore = true)
     BenefitPartnerDetailResponse toDetailDto(BenefitPartner benefitPartner);
 
     @Mapping(source = "closed", target = "isClosed")
@@ -74,6 +76,7 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "externalId", ignore = true)
     @Mapping(target = "source", ignore = true)
     @Mapping(target = "officialBusinessHours", ignore = true)
+    @Mapping(target = "searchName", ignore = true)
     BenefitPartner toEntity(CreateBenefitPartnerRequest request);
 
     /**
@@ -99,15 +102,16 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "externalId", ignore = true)
     @Mapping(target = "source", ignore = true)
     @Mapping(target = "officialBusinessHours", ignore = true)
+    @Mapping(target = "searchName", ignore = true)
     void updateEntity(
             UpdateBenefitPartnerRequest request, @MappingTarget BenefitPartner benefitPartner);
 
-    // MenuRequest DTO -> PartnerMenu 엔티티 변환
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "benefitPartner", ignore = true) // 서비스 단에서 설정 권장
+    @Mapping(target = "benefitPartner", ignore = true)
     @Mapping(target = "isHalal", source = "halal")
     @Mapping(target = "isVegan", source = "vegan")
     @Mapping(target = "isMain", source = "main")
+    @Mapping(target = "searchMenuName", ignore = true)
     PartnerMenu toMenuEntity(CreateBenefitPartnerRequest.MenuRequest menuRequest);
 
     @Mapping(target = "isHalal", source = "halal")
