@@ -61,7 +61,7 @@ public class TourApiDataService {
             URI uri =
                     UriComponentsBuilder.fromUriString(SEARCH_URL)
                             .queryParam("serviceKey", serviceKey.trim())
-                            .queryParam("numOfRows", 10)
+                            .queryParam("numOfRows", 100)
                             .queryParam("pageNo", 1)
                             .queryParam("MobileOS", "ETC")
                             .queryParam("MobileApp", "MyKotApp")
@@ -125,7 +125,7 @@ public class TourApiDataService {
                 URI uri =
                         UriComponentsBuilder.fromUriString(LIST_URL)
                                 .queryParam("serviceKey", serviceKey.trim())
-                                .queryParam("numOfRows", 10)
+                                .queryParam("numOfRows", 100)
                                 .queryParam("pageNo", 1)
                                 .queryParam("MobileOS", "ETC")
                                 .queryParam("MobileApp", "MyKotApp")
