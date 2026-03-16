@@ -175,6 +175,12 @@ public class RouteService {
                                             likeCount,
                                             isLiked);
                                 })
+                        .sorted(
+                                Comparator.comparing(RouteListResponse::getLikeCount)
+                                        .reversed()
+                                        .thenComparing(
+                                                Comparator.comparing(RouteListResponse::getId)
+                                                        .reversed()))
                         .collect(Collectors.toList());
 
         return new RsData<>("200", "코스 목록을 조회했습니다.", response);
