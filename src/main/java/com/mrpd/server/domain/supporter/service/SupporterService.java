@@ -209,7 +209,9 @@ public class SupporterService {
         return convertToResponseWithFullUrls(supporter);
     }
 
-    @Value("${custom.site.backUrl:}") private String baseUrl;
+    @Value("${custom.site.backUrl:}")
+    private String baseUrl;
+
     private SupporterResponse convertToResponseWithFullUrls(Supporter supporter) {
         SupporterResponse response = supporterMapper.toResponse(supporter);
         if (supporter.getProfileImageUrl() != null) {
@@ -217,11 +219,15 @@ public class SupporterService {
                     fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl()));
         }
         if (response.getAttachments() != null && !response.getAttachments().isEmpty()) {
-            response.getAttachments().forEach(attachment -> {
-                String fullUrl = String.format("%s/api/v1/files/expert-documents/%s",
-                        baseUrl, attachment.getFileUrl());
-                attachment.setFileUrl(fullUrl);
-            });
+            response.getAttachments()
+                    .forEach(
+                            attachment -> {
+                                String fullUrl =
+                                        String.format(
+                                                "%s/api/v1/files/expert-documents/%s",
+                                                baseUrl, attachment.getFileUrl());
+                                attachment.setFileUrl(fullUrl);
+                            });
         }
         return response;
     }
