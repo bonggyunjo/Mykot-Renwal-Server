@@ -20,6 +20,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -208,11 +209,19 @@ public class SupporterService {
         return convertToResponseWithFullUrls(supporter);
     }
 
+    @Value("${custom.site.backUrl:}") private String baseUrl;
     private SupporterResponse convertToResponseWithFullUrls(Supporter supporter) {
         SupporterResponse response = supporterMapper.toResponse(supporter);
         if (supporter.getProfileImageUrl() != null) {
             response.setProfileImageUrl(
                     fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl()));
+        }
+        if (response.getAttachments() != null && !response.getAttachments().isEmpty()) {
+            response.getAttachments().forEach(attachment -> {
+                String fullUrl = String.format("%s/api/v1/files/expert-documents/%s",
+                        baseUrl, attachment.getFileUrl());
+                attachment.setFileUrl(fullUrl);
+            });
         }
         return response;
     }
