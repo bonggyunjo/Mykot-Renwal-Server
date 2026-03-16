@@ -234,6 +234,8 @@ public class ApiSecurityConfig {
                                         .permitAll()
                                         .requestMatchers(HttpMethod.GET, "/api/*/routes/**")
                                         .permitAll()
+                                        .requestMatchers(HttpMethod.POST, "/api/*/routes/**")
+                                        .hasAnyRole("USER", "ADMIN")
                                         .requestMatchers(HttpMethod.POST, "/api/*/routes")
                                         .hasAnyRole("USER", "ADMIN")
                                         .requestMatchers(HttpMethod.PUT, "/api/*/routes/**")
