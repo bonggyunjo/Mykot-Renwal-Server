@@ -20,14 +20,14 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     @Query(
             "SELECT p FROM Post p JOIN FETCH p.user "
                     + "WHERE p.category = :category "
-                    + "AND (p.friendsId IS NULL OR p.isShared = true) "
+                    + "AND (p.isShared = true) "
                     + "ORDER BY p.id DESC")
     Page<Post> findByCategory(@Param("category") PostCategory category, Pageable pageable);
 
     /** * [수정] 카테고리 내 키워드 검색 시 p.title 조건을 제거합니다. */
     @Query(
             "SELECT p FROM Post p WHERE p.category = :category "
-                    + "AND (p.friendsId IS NULL OR p.isShared = true) "
+                    + "AND (p.isShared = true) "
                     + "AND (p.content LIKE %:keyword%)") // p.title 조건 삭제
     Page<Post> findByCategoryAndKeyword(
             @Param("category") PostCategory category,
@@ -36,7 +36,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     @Query(
             "SELECT p FROM Post p JOIN FETCH p.user "
-                    + "WHERE (p.friendsId IS NULL OR p.isShared = true) "
+                    + "WHERE (p.isShared = true) "
                     + "ORDER BY p.viewCount DESC")
     List<Post> findRealTimePopularPosts();
 
@@ -49,7 +49,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     @Query(
             "SELECT p FROM Post p JOIN FETCH p.user "
-                    + "WHERE (p.friendsId IS NULL OR p.isShared = true) "
+                    + "WHERE (p.isShared = true) "
                     + "ORDER BY p.id DESC")
     Page<Post> findAllCommunityPosts(Pageable pageable);
 
