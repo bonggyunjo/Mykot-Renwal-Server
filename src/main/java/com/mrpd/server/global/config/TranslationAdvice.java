@@ -165,19 +165,20 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
                                             @Override
                                             public void update(String translated) {
                                                 try {
-                                                    List<String> currentList = (List<String>) field.get(obj);
+                                                    List<String> currentList =
+                                                            (List<String>) field.get(obj);
 
                                                     try {
                                                         currentList.set(index, translated);
                                                     } catch (UnsupportedOperationException e) {
-                                                        List<String> mutableList = new ArrayList<>(currentList);
+                                                        List<String> mutableList =
+                                                                new ArrayList<>(currentList);
                                                         mutableList.set(index, translated);
                                                         field.set(obj, mutableList);
                                                     }
                                                 } catch (Exception ignored) {
                                                 }
                                             }
-
                                         });
                             }
                         } else {
