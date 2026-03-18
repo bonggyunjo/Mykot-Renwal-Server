@@ -60,7 +60,7 @@ public class PostService {
         List<String> videoPaths = fileStorageService.saveVideos(request.getVideos());
 
         PostCategory category;
-        if (request.getFriendsId() != null) {
+        if (request.getFriendsId() != null || request.getMateId() != null || request.getRouteId() != null) {
             category = PostCategory.REVIEW;
         } else {
             category =
@@ -666,7 +666,7 @@ public class PostService {
     @Transactional(readOnly = true)
     public RsData<List<PostSummaryResponse>> getReviewsByMate(Long mateId) {
         List<Post> reviews =
-                postRepository.findAllByMateId(mateId);
+                postRepository.findAllByMateIdAndCategoryOrderByCreatedAtDesc(mateId, PostCategory.REVIEW);
 
         List<PostSummaryResponse> response =
                 reviews.stream()
@@ -696,5 +696,26 @@ public class PostService {
                         .toList();
 
         return new RsData<>("200", "메이트 리뷰 목록을 조회했습니다.", response);
+    }
+
+    public double getMateAverageRating(Long mateId) {
+        List<Post> reviews =
+                postRepository.findAllByMateIdAndCategoryOrderByCreatedAtDesc(mateId, PostCategory.REVIEW);
+
+        if (reviews.isEmpty()) return 0.0;
+        double sum =
+                reviews.stream()
+                        .mapToInt(post -> post.getRating() != null ? post.getRating() : 0)
+                        .sum();
+
+        return Math.round((sum / reviews.size()) * 10) / 10.0;
+    }
+
+    // PostService.java 의 getMateReviewCount 메서드
+    public long getMateReviewCount(Long mateId) {
+        log.info("### [리뷰 개수 조회 시작] mateId: {}", mateId); // 로그 추가
+        long count = postRepository.countByMateIdAndCategory(mateId, PostCategory.REVIEW);
+        log.info("### [리뷰 개수 조회 결과] count: {}", count); // 결과 확인
+        return count;
     }
 }

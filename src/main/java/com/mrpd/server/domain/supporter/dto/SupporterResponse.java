@@ -147,4 +147,9 @@ public class SupporterResponse {
 
     @Schema(description = "가이드 가능 기간", example = "2~3일")
     private String guidingDuration;
+
+    @Schema(description = "리뷰 평균 평점", example = "4.5")
+    private Double averageRating;
+    @Schema(description = "리뷰 개수", example = "2")
+    private Long reviewCount;
 }
