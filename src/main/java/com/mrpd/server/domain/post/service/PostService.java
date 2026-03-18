@@ -60,7 +60,9 @@ public class PostService {
         List<String> videoPaths = fileStorageService.saveVideos(request.getVideos());
 
         PostCategory category;
-        if (request.getFriendsId() != null) {
+        if (request.getFriendsId() != null
+                || request.getMateId() != null
+                || request.getRouteId() != null) {
             category = PostCategory.REVIEW;
         } else {
             category =
@@ -92,6 +94,7 @@ public class PostService {
                                     .videoPaths(videoPaths != null ? videoPaths : new ArrayList<>())
                                     .selectedKeywords(request.getSelectedKeywords())
                                     .routeId(request.getRouteId())
+                                    .mateId(request.getMateId())
                                     .build());
 
             CreatePostResponse response =
@@ -660,5 +663,63 @@ public class PostService {
 
     public long getRouteReviewCount(Long routeId) {
         return postRepository.countByRouteIdAndCategory(routeId, PostCategory.REVIEW);
+    }
+
+    @Transactional(readOnly = true)
+    public RsData<List<PostSummaryResponse>> getReviewsByMate(Long mateId) {
+        List<Post> reviews =
+                postRepository.findAllByMateIdAndCategoryOrderByCreatedAtDesc(
+                        mateId, PostCategory.REVIEW);
+
+        List<PostSummaryResponse> response =
+                reviews.stream()
+                        .map(
+                                post -> {
+                                    String fullProfileUrl =
+                                            fileStorageService.getProfileImageUrl(
+                                                    post.getUser().getProfile());
+
+                                    return PostSummaryResponse.builder()
+                                            .id(post.getId())
+                                            .userId(post.getUser().getId())
+                                            .author(post.getUser().getNickname())
+                                            .authorProfile(fullProfileUrl)
+                                            .content(post.getContent())
+                                            .rating(post.getRating())
+                                            .isShared(post.isShared())
+                                            .createdAt(post.getCreatedAt())
+                                            .imageUrls(
+                                                    fileStorageService.getImageUrls(
+                                                            post.getImagePaths()))
+                                            .videoUrls(
+                                                    fileStorageService.getVideoUrls(
+                                                            post.getVideoPaths()))
+                                            .build();
+                                })
+                        .toList();
+
+        return new RsData<>("200", "메이트 리뷰 목록을 조회했습니다.", response);
+    }
+
+    public double getMateAverageRating(Long mateId) {
+        List<Post> reviews =
+                postRepository.findAllByMateIdAndCategoryOrderByCreatedAtDesc(
+                        mateId, PostCategory.REVIEW);
+
+        if (reviews.isEmpty()) return 0.0;
+        double sum =
+                reviews.stream()
+                        .mapToInt(post -> post.getRating() != null ? post.getRating() : 0)
+                        .sum();
+
+        return Math.round((sum / reviews.size()) * 10) / 10.0;
+    }
+
+    // PostService.java 의 getMateReviewCount 메서드
+    public long getMateReviewCount(Long mateId) {
+        log.info("### [리뷰 개수 조회 시작] mateId: {}", mateId); // 로그 추가
+        long count = postRepository.countByMateIdAndCategory(mateId, PostCategory.REVIEW);
+        log.info("### [리뷰 개수 조회 결과] count: {}", count); // 결과 확인
+        return count;
     }
 }

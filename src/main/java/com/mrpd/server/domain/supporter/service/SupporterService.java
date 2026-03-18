@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.supporter.service;
 
 import com.mrpd.server.domain.image.service.FileStorageService;
+import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.supporter.dto.SupporterRequest;
 import com.mrpd.server.domain.supporter.dto.SupporterResponse;
 import com.mrpd.server.domain.supporter.entity.*;
@@ -35,6 +36,7 @@ public class SupporterService {
     private final CategoryRepository categoryRepository;
     private final SupporterMapper supporterMapper;
     private final FileStorageService fileStorageService;
+    private final PostService postService;
 
     @Transactional
     public void apply(
@@ -214,6 +216,8 @@ public class SupporterService {
 
     private SupporterResponse convertToResponseWithFullUrls(Supporter supporter) {
         SupporterResponse response = supporterMapper.toResponse(supporter);
+        response.setAverageRating(postService.getMateAverageRating(supporter.getId()));
+        response.setReviewCount(postService.getMateReviewCount(supporter.getId()));
         if (supporter.getProfileImageUrl() != null) {
             response.setProfileImageUrl(
                     fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl()));
@@ -277,6 +281,9 @@ public class SupporterService {
         response.setAccountNumber(null);
         response.setAccountHolder(null);
         response.setAdminComment(null);
+
+        response.setAverageRating(postService.getMateAverageRating(id));
+        response.setReviewCount(postService.getMateReviewCount(id));
 
         return response;
     }

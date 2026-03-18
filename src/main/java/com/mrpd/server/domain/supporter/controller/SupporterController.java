@@ -1,5 +1,7 @@
 package com.mrpd.server.domain.supporter.controller;
 
+import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
+import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.supporter.dto.SupporterRequest;
 import com.mrpd.server.domain.supporter.dto.SupporterResponse;
 import com.mrpd.server.domain.supporter.service.SupporterService;
@@ -26,6 +28,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class SupporterController {
 
     private final SupporterService supporterService;
+    private final PostService postService;
 
     @Operation(
             summary = "서포터즈 및 전문가 파트너 지원",
@@ -104,5 +107,11 @@ public class SupporterController {
         supporterService.update(user.getId(), request, profileImage, attachments);
 
         return new RsData<>("200", "파트너 정보 수정이 완료되었습니다.");
+    }
+
+    @Operation(summary = "메이트별 리뷰 조회", description = "특정 로컬메이트에 작성된 리뷰 목록을 가져옵니다.")
+    @GetMapping("/{mateId}/reviews")
+    public RsData<List<PostSummaryResponse>> getReviewsByMate(@PathVariable Long mateId) {
+        return postService.getReviewsByMate(mateId);
     }
 }

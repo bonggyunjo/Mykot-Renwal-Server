@@ -81,4 +81,7 @@ public class PostSummaryResponse {
 
     @Schema(description = "리뷰 대상 루트 고유 식별자(ID)", example = "10")
     private Long routeId;
+
+    @Schema(description = "리뷰 대상 메이트 고유 식별자(ID)", example = "10")
+    private Long mateId;
 }

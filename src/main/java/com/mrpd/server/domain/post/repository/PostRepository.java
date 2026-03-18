@@ -60,4 +60,8 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     List<Post> findAllByRouteIdAndCategoryOrderByCreatedAtDesc(Long routeId, PostCategory category);
 
     long countByRouteIdAndCategory(Long routeId, PostCategory category);
+
+    List<Post> findAllByMateIdAndCategoryOrderByCreatedAtDesc(Long mateId, PostCategory category);
+
+    long countByMateIdAndCategory(Long mateId, PostCategory category);
 }
