@@ -93,4 +93,7 @@ public class Post extends BaseEntity {
 
     @Column(name = "route_id")
     private Long routeId;
+
+    @Column(name = "mate_id")
+    private Long mateId;
 }

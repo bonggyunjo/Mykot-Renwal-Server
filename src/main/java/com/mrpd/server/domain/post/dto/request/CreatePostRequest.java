@@ -59,4 +59,7 @@ public class CreatePostRequest {
 
     @Schema(description = "연관 루트 ID")
     private Long routeId;
+
+    @Schema(description = "연관 메이트 ID")
+    private Long mateId;
 }

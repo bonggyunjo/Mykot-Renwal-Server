@@ -50,4 +50,7 @@ public class CreatePostResponse {
 
     @Schema(description = "로컬 루트 ID", example = "10")
     private Long routeId;
+
+    @Schema(description = "로컬 메이트 ID", example = "10")
+    private Long mateId;
 }
