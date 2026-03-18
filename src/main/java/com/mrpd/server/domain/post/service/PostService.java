@@ -60,7 +60,9 @@ public class PostService {
         List<String> videoPaths = fileStorageService.saveVideos(request.getVideos());
 
         PostCategory category;
-        if (request.getFriendsId() != null || request.getMateId() != null || request.getRouteId() != null) {
+        if (request.getFriendsId() != null
+                || request.getMateId() != null
+                || request.getRouteId() != null) {
             category = PostCategory.REVIEW;
         } else {
             category =
@@ -666,7 +668,8 @@ public class PostService {
     @Transactional(readOnly = true)
     public RsData<List<PostSummaryResponse>> getReviewsByMate(Long mateId) {
         List<Post> reviews =
-                postRepository.findAllByMateIdAndCategoryOrderByCreatedAtDesc(mateId, PostCategory.REVIEW);
+                postRepository.findAllByMateIdAndCategoryOrderByCreatedAtDesc(
+                        mateId, PostCategory.REVIEW);
 
         List<PostSummaryResponse> response =
                 reviews.stream()
@@ -700,7 +703,8 @@ public class PostService {
 
     public double getMateAverageRating(Long mateId) {
         List<Post> reviews =
-                postRepository.findAllByMateIdAndCategoryOrderByCreatedAtDesc(mateId, PostCategory.REVIEW);
+                postRepository.findAllByMateIdAndCategoryOrderByCreatedAtDesc(
+                        mateId, PostCategory.REVIEW);
 
         if (reviews.isEmpty()) return 0.0;
         double sum =

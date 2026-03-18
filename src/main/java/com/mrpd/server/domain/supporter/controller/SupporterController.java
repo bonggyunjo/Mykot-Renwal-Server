@@ -114,5 +114,4 @@ public class SupporterController {
     public RsData<List<PostSummaryResponse>> getReviewsByMate(@PathVariable Long mateId) {
         return postService.getReviewsByMate(mateId);
     }
-
 }

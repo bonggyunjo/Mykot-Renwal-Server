@@ -150,6 +150,7 @@ public class SupporterResponse {
 
     @Schema(description = "리뷰 평균 평점", example = "4.5")
     private Double averageRating;
+
     @Schema(description = "리뷰 개수", example = "2")
     private Long reviewCount;
 }
