@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.localroute.repository;
 
+import com.mrpd.server.domain.friends.entity.BenefitPartner;
 import com.mrpd.server.domain.localroute.entity.Route;
 import java.util.List;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -15,4 +16,5 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
 
     @EntityGraph(attributePaths = {"user", "routeTags"})
     List<Route> findByRouteTagsTheme(Route.RouteTheme theme);
-}
+
+    List<Route> findByUserIdOrderByIdDesc(Long userId);}
