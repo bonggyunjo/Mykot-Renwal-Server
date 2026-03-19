@@ -729,6 +729,6 @@ public class PostService {
     }
 
     public long getMateReviewCount(Long mateId) {
-        return  postRepository.countByMateIdAndCategory(mateId, PostCategory.REVIEW);
+        return postRepository.countByMateIdAndCategory(mateId, PostCategory.REVIEW);
     }
 }
