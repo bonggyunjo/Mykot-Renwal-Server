@@ -104,6 +104,8 @@ public class PostService {
                             .createdAt(saved.getCreatedAt())
                             .rating(saved.getRating())
                             .friendsId(saved.getFriendsId())
+                            .routeId(saved.getRouteId())
+                            .mateId(saved.getMateId())
                             .imageUrls(fileStorageService.getImageUrls(saved.getImagePaths()))
                             .videoUrls(fileStorageService.getVideoUrls(saved.getVideoPaths()))
                             .build();
@@ -175,6 +177,8 @@ public class PostService {
                                             .content(post.getContent())
                                             .rating(post.getRating())
                                             .friendsId(post.getFriendsId())
+                                            .routeId(post.getRouteId())
+                                            .mateId(post.getMateId())
                                             .isShared(post.isShared())
                                             .category(post.getCategory())
                                             .categoryName(
@@ -264,6 +268,7 @@ public class PostService {
                         .id(postId)
                         .friendsId(post.getFriendsId())
                         .routeId(post.getRouteId())
+                        .mateId(post.getMateId())
                         .content(post.getContent())
                         .category(post.getCategory())
                         .categoryName(
@@ -380,6 +385,12 @@ public class PostService {
             if (request.getFriendsId() != null) {
                 post.setFriendsId(request.getFriendsId());
             }
+            if (request.getRouteId() != null) {
+                post.setRouteId(request.getRouteId());
+            }
+            if (request.getMateId() != null) {
+                post.setMateId(request.getMateId());
+            }
             if (request.getRating() != null) {
                 post.setRating(request.getRating());
             }
@@ -391,6 +402,8 @@ public class PostService {
                             .content(post.getContent())
                             .rating(post.getRating())
                             .friendsId(post.getFriendsId())
+                            .routeId(post.getRouteId())
+                            .mateId(post.getMateId())
                             .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
                             .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
                             .selectedKeywords(post.getSelectedKeywords())
@@ -715,11 +728,7 @@ public class PostService {
         return Math.round((sum / reviews.size()) * 10) / 10.0;
     }
 
-    // PostService.java 의 getMateReviewCount 메서드
     public long getMateReviewCount(Long mateId) {
-        log.info("### [리뷰 개수 조회 시작] mateId: {}", mateId); // 로그 추가
-        long count = postRepository.countByMateIdAndCategory(mateId, PostCategory.REVIEW);
-        log.info("### [리뷰 개수 조회 결과] count: {}", count); // 결과 확인
-        return count;
+        return  postRepository.countByMateIdAndCategory(mateId, PostCategory.REVIEW);
     }
 }
