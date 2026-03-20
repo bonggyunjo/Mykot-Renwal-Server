@@ -79,6 +79,9 @@ public class CreateBenefitPartnerRequest {
 
     private List<MenuRequest> menus;
 
+    private Double latitude;
+    private Double longitude;
+
     @Getter
     public static class MenuRequest {
         private String menuName;

@@ -237,4 +237,13 @@ public class BenefitPartnerController {
 
         return ResponseEntity.ok(new RsData<>("200", "정보 수정 요청이 제출되었습니다.", savedId));
     }
+
+    @Operation(summary = "주변 프랜즈 매장 조회", description = "현재 위치 좌표를 기반으로 지정된 반경 내의 매장을 조회합니다.")
+    @GetMapping("/nearby")
+    public RsData<List<BenefitPartnerDetailResponse>> getNearbyFriends(
+            @RequestParam Double lat,
+            @RequestParam Double lng,
+            @RequestParam(defaultValue = "5.0") Double radius) {
+        return benefitPartnerService.getNearbyFriends(lat, lng, radius);
+    }
 }

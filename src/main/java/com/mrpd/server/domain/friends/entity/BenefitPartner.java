@@ -150,4 +150,10 @@ public class BenefitPartner extends BaseEntity {
             this.searchName = this.businessName.replaceAll("\\s+", "").toLowerCase();
         }
     }
+
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
 }

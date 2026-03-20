@@ -80,6 +80,8 @@ public class BenefitPartnerService {
         benefitPartner.updateSearchName();
         benefitPartner.setUser(userService.findById(userId));
         benefitPartner.setBusinessNumber(request.getBusinessNumber());
+        benefitPartner.setLatitude(request.getLatitude());
+        benefitPartner.setLongitude(request.getLongitude());
 
         if (mainImage != null && !mainImage.isEmpty()) {
             String mainPhotoPath =
@@ -505,6 +507,8 @@ public class BenefitPartnerService {
         benefitPartnerMapper.updateEntity(request, benefitPartner);
         benefitPartner.updateSearchName();
         benefitPartner.setBusinessNumber(request.getBusinessNumber());
+        benefitPartner.setLatitude(request.getLatitude());
+        benefitPartner.setLongitude(request.getLongitude());
 
         BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(saved);
@@ -1093,5 +1097,21 @@ public class BenefitPartnerService {
         FriendsEditInformation.RequestStatus requestStatus =
                 FriendsEditInformation.RequestStatus.valueOf(status);
         request.updateStatus(requestStatus, reason);
+    }
+
+    @Transactional(readOnly = true)
+    public RsData<List<BenefitPartnerDetailResponse>> getNearbyFriends(Double lat, Double lng, Double radius) {
+        List<BenefitPartner> partners = benefitPartnerRepository.findNearbyPartners(lat, lng, radius);
+
+        List<BenefitPartnerDetailResponse> response = partners.stream()
+                .map(partner -> {
+                    BenefitPartnerDetailResponse dto = benefitPartnerMapper.toDetailDto(partner);
+                    dto.setPhoto(fileStorageService.getFriendsImageUrl(partner.getPhoto()));
+                    dto.setRating(postService.getAverageRating(partner.getId()));
+                    return dto;
+                })
+                .collect(Collectors.toList());
+
+        return new RsData<>("200", "주변 매장 목록을 조회했습니다.", response);
     }
 }
