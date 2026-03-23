@@ -15,4 +15,6 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
 
     @EntityGraph(attributePaths = {"user", "routeTags"})
     List<Route> findByRouteTagsTheme(Route.RouteTheme theme);
+
+    List<Route> findByUserIdOrderByIdDesc(Long userId);
 }
