@@ -139,4 +139,10 @@ public class RouteController {
         Long currentUserId = (user != null) ? user.getId() : null;
         return routeService.getRecommendedRoutes(currentUserId);
     }
+
+    @Operation(summary = "내 루트 목록 조회", description = "로그인한 사용자가 작성한 루트 목록을 가져옵니다.")
+    @GetMapping("/my-list")
+    public RsData<List<RouteListResponse>> getMyRoutes(@CurrentUser SecurityUser user) {
+        return routeService.getMyRoutes(user.getId());
+    }
 }

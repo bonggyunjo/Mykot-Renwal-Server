@@ -383,4 +383,34 @@ public class RouteService {
                         .limit(10)
                         .collect(Collectors.toList()));
     }
+
+    public RsData<List<RouteListResponse>> getMyRoutes(Long userId) {
+        List<Route> myRoutes = routeRepository.findByUserIdOrderByIdDesc(userId);
+
+        List<RouteListResponse> responses =
+                myRoutes.stream()
+                        .map(
+                                route -> {
+                                    double avg = postService.getAverageRating(route.getId());
+                                    long count = postService.getReviewCount(route.getId());
+                                    long likeCount =
+                                            routeLikeRepository.countByRouteIdAndIsActiveTrue(
+                                                    route.getId());
+                                    boolean isLiked =
+                                            routeLikeRepository
+                                                    .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                            route.getId(), userId);
+
+                                    return RouteListResponse.from(
+                                            route,
+                                            fileStorageService,
+                                            avg,
+                                            count,
+                                            likeCount,
+                                            isLiked);
+                                })
+                        .collect(Collectors.toList());
+
+        return new RsData<>("200", "내 루트 목록 조회 성공", responses);
+    }
 }
