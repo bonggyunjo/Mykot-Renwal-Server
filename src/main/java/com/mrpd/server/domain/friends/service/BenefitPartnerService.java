@@ -1121,4 +1121,33 @@ public class BenefitPartnerService {
 
         return new RsData<>("200", "주변 매장 목록을 조회했습니다.", response);
     }
+
+
+    @Transactional(readOnly = true)
+    public RsData<List<BenefitPartnerDetailResponse>> getTopRatedPerCategory() {
+        List<PartnerCategory> categories = List.of(
+                PartnerCategory.FOOD,
+                PartnerCategory.SHOPPING,
+                PartnerCategory.STAY,
+                PartnerCategory.BEAUTY
+        );
+
+        List<BenefitPartnerDetailResponse> result = new ArrayList<>();
+
+        for (PartnerCategory category : categories) {
+            List<BenefitPartner> partners = benefitPartnerRepository
+                    .findAllByStatusAndCategory(Status.APPROVED, category);
+
+            partners.stream()
+                    .map(partner -> {
+                        BenefitPartnerDetailResponse dto = benefitPartnerMapper.toDetailDto(partner);
+                        dto.setRating(postService.getAverageRating(partner.getId()));
+                        return convertPathsToUrls(dto);
+                    })
+                    .max(Comparator.comparingDouble(BenefitPartnerDetailResponse::getRating))
+                    .ifPresent(result::add);
+        }
+
+        return new RsData<>("200", "카테고리별 추천 목록 조회 성공", result);
+    }
 }

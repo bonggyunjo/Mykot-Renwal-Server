@@ -201,11 +201,13 @@ public class ApiDataService {
                     Double lat = null;
                     Double lng = null;
 
-                    if (item.get("mapy") != null) {
-                        lat = Double.parseDouble(String.valueOf(item.get("mapy")));
-                    }
-                    if (item.get("mapx") != null) {
-                        lng = Double.parseDouble(String.valueOf(item.get("mapx")));
+                    if (item.get("mapy") != null && item.get("mapx") != null) {
+                        String strLat = String.valueOf(item.get("mapy"));
+                        String strLng = String.valueOf(item.get("mapx"));
+                        if (!strLat.isBlank() && !strLng.isBlank()) {
+                            lat = Double.parseDouble(strLat);
+                            lng = Double.parseDouble(strLng);
+                        }
                     }
 
                     Object photoObj = item.get("firstimage");
@@ -314,11 +316,13 @@ public class ApiDataService {
                     Double lat = null;
                     Double lng = null;
 
-                    if (item.get("LAT") != null) {
-                        lat = Double.parseDouble(String.valueOf(item.get("LAT")));
-                    }
-                    if (item.get("LNG") != null) {
-                        lng = Double.parseDouble(String.valueOf(item.get("LNG")));
+                    if (item.get("LAT") != null && item.get("LNG") != null) {
+                        String strLat = String.valueOf(item.get("LAT"));
+                        String strLng = String.valueOf(item.get("LNG"));
+                        if (!strLat.isBlank() && !strLng.isBlank()) {
+                            lat = Double.parseDouble(strLat);
+                            lng = Double.parseDouble(strLng);
+                        }
                     }
 
                     String externalId = "BS-SHOP-" + Math.abs(storeName.hashCode());
@@ -413,11 +417,13 @@ public class ApiDataService {
                     Double lat = null;
                     Double lng = null;
 
-                    if (item.get("mapy") != null) {
-                        lat = Double.parseDouble(String.valueOf(item.get("mapy")));
-                    }
-                    if (item.get("mapx") != null) {
-                        lng = Double.parseDouble(String.valueOf(item.get("mapx")));
+                    if (item.get("mapy") != null && item.get("mapx") != null) {
+                        String strLat = String.valueOf(item.get("mapy"));
+                        String strLng = String.valueOf(item.get("mapx"));
+                        if (!strLat.isBlank() && !strLng.isBlank()) {
+                            lat = Double.parseDouble(strLat);
+                            lng = Double.parseDouble(strLng);
+                        }
                     }
 
                     Map<String, Object> intro = fetchDetailIntro(externalId, "38");
@@ -577,11 +583,13 @@ public class ApiDataService {
                 Double lat = null;
                 Double lng = null;
 
-                if (item.get("mapy") != null) {
-                    lat = Double.parseDouble(String.valueOf(item.get("mapy")));
-                }
-                if (item.get("mapx") != null) {
-                    lng = Double.parseDouble(String.valueOf(item.get("mapx")));
+                if (item.get("mapy") != null && item.get("mapx") != null) {
+                    String strLat = String.valueOf(item.get("mapy"));
+                    String strLng = String.valueOf(item.get("mapx"));
+                    if (!strLat.isBlank() && !strLng.isBlank()) {
+                        lat = Double.parseDouble(strLat);
+                        lng = Double.parseDouble(strLng);
+                    }
                 }
 
                 Object photoObj = item.get(imageKey);
@@ -732,11 +740,13 @@ public class ApiDataService {
                     Double lat = null;
                     Double lng = null;
 
-                    if (item.get("mapy") != null) {
-                        lat = Double.parseDouble(String.valueOf(item.get("mapy")));
-                    }
-                    if (item.get("mapx") != null) {
-                        lng = Double.parseDouble(String.valueOf(item.get("mapx")));
+                    if (item.get("mapy") != null && item.get("mapx") != null) {
+                        String strLat = String.valueOf(item.get("mapy"));
+                        String strLng = String.valueOf(item.get("mapx"));
+                        if (!strLat.isBlank() && !strLng.isBlank()) {
+                            lat = Double.parseDouble(strLat);
+                            lng = Double.parseDouble(strLng);
+                        }
                     }
 
                     Map<String, Object> introInfo = fetchDetailIntro(contentId, "32");
@@ -877,11 +887,13 @@ public class ApiDataService {
                     Double lat = null;
                     Double lng = null;
 
-                    if (item.get("lat") != null) {
-                        lat = Double.parseDouble(String.valueOf(item.get("lat")));
-                    }
-                    if (item.get("lot") != null) {
-                        lng = Double.parseDouble(String.valueOf(item.get("lot")));
+                    if (item.get("lat") != null && item.get("lot") != null) {
+                        String strLat = String.valueOf(item.get("lat"));
+                        String strLng = String.valueOf(item.get("lot"));
+                        if (!strLat.isBlank() && !strLng.isBlank()) {
+                            lat = Double.parseDouble(strLat);
+                            lng = Double.parseDouble(strLng);
+                        }
                     }
 
                     String rawTitle = String.valueOf(item.get("contsTtl"));
