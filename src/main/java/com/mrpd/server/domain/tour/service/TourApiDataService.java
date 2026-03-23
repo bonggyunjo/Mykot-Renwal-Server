@@ -50,53 +50,72 @@ public class TourApiDataService {
     @Value("${api.service-key}")
     private String serviceKey;
 
-    private final String SEARCH_URL =
-            "http://apis.data.go.kr/B551011/PhotoGalleryService1/gallerySearchList1";
+    private final String SEARCH_URL = "http://apis.data.go.kr/B551011/PhotoGalleryService1/gallerySearchList1";
 
     @Transactional
     @SuppressWarnings("unchecked")
     public void fetchAndSaveBusanPhotos() {
+        int pageNo = 1;
+        int numOfRows = 100;
+        int totalCount = -1;
+        boolean isFirstTime = repository.count() == 0;
+        int consecutiveDuplicateCount = 0;
+        final int DUPLICATE_THRESHOLD = 10;
+
         try {
-            URI uri =
-                    UriComponentsBuilder.fromUriString(SEARCH_URL)
-                            .queryParam("serviceKey", serviceKey.trim())
-                            .queryParam("numOfRows", 100)
-                            .queryParam("pageNo", 1)
-                            .queryParam("MobileOS", "ETC")
-                            .queryParam("MobileApp", "MyKotApp")
-                            .queryParam("arrange", "A")
-                            .queryParam("keyword", "부산")
-                            .queryParam("_type", "json")
-                            .encode()
-                            .build()
-                            .toUri();
+            while (totalCount == -1 || (pageNo - 1) * numOfRows < totalCount) {
+                URI uri =
+                        UriComponentsBuilder.fromUriString(SEARCH_URL)
+                                .queryParam("serviceKey", serviceKey.trim())
+                                .queryParam("numOfRows", numOfRows)
+                                .queryParam("pageNo", pageNo)
+                                .queryParam("MobileOS", "ETC")
+                                .queryParam("MobileApp", "MyKotApp")
+                                .queryParam("arrange", "A")
+                                .queryParam("keyword", "부산")
+                                .queryParam("_type", "json")
+                                .encode()
+                                .build()
+                                .toUri();
 
-            Map<String, Object> response = restTemplate.getForObject(uri, Map.class);
+                Map<String, Object> response = restTemplate.getForObject(uri, Map.class);
 
-            Map<String, Object> resWrapper = (Map<String, Object>) response.get("response");
-            Map<String, Object> body = (Map<String, Object>) resWrapper.get("body");
-            Map<String, Object> itemsMap = (Map<String, Object>) body.get("items");
-            if (itemsMap == null || itemsMap.get("item") == null) return;
-            List<Map<String, Object>> items = (List<Map<String, Object>>) itemsMap.get("item");
+                Map<String, Object> resWrapper = (Map<String, Object>) response.get("response");
+                Map<String, Object> body = (Map<String, Object>) resWrapper.get("body");
+                if (totalCount == -1) {
+                    totalCount = Integer.parseInt(String.valueOf(body.get("totalCount")));
+                }
+                Map<String, Object> itemsMap = (Map<String, Object>) body.get("items");
+                if (itemsMap == null || itemsMap.get("item") == null) break;
+                List<Map<String, Object>> items = (List<Map<String, Object>>) itemsMap.get("item");
 
-            for (Map<String, Object> item : items) {
-                String externalId = String.valueOf(item.get("galContentId"));
-                if (repository.existsByExternalId(externalId)) continue;
+                for (Map<String, Object> item : items) {
+                    String externalId = String.valueOf(item.get("galContentId"));
+                    if (repository.existsByExternalId(externalId)) {
+                        if (!isFirstTime && ++consecutiveDuplicateCount >= DUPLICATE_THRESHOLD) {
+                            log.info("관광사진 업데이트 조기 종료");
+                            return;
+                        }
+                        continue;
+                    }
+                    consecutiveDuplicateCount = 0;
 
-                TourPhoto tourEvent =
-                        TourPhoto.builder()
-                                .externalId(externalId)
-                                .title(String.valueOf(item.get("galTitle")))
-                                .imageUrl(String.valueOf(item.get("galWebImageUrl")))
-                                .addr1(String.valueOf(item.get("galPhotographyLocation")))
-                                .photographer(String.valueOf(item.get("galPhotographer")))
-                                .eventMonth(String.valueOf(item.get("galPhotographyMonth")))
-                                .searchKeywords(String.valueOf(item.get("galSearchKeyword")))
-                                .build();
+                    TourPhoto tourEvent =
+                            TourPhoto.builder()
+                                    .externalId(externalId)
+                                    .title(String.valueOf(item.get("galTitle")))
+                                    .imageUrl(String.valueOf(item.get("galWebImageUrl")))
+                                    .addr1(String.valueOf(item.get("galPhotographyLocation")))
+                                    .photographer(String.valueOf(item.get("galPhotographer")))
+                                    .eventMonth(String.valueOf(item.get("galPhotographyMonth")))
+                                    .searchKeywords(String.valueOf(item.get("galSearchKeyword")))
+                                    .build();
 
-                repository.save(tourEvent);
+                    repository.save(tourEvent);
+                }
+                pageNo++;
+                Thread.sleep(150);
             }
-            log.info("부산 관광사진 데이터 동기화 완료");
         } catch (Exception e) {
             log.error("TourAPI 수집 중 오류 발생", e);
         }
@@ -250,60 +269,84 @@ public class TourApiDataService {
         int currentYear = now.getYear();
         String currentYearStart = currentYear + "0101";
         String currentYearEnd = currentYear + "1231";
+        int pageNo = 1;
+        int numOfRows = 100;
+        int totalCount = -1;
+
+        boolean isFirstTime = tourPlaceRepository.count() == 0;
+        int consecutiveDuplicateCount = 0;
+        final int DUPLICATE_THRESHOLD = 5;
 
         try {
-            URI uri =
-                    UriComponentsBuilder.fromUriString(
-                                    "http://apis.data.go.kr/B551011/KorService2/searchFestival2")
-                            .queryParam("serviceKey", serviceKey.trim())
-                            .queryParam("numOfRows", 100)
-                            .queryParam("pageNo", 1)
-                            .queryParam("MobileOS", "ETC")
-                            .queryParam("MobileApp", "MyKotApp")
-                            .queryParam("lDongRegnCd", "26")
-                            .queryParam("eventStartDate", currentYearStart)
-                            .queryParam("eventEndDate", currentYearEnd)
-                            .queryParam("_type", "json")
-                            .encode()
-                            .build()
-                            .toUri();
+            while (totalCount == -1 || (pageNo - 1) * numOfRows < totalCount) {
+                URI uri =
+                        UriComponentsBuilder.fromUriString(
+                                        "http://apis.data.go.kr/B551011/KorService2/searchFestival2")
+                                .queryParam("serviceKey", serviceKey.trim())
+                                .queryParam("numOfRows", numOfRows)
+                                .queryParam("pageNo", pageNo)
+                                .queryParam("MobileOS", "ETC")
+                                .queryParam("MobileApp", "MyKotApp")
+                                .queryParam("lDongRegnCd", "26")
+                                .queryParam("eventStartDate", currentYearStart)
+                                .queryParam("eventEndDate", currentYearEnd)
+                                .queryParam("_type", "json")
+                                .encode()
+                                .build()
+                                .toUri();
 
-            Map<String, Object> response = restTemplate.getForObject(uri, Map.class);
-            List<Map<String, Object>> items = extractItems(response);
+                Map<String, Object> response = restTemplate.getForObject(uri, Map.class);
+                if (totalCount == -1) {
+                    Map<String, Object> res = (Map<String, Object>) response.get("response");
+                    Map<String, Object> body = (Map<String, Object>) res.get("body");
+                    totalCount = Integer.parseInt(String.valueOf(body.get("totalCount")));
+                    log.info("{}년 부산 축제 총 개수: {}", currentYear, totalCount);
+                }
+                List<Map<String, Object>> items = extractItems(response);
+                if (items.isEmpty()) break;
 
-            for (Map<String, Object> item : items) {
+                for (Map<String, Object> item : items) {
                 String contentId = String.valueOf(item.get("contentid"));
-                if (tourPlaceRepository.existsByContentId(contentId)) continue;
+                    if (tourPlaceRepository.existsByContentId(contentId)) {
+                        if (!isFirstTime && ++consecutiveDuplicateCount >= DUPLICATE_THRESHOLD) {
+                            log.info("축제 데이터 업데이트 조기 종료");
+                            return;
+                        }
+                        continue;
+                    }
+                    consecutiveDuplicateCount = 0;
+                    Map<String, Object> commonInfo = fetchCommonInfo(contentId);
+                    Map<String, Object> introInfo = fetchIntroInfo(contentId, "15");
 
-                Map<String, Object> commonInfo = fetchCommonInfo(contentId);
-                Map<String, Object> introInfo = fetchIntroInfo(contentId, "15");
+                    String firstImage =
+                            (item.get("firstimage") != null)
+                                    ? String.valueOf(item.get("firstimage"))
+                                    : "";
+                    if (firstImage.isEmpty()) continue;
 
-                String firstImage =
-                        (item.get("firstimage") != null)
-                                ? String.valueOf(item.get("firstimage"))
-                                : "";
-                if (firstImage.isEmpty()) continue;
-
-                TourPlace festival =
-                        TourPlace.builder()
-                                .contentId(contentId)
-                                .contentTypeId("15")
-                                .title(String.valueOf(item.get("title")))
-                                .addr1(String.valueOf(item.get("addr1")))
-                                .firstImage(firstImage)
-                                .mapx(String.valueOf(item.get("mapx")))
-                                .mapy(String.valueOf(item.get("mapy")))
-                                .eventStartDate(String.valueOf(item.get("eventstartdate")))
-                                .eventEndDate(String.valueOf(item.get("eventenddate")))
-                                .overview(String.valueOf(commonInfo.get("overview")))
-                                .modifiedTime(String.valueOf(item.get("modifiedtime")))
-                                .bookingPlace(String.valueOf(introInfo.get("bookingplace")))
-                                .useTimeFestival(String.valueOf(introInfo.get("usetimefestival")))
-                                .build();
+                    TourPlace festival =
+                            TourPlace.builder()
+                                    .contentId(contentId)
+                                    .contentTypeId("15")
+                                    .title(String.valueOf(item.get("title")))
+                                    .addr1(String.valueOf(item.get("addr1")))
+                                    .firstImage(firstImage)
+                                    .mapx(String.valueOf(item.get("mapx")))
+                                    .mapy(String.valueOf(item.get("mapy")))
+                                    .eventStartDate(String.valueOf(item.get("eventstartdate")))
+                                    .eventEndDate(String.valueOf(item.get("eventenddate")))
+                                    .overview(String.valueOf(commonInfo.get("overview")))
+                                    .modifiedTime(String.valueOf(item.get("modifiedtime")))
+                                    .bookingPlace(String.valueOf(introInfo.get("bookingplace")))
+                                    .useTimeFestival(String.valueOf(introInfo.get("usetimefestival")))
+                                    .build();
 
                 tourPlaceRepository.save(festival);
             }
-            log.info("2026년 부산 축제 데이터 수집 완료");
+                log.info("2026년 부산 축제 데이터 수집 완료");
+                pageNo++;
+                Thread.sleep(200);
+            }
         } catch (Exception e) {
             log.error("축제 데이터 수집 에러", e);
         }
