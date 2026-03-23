@@ -79,7 +79,6 @@ public class ApiDataService {
                         lng = Double.parseDouble(String.valueOf(item.get("LNG")));
                     }
 
-
                     Object rawObj = item.get("MAIN_IMG_NORMAL");
                     String rawPath = (rawObj != null) ? String.valueOf(rawObj) : "";
                     String fullPath = "";

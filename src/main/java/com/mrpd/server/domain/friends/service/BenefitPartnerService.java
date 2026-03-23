@@ -1100,17 +1100,24 @@ public class BenefitPartnerService {
     }
 
     @Transactional(readOnly = true)
-    public RsData<List<BenefitPartnerDetailResponse>> getNearbyFriends(Double lat, Double lng, Double radius) {
-        List<BenefitPartner> partners = benefitPartnerRepository.findNearbyPartners(lat, lng, radius);
+    public RsData<List<BenefitPartnerDetailResponse>> getNearbyFriends(
+            Double lat, Double lng, Double radius) {
+        List<BenefitPartner> partners =
+                benefitPartnerRepository.findNearbyPartners(lat, lng, radius);
 
-        List<BenefitPartnerDetailResponse> response = partners.stream()
-                .map(partner -> {
-                    BenefitPartnerDetailResponse dto = benefitPartnerMapper.toDetailDto(partner);
-                    dto.setPhoto(fileStorageService.getFriendsImageUrl(partner.getPhoto()));
-                    dto.setRating(postService.getAverageRating(partner.getId()));
-                    return dto;
-                })
-                .collect(Collectors.toList());
+        List<BenefitPartnerDetailResponse> response =
+                partners.stream()
+                        .map(
+                                partner -> {
+                                    BenefitPartnerDetailResponse dto =
+                                            benefitPartnerMapper.toDetailDto(partner);
+                                    dto.setPhoto(
+                                            fileStorageService.getFriendsImageUrl(
+                                                    partner.getPhoto()));
+                                    dto.setRating(postService.getAverageRating(partner.getId()));
+                                    return dto;
+                                })
+                        .collect(Collectors.toList());
 
         return new RsData<>("200", "주변 매장 목록을 조회했습니다.", response);
     }

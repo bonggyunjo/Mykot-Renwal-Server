@@ -50,7 +50,8 @@ public class TourApiDataService {
     @Value("${api.service-key}")
     private String serviceKey;
 
-    private final String SEARCH_URL = "http://apis.data.go.kr/B551011/PhotoGalleryService1/gallerySearchList1";
+    private final String SEARCH_URL =
+            "http://apis.data.go.kr/B551011/PhotoGalleryService1/gallerySearchList1";
 
     @Transactional
     @SuppressWarnings("unchecked")
@@ -306,7 +307,7 @@ public class TourApiDataService {
                 if (items.isEmpty()) break;
 
                 for (Map<String, Object> item : items) {
-                String contentId = String.valueOf(item.get("contentid"));
+                    String contentId = String.valueOf(item.get("contentid"));
                     if (tourPlaceRepository.existsByContentId(contentId)) {
                         if (!isFirstTime && ++consecutiveDuplicateCount >= DUPLICATE_THRESHOLD) {
                             log.info("축제 데이터 업데이트 조기 종료");
@@ -338,11 +339,12 @@ public class TourApiDataService {
                                     .overview(String.valueOf(commonInfo.get("overview")))
                                     .modifiedTime(String.valueOf(item.get("modifiedtime")))
                                     .bookingPlace(String.valueOf(introInfo.get("bookingplace")))
-                                    .useTimeFestival(String.valueOf(introInfo.get("usetimefestival")))
+                                    .useTimeFestival(
+                                            String.valueOf(introInfo.get("usetimefestival")))
                                     .build();
 
-                tourPlaceRepository.save(festival);
-            }
+                    tourPlaceRepository.save(festival);
+                }
                 log.info("2026년 부산 축제 데이터 수집 완료");
                 pageNo++;
                 Thread.sleep(200);

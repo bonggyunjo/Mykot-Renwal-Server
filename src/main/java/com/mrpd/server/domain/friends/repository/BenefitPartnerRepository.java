@@ -135,14 +135,15 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
             @Param("type") String type,
             Sort sort);
 
-    @Query(value = "SELECT *, " +
-            "(ST_Distance_Sphere(point(longitude, latitude), point(:lng, :lat)) / 1000) AS distance " +
-            "FROM friends " +
-            "WHERE status = 'APPROVED' " +
-            "HAVING distance <= :radius " +
-            "ORDER BY distance ASC", nativeQuery = true)
+    @Query(
+            value =
+                    "SELECT *, "
+                            + "(ST_Distance_Sphere(point(longitude, latitude), point(:lng, :lat)) / 1000) AS distance "
+                            + "FROM friends "
+                            + "WHERE status = 'APPROVED' "
+                            + "HAVING distance <= :radius "
+                            + "ORDER BY distance ASC",
+            nativeQuery = true)
     List<BenefitPartner> findNearbyPartners(
-            @Param("lat") Double lat,
-            @Param("lng") Double lng,
-            @Param("radius") Double radius);
+            @Param("lat") Double lat, @Param("lng") Double lng, @Param("radius") Double radius);
 }
