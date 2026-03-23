@@ -91,6 +91,9 @@ public class UpdateBenefitPartnerRequest {
     @Schema(description = "삭제할 기존 사진 ID 목록", example = "[10, 11, 12]")
     private List<Long> deletedPhotoIds;
 
+    private Double latitude;
+    private Double longitude;
+
     @Getter
     @Setter
     @Schema(description = "메뉴 수정/생성 요청 데이터")

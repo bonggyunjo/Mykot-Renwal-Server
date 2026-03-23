@@ -34,6 +34,8 @@ public class RouteDetailResponse {
     private Long likeCount;
     private Boolean isLiked;
 
+    private Long supporterId;
+
     public static RouteDetailResponse from(
             Route route,
             FileStorageService fileStorageService,
@@ -41,7 +43,8 @@ public class RouteDetailResponse {
             Long reviewCount,
             Long likeCount,
             Boolean isLiked,
-            String userProfileUrl) {
+            String userProfileUrl,
+            Long supporterId) {
         return RouteDetailResponse.builder()
                 .id(route.getId())
                 .authorId(route.getUser().getId())
@@ -69,6 +72,7 @@ public class RouteDetailResponse {
                 .reviewCount(reviewCount)
                 .likeCount(likeCount)
                 .isLiked(isLiked)
+                .supporterId(supporterId)
                 .build();
     }
 

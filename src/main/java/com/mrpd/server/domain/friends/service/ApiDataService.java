@@ -69,6 +69,16 @@ public class ApiDataService {
                     String externalId = String.valueOf(item.get("UC_SEQ"));
                     if (repository.existsByExternalId(externalId)) continue;
 
+                    Double lat = null;
+                    Double lng = null;
+
+                    if (item.get("LAT") != null) {
+                        lat = Double.parseDouble(String.valueOf(item.get("LAT")));
+                    }
+                    if (item.get("LNG") != null) {
+                        lng = Double.parseDouble(String.valueOf(item.get("LNG")));
+                    }
+
                     Object rawObj = item.get("MAIN_IMG_NORMAL");
                     String rawPath = (rawObj != null) ? String.valueOf(rawObj) : "";
                     String fullPath = "";
@@ -105,6 +115,8 @@ public class ApiDataService {
                                     .source(BenefitPartner.DataSource.TOUR_API)
                                     .category(PartnerCategory.FOOD)
                                     .officialBusinessHours(usageTimeRaw)
+                                    .latitude(lat)
+                                    .longitude(lng)
                                     .build();
                     partner.updateSearchName();
                     Object contentObj = item.get("ITEMCNTNTS");
@@ -186,6 +198,16 @@ public class ApiDataService {
                     String externalId = String.valueOf(item.get("contentid"));
                     if (repository.existsByExternalId(externalId)) continue;
 
+                    Double lat = null;
+                    Double lng = null;
+
+                    if (item.get("mapy") != null) {
+                        lat = Double.parseDouble(String.valueOf(item.get("mapy")));
+                    }
+                    if (item.get("mapx") != null) {
+                        lng = Double.parseDouble(String.valueOf(item.get("mapx")));
+                    }
+
                     Object photoObj = item.get("firstimage");
                     String photoUrl =
                             (photoObj != null && !"null".equals(String.valueOf(photoObj)))
@@ -212,6 +234,9 @@ public class ApiDataService {
                                     .photo(photoUrl.replace("http://", "https://"))
                                     .externalId(externalId)
                                     .official(true)
+                                    .zipCode("00000")
+                                    .latitude(lat)
+                                    .longitude(lng)
                                     .status(Status.APPROVED)
                                     .category(PartnerCategory.FOOD)
                                     .source(BenefitPartner.DataSource.TOUR_API)
@@ -286,6 +311,16 @@ public class ApiDataService {
                     String storeName = String.valueOf(item.get("MAIN_TITLE"));
                     if (storeName == null || "null".equals(storeName)) continue;
 
+                    Double lat = null;
+                    Double lng = null;
+
+                    if (item.get("LAT") != null) {
+                        lat = Double.parseDouble(String.valueOf(item.get("LAT")));
+                    }
+                    if (item.get("LNG") != null) {
+                        lng = Double.parseDouble(String.valueOf(item.get("LNG")));
+                    }
+
                     String externalId = "BS-SHOP-" + Math.abs(storeName.hashCode());
                     if (repository.existsByExternalId(externalId)) continue;
 
@@ -305,6 +340,8 @@ public class ApiDataService {
                             BenefitPartner.builder()
                                     .businessName(storeName)
                                     .roadAddress(String.valueOf(item.get("ADDR1")))
+                                    .latitude(lat)
+                                    .longitude(lng)
                                     .businessNumber("OFFICIAL-FOOD-" + externalId)
                                     .contactNumber("null".equals(tel) ? "" : tel)
                                     .zipCode("00000")
@@ -373,6 +410,16 @@ public class ApiDataService {
                     String externalId = String.valueOf(item.get("contentid"));
                     if (repository.existsByExternalId(externalId)) continue;
 
+                    Double lat = null;
+                    Double lng = null;
+
+                    if (item.get("mapy") != null) {
+                        lat = Double.parseDouble(String.valueOf(item.get("mapy")));
+                    }
+                    if (item.get("mapx") != null) {
+                        lng = Double.parseDouble(String.valueOf(item.get("mapx")));
+                    }
+
                     Map<String, Object> intro = fetchDetailIntro(externalId, "38");
 
                     Object photoObj = item.get("firstimage");
@@ -408,6 +455,8 @@ public class ApiDataService {
                                     .source(BenefitPartner.DataSource.TOUR_API)
                                     .officialBusinessHours(String.valueOf(intro.get("opentime")))
                                     .offDays(String.valueOf(intro.get("restdateshopping")))
+                                    .latitude(lat)
+                                    .longitude(lng)
                                     .build();
 
                     partner.updateSearchName();
@@ -525,6 +574,16 @@ public class ApiDataService {
                 String externalId = String.valueOf(item.get(idKey));
                 if (repository.existsByExternalId(externalId)) continue;
 
+                Double lat = null;
+                Double lng = null;
+
+                if (item.get("mapy") != null) {
+                    lat = Double.parseDouble(String.valueOf(item.get("mapy")));
+                }
+                if (item.get("mapx") != null) {
+                    lng = Double.parseDouble(String.valueOf(item.get("mapx")));
+                }
+
                 Object photoObj = item.get(imageKey);
                 String photoUrl =
                         (photoObj != null && !"null".equals(String.valueOf(photoObj)))
@@ -565,6 +624,8 @@ public class ApiDataService {
                                 .category(category)
                                 .source(BenefitPartner.DataSource.TOUR_API)
                                 .storeIntroduction(cleanOverview)
+                                .latitude(lat)
+                                .longitude(lng)
                                 .build();
                 partner.updateSearchName();
 
@@ -668,6 +729,16 @@ public class ApiDataService {
                     String contentId = String.valueOf(item.get("contentid"));
                     if (repository.existsByExternalId(contentId)) continue;
 
+                    Double lat = null;
+                    Double lng = null;
+
+                    if (item.get("mapy") != null) {
+                        lat = Double.parseDouble(String.valueOf(item.get("mapy")));
+                    }
+                    if (item.get("mapx") != null) {
+                        lng = Double.parseDouble(String.valueOf(item.get("mapx")));
+                    }
+
                     Map<String, Object> introInfo = fetchDetailIntro(contentId, "32");
 
                     if (photoUrl.startsWith("http://")) {
@@ -702,6 +773,8 @@ public class ApiDataService {
                                     .category(PartnerCategory.STAY)
                                     .storeIntroduction(detailIntroduction)
                                     .source(BenefitPartner.DataSource.TOUR_API)
+                                    .latitude(lat)
+                                    .longitude(lng)
                                     .officialBusinessHours(
                                             String.format(
                                                     "입실: %s / 퇴실: %s",
@@ -801,6 +874,16 @@ public class ApiDataService {
                             "WELLNESS-" + Math.abs(String.valueOf(item.get("contsTtl")).hashCode());
                     if (repository.existsByExternalId(externalId)) continue;
 
+                    Double lat = null;
+                    Double lng = null;
+
+                    if (item.get("lat") != null) {
+                        lat = Double.parseDouble(String.valueOf(item.get("lat")));
+                    }
+                    if (item.get("lot") != null) {
+                        lng = Double.parseDouble(String.valueOf(item.get("lot")));
+                    }
+
                     String rawTitle = String.valueOf(item.get("contsTtl"));
                     String cleanTitle = extractKoreanTitle(rawTitle);
 
@@ -824,6 +907,8 @@ public class ApiDataService {
                                     .externalId(externalId)
                                     .businessNumber("OFFICIAL-WELLNESS-" + externalId)
                                     .official(true)
+                                    .latitude(lat)
+                                    .longitude(lng)
                                     .status(Status.APPROVED)
                                     .category(PartnerCategory.BEAUTY)
                                     .source(BenefitPartner.DataSource.TOUR_API)

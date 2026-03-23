@@ -8,6 +8,7 @@ import com.mrpd.server.domain.localroute.entity.*;
 import com.mrpd.server.domain.localroute.repository.RouteLikeRepository;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
 import com.mrpd.server.domain.post.service.PostService;
+import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
@@ -116,6 +117,9 @@ public class RouteService {
             return new RsData<>("404", "로컬 루트를 찾을 수 없습니다.", null);
         }
 
+        var supporterOpt = supporterRepository.findByUserId(route.getUser().getId());
+        Long supporterId = supporterOpt.map(Supporter::getId).orElse(null);
+
         String profileUrl =
                 supporterRepository
                         .findByUserId(route.getUser().getId())
@@ -142,7 +146,8 @@ public class RouteService {
                         revCount,
                         likeCount,
                         isLiked,
-                        profileUrl);
+                        profileUrl,
+                        supporterId);
 
         return new RsData<>("200", "코스 상세 정보를 조회했습니다.", response);
     }
