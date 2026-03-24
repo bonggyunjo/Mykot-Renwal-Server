@@ -18,3 +18,4 @@ public class WebConfig implements WebMvcConfigurer {
         resolvers.add(currentUserArgumentResolver);
     }
 }
+g
