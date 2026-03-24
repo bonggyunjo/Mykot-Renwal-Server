@@ -540,4 +540,30 @@ public class UserService {
                                             .build());
                         });
     }
+
+    /**
+     * 타인 조회용 공개 프로필 정보(채팅 상대방 등)를 반환.
+     * 민감한 개인정보(이메일, 전화번호 등)는 제외.
+     *
+     * @param userId 조회할 사용자 ID
+     * @return 닉네임과 프로필 이미지만 포함된 DTO
+     */
+    @Transactional(readOnly = true)
+    public RsData<UserPublicProfileResponse> getUserPublicProfile(Long userId) {
+        User user = findById(userId);
+
+        String fullProfileUrl = null;
+        if (user.getProfile() != null && !user.getProfile().isEmpty()) {
+            fullProfileUrl = fileStorageService.getProfileImageUrl(user.getProfile());
+        }
+
+        String displayName = user.getNickname() != null ? user.getNickname() : user.getName();
+
+        UserPublicProfileResponse response = UserPublicProfileResponse.builder()
+                .nickname(displayName)
+                .profileImageUrl(fullProfileUrl)
+                .build();
+
+        return new RsData<>("200", "공개 프로필 정보를 조회했습니다.", response);
+    }
 }
