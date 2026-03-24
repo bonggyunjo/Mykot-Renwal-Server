@@ -211,6 +211,9 @@ public class ApiSecurityConfig {
                                         .requestMatchers(HttpMethod.PATCH, "/api/*/users/*")
                                         .authenticated()
 
+                                        .requestMatchers(HttpMethod.GET, "/api/*/users/*/profile")
+                                        .permitAll()
+
                                         // 이메일 인증
                                         .requestMatchers(
                                                 HttpMethod.POST, "/api/*/auth/request-code")
