@@ -3,6 +3,7 @@ package com.mrpd.server.domain.user.controller;
 import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
 import com.mrpd.server.domain.user.dto.request.*;
 import com.mrpd.server.domain.user.dto.response.UserDetailResponse;
+import com.mrpd.server.domain.user.dto.response.UserPublicProfileResponse;
 import com.mrpd.server.domain.user.dto.response.UserStatsResponse;
 import com.mrpd.server.domain.user.service.AuthService;
 import com.mrpd.server.domain.user.service.UserService;
@@ -204,5 +205,18 @@ public class UserController {
     public RsData<UserStatsResponse> getMyStats(
             @Parameter(hidden = true) @CurrentUser SecurityUser user) {
         return userService.getUserStats(user.getId());
+    }
+
+    @GetMapping("/{id}/profile")
+    @Operation(summary = "타인 공개 프로필 조회", description = "채팅방 등에서 타인의 닉네임과 프로필 이미지를 조회합니다.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "조회 성공"),
+        @ApiResponse(responseCode = "404", description = "사용자를 찾을 수 없음")
+    })
+    public ResponseEntity<RsData<UserPublicProfileResponse>> getUserPublicProfile(
+            @Parameter(description = "조회할 유저의 PK (ID)", example = "4") @PathVariable("id") Long id) {
+        
+        RsData<UserPublicProfileResponse> rsData = userService.getUserPublicProfile(id);
+        return ResponseEntity.ok(rsData);
     }
 }
