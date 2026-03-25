@@ -21,7 +21,6 @@ public interface SupporterMapper {
     @Mapping(target = "attachments", ignore = true)
     @Mapping(target = "languages", ignore = true)
     @Mapping(target = "profileImageUrl", ignore = true)
-    @Mapping(target = "guidingDuration", source = "guidingDuration")
     @Mapping(target = "weekdayStartTime", source = "weekdayStartTime", dateFormat = "HH:mm")
     @Mapping(target = "weekdayEndTime", source = "weekdayEndTime", dateFormat = "HH:mm")
     @Mapping(target = "weekendStartTime", source = "weekendStartTime", dateFormat = "HH:mm")
@@ -37,7 +36,6 @@ public interface SupporterMapper {
     @Mapping(target = "attachments", ignore = true)
     @Mapping(target = "languages", ignore = true)
     @Mapping(target = "profileImageUrl", ignore = true)
-    @Mapping(target = "guidingDuration", source = "guidingDuration")
     @Mapping(target = "weekdayStartTime", source = "weekdayStartTime", dateFormat = "HH:mm")
     @Mapping(target = "weekdayEndTime", source = "weekdayEndTime", dateFormat = "HH:mm")
     @Mapping(target = "weekendStartTime", source = "weekendStartTime", dateFormat = "HH:mm")
@@ -48,10 +46,6 @@ public interface SupporterMapper {
 
     @Mapping(target = "partnerType", expression = "java(supporter.getPartnerType().name())")
     @Mapping(target = "email", source = "user.email")
-    @Mapping(
-            target = "guidingDuration",
-            expression =
-                    "java(supporter.getGuidingDuration() != null ? supporter.getGuidingDuration().getDescription() : null)")
     @Mapping(
             target = "weekdayDays",
             expression = "java(mapStringToList(supporter.getWeekdayDays()))")

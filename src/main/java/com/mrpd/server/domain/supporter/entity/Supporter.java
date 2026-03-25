@@ -46,13 +46,8 @@ public class Supporter extends BaseEntity {
     /** 대학생 서포터즈 전용 */
     private String university;
 
-    private String major;
-
     /** 전문가 파트너 전용 */
     private String jobTitle;
-
-    /** 공통 */
-    private String licenseName;
 
     private Long serviceRate;
     private String rateType;
@@ -118,4 +113,10 @@ public class Supporter extends BaseEntity {
 
     @Column(name = "weekend_days")
     private String weekendDays;
+
+    @Column(name = "sns")
+    private String sns;
+
+    @Column(name = "location")
+    private String location;
 }
