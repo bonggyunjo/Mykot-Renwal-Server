@@ -44,6 +44,7 @@ out/
 **/application-secret.yml
 application-secret.yml
 **/.cursor/rules
+firebase-service-account.json
 
 ### MapStruct Generated Files ###
 src/main/generated/

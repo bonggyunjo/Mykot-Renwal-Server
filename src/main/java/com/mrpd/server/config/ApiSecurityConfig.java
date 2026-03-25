@@ -118,6 +118,8 @@ public class ApiSecurityConfig {
                                         .requestMatchers(HttpMethod.GET, "/api/*/post")
                                         .permitAll()
 
+                                        .requestMatchers("/api/v1/firebase/**").authenticated()
+
                                         // 베네핏 파트너
                                         .requestMatchers(HttpMethod.GET, "/api/*/friends/**")
                                         .permitAll()
