@@ -171,4 +171,3 @@ public class SupporterResponse {
         private String title;
     }
 }
-

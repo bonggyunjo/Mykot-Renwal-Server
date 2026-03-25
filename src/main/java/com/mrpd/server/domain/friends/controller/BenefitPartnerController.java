@@ -249,23 +249,25 @@ public class BenefitPartnerController {
 
     @Operation(
             summary = "카테고리별 추천 프랜즈 조회",
-            description = "메인 페이지용으로 각 카테고리(FOOD, SHOPPING, BEAUTY, STAY)별 평점이 가장 높은 매장을 1개씩 총 4개 조회합니다.")
+            description =
+                    "메인 페이지용으로 각 카테고리(FOOD, SHOPPING, BEAUTY, STAY)별 평점이 가장 높은 매장을 1개씩 총 4개 조회합니다.")
     @ApiResponses(
             value = {
-                    @ApiResponse(
-                            responseCode = "200",
-                            description = "추천 목록 조회 성공",
-                            content =
-                            @Content(
-                                    schema =
-                                    @Schema(
-                                            implementation =
-                                                    BenefitPartnerDetailResponse
-                                                            .class)))
+                @ApiResponse(
+                        responseCode = "200",
+                        description = "추천 목록 조회 성공",
+                        content =
+                                @Content(
+                                        schema =
+                                                @Schema(
+                                                        implementation =
+                                                                BenefitPartnerDetailResponse
+                                                                        .class)))
             })
     @GetMapping("/recommendations")
     public ResponseEntity<RsData<List<BenefitPartnerDetailResponse>>> getTopRatedPerCategory() {
-        RsData<List<BenefitPartnerDetailResponse>> response = benefitPartnerService.getTopRatedPerCategory();
+        RsData<List<BenefitPartnerDetailResponse>> response =
+                benefitPartnerService.getTopRatedPerCategory();
         return ResponseEntity.ok(response);
     }
 }

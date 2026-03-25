@@ -268,7 +268,8 @@ public class SupporterService {
                                         new BusinessLogicException(
                                                 ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
 
-        List<Route> myRoutes = routeRepository.findByUserIdOrderByIdDesc(supporter.getUser().getId());
+        List<Route> myRoutes =
+                routeRepository.findByUserIdOrderByIdDesc(supporter.getUser().getId());
 
         if (supporter.getStatus() != Status.APPROVED) {
             throw new BusinessLogicException(ExceptionCode.SUPPORTER_NOT_APPROVED);
@@ -285,18 +286,21 @@ public class SupporterService {
         response.setReviewCount(postService.getMateReviewCount(id));
 
         if (myRoutes != null) {
-            List<SupporterResponse.RouteDto> routeDtos = myRoutes.stream()
-                    .limit(3)
-                    .map(route -> SupporterResponse.RouteDto.builder()
-                            .id(route.getId())
-                            .title(route.getTitle())
-                            .build())
-                    .collect(Collectors.toList());
+            List<SupporterResponse.RouteDto> routeDtos =
+                    myRoutes.stream()
+                            .limit(3)
+                            .map(
+                                    route ->
+                                            SupporterResponse.RouteDto.builder()
+                                                    .id(route.getId())
+                                                    .title(route.getTitle())
+                                                    .build())
+                            .collect(Collectors.toList());
 
             response.setRoutes(routeDtos);
         }
 
-            return response;
+        return response;
     }
 
     @Transactional
