@@ -115,9 +115,11 @@ public class SupporterResponse {
     @Schema(description = "로컬메이트 프로필 이미지 사진")
     private String profileImageUrl;
 
+    @Translate
     @Schema(description = "경력")
     private String experience;
 
+    @Translate
     @Schema(description = "짧은 소개(상세)")
     private String shortIntro;
 
@@ -145,12 +147,28 @@ public class SupporterResponse {
     @Schema(description = "주말 선택", example = "22:00")
     private List<String> weekendDays;
 
-    @Schema(description = "가이드 가능 기간", example = "2~3일")
-    private String guidingDuration;
-
     @Schema(description = "리뷰 평균 평점", example = "4.5")
     private Double averageRating;
 
     @Schema(description = "리뷰 개수", example = "2")
     private Long reviewCount;
+
+    @Schema(description = "sns 링크", example = "instagram.com")
+    private String sns;
+
+    @Translate
+    @Schema(description = "주 활동지역", example = "해운대구")
+    private String location;
+
+    @Schema(description = "메이트가 작성한 추천 루트 목록")
+    private List<RouteDto> routes;
+
+    @Getter
+    @Setter
+    @Builder
+    public static class RouteDto {
+        private Long id;
+        private String title;
+    }
 }
+

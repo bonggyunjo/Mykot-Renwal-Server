@@ -1,6 +1,8 @@
 package com.mrpd.server.domain.supporter.service;
 
 import com.mrpd.server.domain.image.service.FileStorageService;
+import com.mrpd.server.domain.localroute.entity.Route;
+import com.mrpd.server.domain.localroute.repository.RouteRepository;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.supporter.dto.SupporterRequest;
 import com.mrpd.server.domain.supporter.dto.SupporterResponse;
@@ -37,6 +39,7 @@ public class SupporterService {
     private final SupporterMapper supporterMapper;
     private final FileStorageService fileStorageService;
     private final PostService postService;
+    private final RouteRepository routeRepository;
 
     @Transactional
     public void apply(
@@ -74,28 +77,22 @@ public class SupporterService {
         supporter.setStatus(Status.PENDING);
         supporter.setPartnerType(PartnerType.valueOf(request.getPartnerType().toUpperCase()));
 
-        if (request.getGuidingDuration() != null) {
-            supporter.setGuidingDuration(
-                    GuidingDuration.valueOf(request.getGuidingDuration().toUpperCase()));
-        }
-
         if (profileImage != null && !profileImage.isEmpty()) {
             supporter.setProfileImageUrl(fileStorageService.saveProfileImage(profileImage));
         }
 
         if (supporter.getPartnerType() == PartnerType.STUDENT) {
             supporter.setUniversity(request.getUniversity());
-            supporter.setMajor(request.getMajor());
         } else {
             supporter.setJobTitle(request.getJobTitle());
         }
 
-        supporter.setLicenseName(request.getLicenseName());
         supporter.setServiceRate(request.getServiceRate());
         supporter.setRateType(request.getRateType());
         supporter.setBankName(request.getBankName());
         supporter.setAccountNumber(request.getAccountNumber());
         supporter.setAccountHolder(request.getAccountHolder());
+        supporter.setSns(request.getSns());
 
         if (request.getLanguages() != null) {
             Set<SupporterLanguage> languages =
@@ -271,6 +268,8 @@ public class SupporterService {
                                         new BusinessLogicException(
                                                 ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
 
+        List<Route> myRoutes = routeRepository.findByUserIdOrderByIdDesc(supporter.getUser().getId());
+
         if (supporter.getStatus() != Status.APPROVED) {
             throw new BusinessLogicException(ExceptionCode.SUPPORTER_NOT_APPROVED);
         }
@@ -285,7 +284,19 @@ public class SupporterService {
         response.setAverageRating(postService.getMateAverageRating(id));
         response.setReviewCount(postService.getMateReviewCount(id));
 
-        return response;
+        if (myRoutes != null) {
+            List<SupporterResponse.RouteDto> routeDtos = myRoutes.stream()
+                    .limit(3)
+                    .map(route -> SupporterResponse.RouteDto.builder()
+                            .id(route.getId())
+                            .title(route.getTitle())
+                            .build())
+                    .collect(Collectors.toList());
+
+            response.setRoutes(routeDtos);
+        }
+
+            return response;
     }
 
     @Transactional
@@ -316,10 +327,6 @@ public class SupporterService {
         supporterMapper.updateFromRequest(request, supporter);
 
         supporter.setPartnerType(PartnerType.valueOf(request.getPartnerType().toUpperCase()));
-        if (request.getGuidingDuration() != null) {
-            supporter.setGuidingDuration(
-                    GuidingDuration.valueOf(request.getGuidingDuration().toUpperCase()));
-        }
 
         if (request.getCategoryIds() != null) {
             List<Category> categoryList = categoryRepository.findAllById(request.getCategoryIds());
