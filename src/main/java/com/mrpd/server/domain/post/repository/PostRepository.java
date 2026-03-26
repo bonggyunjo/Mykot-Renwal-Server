@@ -5,6 +5,8 @@ import com.mrpd.server.domain.post.entity.PostCategory;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -67,4 +69,5 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     long countByMateIdAndCategory(Long mateId, PostCategory category);
     List<Post> findAllByCategoryAndCreatedAtAfter(PostCategory category, LocalDateTime startOfMonth);
+    Optional<Post> findFirstByCategoryOrderByCreatedAtDesc(PostCategory category);
 }

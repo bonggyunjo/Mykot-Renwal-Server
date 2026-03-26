@@ -260,4 +260,9 @@ public class PostController {
 
         return postService.getMonthlyBest(type);
     }
+    @Operation(summary = "최신 공지사항 조회", description = "카테고리가 NOTICE인 게시글 중 가장 최근의 1개를 조회합니다.")
+    @GetMapping("/notice/latest")
+    public RsData<PostSummaryResponse> getLatestNotice() {
+        return postService.getLatestNotice();
+    }
 }

@@ -20,6 +20,7 @@ import com.mrpd.server.domain.postcomment.service.PostCommentService;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
+import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
@@ -65,6 +66,16 @@ public class PostService {
     @Transactional
     public RsData<CreatePostResponse> createPost(CreatePostRequest request, Long userId) {
         validateProfanity(request.getContent(), "내용");
+
+        User user = userService.findById(userId);
+        if (PostCategory.NOTICE.equals(request.getCategory())) {
+            boolean isAdmin = user.getRoles().stream()
+                    .anyMatch(role -> role.name().equals("ADMIN") || role.name().equals("ROLE_ADMIN"));
+
+            if (!isAdmin) {
+                throw new BusinessLogicException(ExceptionCode.NOT_ADMIN);
+            }
+        }
 
         List<String> imagePaths = fileStorageService.saveImages(request.getImages());
         List<String> videoPaths = fileStorageService.saveVideos(request.getVideos());
@@ -809,5 +820,23 @@ public class PostService {
                 .toList();
 
         return new RsData<>("200", "이달의 베스트 " + type + " 조회 성공", bestItems);
+    }
+
+    @Transactional(readOnly = true)
+    public RsData<PostSummaryResponse> getLatestNotice() {
+        return postRepository.findFirstByCategoryOrderByCreatedAtDesc(PostCategory.NOTICE)
+                .map(post -> {
+                    String fullProfileUrl = fileStorageService.getProfileImageUrl(post.getUser().getProfile());
+                    return new RsData<>("200", "최신 공지 조회 성공",
+                            PostSummaryResponse.builder()
+                                    .id(post.getId())
+                                    .content(post.getContent())
+                                    .author(post.getUser().getNickname())
+                                    .authorProfile(fullProfileUrl)
+                                    .createdAt(post.getCreatedAt())
+                                    .category(post.getCategory())
+                                    .build());
+                })
+                .orElse(new RsData<>("404", "공지사항이 없습니다.", null));
     }
 }
