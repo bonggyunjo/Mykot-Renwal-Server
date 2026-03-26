@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.post.controller;
 
 import com.mrpd.server.domain.post.dto.request.CreatePostRequest;
+import com.mrpd.server.domain.post.dto.response.BestItemResponse;
 import com.mrpd.server.domain.post.dto.response.CreatePostResponse;
 import com.mrpd.server.domain.post.dto.response.PostPageResponse;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
@@ -240,5 +241,23 @@ public class PostController {
             @RequestParam(name = "size", defaultValue = "10") int size,
             @CurrentUser SecurityUser user) {
         return postService.getLikedPosts(page, size, user.getId());
+    }
+
+    @Operation(
+            summary = "이달의 베스트 조회",
+            description = "이번 달 작성된 리뷰의 별점을 기준으로 상위 3개의 매장, 루트 또는 메이트를 조회합니다.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "베스트 항목 조회 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 타입 파라미터")
+    })
+    @GetMapping("/monthly-best")
+    public RsData<List<BestItemResponse>> getMonthlyBest(
+            @Parameter(description = "조회 타입 (PARTNER, ROUTE, MATE)", required = true, example = "PARTNER")
+            @RequestParam(name = "type") String type) {
+        if (!List.of("PARTNER", "ROUTE", "MATE").contains(type.toUpperCase())) {
+            return new RsData<>("400", "올바르지 않은 타입입니다. (PARTNER, ROUTE, MATE 중 입력)", null);
+        }
+
+        return postService.getMonthlyBest(type);
     }
 }
