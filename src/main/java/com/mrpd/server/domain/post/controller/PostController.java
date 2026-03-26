@@ -1,5 +1,7 @@
 package com.mrpd.server.domain.post.controller;
 
+import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
+import com.mrpd.server.domain.friends.service.BenefitPartnerService;
 import com.mrpd.server.domain.post.dto.request.CreatePostRequest;
 import com.mrpd.server.domain.post.dto.response.BestItemResponse;
 import com.mrpd.server.domain.post.dto.response.CreatePostResponse;
@@ -40,6 +42,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class PostController {
 
     private final PostService postService;
+    private final BenefitPartnerService benefitPartnerService;
 
     /**
      * 새로운 게시글을 생성합니다. 내용, 카테고리와 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
@@ -264,5 +267,10 @@ public class PostController {
     @GetMapping("/notice/latest")
     public RsData<PostSummaryResponse> getLatestNotice() {
         return postService.getLatestNotice();
+    }
+
+    @GetMapping("/friends/promoted/latest")
+    public RsData<BenefitPartnerDetailResponse> getPromotedPartner() {
+        return benefitPartnerService.getRandomPromotedFriends();
     }
 }

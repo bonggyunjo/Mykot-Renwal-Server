@@ -115,4 +115,6 @@ public class BenefitPartnerDetailResponse {
         private String id;
         private int count;
     }
+
+    private boolean isPromoted;
 }

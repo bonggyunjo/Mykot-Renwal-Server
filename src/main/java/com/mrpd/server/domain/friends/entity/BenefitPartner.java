@@ -156,4 +156,7 @@ public class BenefitPartner extends BaseEntity {
 
     @Column(name = "longitude")
     private Double longitude;
+
+    @Column(name = "is_promoted")
+    private boolean isPromoted = false;
 }

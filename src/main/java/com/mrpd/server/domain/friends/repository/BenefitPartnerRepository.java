@@ -146,4 +146,6 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
             nativeQuery = true)
     List<BenefitPartner> findNearbyPartners(
             @Param("lat") Double lat, @Param("lng") Double lng, @Param("radius") Double radius);
+
+    List<BenefitPartner> findAllByIsPromotedTrue();
 }
