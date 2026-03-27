@@ -11,7 +11,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 
-@Translate
+
 @Getter
 @Builder
 @AllArgsConstructor
@@ -20,18 +20,21 @@ public class RouteListResponse {
     @Schema(description = "루트 ID", example = "1")
     private Long id;
 
+    @Translate
     @Schema(description = "코스 제목")
     private String title;
 
     @Schema(description = "대표 이미지 URL")
     private String coverImagePath;
 
+    @Translate
     @Schema(description = "소요 시간")
     private String duration;
 
     @Schema(description = "예상 비용")
     private Integer estimatedBudget;
 
+    @Translate
     @Schema(description = "요약 태그 리스트")
     private List<String> tags;
 
@@ -41,6 +44,7 @@ public class RouteListResponse {
     @Schema(description = "작성자 프로필 이미지 URL")
     private String userProfileUrl;
 
+    @Translate
     @Schema(description = "방문 장소 이름 리스트")
     private List<String> placeNames;
 
