@@ -116,6 +116,7 @@ public class PostService {
                                     .selectedKeywords(request.getSelectedKeywords())
                                     .routeId(request.getRouteId())
                                     .mateId(request.getMateId())
+                                    .tags(request.getTags())
                                     .build());
 
             CreatePostResponse response =
@@ -150,15 +151,12 @@ public class PostService {
 
         Page<Post> postPage;
 
-        if (category != null) {
-            if (keyword != null && !keyword.trim().isEmpty()) {
-                postPage = postRepository.findByCategoryAndKeyword(category, keyword, pageable);
-            } else {
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            postPage = postRepository.findByCategoryAndKeyword(category, keyword, pageable);
+        }
+        else {
+            if (category != null) {
                 postPage = postRepository.findByCategory(category, pageable);
-            }
-        } else {
-            if (keyword != null && !keyword.trim().isEmpty()) {
-                postPage = postRepository.findByContentContaining(keyword, pageable);
             } else {
                 postPage = postRepository.findAllCommunityPosts(pageable);
             }
@@ -219,6 +217,9 @@ public class PostService {
                                             .isLiked(isLiked)
                                             .viewCount(post.getViewCount())
                                             .likeCount(likeCount)
+                                            .tags(post.getTags() != null && !post.getTags().isEmpty()
+                                                    ? Arrays.asList(post.getTags().split(","))
+                                                    : new ArrayList<>())
                                             .build();
                                 })
                         .toList();
@@ -300,6 +301,9 @@ public class PostService {
                         .isLiked(isLiked)
                         .likeCount(likeCount)
                         .viewCount(post.getViewCount())
+                        .tags(post.getTags() != null && !post.getTags().isEmpty()
+                                ? Arrays.asList(post.getTags().split(","))
+                                : new ArrayList<>())
                         .build();
 
         return new RsData<>("200", "게시글을 조회했습니다.", response);
@@ -398,6 +402,7 @@ public class PostService {
             post.setShared(request.isShared());
             post.setImagePaths(finalImagePaths);
             post.setVideoPaths(finalVideoPaths);
+            post.setTags(request.getTags());
 
             if (request.getSelectedKeywords() != null) {
                 post.setSelectedKeywords(new ArrayList<>(request.getSelectedKeywords()));
@@ -428,6 +433,7 @@ public class PostService {
                             .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
                             .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
                             .selectedKeywords(post.getSelectedKeywords())
+                            .tags(post.getTags())
                             .build();
 
             return new RsData<>("200", "게시글이 수정되었습니다.", response);

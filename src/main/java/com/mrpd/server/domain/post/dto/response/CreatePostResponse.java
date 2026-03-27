@@ -53,4 +53,7 @@ public class CreatePostResponse {
 
     @Schema(description = "로컬 메이트 ID", example = "10")
     private Long mateId;
+
+    @Schema(description = "태그", example = "맛집정보")
+    private String tags;
 }
