@@ -92,4 +92,13 @@ public class AdminPartnerController {
 
         return adminPartnerService.changeEditRequestStatus(requestId, status, reason);
     }
+
+    @Operation(summary = "매장 홍보 상태 변경", description = "관리자가 특정 매장을 커뮤니티 배너 홍보 대상으로 설정하거나 해제합니다.")
+    @PatchMapping("/{partnerId}/promoted")
+    @PreAuthorize("hasRole('ADMIN')")
+    public RsData<Void> changePromotedStatus(
+            @PathVariable Long partnerId, @RequestParam boolean isPromoted) {
+
+        return adminPartnerService.changePromotedStatus(partnerId, isPromoted);
+    }
 }

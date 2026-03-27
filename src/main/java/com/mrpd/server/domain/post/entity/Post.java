@@ -96,4 +96,7 @@ public class Post extends BaseEntity {
 
     @Column(name = "mate_id")
     private Long mateId;
+
+    @Column(columnDefinition = "TEXT")
+    private String tags;
 }

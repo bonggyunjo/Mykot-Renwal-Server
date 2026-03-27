@@ -1151,4 +1151,34 @@ public class BenefitPartnerService {
 
         return new RsData<>("200", "카테고리별 추천 목록 조회 성공", result);
     }
+
+    @Transactional
+    public void updatePromotedStatus(Long partnerId, boolean isPromoted) {
+        BenefitPartner benefitPartner =
+                benefitPartnerRepository
+                        .findById(partnerId)
+                        .orElseThrow(
+                                () ->
+                                        new BusinessLogicException(
+                                                ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
+
+        benefitPartner.setPromoted(isPromoted);
+    }
+
+    @Transactional(readOnly = true)
+    public RsData<BenefitPartnerDetailResponse> getRandomPromotedFriends() {
+        List<BenefitPartner> promotedPartners = benefitPartnerRepository.findAllByIsPromotedTrue();
+
+        if (promotedPartners.isEmpty()) {
+            return new RsData<>("404", "홍보 중인 매장이 없습니다.", null);
+        }
+
+        java.util.Collections.shuffle(promotedPartners);
+        BenefitPartner partner = promotedPartners.get(0);
+
+        BenefitPartnerDetailResponse dto = benefitPartnerMapper.toDetailDto(partner);
+        dto.setPhoto(fileStorageService.getFriendsImageUrl(partner.getPhoto()));
+
+        return new RsData<>("200", "홍보 매장 조회 성공", dto);
+    }
 }

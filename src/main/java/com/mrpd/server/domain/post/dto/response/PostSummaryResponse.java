@@ -84,4 +84,7 @@ public class PostSummaryResponse {
 
     @Schema(description = "리뷰 대상 메이트 고유 식별자(ID)", example = "10")
     private Long mateId;
+
+    @Schema(description = "태그", example = "맛집정보")
+    private List<String> tags;
 }

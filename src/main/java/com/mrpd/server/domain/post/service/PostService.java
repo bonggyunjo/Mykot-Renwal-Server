@@ -1,8 +1,13 @@
 package com.mrpd.server.domain.post.service;
 
 import com.mrpd.server.domain.bookmark.repository.BookMarkRepository;
+import com.mrpd.server.domain.friends.entity.BenefitPartner;
+import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
+import com.mrpd.server.domain.localroute.entity.Route;
+import com.mrpd.server.domain.localroute.repository.RouteRepository;
 import com.mrpd.server.domain.post.dto.request.CreatePostRequest;
+import com.mrpd.server.domain.post.dto.response.BestItemResponse;
 import com.mrpd.server.domain.post.dto.response.CreatePostResponse;
 import com.mrpd.server.domain.post.dto.response.PostPageResponse;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
@@ -13,15 +18,17 @@ import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.post.repository.PostViewHistoryRepository;
 import com.mrpd.server.domain.postcomment.service.PostCommentService;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
+import com.mrpd.server.domain.supporter.entity.Supporter;
+import com.mrpd.server.domain.supporter.repository.SupporterRepository;
+import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -44,6 +51,9 @@ public class PostService {
     private final BookMarkRepository bookMarkRepository;
     private final PostLikeRepository postLikeRepository;
     private final PostViewHistoryRepository postViewHistoryRepository;
+    private final BenefitPartnerRepository benefitPartnerRepository;
+    private final SupporterRepository supporterRepository;
+    private final RouteRepository routeRepository;
 
     private static final List<String> PROFANITY_WORDS =
             Arrays.asList(
@@ -55,6 +65,20 @@ public class PostService {
     @Transactional
     public RsData<CreatePostResponse> createPost(CreatePostRequest request, Long userId) {
         validateProfanity(request.getContent(), "내용");
+
+        User user = userService.findById(userId);
+        if (PostCategory.NOTICE.equals(request.getCategory())) {
+            boolean isAdmin =
+                    user.getRoles().stream()
+                            .anyMatch(
+                                    role ->
+                                            role.name().equals("ADMIN")
+                                                    || role.name().equals("ROLE_ADMIN"));
+
+            if (!isAdmin) {
+                throw new BusinessLogicException(ExceptionCode.NOT_ADMIN);
+            }
+        }
 
         List<String> imagePaths = fileStorageService.saveImages(request.getImages());
         List<String> videoPaths = fileStorageService.saveVideos(request.getVideos());
@@ -95,6 +119,7 @@ public class PostService {
                                     .selectedKeywords(request.getSelectedKeywords())
                                     .routeId(request.getRouteId())
                                     .mateId(request.getMateId())
+                                    .tags(request.getTags())
                                     .build());
 
             CreatePostResponse response =
@@ -129,15 +154,11 @@ public class PostService {
 
         Page<Post> postPage;
 
-        if (category != null) {
-            if (keyword != null && !keyword.trim().isEmpty()) {
-                postPage = postRepository.findByCategoryAndKeyword(category, keyword, pageable);
-            } else {
-                postPage = postRepository.findByCategory(category, pageable);
-            }
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            postPage = postRepository.findByCategoryAndKeyword(category, keyword, pageable);
         } else {
-            if (keyword != null && !keyword.trim().isEmpty()) {
-                postPage = postRepository.findByContentContaining(keyword, pageable);
+            if (category != null) {
+                postPage = postRepository.findByCategory(category, pageable);
             } else {
                 postPage = postRepository.findAllCommunityPosts(pageable);
             }
@@ -198,6 +219,12 @@ public class PostService {
                                             .isLiked(isLiked)
                                             .viewCount(post.getViewCount())
                                             .likeCount(likeCount)
+                                            .tags(
+                                                    post.getTags() != null
+                                                                    && !post.getTags().isEmpty()
+                                                            ? Arrays.asList(
+                                                                    post.getTags().split(","))
+                                                            : new ArrayList<>())
                                             .build();
                                 })
                         .toList();
@@ -279,6 +306,10 @@ public class PostService {
                         .isLiked(isLiked)
                         .likeCount(likeCount)
                         .viewCount(post.getViewCount())
+                        .tags(
+                                post.getTags() != null && !post.getTags().isEmpty()
+                                        ? Arrays.asList(post.getTags().split(","))
+                                        : new ArrayList<>())
                         .build();
 
         return new RsData<>("200", "게시글을 조회했습니다.", response);
@@ -377,6 +408,7 @@ public class PostService {
             post.setShared(request.isShared());
             post.setImagePaths(finalImagePaths);
             post.setVideoPaths(finalVideoPaths);
+            post.setTags(request.getTags());
 
             if (request.getSelectedKeywords() != null) {
                 post.setSelectedKeywords(new ArrayList<>(request.getSelectedKeywords()));
@@ -407,6 +439,7 @@ public class PostService {
                             .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
                             .videoUrls(fileStorageService.getVideoUrls(post.getVideoPaths()))
                             .selectedKeywords(post.getSelectedKeywords())
+                            .tags(post.getTags())
                             .build();
 
             return new RsData<>("200", "게시글이 수정되었습니다.", response);
@@ -730,5 +763,117 @@ public class PostService {
 
     public long getMateReviewCount(Long mateId) {
         return postRepository.countByMateIdAndCategory(mateId, PostCategory.REVIEW);
+    }
+
+    /** 이달의 베스트 조회 (매장/루트/메이트 통합 로직) */
+    @Transactional(readOnly = true)
+    public RsData<List<BestItemResponse>> getMonthlyBest(String type) {
+        LocalDateTime startOfMonth = LocalDate.now().withDayOfMonth(1).atStartOfDay();
+
+        List<Post> monthlyReviews =
+                postRepository.findAllByCategoryAndCreatedAtAfter(
+                        PostCategory.REVIEW, startOfMonth);
+
+        Map<Long, List<Post>> grouped =
+                switch (type.toUpperCase()) {
+                    case "PARTNER" ->
+                            monthlyReviews.stream()
+                                    .filter(p -> p.getFriendsId() != null)
+                                    .collect(Collectors.groupingBy(Post::getFriendsId));
+                    case "ROUTE" ->
+                            monthlyReviews.stream()
+                                    .filter(p -> p.getRouteId() != null)
+                                    .collect(Collectors.groupingBy(Post::getRouteId));
+                    case "MATE" ->
+                            monthlyReviews.stream()
+                                    .filter(p -> p.getMateId() != null)
+                                    .collect(Collectors.groupingBy(Post::getMateId));
+                    default -> Map.of();
+                };
+
+        List<BestItemResponse> bestItems =
+                grouped.entrySet().stream()
+                        .map(
+                                entry -> {
+                                    Long id = entry.getKey();
+                                    List<Post> reviews = entry.getValue();
+                                    double avg =
+                                            reviews.stream()
+                                                    .mapToInt(
+                                                            p ->
+                                                                    p.getRating() != null
+                                                                            ? p.getRating()
+                                                                            : 0)
+                                                    .average()
+                                                    .orElse(0.0);
+
+                                    String finalName;
+
+                                    if ("PARTNER".equalsIgnoreCase(type)) {
+                                        finalName =
+                                                benefitPartnerRepository
+                                                        .findById(id)
+                                                        .map(BenefitPartner::getBusinessName)
+                                                        .orElse("알 수 없음");
+
+                                    } else if ("ROUTE".equalsIgnoreCase(type)) {
+                                        finalName =
+                                                routeRepository
+                                                        .findById(id)
+                                                        .map(Route::getTitle)
+                                                        .orElse("알 수 없음");
+
+                                    } else if ("MATE".equalsIgnoreCase(type)) {
+                                        finalName =
+                                                supporterRepository
+                                                        .findById(id)
+                                                        .map(Supporter::getName)
+                                                        .orElse("알 수 없음");
+
+                                    } else {
+                                        finalName = "알 수 없음";
+                                    }
+
+                                    return BestItemResponse.builder()
+                                            .id(id)
+                                            .name(finalName)
+                                            .averageRating(Math.round(avg * 10) / 10.0)
+                                            .reviewCount((long) reviews.size())
+                                            .type(type.toUpperCase())
+                                            .build();
+                                })
+                        .sorted(
+                                Comparator.comparing(BestItemResponse::getAverageRating)
+                                        .reversed()
+                                        .thenComparing(BestItemResponse::getReviewCount)
+                                        .reversed())
+                        .limit(3)
+                        .toList();
+
+        return new RsData<>("200", "이달의 베스트 " + type + " 조회 성공", bestItems);
+    }
+
+    @Transactional(readOnly = true)
+    public RsData<PostSummaryResponse> getLatestNotice() {
+        return postRepository
+                .findFirstByCategoryOrderByCreatedAtDesc(PostCategory.NOTICE)
+                .map(
+                        post -> {
+                            String fullProfileUrl =
+                                    fileStorageService.getProfileImageUrl(
+                                            post.getUser().getProfile());
+                            return new RsData<>(
+                                    "200",
+                                    "최신 공지 조회 성공",
+                                    PostSummaryResponse.builder()
+                                            .id(post.getId())
+                                            .content(post.getContent())
+                                            .author(post.getUser().getNickname())
+                                            .authorProfile(fullProfileUrl)
+                                            .createdAt(post.getCreatedAt())
+                                            .category(post.getCategory())
+                                            .build());
+                        })
+                .orElse(new RsData<>("404", "공지사항이 없습니다.", null));
     }
 }

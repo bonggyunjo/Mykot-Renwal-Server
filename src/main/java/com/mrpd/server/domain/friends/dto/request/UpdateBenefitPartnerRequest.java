@@ -140,4 +140,6 @@ public class UpdateBenefitPartnerRequest {
             return this.mainService;
         }
     }
+
+    private boolean isPromoted;
 }

@@ -8,25 +8,24 @@ import java.util.List;
 import java.util.stream.Collectors;
 import lombok.*;
 
-@Translate
 @Getter
 @Builder
 @AllArgsConstructor
 public class RouteDetailResponse {
     private Long id;
     private Long authorId;
-    private String title;
+    @Translate private String title;
     private String coverImagePath;
     private String duration;
-    private String transportation;
+    @Translate private String transportation;
     private Integer estimatedBudget;
-    private String introduction;
+    @Translate private String introduction;
     private String authorName;
     private String userProfileUrl;
 
-    private List<RouteItemResponse> items;
+    @Translate private List<RouteItemResponse> items;
 
-    private List<String> tags;
+    @Translate private List<String> tags;
 
     private Double averageRating;
     private Long reviewCount;
@@ -76,22 +75,21 @@ public class RouteDetailResponse {
                 .build();
     }
 
-    @Translate
     @Getter
     @Builder
     @AllArgsConstructor
     public static class RouteItemResponse {
-        private String placeName;
-        private String roadAddr;
-        private String detailAddr;
+        @Translate private String placeName;
+        @Translate private String roadAddr;
+        @Translate private String detailAddr;
         private Double latitude;
         private Double longitude;
         private Integer sequence;
         private String visitTime;
-        private String transportMethod;
-        private String transportMemo;
-        private String content;
-        private String tip;
+        @Translate private String transportMethod;
+        @Translate private String transportMemo;
+        @Translate private String content;
+        @Translate private String tip;
         private List<String> itemImages;
         private String linkUrl;
 

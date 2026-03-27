@@ -9,7 +9,8 @@ public enum PostCategory {
     UNDEFINED("미지정"),
     QNA("질문/답변"),
     DAILY("일상공유"),
-    REVIEW("프렌즈 후기");
+    REVIEW("후기"),
+    NOTICE("공지사항");
 
     private final String name;
 }

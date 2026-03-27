@@ -1,6 +1,9 @@
 package com.mrpd.server.domain.post.controller;
 
+import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
+import com.mrpd.server.domain.friends.service.BenefitPartnerService;
 import com.mrpd.server.domain.post.dto.request.CreatePostRequest;
+import com.mrpd.server.domain.post.dto.response.BestItemResponse;
 import com.mrpd.server.domain.post.dto.response.CreatePostResponse;
 import com.mrpd.server.domain.post.dto.response.PostPageResponse;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
@@ -39,6 +42,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class PostController {
 
     private final PostService postService;
+    private final BenefitPartnerService benefitPartnerService;
 
     /**
      * 새로운 게시글을 생성합니다. 내용, 카테고리와 함께 이미지 및 동영상 파일을 첨부할 수 있습니다.
@@ -240,5 +244,39 @@ public class PostController {
             @RequestParam(name = "size", defaultValue = "10") int size,
             @CurrentUser SecurityUser user) {
         return postService.getLikedPosts(page, size, user.getId());
+    }
+
+    @Operation(
+            summary = "이달의 베스트 조회",
+            description = "이번 달 작성된 리뷰의 별점을 기준으로 상위 3개의 매장, 루트 또는 메이트를 조회합니다.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "200", description = "베스트 항목 조회 성공"),
+                @ApiResponse(responseCode = "400", description = "잘못된 타입 파라미터")
+            })
+    @GetMapping("/monthly-best")
+    public RsData<List<BestItemResponse>> getMonthlyBest(
+            @Parameter(
+                            description = "조회 타입 (PARTNER, ROUTE, MATE)",
+                            required = true,
+                            example = "PARTNER")
+                    @RequestParam(name = "type")
+                    String type) {
+        if (!List.of("PARTNER", "ROUTE", "MATE").contains(type.toUpperCase())) {
+            return new RsData<>("400", "올바르지 않은 타입입니다. (PARTNER, ROUTE, MATE 중 입력)", null);
+        }
+
+        return postService.getMonthlyBest(type);
+    }
+
+    @Operation(summary = "최신 공지사항 조회", description = "카테고리가 NOTICE인 게시글 중 가장 최근의 1개를 조회합니다.")
+    @GetMapping("/notice/latest")
+    public RsData<PostSummaryResponse> getLatestNotice() {
+        return postService.getLatestNotice();
+    }
+
+    @GetMapping("/friends/promoted/latest")
+    public RsData<BenefitPartnerDetailResponse> getPromotedPartner() {
+        return benefitPartnerService.getRandomPromotedFriends();
     }
 }
