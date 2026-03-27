@@ -14,23 +14,18 @@ import lombok.*;
 public class RouteDetailResponse {
     private Long id;
     private Long authorId;
-    @Translate
-    private String title;
+    @Translate private String title;
     private String coverImagePath;
     private String duration;
-    @Translate
-    private String transportation;
+    @Translate private String transportation;
     private Integer estimatedBudget;
-    @Translate
-    private String introduction;
+    @Translate private String introduction;
     private String authorName;
     private String userProfileUrl;
 
-    @Translate
-    private List<RouteItemResponse> items;
+    @Translate private List<RouteItemResponse> items;
 
-    @Translate
-    private List<String> tags;
+    @Translate private List<String> tags;
 
     private Double averageRating;
     private Long reviewCount;
@@ -84,24 +79,17 @@ public class RouteDetailResponse {
     @Builder
     @AllArgsConstructor
     public static class RouteItemResponse {
-        @Translate
-        private String placeName;
-        @Translate
-        private String roadAddr;
-        @Translate
-        private String detailAddr;
+        @Translate private String placeName;
+        @Translate private String roadAddr;
+        @Translate private String detailAddr;
         private Double latitude;
         private Double longitude;
         private Integer sequence;
         private String visitTime;
-        @Translate
-        private String transportMethod;
-        @Translate
-        private String transportMemo;
-        @Translate
-        private String content;
-        @Translate
-        private String tip;
+        @Translate private String transportMethod;
+        @Translate private String transportMemo;
+        @Translate private String content;
+        @Translate private String tip;
         private List<String> itemImages;
         private String linkUrl;
 

@@ -16,6 +16,5 @@ public class BestItemResponse {
     private Long reviewCount;
     private String type;
 
-    public BestItemResponse(Long key, double v, int size) {
-    }
+    public BestItemResponse(Long key, double v, int size) {}
 }

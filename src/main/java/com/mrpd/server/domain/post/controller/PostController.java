@@ -249,20 +249,26 @@ public class PostController {
     @Operation(
             summary = "이달의 베스트 조회",
             description = "이번 달 작성된 리뷰의 별점을 기준으로 상위 3개의 매장, 루트 또는 메이트를 조회합니다.")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "베스트 항목 조회 성공"),
-            @ApiResponse(responseCode = "400", description = "잘못된 타입 파라미터")
-    })
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "200", description = "베스트 항목 조회 성공"),
+                @ApiResponse(responseCode = "400", description = "잘못된 타입 파라미터")
+            })
     @GetMapping("/monthly-best")
     public RsData<List<BestItemResponse>> getMonthlyBest(
-            @Parameter(description = "조회 타입 (PARTNER, ROUTE, MATE)", required = true, example = "PARTNER")
-            @RequestParam(name = "type") String type) {
+            @Parameter(
+                            description = "조회 타입 (PARTNER, ROUTE, MATE)",
+                            required = true,
+                            example = "PARTNER")
+                    @RequestParam(name = "type")
+                    String type) {
         if (!List.of("PARTNER", "ROUTE", "MATE").contains(type.toUpperCase())) {
             return new RsData<>("400", "올바르지 않은 타입입니다. (PARTNER, ROUTE, MATE 중 입력)", null);
         }
 
         return postService.getMonthlyBest(type);
     }
+
     @Operation(summary = "최신 공지사항 조회", description = "카테고리가 NOTICE인 게시글 중 가장 최근의 1개를 조회합니다.")
     @GetMapping("/notice/latest")
     public RsData<PostSummaryResponse> getLatestNotice() {

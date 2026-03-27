@@ -1154,8 +1154,13 @@ public class BenefitPartnerService {
 
     @Transactional
     public void updatePromotedStatus(Long partnerId, boolean isPromoted) {
-        BenefitPartner benefitPartner = benefitPartnerRepository.findById(partnerId)
-                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
+        BenefitPartner benefitPartner =
+                benefitPartnerRepository
+                        .findById(partnerId)
+                        .orElseThrow(
+                                () ->
+                                        new BusinessLogicException(
+                                                ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
         benefitPartner.setPromoted(isPromoted);
     }

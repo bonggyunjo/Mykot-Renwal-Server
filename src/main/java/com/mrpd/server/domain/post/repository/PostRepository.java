@@ -2,11 +2,9 @@ package com.mrpd.server.domain.post.repository;
 
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.entity.PostCategory;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -28,10 +26,11 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                     + "ORDER BY p.id DESC")
     Page<Post> findByCategory(@Param("category") PostCategory category, Pageable pageable);
 
-    @Query("SELECT p FROM Post p WHERE " +
-            "(p.content LIKE %:keyword% OR p.tags LIKE %:keyword%) " +
-            "AND (:category IS NULL OR p.category = :category) " +
-            "AND p.user IS NOT NULL")
+    @Query(
+            "SELECT p FROM Post p WHERE "
+                    + "(p.content LIKE %:keyword% OR p.tags LIKE %:keyword%) "
+                    + "AND (:category IS NULL OR p.category = :category) "
+                    + "AND p.user IS NOT NULL")
     Page<Post> findByCategoryAndKeyword(
             @Param("category") PostCategory category,
             @Param("keyword") String keyword,
@@ -67,6 +66,9 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     List<Post> findAllByMateIdAndCategoryOrderByCreatedAtDesc(Long mateId, PostCategory category);
 
     long countByMateIdAndCategory(Long mateId, PostCategory category);
-    List<Post> findAllByCategoryAndCreatedAtAfter(PostCategory category, LocalDateTime startOfMonth);
+
+    List<Post> findAllByCategoryAndCreatedAtAfter(
+            PostCategory category, LocalDateTime startOfMonth);
+
     Optional<Post> findFirstByCategoryOrderByCreatedAtDesc(PostCategory category);
 }
