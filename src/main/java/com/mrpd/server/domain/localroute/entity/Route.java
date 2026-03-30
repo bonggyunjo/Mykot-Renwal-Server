@@ -137,4 +137,21 @@ public class Route extends BaseEntity {
     public long getActiveLikeCount() {
         return routeLikes.stream().filter(RouteLike::isActive).count();
     }
+
+    public List<String> getAllImagePaths() {
+        List<String> paths = new ArrayList<>();
+
+        if (this.coverImagePath != null) {
+            paths.add(this.coverImagePath);
+        }
+        if (this.routeItems != null) {
+            for (RouteItem item : this.routeItems) {
+                if (item.getImages() != null) {
+                    item.getImages().forEach(img -> paths.add(img.getImagePath()));
+                }
+            }
+        }
+
+        return paths;
+    }
 }

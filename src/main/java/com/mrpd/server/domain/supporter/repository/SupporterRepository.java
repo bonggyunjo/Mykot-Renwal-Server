@@ -7,8 +7,10 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface SupporterRepository extends JpaRepository<Supporter, Long> {
 
@@ -47,4 +49,24 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
             @Param("status") Status status,
             @Param("search") String search,
             @Param("duration") GuidingDuration duration);
+
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM supporter_attachments WHERE supporter_id = (SELECT id FROM supporters WHERE user_id = :userId)", nativeQuery = true)
+    void deleteAttachmentsByUserId(@Param("userId") Long userId);
+
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM supporter_languages WHERE supporter_id = (SELECT id FROM supporters WHERE user_id = :userId)", nativeQuery = true)
+    void deleteLanguagesByUserId(@Param("userId") Long userId);
+
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM supporter_category_map WHERE supporter_id = (SELECT id FROM supporters WHERE user_id = :userId)", nativeQuery = true)
+    void deleteCategoryMapsByUserId(@Param("userId") Long userId);
+
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM Supporter s WHERE s.user.id = :userId")
+    void deleteByUserIdDirectly(@Param("userId") Long userId);
 }
