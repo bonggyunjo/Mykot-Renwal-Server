@@ -65,7 +65,8 @@ public class RouteListResponse {
             Double averageRating,
             Long reviewCount,
             Long likeCount,
-            Boolean isLiked) {
+            Boolean isLiked,
+            String userProfileUrl) {
         return RouteListResponse.builder()
                 .id(route.getId())
                 .title(route.getTitle())
@@ -73,7 +74,7 @@ public class RouteListResponse {
                 .duration(route.getDuration())
                 .estimatedBudget(route.getEstimatedBudget())
                 .authorName(route.getUser().getNickname())
-                .userProfileUrl(fileStorageService.getProfileImageUrl(route.getUser().getProfile()))
+                .userProfileUrl(userProfileUrl)
                 .placeNames(
                         route.getRouteItems().stream()
                                 .map(RouteItem::getPlaceName)

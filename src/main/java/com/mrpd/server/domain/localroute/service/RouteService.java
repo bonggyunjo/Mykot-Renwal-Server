@@ -172,13 +172,24 @@ public class RouteService {
                                                     && routeLikeRepository
                                                             .existsByRouteIdAndUserIdAndIsActiveTrue(
                                                                     route.getId(), currentUserId);
+
+                                    String userProfileUrl =
+                                            supporterRepository
+                                                    .findByUserId(route.getUser().getId())
+                                                    .map(
+                                                            supporter ->
+                                                                    fileStorageService.getProfileImageUrl(
+                                                                            supporter.getProfileImageUrl()))
+                                                    .orElse(null);
+
                                     return RouteListResponse.from(
                                             route,
                                             fileStorageService,
                                             avg,
                                             count,
                                             likeCount,
-                                            isLiked);
+                                            isLiked,
+                                            userProfileUrl);
                                 })
                         .sorted(
                                 Comparator.comparing(RouteListResponse::getLikeCount)
@@ -371,13 +382,23 @@ public class RouteService {
                                                             .existsByRouteIdAndUserIdAndIsActiveTrue(
                                                                     route.getId(), currentUserId);
 
+                                    String userProfileUrl =
+                                            supporterRepository
+                                                    .findByUserId(route.getUser().getId())
+                                                    .map(
+                                                            supporter ->
+                                                                    fileStorageService.getProfileImageUrl(
+                                                                            supporter.getProfileImageUrl()))
+                                                    .orElse(null);
+
                                     return RouteListResponse.from(
                                             route,
                                             fileStorageService,
                                             avg,
                                             count,
                                             likeCount,
-                                            isLiked);
+                                            isLiked,
+                                            userProfileUrl);
                                 })
                         .sorted(
                                 Comparator.comparing(RouteListResponse::getLikeCount)
@@ -406,13 +427,23 @@ public class RouteService {
                                                     .existsByRouteIdAndUserIdAndIsActiveTrue(
                                                             route.getId(), userId);
 
+                                    String userProfileUrl =
+                                            supporterRepository
+                                                    .findByUserId(route.getUser().getId())
+                                                    .map(
+                                                            supporter ->
+                                                                    fileStorageService.getProfileImageUrl(
+                                                                            supporter.getProfileImageUrl()))
+                                                    .orElse(null);
+
                                     return RouteListResponse.from(
                                             route,
                                             fileStorageService,
                                             avg,
                                             count,
                                             likeCount,
-                                            isLiked);
+                                            isLiked,
+                                            userProfileUrl);
                                 })
                         .collect(Collectors.toList());
 
