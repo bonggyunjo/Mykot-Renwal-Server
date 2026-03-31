@@ -43,6 +43,10 @@ public class RouteService {
         String coverPath =
                 (coverImage != null) ? fileStorageService.saveRouteCover(coverImage) : null;
 
+        boolean isSupporter = supporterRepository.existsByUserId(userId);
+        Route.RegistrationType regType = isSupporter ?
+                Route.RegistrationType.NORMAL : Route.RegistrationType.EVENT;
+
         Route route =
                 Route.builder()
                         .title(request.getTitle())
@@ -52,6 +56,7 @@ public class RouteService {
                         .transportation(request.getTransportation())
                         .estimatedBudget(request.getEstimatedBudget())
                         .introduction(request.getIntroduction())
+                        .registrationType(regType)
                         .build();
 
         List<RouteItem> items = new ArrayList<>();
@@ -220,7 +225,9 @@ public class RouteService {
                 request.getDuration(),
                 request.getTransportation(),
                 request.getEstimatedBudget(),
-                request.getIntroduction());
+                request.getIntroduction(),
+                request.getRegistrationType() != null ?
+                        request.getRegistrationType() : route.getRegistrationType());
 
         if (coverImage != null && !coverImage.isEmpty()) {
             String newPath = fileStorageService.saveRouteCover(coverImage);
