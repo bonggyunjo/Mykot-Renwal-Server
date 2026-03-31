@@ -4,9 +4,11 @@ import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
 import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
+import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
+import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.dto.request.*;
 import com.mrpd.server.domain.user.dto.response.*;
@@ -564,6 +566,11 @@ public class UserService {
                 );
             }
 
+            List<Post> privateMatePosts = postRepository.findAllByMateIdAndIsSharedFalse(supporter.getId());
+            deletePostsWithFiles(privateMatePosts);
+
+            postRepository.anonymizeMateReviews(supporter.getId());
+
             supporterRepository.deleteAttachmentsByUserId(userId);
             supporterRepository.deleteLanguagesByUserId(userId);
             supporterRepository.deleteCategoryMapsByUserId(userId);
@@ -580,6 +587,9 @@ public class UserService {
         for (Route route : userRoutes) {
             List<String> allPaths = route.getAllImagePaths();
             for (String path : allPaths) {
+                List<Post> privateRoutePosts = postRepository.findAllByRouteIdAndIsSharedFalse(route.getId());
+                deletePostsWithFiles(privateRoutePosts);
+                postRepository.anonymizeRouteReviews(route.getId());
                 try {
                     fileStorageService.deleteImage(path);
                 } catch (Exception e) {
@@ -587,6 +597,21 @@ public class UserService {
                 }
             }
             routeRepository.delete(route);
+        }
+    }
+
+    private void deletePostsWithFiles(List<Post> posts) {
+        if (posts == null || posts.isEmpty()) return;
+
+        for (Post post : posts) {
+            if (post.getImagePaths() != null && !post.getImagePaths().isEmpty()) {
+                fileStorageService.deleteImages(post.getImagePaths());
+            }
+
+            if (post.getVideoPaths() != null && !post.getVideoPaths().isEmpty()) {
+                fileStorageService.deleteVideos(post.getVideoPaths());
+            }
+            postRepository.delete(post);
         }
     }
 

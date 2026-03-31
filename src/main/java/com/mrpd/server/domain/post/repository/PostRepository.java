@@ -8,9 +8,11 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public interface PostRepository extends JpaRepository<Post, Long> {
@@ -71,4 +73,16 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             PostCategory category, LocalDateTime startOfMonth);
 
     Optional<Post> findFirstByCategoryOrderByCreatedAtDesc(PostCategory category);
+
+    @Modifying
+    @Query("UPDATE Post p SET p.mateId = null WHERE p.mateId = :mateId AND p.isShared = true")
+    void anonymizeMateReviews(@Param("mateId") Long mateId);
+
+    @Modifying
+    @Query("UPDATE Post p SET p.routeId = null WHERE p.routeId = :routeId AND p.isShared = true")
+    void anonymizeRouteReviews(@Param("routeId") Long routeId);
+
+    List<Post> findAllByMateIdAndIsSharedFalse(Long mateId);
+    List<Post> findAllByRouteIdAndIsSharedFalse(Long routeId);
+
 }
