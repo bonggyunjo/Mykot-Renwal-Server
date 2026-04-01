@@ -52,17 +52,26 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
 
     @Modifying
     @Transactional
-    @Query(value = "DELETE FROM supporter_attachments WHERE supporter_id = (SELECT id FROM supporters WHERE user_id = :userId)", nativeQuery = true)
+    @Query(
+            value =
+                    "DELETE FROM supporter_attachments WHERE supporter_id = (SELECT id FROM supporters WHERE user_id = :userId)",
+            nativeQuery = true)
     void deleteAttachmentsByUserId(@Param("userId") Long userId);
 
     @Modifying
     @Transactional
-    @Query(value = "DELETE FROM supporter_languages WHERE supporter_id = (SELECT id FROM supporters WHERE user_id = :userId)", nativeQuery = true)
+    @Query(
+            value =
+                    "DELETE FROM supporter_languages WHERE supporter_id = (SELECT id FROM supporters WHERE user_id = :userId)",
+            nativeQuery = true)
     void deleteLanguagesByUserId(@Param("userId") Long userId);
 
     @Modifying
     @Transactional
-    @Query(value = "DELETE FROM supporter_category_map WHERE supporter_id = (SELECT id FROM supporters WHERE user_id = :userId)", nativeQuery = true)
+    @Query(
+            value =
+                    "DELETE FROM supporter_category_map WHERE supporter_id = (SELECT id FROM supporters WHERE user_id = :userId)",
+            nativeQuery = true)
     void deleteCategoryMapsByUserId(@Param("userId") Long userId);
 
     @Modifying

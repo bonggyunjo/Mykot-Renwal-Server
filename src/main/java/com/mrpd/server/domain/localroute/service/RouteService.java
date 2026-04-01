@@ -47,8 +47,8 @@ public class RouteService {
                 (coverImage != null) ? fileStorageService.saveRouteCover(coverImage) : null;
 
         boolean isSupporter = supporterRepository.existsByUserId(userId);
-        Route.RegistrationType regType = isSupporter ?
-                Route.RegistrationType.NORMAL : Route.RegistrationType.EVENT;
+        Route.RegistrationType regType =
+                isSupporter ? Route.RegistrationType.NORMAL : Route.RegistrationType.EVENT;
 
         Route route =
                 Route.builder()
@@ -186,8 +186,10 @@ public class RouteService {
                                                     .findByUserId(route.getUser().getId())
                                                     .map(
                                                             supporter ->
-                                                                    fileStorageService.getProfileImageUrl(
-                                                                            supporter.getProfileImageUrl()))
+                                                                    fileStorageService
+                                                                            .getProfileImageUrl(
+                                                                                    supporter
+                                                                                            .getProfileImageUrl()))
                                                     .orElse(null);
 
                                     return RouteListResponse.from(
@@ -229,8 +231,9 @@ public class RouteService {
                 request.getTransportation(),
                 request.getEstimatedBudget(),
                 request.getIntroduction(),
-                request.getRegistrationType() != null ?
-                        request.getRegistrationType() : route.getRegistrationType());
+                request.getRegistrationType() != null
+                        ? request.getRegistrationType()
+                        : route.getRegistrationType());
 
         if (coverImage != null && !coverImage.isEmpty()) {
             String newPath = fileStorageService.saveRouteCover(coverImage);
@@ -420,8 +423,10 @@ public class RouteService {
                                                     .findByUserId(route.getUser().getId())
                                                     .map(
                                                             supporter ->
-                                                                    fileStorageService.getProfileImageUrl(
-                                                                            supporter.getProfileImageUrl()))
+                                                                    fileStorageService
+                                                                            .getProfileImageUrl(
+                                                                                    supporter
+                                                                                            .getProfileImageUrl()))
                                                     .orElse(null);
 
                                     return RouteListResponse.from(
@@ -465,8 +470,10 @@ public class RouteService {
                                                     .findByUserId(route.getUser().getId())
                                                     .map(
                                                             supporter ->
-                                                                    fileStorageService.getProfileImageUrl(
-                                                                            supporter.getProfileImageUrl()))
+                                                                    fileStorageService
+                                                                            .getProfileImageUrl(
+                                                                                    supporter
+                                                                                            .getProfileImageUrl()))
                                                     .orElse(null);
 
                                     return RouteListResponse.from(

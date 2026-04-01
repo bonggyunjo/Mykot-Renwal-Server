@@ -8,7 +8,6 @@ import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
-import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.dto.request.*;
 import com.mrpd.server.domain.user.dto.response.*;
@@ -553,41 +552,52 @@ public class UserService {
     }
 
     private void cleanupUserData(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+        User user =
+                userRepository
+                        .findById(userId)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
-        supporterRepository.findByUserId(userId).ifPresent(supporter -> {
-            if (supporter.getProfileImageUrl() != null) {
-                fileStorageService.deleteProfileImage(supporter.getProfileImageUrl());
-            }
-            if (supporter.getAttachments() != null) {
-                supporter.getAttachments().forEach(attachment ->
-                        fileStorageService.deleteExpertDocument(attachment.getFileUrl())
-                );
-            }
+        supporterRepository
+                .findByUserId(userId)
+                .ifPresent(
+                        supporter -> {
+                            if (supporter.getProfileImageUrl() != null) {
+                                fileStorageService.deleteProfileImage(
+                                        supporter.getProfileImageUrl());
+                            }
+                            if (supporter.getAttachments() != null) {
+                                supporter
+                                        .getAttachments()
+                                        .forEach(
+                                                attachment ->
+                                                        fileStorageService.deleteExpertDocument(
+                                                                attachment.getFileUrl()));
+                            }
 
-            List<Post> privateMatePosts = postRepository.findAllByMateIdAndIsSharedFalse(supporter.getId());
-            deletePostsWithFiles(privateMatePosts);
+                            List<Post> privateMatePosts =
+                                    postRepository.findAllByMateIdAndIsSharedFalse(
+                                            supporter.getId());
+                            deletePostsWithFiles(privateMatePosts);
 
-            postRepository.anonymizeMateReviews(supporter.getId());
+                            postRepository.anonymizeMateReviews(supporter.getId());
 
-            supporterRepository.deleteAttachmentsByUserId(userId);
-            supporterRepository.deleteLanguagesByUserId(userId);
-            supporterRepository.deleteCategoryMapsByUserId(userId);
-            supporterRepository.deleteByUserIdDirectly(userId);
-
-        });
+                            supporterRepository.deleteAttachmentsByUserId(userId);
+                            supporterRepository.deleteLanguagesByUserId(userId);
+                            supporterRepository.deleteCategoryMapsByUserId(userId);
+                            supporterRepository.deleteByUserIdDirectly(userId);
+                        });
 
         if (user.getRoles().contains(Role.SUPPORTER)) {
             user.getRoles().remove(Role.SUPPORTER);
         }
 
-
         List<Route> userRoutes = routeRepository.findAllByUserId(userId);
         for (Route route : userRoutes) {
             List<String> allPaths = route.getAllImagePaths();
             for (String path : allPaths) {
-                List<Post> privateRoutePosts = postRepository.findAllByRouteIdAndIsSharedFalse(route.getId());
+                List<Post> privateRoutePosts =
+                        postRepository.findAllByRouteIdAndIsSharedFalse(route.getId());
                 deletePostsWithFiles(privateRoutePosts);
                 postRepository.anonymizeRouteReviews(route.getId());
                 try {
@@ -614,5 +624,4 @@ public class UserService {
             postRepository.delete(post);
         }
     }
-
 }

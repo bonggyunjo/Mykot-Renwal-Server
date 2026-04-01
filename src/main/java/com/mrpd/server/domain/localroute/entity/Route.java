@@ -164,7 +164,7 @@ public class Route extends BaseEntity {
     @RequiredArgsConstructor
     public enum RegistrationType {
         NORMAL("서포터즈 등록"),
-        EVENT("이벤트 참여"); 
+        EVENT("이벤트 참여");
 
         private final String description;
     }
