@@ -29,6 +29,8 @@ public class CreateRouteRequest {
 
     private List<String> tagNames;
 
+    private Route.RegistrationType registrationType;
+
     @Getter
     @Setter
     @Builder

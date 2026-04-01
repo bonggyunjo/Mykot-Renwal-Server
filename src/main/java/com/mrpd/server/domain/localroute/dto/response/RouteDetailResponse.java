@@ -35,6 +35,8 @@ public class RouteDetailResponse {
 
     private Long supporterId;
 
+    private Route.RegistrationType registrationType;
+
     public static RouteDetailResponse from(
             Route route,
             FileStorageService fileStorageService,
@@ -72,6 +74,7 @@ public class RouteDetailResponse {
                 .likeCount(likeCount)
                 .isLiked(isLiked)
                 .supporterId(supporterId)
+                .registrationType(route.getRegistrationType())
                 .build();
     }
 

@@ -673,6 +673,8 @@ public class BenefitPartnerService {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
 
+        cleanupRelatedPosts(partnerId);
+
         deleteAllPhysicalFiles(benefitPartner);
 
         benefitPartnerRepository.delete(benefitPartner);
@@ -696,11 +698,34 @@ public class BenefitPartnerService {
                                         new BusinessLogicException(
                                                 ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
+        cleanupRelatedPosts(partnerId);
+
         deleteAllPhysicalFiles(benefitPartner);
 
         benefitPartnerRepository.delete(benefitPartner);
 
         return new RsData<>("200", "프렌즈 정보가 삭제되었습니다.", null);
+    }
+
+    private void cleanupRelatedPosts(Long partnerId) {
+        List<Post> privateReviews = postRepository.findAllByFriendsIdAndIsSharedFalse(partnerId);
+        deletePostsWithFiles(privateReviews);
+
+        postRepository.anonymizeBenefitPartnerReviews(partnerId);
+    }
+
+    private void deletePostsWithFiles(List<Post> posts) {
+        if (posts == null || posts.isEmpty()) return;
+
+        for (Post post : posts) {
+            if (post.getImagePaths() != null && !post.getImagePaths().isEmpty()) {
+                fileStorageService.deleteImages(post.getImagePaths());
+            }
+            if (post.getVideoPaths() != null && !post.getVideoPaths().isEmpty()) {
+                fileStorageService.deleteVideos(post.getVideoPaths());
+            }
+            postRepository.delete(post);
+        }
     }
 
     /**
