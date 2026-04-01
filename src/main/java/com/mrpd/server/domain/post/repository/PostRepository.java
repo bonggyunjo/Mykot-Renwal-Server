@@ -85,4 +85,11 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     List<Post> findAllByMateIdAndIsSharedFalse(Long mateId);
     List<Post> findAllByRouteIdAndIsSharedFalse(Long routeId);
 
+    List<Post> findAllByFriendsIdAndIsSharedFalse(Long FriendsId);
+
+    @Modifying
+    @Query("UPDATE Post p SET p.friendsId = null WHERE p.friendsId = :friendsId AND p.isShared = true")
+    void anonymizeBenefitPartnerReviews(@Param("friendsId") Long FriendsId);
+
+
 }
