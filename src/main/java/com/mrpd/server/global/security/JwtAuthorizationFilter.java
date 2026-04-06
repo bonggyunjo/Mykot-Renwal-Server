@@ -1,6 +1,11 @@
 package com.mrpd.server.global.security;
 
+import com.mrpd.server.domain.user.entity.User;
+import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.domain.user.service.AuthService;
+import com.mrpd.server.global.exeption.BusinessLogicException;
+import com.mrpd.server.global.exeption.ExceptionCode;
+import com.mrpd.server.global.jwt.TokenService;
 import com.mrpd.server.global.rsdata.RsData;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.Cookie;
@@ -11,23 +16,27 @@ import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /** JWT 인증/인가 필터 수정한 포인트: 토큰이 없는 경우 401을 내뱉지 않고 SecurityConfig의 permitAll 설정을 따르도록 수정함. */
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class JwtAuthorizationFilter extends OncePerRequestFilter {
     private final HttpServletRequest req;
     private final HttpServletResponse resp;
     private final AuthService authService;
+    private final TokenService tokenService;
+    private final UserRepository userRepository;
 
     @Override
     @SneakyThrows
-    protected void doFilterInternal(
-            HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) {
 
         String requestURI = request.getRequestURI();
         String method = request.getMethod();
@@ -35,65 +44,52 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         boolean isResourceAccess =
                 method.equals("GET")
-                                && (requestURI.startsWith("/api/v1/files")
-                                        || requestURI.startsWith("/api/v1/friends")
-                                        || requestURI.startsWith("/api/v1/post")
-                                        || requestURI.startsWith(("/api/v1/routes"))
-                                        || requestURI.startsWith(("/api/v1/tour"))
-                                        || requestURI.startsWith("/api/v1/supporters"))
+                        && (requestURI.startsWith("/api/v1/files")
+                        || requestURI.startsWith("/api/v1/friends")
+                        || requestURI.startsWith("/api/v1/post")
+                        || requestURI.startsWith("/api/v1/routes")
+                        || requestURI.startsWith("/api/v1/tour")
+                        || requestURI.startsWith("/api/v1/supporters"))
                         || requestURI.startsWith("/api/v1/popups");
-        boolean isPublic = isPublicUri(requestURI) || isResourceAccess;
 
-        if (accessToken.isBlank()) {
-            if (isPublic) {
-                filterChain.doFilter(request, response);
-                return;
-            } else {
-                _sendErrorResponse(
-                        response, HttpServletResponse.SC_UNAUTHORIZED, "No session found.");
-                return;
-            }
-        }
+        boolean isPublic = isPublicUri(requestURI) || isResourceAccess;
 
         String targetToken = accessToken;
 
-        if (!authService.validationToken(accessToken)
-                || authService.isTokenExpiringSoon(accessToken)) {
-            String refreshToken = _getCookie("refreshToken");
+        if (accessToken.isBlank() || !authService.validationToken(accessToken) || authService.isTokenExpiringSoon(accessToken)) {
+            String refreshToken = _getCookie(request, "refreshToken");
+            if (StringUtils.hasText(refreshToken)) {
+                try {
+                    User user = userRepository.findByRefreshToken(refreshToken)
+                            .orElseThrow(() -> new BusinessLogicException(ExceptionCode.INVALID_TOKEN));
 
-            if (refreshToken.isBlank()) {
-                if (isPublic) {
-                    filterChain.doFilter(request, response);
-                    return;
+                    targetToken = tokenService.makeAuthCookies(user, response, true);
+                    log.info("사용자 {}의 세션이 필터에서 자동으로 연장되었습니다.", user.getAccountId());
+
+                    SecurityUser securityUser = authService.getUserFromAccessToken(targetToken);
+                    SecurityContextHolder.getContext().setAuthentication(securityUser.getAuthentication());
+                    response.setStatus(HttpServletResponse.SC_OK);
+                } catch (Exception e) {
+                    log.warn("토큰 연장 실패: {}", e.getMessage());
+                    targetToken = "";
                 }
-                _sendErrorResponse(
-                        response, HttpServletResponse.SC_UNAUTHORIZED, "No Access Token found.");
-                return;
             }
-
-            RsData<String> rs = authService.refreshAccessToken(refreshToken);
-            if (rs.getStatusCode() >= 400) {
-                if (isPublic) {
-                    filterChain.doFilter(request, response);
-                    return;
-                }
-                _sendErrorResponse(
-                        response, HttpServletResponse.SC_UNAUTHORIZED, "Session expired.");
-                return;
-            }
-
-            targetToken = rs.getData();
-            _addHeaderCookie("accessToken", targetToken);
         }
 
-        try {
-            SecurityUser securityUser = authService.getUserFromAccessToken(targetToken);
-            SecurityContextHolder.getContext().setAuthentication(securityUser.getAuthentication());
-        } catch (Exception e) {
-            if (!isPublic) {
-                _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "Invalid token.");
-                return;
+        if (StringUtils.hasText(targetToken) && SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (authService.validationToken(targetToken)) {
+                try {
+                    SecurityUser securityUser = authService.getUserFromAccessToken(targetToken);
+                    SecurityContextHolder.getContext().setAuthentication(securityUser.getAuthentication());
+                } catch (Exception e) {
+                    log.error("인증 처리 중 오류: {}", e.getMessage());
+                }
             }
+        }
+
+        if (SecurityContextHolder.getContext().getAuthentication() == null && !isPublic) {
+            _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "Invalid or expired session.");
+            return;
         }
 
         filterChain.doFilter(request, response);
@@ -105,7 +101,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             return bearerToken.substring(7);
         }
 
-        return _getCookie("accessToken");
+        return _getCookie(request, "accessToken");
     }
 
     /** 에러 응답을 JSON 형식으로 즉시 반환합니다. */
@@ -132,8 +128,8 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 || List.of("/api/v1/users/login", "/api/v1/users/signup", "/").contains(uri);
     }
 
-    private String _getCookie(String name) {
-        Cookie[] cookies = req.getCookies();
+    private String _getCookie(HttpServletRequest request, String name) {
+        Cookie[] cookies = request.getCookies();
         if (cookies == null) return "";
         return Arrays.stream(cookies)
                 .filter(cookie -> cookie.getName().equals(name))

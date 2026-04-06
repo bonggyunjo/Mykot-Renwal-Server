@@ -42,7 +42,7 @@ public class TokenService {
         String refreshToken = jwtProvider.genRefreshToken(user);
 
         user.setRefreshToken(refreshToken);
-
+        userRepository.save(user);
         setCookie(response, "accessToken", accessToken, 3600);
         int refreshTokenMaxAge = isKeepLogin ? 60 * 60 * 24 * 30 : -1;
         setCookie(response, "refreshToken", refreshToken, refreshTokenMaxAge);
