@@ -7,8 +7,6 @@ import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.List;
-
-import jakarta.persistence.Column;
 import lombok.*;
 
 /**
