@@ -99,18 +99,17 @@ public class AuthService {
     /**
      * Access Token이 만료 5분 전인지 확인합니다.
      *
-     * <p>토큰이 유효하고 만료까지 5분(300초) 이내에 남아있으면 true를 반환합니다.
+     * <p>토큰이 유효하고 만료까지 1분(60초) 이내에 남아있으면 true를 반환합니다.
      *
      * @param accessToken 확인할 Access Token
-     * @return 만료 5분 전이면 true, 그렇지 않으면 false
+     * @return 만료 1분 전이면 true, 그렇지 않으면 false
      */
     public boolean isTokenExpiringSoon(String accessToken) {
         if (!validationToken(accessToken)) {
-            return false; // 이미 만료되었거나 유효하지 않음
+            return false;
         }
 
         long remainingSeconds = jwtProvider.getRemainingSeconds(accessToken);
-        // 5분 = 300초 이내에 만료되면 true
-        return remainingSeconds > 0 && remainingSeconds <= 300;
+        return remainingSeconds > 0 && remainingSeconds <= 60;
     }
 }
