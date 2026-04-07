@@ -117,4 +117,7 @@ public class BenefitPartnerDetailResponse {
     }
 
     private boolean isPromoted;
+
+    private Double latitude;
+    private Double longitude;
 }
