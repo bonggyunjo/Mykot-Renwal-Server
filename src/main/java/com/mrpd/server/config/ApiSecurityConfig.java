@@ -296,6 +296,9 @@ public class ApiSecurityConfig {
                 List.of(
                         "http://localhost:5173",
                         "https://mykot.kr",
+                        "http://localhost",
+                        "https://localhost",
+                        "http://10.0.2.2",
                         "https://www.mykot.kr",
                         "https://appleid.apple.com",
                         "https://exostosed-rex-semicommercially.ngrok-free.dev"));
