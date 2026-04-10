@@ -9,8 +9,6 @@ import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.Message;
 import com.google.firebase.messaging.Notification;
 import org.springframework.stereotype.Service;
-import com.google.cloud.firestore.Firestore;
-import com.google.firebase.cloud.FirestoreClient;
 
 @Service
 public class FirebaseService {
@@ -27,8 +25,9 @@ public class FirebaseService {
     public String getFcmTokenFromFirestore(Long userId) {
         try {
             Firestore db = FirestoreClient.getFirestore();
-            DocumentSnapshot document = db.collection("users").document(String.valueOf(userId)).get().get();
-            
+            DocumentSnapshot document =
+                    db.collection("users").document(String.valueOf(userId)).get().get();
+
             if (document.exists() && document.contains("fcmToken")) {
                 return document.getString("fcmToken");
             }
@@ -45,15 +44,14 @@ public class FirebaseService {
         if (targetToken == null || targetToken.isEmpty()) return;
 
         try {
-            Message message = Message.builder()
-                    .setToken(targetToken)
-                    .setNotification(Notification.builder()
-                            .setTitle(title)
-                            .setBody(body)
-                            .build())
-                    .putData("roomId", roomId) 
-                    .putData("click_action", "OPEN_CHAT_ROOM")
-                    .build();
+            Message message =
+                    Message.builder()
+                            .setToken(targetToken)
+                            .setNotification(
+                                    Notification.builder().setTitle(title).setBody(body).build())
+                            .putData("roomId", roomId)
+                            .putData("click_action", "OPEN_CHAT_ROOM")
+                            .build();
 
             FirebaseMessaging.getInstance().send(message);
         } catch (Exception e) {
@@ -62,16 +60,14 @@ public class FirebaseService {
     }
 
     public void deleteFcmToken(Long userId) {
-    Firestore db = FirestoreClient.getFirestore(); 
+        Firestore db = FirestoreClient.getFirestore();
 
-    try {
-        db.collection("users").document(String.valueOf(userId))
-          .update("fcmToken", null)
-          .get();
-        
-        System.out.println("유저 " + userId + "의 FCM 토큰 삭제 완료");
-    } catch (Exception e) {
-        System.err.println("FCM 토큰 삭제 에러: " + e.getMessage());
+        try {
+            db.collection("users").document(String.valueOf(userId)).update("fcmToken", null).get();
+
+            System.out.println("유저 " + userId + "의 FCM 토큰 삭제 완료");
+        } catch (Exception e) {
+            System.err.println("FCM 토큰 삭제 에러: " + e.getMessage());
+        }
     }
-}
 }

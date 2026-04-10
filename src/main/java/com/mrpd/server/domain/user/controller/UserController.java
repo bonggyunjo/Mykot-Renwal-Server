@@ -214,8 +214,9 @@ public class UserController {
         @ApiResponse(responseCode = "404", description = "사용자를 찾을 수 없음")
     })
     public ResponseEntity<RsData<UserPublicProfileResponse>> getUserPublicProfile(
-            @Parameter(description = "조회할 유저의 PK (ID)", example = "4") @PathVariable("id") Long id) {
-        
+            @Parameter(description = "조회할 유저의 PK (ID)", example = "4") @PathVariable("id")
+                    Long id) {
+
         RsData<UserPublicProfileResponse> rsData = userService.getUserPublicProfile(id);
         return ResponseEntity.ok(rsData);
     }

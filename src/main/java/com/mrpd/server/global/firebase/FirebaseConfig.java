@@ -3,12 +3,11 @@ package com.mrpd.server.global.firebase;
 import com.google.auth.oauth2.GoogleCredentials;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Configuration;
-
-import javax.annotation.PostConstruct;
 import java.io.FileInputStream;
 import java.io.InputStream;
+import javax.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class FirebaseConfig {
@@ -24,8 +23,7 @@ public class FirebaseConfig {
             if (configPath.startsWith("classpath:")) {
                 String path = configPath.replace("classpath:", "");
                 serviceAccount = getClass().getClassLoader().getResourceAsStream(path);
-            } 
-            else {
+            } else {
                 serviceAccount = new FileInputStream(configPath);
             }
 
@@ -33,9 +31,10 @@ public class FirebaseConfig {
                 throw new RuntimeException("Firebase 비공개 키를 찾을 수 없습니다. 경로: " + configPath);
             }
 
-            FirebaseOptions options = FirebaseOptions.builder()
-                    .setCredentials(GoogleCredentials.fromStream(serviceAccount))
-                    .build();
+            FirebaseOptions options =
+                    FirebaseOptions.builder()
+                            .setCredentials(GoogleCredentials.fromStream(serviceAccount))
+                            .build();
 
             if (FirebaseApp.getApps().isEmpty()) {
                 FirebaseApp.initializeApp(options);

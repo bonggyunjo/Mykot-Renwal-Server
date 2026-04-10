@@ -117,8 +117,8 @@ public class ApiSecurityConfig {
                                         .hasAnyRole("USER", "ADMIN")
                                         .requestMatchers(HttpMethod.GET, "/api/*/post")
                                         .permitAll()
-
-                                        .requestMatchers("/api/v1/firebase/**").authenticated()
+                                        .requestMatchers("/api/v1/firebase/**")
+                                        .authenticated()
 
                                         // 베네핏 파트너
                                         .requestMatchers(HttpMethod.GET, "/api/*/friends/**")
@@ -212,7 +212,6 @@ public class ApiSecurityConfig {
                                         .authenticated()
                                         .requestMatchers(HttpMethod.PATCH, "/api/*/users/*")
                                         .authenticated()
-
                                         .requestMatchers(HttpMethod.GET, "/api/*/users/*/profile")
                                         .permitAll()
 
