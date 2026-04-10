@@ -11,7 +11,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 
-@Translate
 @Getter
 @Builder
 @AllArgsConstructor
@@ -20,18 +19,21 @@ public class RouteListResponse {
     @Schema(description = "루트 ID", example = "1")
     private Long id;
 
+    @Translate
     @Schema(description = "코스 제목")
     private String title;
 
     @Schema(description = "대표 이미지 URL")
     private String coverImagePath;
 
+    @Translate
     @Schema(description = "소요 시간")
     private String duration;
 
     @Schema(description = "예상 비용")
     private Integer estimatedBudget;
 
+    @Translate
     @Schema(description = "요약 태그 리스트")
     private List<String> tags;
 
@@ -41,6 +43,7 @@ public class RouteListResponse {
     @Schema(description = "작성자 프로필 이미지 URL")
     private String userProfileUrl;
 
+    @Translate
     @Schema(description = "방문 장소 이름 리스트")
     private List<String> placeNames;
 
@@ -62,7 +65,8 @@ public class RouteListResponse {
             Double averageRating,
             Long reviewCount,
             Long likeCount,
-            Boolean isLiked) {
+            Boolean isLiked,
+            String userProfileUrl) {
         return RouteListResponse.builder()
                 .id(route.getId())
                 .title(route.getTitle())
@@ -70,7 +74,7 @@ public class RouteListResponse {
                 .duration(route.getDuration())
                 .estimatedBudget(route.getEstimatedBudget())
                 .authorName(route.getUser().getNickname())
-                .userProfileUrl(fileStorageService.getProfileImageUrl(route.getUser().getProfile()))
+                .userProfileUrl(userProfileUrl)
                 .placeNames(
                         route.getRouteItems().stream()
                                 .map(RouteItem::getPlaceName)

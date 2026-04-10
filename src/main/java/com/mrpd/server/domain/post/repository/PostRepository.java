@@ -2,10 +2,13 @@ package com.mrpd.server.domain.post.repository;
 
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.entity.PostCategory;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -24,11 +27,11 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                     + "ORDER BY p.id DESC")
     Page<Post> findByCategory(@Param("category") PostCategory category, Pageable pageable);
 
-    /** * [수정] 카테고리 내 키워드 검색 시 p.title 조건을 제거합니다. */
     @Query(
-            "SELECT p FROM Post p WHERE p.category = :category "
-                    + "AND (p.isShared = true) "
-                    + "AND (p.content LIKE %:keyword%)") // p.title 조건 삭제
+            "SELECT p FROM Post p WHERE "
+                    + "(p.content LIKE %:keyword% OR p.tags LIKE %:keyword%) "
+                    + "AND (:category IS NULL OR p.category = :category) "
+                    + "AND p.user IS NOT NULL")
     Page<Post> findByCategoryAndKeyword(
             @Param("category") PostCategory category,
             @Param("keyword") String keyword,
@@ -64,4 +67,28 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     List<Post> findAllByMateIdAndCategoryOrderByCreatedAtDesc(Long mateId, PostCategory category);
 
     long countByMateIdAndCategory(Long mateId, PostCategory category);
+
+    List<Post> findAllByCategoryAndCreatedAtAfter(
+            PostCategory category, LocalDateTime startOfMonth);
+
+    Optional<Post> findFirstByCategoryOrderByCreatedAtDesc(PostCategory category);
+
+    @Modifying
+    @Query("UPDATE Post p SET p.mateId = null WHERE p.mateId = :mateId AND p.isShared = true")
+    void anonymizeMateReviews(@Param("mateId") Long mateId);
+
+    @Modifying
+    @Query("UPDATE Post p SET p.routeId = null WHERE p.routeId = :routeId AND p.isShared = true")
+    void anonymizeRouteReviews(@Param("routeId") Long routeId);
+
+    List<Post> findAllByMateIdAndIsSharedFalse(Long mateId);
+
+    List<Post> findAllByRouteIdAndIsSharedFalse(Long routeId);
+
+    List<Post> findAllByFriendsIdAndIsSharedFalse(Long FriendsId);
+
+    @Modifying
+    @Query(
+            "UPDATE Post p SET p.friendsId = null WHERE p.friendsId = :friendsId AND p.isShared = true")
+    void anonymizeBenefitPartnerReviews(@Param("friendsId") Long FriendsId);
 }

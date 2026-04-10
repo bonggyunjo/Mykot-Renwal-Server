@@ -673,6 +673,8 @@ public class BenefitPartnerService {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
         }
 
+        cleanupRelatedPosts(partnerId);
+
         deleteAllPhysicalFiles(benefitPartner);
 
         benefitPartnerRepository.delete(benefitPartner);
@@ -696,11 +698,34 @@ public class BenefitPartnerService {
                                         new BusinessLogicException(
                                                 ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
+        cleanupRelatedPosts(partnerId);
+
         deleteAllPhysicalFiles(benefitPartner);
 
         benefitPartnerRepository.delete(benefitPartner);
 
         return new RsData<>("200", "프렌즈 정보가 삭제되었습니다.", null);
+    }
+
+    private void cleanupRelatedPosts(Long partnerId) {
+        List<Post> privateReviews = postRepository.findAllByFriendsIdAndIsSharedFalse(partnerId);
+        deletePostsWithFiles(privateReviews);
+
+        postRepository.anonymizeBenefitPartnerReviews(partnerId);
+    }
+
+    private void deletePostsWithFiles(List<Post> posts) {
+        if (posts == null || posts.isEmpty()) return;
+
+        for (Post post : posts) {
+            if (post.getImagePaths() != null && !post.getImagePaths().isEmpty()) {
+                fileStorageService.deleteImages(post.getImagePaths());
+            }
+            if (post.getVideoPaths() != null && !post.getVideoPaths().isEmpty()) {
+                fileStorageService.deleteVideos(post.getVideoPaths());
+            }
+            postRepository.delete(post);
+        }
     }
 
     /**
@@ -1120,5 +1145,65 @@ public class BenefitPartnerService {
                         .collect(Collectors.toList());
 
         return new RsData<>("200", "주변 매장 목록을 조회했습니다.", response);
+    }
+
+    @Transactional(readOnly = true)
+    public RsData<List<BenefitPartnerDetailResponse>> getTopRatedPerCategory() {
+        List<PartnerCategory> categories =
+                List.of(
+                        PartnerCategory.FOOD,
+                        PartnerCategory.SHOPPING,
+                        PartnerCategory.STAY,
+                        PartnerCategory.BEAUTY);
+
+        List<BenefitPartnerDetailResponse> result = new ArrayList<>();
+
+        for (PartnerCategory category : categories) {
+            List<BenefitPartner> partners =
+                    benefitPartnerRepository.findAllByStatusAndCategory(Status.APPROVED, category);
+
+            partners.stream()
+                    .map(
+                            partner -> {
+                                BenefitPartnerDetailResponse dto =
+                                        benefitPartnerMapper.toDetailDto(partner);
+                                dto.setRating(postService.getAverageRating(partner.getId()));
+                                return convertPathsToUrls(dto);
+                            })
+                    .max(Comparator.comparingDouble(BenefitPartnerDetailResponse::getRating))
+                    .ifPresent(result::add);
+        }
+
+        return new RsData<>("200", "카테고리별 추천 목록 조회 성공", result);
+    }
+
+    @Transactional
+    public void updatePromotedStatus(Long partnerId, boolean isPromoted) {
+        BenefitPartner benefitPartner =
+                benefitPartnerRepository
+                        .findById(partnerId)
+                        .orElseThrow(
+                                () ->
+                                        new BusinessLogicException(
+                                                ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
+
+        benefitPartner.setPromoted(isPromoted);
+    }
+
+    @Transactional(readOnly = true)
+    public RsData<BenefitPartnerDetailResponse> getRandomPromotedFriends() {
+        List<BenefitPartner> promotedPartners = benefitPartnerRepository.findAllByIsPromotedTrue();
+
+        if (promotedPartners.isEmpty()) {
+            return new RsData<>("404", "홍보 중인 매장이 없습니다.", null);
+        }
+
+        java.util.Collections.shuffle(promotedPartners);
+        BenefitPartner partner = promotedPartners.get(0);
+
+        BenefitPartnerDetailResponse dto = benefitPartnerMapper.toDetailDto(partner);
+        dto.setPhoto(fileStorageService.getFriendsImageUrl(partner.getPhoto()));
+
+        return new RsData<>("200", "홍보 매장 조회 성공", dto);
     }
 }

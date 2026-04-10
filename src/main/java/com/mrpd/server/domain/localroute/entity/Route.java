@@ -122,12 +122,14 @@ public class Route extends BaseEntity {
             String duration,
             Transportation transportation,
             Integer estimatedBudget,
-            String introduction) {
+            String introduction,
+            RegistrationType registrationType) {
         this.title = title;
         this.duration = duration;
         this.transportation = transportation;
         this.estimatedBudget = estimatedBudget;
         this.introduction = introduction;
+        this.registrationType = registrationType;
     }
 
     @OneToMany(mappedBy = "route", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -136,5 +138,34 @@ public class Route extends BaseEntity {
 
     public long getActiveLikeCount() {
         return routeLikes.stream().filter(RouteLike::isActive).count();
+    }
+
+    public List<String> getAllImagePaths() {
+        List<String> paths = new ArrayList<>();
+
+        if (this.coverImagePath != null) {
+            paths.add(this.coverImagePath);
+        }
+        if (this.routeItems != null) {
+            for (RouteItem item : this.routeItems) {
+                if (item.getImages() != null) {
+                    item.getImages().forEach(img -> paths.add(img.getImagePath()));
+                }
+            }
+        }
+
+        return paths;
+    }
+
+    @Enumerated(EnumType.STRING)
+    private RegistrationType registrationType;
+
+    @Getter
+    @RequiredArgsConstructor
+    public enum RegistrationType {
+        NORMAL("서포터즈 등록"),
+        EVENT("이벤트 참여");
+
+        private final String description;
     }
 }

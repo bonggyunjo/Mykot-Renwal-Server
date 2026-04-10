@@ -1,10 +1,14 @@
 package com.mrpd.server.domain.user.service;
 
 import com.mrpd.server.domain.image.service.FileStorageService;
+import com.mrpd.server.domain.localroute.entity.Route;
+import com.mrpd.server.domain.localroute.repository.RouteRepository;
 import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
+import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
+import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.dto.request.*;
 import com.mrpd.server.domain.user.dto.response.*;
 import com.mrpd.server.domain.user.entity.Role;
@@ -51,6 +55,8 @@ public class UserService {
     private final PostCommentRepository postCommentRepository;
     private final PostLikeRepository postLikeRepository;
     private final WithdrawalLogRepository withdrawalLogRepository;
+    private final SupporterRepository supporterRepository;
+    private final RouteRepository routeRepository;
 
     public boolean isAccountIdAvailable(String accountId) {
         return !userRepository.existsByAccountId(accountId);
@@ -368,6 +374,8 @@ public class UserService {
     public RsData<?> deleteUserByAdmin(Long userId) {
         User user = findById(userId);
 
+        cleanupUserData(userId);
+
         WithdrawalLog log =
                 WithdrawalLog.builder()
                         .userId(user.getId())
@@ -457,6 +465,8 @@ public class UserService {
             }
         }
 
+        cleanupUserData(userId);
+
         WithdrawalLog log =
                 WithdrawalLog.builder()
                         .userId(user.getId())
@@ -541,7 +551,81 @@ public class UserService {
                         });
     }
 
-    /**
+    private void cleanupUserData(Long userId) {
+        User user =
+                userRepository
+                        .findById(userId)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+
+        supporterRepository
+                .findByUserId(userId)
+                .ifPresent(
+                        supporter -> {
+                            if (supporter.getProfileImageUrl() != null) {
+                                fileStorageService.deleteProfileImage(
+                                        supporter.getProfileImageUrl());
+                            }
+                            if (supporter.getAttachments() != null) {
+                                supporter
+                                        .getAttachments()
+                                        .forEach(
+                                                attachment ->
+                                                        fileStorageService.deleteExpertDocument(
+                                                                attachment.getFileUrl()));
+                            }
+
+                            List<Post> privateMatePosts =
+                                    postRepository.findAllByMateIdAndIsSharedFalse(
+                                            supporter.getId());
+                            deletePostsWithFiles(privateMatePosts);
+
+                            postRepository.anonymizeMateReviews(supporter.getId());
+
+                            supporterRepository.deleteAttachmentsByUserId(userId);
+                            supporterRepository.deleteLanguagesByUserId(userId);
+                            supporterRepository.deleteCategoryMapsByUserId(userId);
+                            supporterRepository.deleteByUserIdDirectly(userId);
+                        });
+
+        if (user.getRoles().contains(Role.SUPPORTER)) {
+            user.getRoles().remove(Role.SUPPORTER);
+        }
+
+        List<Route> userRoutes = routeRepository.findAllByUserId(userId);
+        for (Route route : userRoutes) {
+            List<String> allPaths = route.getAllImagePaths();
+            for (String path : allPaths) {
+                List<Post> privateRoutePosts =
+                        postRepository.findAllByRouteIdAndIsSharedFalse(route.getId());
+                deletePostsWithFiles(privateRoutePosts);
+                postRepository.anonymizeRouteReviews(route.getId());
+                try {
+                    fileStorageService.deleteImage(path);
+                } catch (Exception e) {
+                    log.error("루트 이미지 삭제 중 오류 발생: path={}, message={}", path, e.getMessage());
+                }
+            }
+            routeRepository.delete(route);
+        }
+    }
+
+    private void deletePostsWithFiles(List<Post> posts) {
+        if (posts == null || posts.isEmpty()) return;
+
+        for (Post post : posts) {
+            if (post.getImagePaths() != null && !post.getImagePaths().isEmpty()) {
+                fileStorageService.deleteImages(post.getImagePaths());
+            }
+
+            if (post.getVideoPaths() != null && !post.getVideoPaths().isEmpty()) {
+                fileStorageService.deleteVideos(post.getVideoPaths());
+            }
+            postRepository.delete(post);
+        }
+    }
+  
+     /**
      * 타인 조회용 공개 프로필 정보(채팅 상대방 등)를 반환.
      * 민감한 개인정보(이메일, 전화번호 등)는 제외.
      *

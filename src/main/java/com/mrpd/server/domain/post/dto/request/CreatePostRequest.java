@@ -62,4 +62,7 @@ public class CreatePostRequest {
 
     @Schema(description = "연관 메이트 ID")
     private Long mateId;
+
+    @Schema(description = "태그")
+    private String tags;
 }

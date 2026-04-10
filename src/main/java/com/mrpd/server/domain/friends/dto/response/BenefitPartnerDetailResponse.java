@@ -81,15 +81,15 @@ public class BenefitPartnerDetailResponse {
 
     private Integer minPrice;
 
-    private List<MenuResponse> menus;
+    @Translate private List<MenuResponse> menus;
 
     @Data
     @Builder
     public static class MenuResponse {
         private Long id;
-        private String menuName;
+        @Translate private String menuName;
         private Long price;
-        private String menuDescription;
+        @Translate private String menuDescription;
         private String photo;
         private boolean isHalal;
         private boolean isVegan;
@@ -115,4 +115,9 @@ public class BenefitPartnerDetailResponse {
         private String id;
         private int count;
     }
+
+    private boolean isPromoted;
+
+    private Double latitude;
+    private Double longitude;
 }

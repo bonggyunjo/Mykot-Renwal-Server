@@ -44,6 +44,8 @@ public interface BenefitPartnerMapper {
     @Mapping(target = "official", source = "official")
     @Mapping(target = "businessHours", source = "businessHourList")
     @Mapping(target = "keywordStats", ignore = true)
+    @Mapping(source = "latitude", target = "latitude")
+    @Mapping(source = "longitude", target = "longitude")
     BenefitPartnerDetailResponse toDetailDto(BenefitPartner benefitPartner);
 
     @Mapping(source = "closed", target = "isClosed")

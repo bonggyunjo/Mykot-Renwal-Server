@@ -30,15 +30,9 @@ public class SupporterRequest {
     @Schema(description = "대학교명 (대학생 전용)", example = "한국대학교")
     private String university;
 
-    @Schema(description = "전공 (대학생 전용)", example = "컴퓨터공학과")
-    private String major;
-
     /** 전문가 파트너 전용 필드 */
     @Schema(description = "직업/전문분야 (전문가 전용)", example = "전문 통역사")
     private String jobTitle;
-
-    @Schema(description = "자격증 명칭 (전문가 전용)", example = "관광통역안내사")
-    private String licenseName;
 
     @Schema(description = "희망 서비스 요금", example = "50000")
     private Long serviceRate;
@@ -112,9 +106,9 @@ public class SupporterRequest {
     @Schema(description = "주말 선택", example = "22:00")
     private List<String> weekendDays;
 
-    @Schema(
-            description = "가이드 가능 기간 (TWO_THREE_DAYS, FOUR_FIVE_DAYS, SIX_DAYS_PLUS)",
-            example = "TWO_THREE_DAYS")
-    @NotBlank(message = "가이드 가능 기간 선택은 필수입니다.")
-    private String guidingDuration;
+    @Schema(description = "sns 링크", example = "instagram.com")
+    private String sns;
+
+    @Schema(description = "주 활동지역", example = "해운대구")
+    private String location;
 }
