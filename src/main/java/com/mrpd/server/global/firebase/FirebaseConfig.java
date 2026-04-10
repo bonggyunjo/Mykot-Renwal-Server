@@ -3,21 +3,34 @@ package com.mrpd.server.global.firebase;
 import com.google.auth.oauth2.GoogleCredentials;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 
 import javax.annotation.PostConstruct;
+import java.io.FileInputStream;
 import java.io.InputStream;
 
 @Configuration
 public class FirebaseConfig {
 
+    @Value("${firebase.config-path:classpath:firebase-service-account.json}")
+    private String configPath;
+
     @PostConstruct
     public void init() {
         try {
-            InputStream serviceAccount = getClass().getClassLoader().getResourceAsStream("firebase-service-account.json");
+            InputStream serviceAccount;
+
+            if (configPath.startsWith("classpath:")) {
+                String path = configPath.replace("classpath:", "");
+                serviceAccount = getClass().getClassLoader().getResourceAsStream(path);
+            } 
+            else {
+                serviceAccount = new FileInputStream(configPath);
+            }
 
             if (serviceAccount == null) {
-                throw new RuntimeException("Firebase 비공개 키(firebase-service-account.json)를 찾을 수 없습니다.");
+                throw new RuntimeException("Firebase 비공개 키를 찾을 수 없습니다. 경로: " + configPath);
             }
 
             FirebaseOptions options = FirebaseOptions.builder()
@@ -28,6 +41,7 @@ public class FirebaseConfig {
                 FirebaseApp.initializeApp(options);
             }
         } catch (Exception e) {
+            System.err.println("Firebase 초기화 중 에러 발생: " + e.getMessage());
             e.printStackTrace();
         }
     }
