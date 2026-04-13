@@ -117,6 +117,8 @@ public class ApiSecurityConfig {
                                         .hasAnyRole("USER", "ADMIN")
                                         .requestMatchers(HttpMethod.GET, "/api/*/post")
                                         .permitAll()
+                                        .requestMatchers("/api/v1/firebase/**")
+                                        .authenticated()
 
                                         // 베네핏 파트너
                                         .requestMatchers(HttpMethod.GET, "/api/*/friends/**")
@@ -210,6 +212,8 @@ public class ApiSecurityConfig {
                                         .authenticated()
                                         .requestMatchers(HttpMethod.PATCH, "/api/*/users/*")
                                         .authenticated()
+                                        .requestMatchers(HttpMethod.GET, "/api/*/users/*/profile")
+                                        .permitAll()
 
                                         // 이메일 인증
                                         .requestMatchers(
@@ -291,6 +295,9 @@ public class ApiSecurityConfig {
                 List.of(
                         "http://localhost:5173",
                         "https://mykot.kr",
+                        "http://localhost",
+                        "https://localhost",
+                        "http://10.0.2.2",
                         "https://www.mykot.kr",
                         "https://appleid.apple.com",
                         "https://exostosed-rex-semicommercially.ngrok-free.dev"));

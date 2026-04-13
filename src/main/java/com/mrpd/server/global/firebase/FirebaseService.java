@@ -1,0 +1,73 @@
+package com.mrpd.server.global.firebase;
+
+import com.google.cloud.firestore.DocumentSnapshot;
+import com.google.cloud.firestore.Firestore;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthException;
+import com.google.firebase.cloud.FirestoreClient;
+import com.google.firebase.messaging.FirebaseMessaging;
+import com.google.firebase.messaging.Message;
+import com.google.firebase.messaging.Notification;
+import org.springframework.stereotype.Service;
+
+@Service
+public class FirebaseService {
+
+    public String createCustomToken(Long userId) {
+        try {
+            String uid = String.valueOf(userId);
+            return FirebaseAuth.getInstance().createCustomToken(uid);
+        } catch (FirebaseAuthException e) {
+            throw new RuntimeException("Firebase 커스텀 토큰 발급 중 오류가 발생했습니다.", e);
+        }
+    }
+
+    public String getFcmTokenFromFirestore(Long userId) {
+        try {
+            Firestore db = FirestoreClient.getFirestore();
+            DocumentSnapshot document =
+                    db.collection("users").document(String.valueOf(userId)).get().get();
+
+            if (document.exists() && document.contains("fcmToken")) {
+                return document.getString("fcmToken");
+            }
+            return null;
+        } catch (Exception e) {
+            System.err.println("FCM 토큰 조회 실패: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public void sendPushNotificationToUser(Long userId, String title, String body, String roomId) {
+        String targetToken = getFcmTokenFromFirestore(userId);
+
+        if (targetToken == null || targetToken.isEmpty()) return;
+
+        try {
+            Message message =
+                    Message.builder()
+                            .setToken(targetToken)
+                            .setNotification(
+                                    Notification.builder().setTitle(title).setBody(body).build())
+                            .putData("roomId", roomId)
+                            .putData("click_action", "OPEN_CHAT_ROOM")
+                            .build();
+
+            FirebaseMessaging.getInstance().send(message);
+        } catch (Exception e) {
+            System.err.println("알림 발송 에러: " + e.getMessage());
+        }
+    }
+
+    public void deleteFcmToken(Long userId) {
+        Firestore db = FirestoreClient.getFirestore();
+
+        try {
+            db.collection("users").document(String.valueOf(userId)).update("fcmToken", null).get();
+
+            System.out.println("유저 " + userId + "의 FCM 토큰 삭제 완료");
+        } catch (Exception e) {
+            System.err.println("FCM 토큰 삭제 에러: " + e.getMessage());
+        }
+    }
+}
