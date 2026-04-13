@@ -104,6 +104,9 @@ dependencies {
 
     // 이미지 리사이징과 압축에 최적화된 라이브러리
     implementation("net.coobird:thumbnailator:0.4.20")
+
+    //파이어베이스 관리자 SDK
+    implementation("com.google.firebase:firebase-admin:9.2.0")
 }
 
 tasks.test {
