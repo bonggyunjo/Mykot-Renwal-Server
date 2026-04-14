@@ -17,6 +17,9 @@ public class SupporterResponse {
     @Schema(description = "지원서 고유 ID", example = "1")
     private Long id;
 
+    @Schema(description = "작성자 유저 고유 ID", example = "8")
+    private Long userId;
+
     @Schema(description = "파트너 유형", example = "EXPERT")
     private String partnerType;
 

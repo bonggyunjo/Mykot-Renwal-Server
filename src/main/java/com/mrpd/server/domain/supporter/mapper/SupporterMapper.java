@@ -46,6 +46,7 @@ public interface SupporterMapper {
 
     @Mapping(target = "partnerType", expression = "java(supporter.getPartnerType().name())")
     @Mapping(target = "email", source = "user.email")
+    @Mapping(target = "userId", source = "user.id")
     @Mapping(
             target = "weekdayDays",
             expression = "java(mapStringToList(supporter.getWeekdayDays()))")
