@@ -198,4 +198,8 @@ public class User extends BaseEntity {
             orphanRemoval = true,
             fetch = FetchType.LAZY)
     private Supporter supporter;
+
+    public boolean isAdmin() {
+        return this.roles != null && this.roles.contains(Role.ADMIN);
+    }
 }

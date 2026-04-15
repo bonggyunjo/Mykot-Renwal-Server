@@ -222,8 +222,10 @@ public class RouteService {
 
         Route route = routeRepository.findById(id).orElse(null);
         if (route == null) return new RsData<>("404", "로컬 루트를 찾을 수 없습니다.", null);
-        if (!route.getUser().getId().equals(userId))
+        boolean isAdmin = userService.findById(userId).isAdmin();
+        if (!route.getUser().getId().equals(userId) && !isAdmin) {
             return new RsData<>("403", "수정 권한이 없습니다.", null);
+        }
 
         route.updateInfo(
                 request.getTitle(),
@@ -320,8 +322,10 @@ public class RouteService {
     public RsData<?> delete(Long id, Long userId) {
         Route route = routeRepository.findById(id).orElse(null);
         if (route == null) return new RsData<>("404", "로컬 루트를 찾을 수 없습니다.", null);
-        if (!route.getUser().getId().equals(userId))
+        boolean isAdmin = userService.findById(userId).isAdmin();
+        if (!route.getUser().getId().equals(userId) && !isAdmin) {
             return new RsData<>("403", "삭제 권한이 없습니다.", null);
+        }
 
         cleanupRelatedRoutePosts(id);
 
