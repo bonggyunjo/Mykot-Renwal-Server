@@ -18,6 +18,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -113,5 +114,13 @@ public class SupporterController {
     @GetMapping("/{mateId}/reviews")
     public RsData<List<PostSummaryResponse>> getReviewsByMate(@PathVariable Long mateId) {
         return postService.getReviewsByMate(mateId);
+    }
+
+    @Operation(summary = "자격증 목록 조회", description = "자격증 목록을 조회합니다.")
+    @GetMapping("/master-licenses")
+    public ResponseEntity<List<SupporterResponse.LicenseMasterDto>> getMasterLicenses(
+            @RequestParam String type) {
+        List<SupporterResponse.LicenseMasterDto> response = supporterService.getLicenseMasterList(type);
+        return ResponseEntity.ok(response);
     }
 }

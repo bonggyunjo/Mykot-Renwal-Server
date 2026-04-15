@@ -119,4 +119,12 @@ public class Supporter extends BaseEntity {
 
     @Column(name = "location")
     private String location;
+
+    @ElementCollection
+    @CollectionTable(
+            name = "supporter_certifications",
+            joinColumns = @JoinColumn(name = "supporter_id")
+    )
+    @Builder.Default
+    private Set<SupporterCertification> certifications = new LinkedHashSet<>();
 }
