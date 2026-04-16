@@ -59,7 +59,12 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         if (accessToken.isBlank()
                 || !authService.validationToken(accessToken)
                 || authService.isTokenExpiringSoon(accessToken)) {
-            String refreshToken = _getCookie(request, "refreshToken");
+
+            String refreshToken = request.getHeader("Refresh-Token");
+            if (!StringUtils.hasText(refreshToken)) {
+                refreshToken = _getCookie(request, "refreshToken");
+            }
+
             if (StringUtils.hasText(refreshToken)) {
                 try {
                     User user =

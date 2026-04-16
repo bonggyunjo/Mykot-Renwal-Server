@@ -26,4 +26,7 @@ public class LoginResponse {
 
     @Schema(description = "ios/android용 인증 토큰", example = "마이콧매니아")
     private String accessToken;
+
+    @Schema(description = "토큰 갱신용 리프레시 토큰", example = "eyJhbGciOi...")
+    private String refreshToken;
 }

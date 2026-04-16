@@ -143,12 +143,15 @@ public class UserService {
 
         String accessToken = tokenService.makeAuthCookies(user, response, request.isKeepLogin());
 
+        String refreshToken = user.getRefreshToken();
+
         LoginResponse loginResponse =
                 LoginResponse.builder()
                         .id(user.getId())
                         .accountId(user.getAccountId())
                         .nickname(user.getNickname())
                         .accessToken(accessToken)
+                        .refreshToken(refreshToken)
                         .build();
 
         log.info("로그인 성공 - AccountId: {}, IP: {}", request.getAccountId(), clientIp);
