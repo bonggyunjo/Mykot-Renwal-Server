@@ -141,13 +141,15 @@ public class UserService {
             throw new BusinessLogicException(ExceptionCode.INCORRECT_PASSWORD);
         }
 
-        tokenService.makeAuthCookies(user, response, request.isKeepLogin());
+
+        String accessToken = tokenService.makeAuthCookies(user, response, request.isKeepLogin());
 
         LoginResponse loginResponse =
                 LoginResponse.builder()
                         .id(user.getId())
                         .accountId(user.getAccountId())
                         .nickname(user.getNickname())
+                        .accessToken(accessToken)
                         .build();
 
         log.info("로그인 성공 - AccountId: {}, IP: {}", request.getAccountId(), clientIp);
