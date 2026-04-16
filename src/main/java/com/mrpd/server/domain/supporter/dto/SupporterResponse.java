@@ -210,5 +210,4 @@ public class SupporterResponse {
         @Schema(description = "구분 (LICENSE, LANGUAGE)", example = "LICENSE")
         private String type;
     }
-
 }
