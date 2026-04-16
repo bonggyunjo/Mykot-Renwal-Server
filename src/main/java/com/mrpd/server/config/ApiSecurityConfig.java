@@ -251,6 +251,10 @@ public class ApiSecurityConfig {
                                         .requestMatchers(HttpMethod.POST, "/api/*/tour/**")
                                         .hasAnyRole("USER", "ADMIN")
 
+                                        // 결제
+                                        .requestMatchers("/payment/request").authenticated()
+                                        .requestMatchers("/payment/return", "/payment/close").permitAll()
+
                                         // 관리자 기능
                                         .requestMatchers("/api/*/admin/**")
                                         .hasRole("ADMIN")

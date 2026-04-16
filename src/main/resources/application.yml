@@ -104,3 +104,7 @@ api:
 admin:
   api:
     key: ${ADMIN_FETCH_KEY:}
+
+inicis:
+  mid: ${INICIS_MID:}
+  signKey: ${INICIS_SIGNKEY:}
