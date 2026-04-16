@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.supporter.service;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
@@ -9,6 +10,7 @@ import com.mrpd.server.domain.supporter.dto.SupporterResponse;
 import com.mrpd.server.domain.supporter.entity.*;
 import com.mrpd.server.domain.supporter.mapper.SupporterMapper;
 import com.mrpd.server.domain.supporter.repository.CategoryRepository;
+import com.mrpd.server.domain.supporter.repository.LicenseMasterRepository;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
@@ -22,10 +24,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service
@@ -40,6 +46,7 @@ public class SupporterService {
     private final FileStorageService fileStorageService;
     private final PostService postService;
     private final RouteRepository routeRepository;
+    private final LicenseMasterRepository licenseMasterRepository;
 
     @Transactional
     public void apply(
@@ -100,6 +107,19 @@ public class SupporterService {
                             .map(l -> new SupporterLanguage(l.getLanguageCode(), l.getLevel()))
                             .collect(Collectors.toSet());
             supporter.setLanguages(languages);
+        }
+
+        if (request.getCertifications() != null) {
+            Set<SupporterCertification> certifications = request.getCertifications().stream()
+                    .map(c -> SupporterCertification.builder()
+                            .type(c.getType())
+                            .name(c.getName())
+                            .score(c.getScore())
+                            .date(c.getDate())
+                            .issuer(c.getIssuer())
+                            .build())
+                    .collect(Collectors.toSet());
+            supporter.setCertifications(certifications);
         }
 
         if (request.getCategoryIds() != null && !request.getCategoryIds().isEmpty()) {
@@ -215,6 +235,19 @@ public class SupporterService {
         SupporterResponse response = supporterMapper.toResponse(supporter);
         response.setAverageRating(postService.getMateAverageRating(supporter.getId()));
         response.setReviewCount(postService.getMateReviewCount(supporter.getId()));
+        if (supporter.getCertifications() != null && !supporter.getCertifications().isEmpty()) {
+            List<SupporterResponse.CertificationResponse> certResponses = supporter.getCertifications().stream()
+                    .map(cert -> SupporterResponse.CertificationResponse.builder()
+                            .type(cert.getType())
+                            .name(cert.getName())
+                            .score(cert.getScore())
+                            .date(cert.getDate())
+                            .issuer(cert.getIssuer())
+                            .build())
+                    .toList();
+
+            response.setCertifications(certResponses);
+        }
         if (supporter.getProfileImageUrl() != null) {
             response.setProfileImageUrl(
                     fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl()));
@@ -364,9 +397,118 @@ public class SupporterService {
             }
         }
 
+        if (request.getCertifications() != null) {
+            Set<SupporterCertification> certifications = request.getCertifications().stream()
+                    .map(c -> SupporterCertification.builder()
+                            .type(c.getType())
+                            .name(c.getName())
+                            .score(c.getScore())
+                            .date(c.getDate())
+                            .issuer(c.getIssuer())
+                            .build())
+                    .collect(Collectors.toSet());
+            supporter.getCertifications().clear();
+            supporter.getCertifications().addAll(certifications);
+        }
+
         supporter.setStatus(Status.PENDING);
         supporter.setAdminComment("정보 수정으로 인한 재심사 진행 중");
 
         supporterRepository.save(supporter);
+    }
+
+    @Transactional
+    public List<SupporterResponse.LicenseMasterDto> getLicenseMasterList(String type) {
+        return licenseMasterRepository.findAllByTypeOrderByIsMajorDescNameAsc(type)
+                .stream()
+                .map(m -> SupporterResponse.LicenseMasterDto.builder()
+                        .name(m.getName())
+                        .issuer(m.getIssuer())
+                        .type(m.getType())
+                        .build())
+                .collect(Collectors.toList());
+    }
+
+    private final RestTemplate restTemplate = new RestTemplate();
+
+    @Value("${api.service-key}")
+    private String serviceKey;
+
+    @Transactional
+    public void syncLicenseMaster() {
+        String url = "http://openapi.q-net.or.kr/api/service/rest/InquiryListNationalQualifcationSVC/getList?serviceKey=" + serviceKey + "&_type=json";
+
+        try {
+            QNetApiResult apiResponse = restTemplate.getForObject(url, QNetApiResult.class);
+
+            if (apiResponse != null &&
+                    apiResponse.getResponse() != null &&
+                    apiResponse.getResponse().getBody() != null &&
+                    apiResponse.getResponse().getBody().getItems() != null) {
+
+                List<QNetApiResult.ApiItem> itemList = apiResponse.getResponse().getBody().getItems().getItem();
+                int savedCount = 0;
+
+                for (QNetApiResult.ApiItem item : itemList) {
+                    if (!licenseMasterRepository.existsByName(item.getJmfldnm())) {
+                        LicenseMaster master = LicenseMaster.builder()
+                                .type("LICENSE")
+                                .name(item.getJmfldnm())
+                                .issuer("한국산업인력공단")
+                                .category(item.getObligfldnm())
+                                .isMajor(false)
+                                .build();
+                        licenseMasterRepository.save(master);
+                        savedCount++;
+                    }
+                }
+            } else {
+                System.out.println("API 응답 구조가 예상과 다르거나 데이터가 없습니다.");
+            }
+        } catch (Exception e) {
+            System.err.println("동기화 중 오류 발생: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    @Getter
+    @Setter
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class QNetApiResult {
+        private Response response;
+
+        @Getter @Setter
+        @JsonIgnoreProperties(ignoreUnknown = true)
+        public static class Response {
+            private ApiHeader header;
+            private ApiBody body;
+        }
+
+        @Getter @Setter
+        @JsonIgnoreProperties(ignoreUnknown = true)
+        public static class ApiHeader {
+            private String resultCode;
+            private String resultMsg;
+        }
+
+        @Getter @Setter
+        @JsonIgnoreProperties(ignoreUnknown = true)
+        public static class ApiBody {
+            private ApiItems items;
+        }
+
+        @Getter @Setter
+        @JsonIgnoreProperties(ignoreUnknown = true)
+        public static class ApiItems {
+            private List<ApiItem> item;
+        }
+
+        @Getter @Setter
+        @JsonIgnoreProperties(ignoreUnknown = true)
+        public static class ApiItem {
+            private String jmfldnm;
+            private String obligfldnm;
+            private String jmcd;
+        }
     }
 }

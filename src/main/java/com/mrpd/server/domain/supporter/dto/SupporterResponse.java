@@ -5,9 +5,8 @@ import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.List;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+
+import lombok.*;
 
 @Getter
 @Setter
@@ -172,5 +171,46 @@ public class SupporterResponse {
     public static class RouteDto {
         private Long id;
         private String title;
+    }
+
+    @Schema(description = "자격증 및 어학시험 목록")
+    private List<CertificationResponse> certifications;
+
+    @Getter
+    @Setter
+    @Builder
+    @AllArgsConstructor
+    public static class CertificationResponse {
+        @Schema(description = "구분 (LICENSE, LANGUAGE)")
+        private String type;
+
+        @Translate
+        @Schema(description = "명칭")
+        private String name;
+
+        @Schema(description = "점수/급수")
+        private String score;
+
+        @Schema(description = "취득일자")
+        private String date;
+
+        @Schema(description = "발급기관")
+        private String issuer;
+    }
+
+    @Getter
+    @Setter
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class LicenseMasterDto {
+        @Schema(description = "자격증/시험 명칭", example = "관광통역안내사")
+        private String name;
+
+        @Schema(description = "발급 기관", example = "한국산업인력공단")
+        private String issuer;
+
+        @Schema(description = "구분 (LICENSE, LANGUAGE)", example = "LICENSE")
+        private String type;
     }
 }

@@ -11,7 +11,6 @@ import lombok.Builder;
 import lombok.Getter;
 
 /** 게시글 요약 정보 응답 DTO 게시글 목록 조회 및 상세 조회 시 사용됩니다. */
-@Translate
 @Builder
 @Getter
 @Schema(description = "게시글 요약 및 상세 정보 응답 데이터")
@@ -23,6 +22,7 @@ public class PostSummaryResponse {
     @Schema(description = "작성자 고유 식별자(ID)", example = "5")
     private Long userId;
 
+    @Translate
     @Schema(description = "작성자 닉네임", example = "마이콧매니아")
     private String author;
 
@@ -32,9 +32,11 @@ public class PostSummaryResponse {
     @Schema(description = "게시글 생성 일시", example = "2026-01-19T17:00:00")
     private LocalDateTime createdAt;
 
+    @Translate
     @Schema(description = "게시글 내용", example = "오늘 다녀왔는데 분위기도 좋고 서비스도 친절해서 너무 좋았어요.")
     private String content;
 
+    @Translate
     @Schema(description = "카테고리 한글명", example = "리뷰")
     private String categoryName;
 
@@ -77,6 +79,7 @@ public class PostSummaryResponse {
     @JsonProperty("isShared")
     private boolean isShared;
 
+    @Translate
     private List<String> selectedKeywords;
 
     @Schema(description = "리뷰 대상 루트 고유 식별자(ID)", example = "10")
@@ -85,6 +88,7 @@ public class PostSummaryResponse {
     @Schema(description = "리뷰 대상 메이트 고유 식별자(ID)", example = "10")
     private Long mateId;
 
+    @Translate
     @Schema(description = "태그", example = "맛집정보")
     private List<String> tags;
 }
