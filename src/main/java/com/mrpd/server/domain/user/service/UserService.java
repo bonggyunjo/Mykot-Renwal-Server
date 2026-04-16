@@ -143,7 +143,14 @@ public class UserService {
 
         String accessToken = tokenService.makeAuthCookies(user, response, request.isKeepLogin());
 
-        String refreshToken = user.getRefreshToken();
+        String refreshToken = "";
+        for (String header : response.getHeaders("Set-Cookie")) {
+            if (header.trim().startsWith("refreshToken=")) {
+                String cookieValue = header.split(";")[0].trim();
+                refreshToken = cookieValue.substring("refreshToken=".length());
+                break;
+            }
+        }
 
         LoginResponse loginResponse =
                 LoginResponse.builder()
