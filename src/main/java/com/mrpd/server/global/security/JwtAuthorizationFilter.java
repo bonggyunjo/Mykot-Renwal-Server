@@ -39,10 +39,10 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) {
 
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
-        filterChain.doFilter(request, response);
-        return;
+            filterChain.doFilter(request, response);
+            return;
         }
-        
+
         String requestURI = request.getRequestURI();
         String method = request.getMethod();
         String accessToken = _getAccessToken(request);
