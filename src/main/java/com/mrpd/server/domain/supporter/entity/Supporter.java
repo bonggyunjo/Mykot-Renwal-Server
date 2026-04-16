@@ -123,8 +123,7 @@ public class Supporter extends BaseEntity {
     @ElementCollection
     @CollectionTable(
             name = "supporter_certifications",
-            joinColumns = @JoinColumn(name = "supporter_id")
-    )
+            joinColumns = @JoinColumn(name = "supporter_id"))
     @Builder.Default
     private Set<SupporterCertification> certifications = new LinkedHashSet<>();
 }

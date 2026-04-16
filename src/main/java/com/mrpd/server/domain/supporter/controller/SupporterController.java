@@ -120,7 +120,8 @@ public class SupporterController {
     @GetMapping("/master-licenses")
     public ResponseEntity<List<SupporterResponse.LicenseMasterDto>> getMasterLicenses(
             @RequestParam String type) {
-        List<SupporterResponse.LicenseMasterDto> response = supporterService.getLicenseMasterList(type);
+        List<SupporterResponse.LicenseMasterDto> response =
+                supporterService.getLicenseMasterList(type);
         return ResponseEntity.ok(response);
     }
 }

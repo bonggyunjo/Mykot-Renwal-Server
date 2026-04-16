@@ -1,12 +1,11 @@
 package com.mrpd.server.domain.friends.entity;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import lombok.AllArgsConstructor; // 추가
-
-import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -14,8 +13,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ApiSyncMaster {
-    @Id
-    private String category;
+    @Id private String category;
     private int lastSuccessPage;
     private String lastModifiedTime;
     private LocalDateTime lastSyncUpdatedAt;

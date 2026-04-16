@@ -4,11 +4,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inicis.std.util.HttpUtil;
 import com.inicis.std.util.SignatureUtil;
 import com.mrpd.server.domain.payment.dto.PaymentResultDto;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import java.util.HashMap;
-import java.util.Map;
 
 @Service
 @Slf4j
@@ -18,6 +18,7 @@ public class PaymentService {
 
     @Value("${inicis.signKey}")
     private String signKey;
+
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public Map<String, String> getPaymentRequestParams() throws Exception {
@@ -77,11 +78,16 @@ public class PaymentService {
         PaymentResultDto resultDto = objectMapper.readValue(authResult, PaymentResultDto.class);
 
         if ("0000".equals(resultDto.getResultCode())) {
-            log.info("결제 승인 성공 | TID: {} | 금액: {} | 수단: {}",
-                    resultDto.getTid(), resultDto.getTotPrice(), resultDto.getPayMethod());
+            log.info(
+                    "결제 승인 성공 | TID: {} | 금액: {} | 수단: {}",
+                    resultDto.getTid(),
+                    resultDto.getTotPrice(),
+                    resultDto.getPayMethod());
         } else {
-            log.error("결제 승인 실패 | 코드: {} | 메시지: {}",
-                    resultDto.getResultCode(), resultDto.getResultMsg());
+            log.error(
+                    "결제 승인 실패 | 코드: {} | 메시지: {}",
+                    resultDto.getResultCode(),
+                    resultDto.getResultMsg());
         }
 
         return authResult;
