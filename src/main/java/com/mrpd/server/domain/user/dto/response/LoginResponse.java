@@ -23,4 +23,7 @@ public class LoginResponse {
 
     @Schema(description = "사용자 닉네임", example = "마이콧매니아")
     private String nickname;
+
+    @Schema(description = "ios/android용 인증 토큰", example = "마이콧매니아")
+    private String accessToken;
 }
