@@ -141,7 +141,6 @@ public class UserService {
             throw new BusinessLogicException(ExceptionCode.INCORRECT_PASSWORD);
         }
 
-
         String accessToken = tokenService.makeAuthCookies(user, response, request.isKeepLogin());
 
         LoginResponse loginResponse =
