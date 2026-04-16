@@ -1,5 +1,6 @@
 package com.mrpd.server.global.jwt;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
 import jakarta.servlet.http.Cookie;
@@ -36,7 +37,6 @@ public class TokenService {
     @Value("${custom.cookie.secure}")
     private boolean isSecure;
 
-    /** 사용자 정보를 기반으로 Access Token과 Refresh Token을 생성하고 쿠키에 설정합니다. */
     public String makeAuthCookies(User user, HttpServletResponse response, boolean isKeepLogin) {
         String accessToken = jwtProvider.genAccessToken(user);
         String refreshToken = jwtProvider.genRefreshToken(user);
@@ -67,7 +67,6 @@ public class TokenService {
         response.addHeader("Set-Cookie", cookie.toString());
     }
 
-    /** 인증 관련 쿠키를 즉시 만료시켜 로그아웃 상태로 전환합니다. */
     public void clearAuthCookies(HttpServletResponse response) {
         deleteCookie(response, "accessToken");
         deleteCookie(response, "refreshToken");
@@ -85,7 +84,6 @@ public class TokenService {
         response.addHeader("Set-Cookie", cookie.toString());
     }
 
-    /** 요청에서 JWT 토큰을 가져와 사용자 ID를 추출합니다. */
     public Long getIdFromToken() {
         String token = getTokenFromRequest();
 
@@ -99,10 +97,23 @@ public class TokenService {
 
         Map<String, Object> claims = jwtProvider.getClaims(token);
 
-        return Long.valueOf(String.valueOf(claims.get("id")));
+        if (claims.containsKey("id")) {
+            return Long.valueOf(String.valueOf(claims.get("id")));
+        } else if (claims.containsKey("body")) {
+            try {
+                String bodyJson = (String) claims.get("body");
+                ObjectMapper mapper = new ObjectMapper();
+                Map<String, Object> bodyMap = mapper.readValue(bodyJson, Map.class);
+                return Long.valueOf(String.valueOf(bodyMap.get("id")));
+            } catch (Exception e) {
+                log.error("토큰 바디 파싱 실패: {}", e.getMessage());
+                throw new IllegalArgumentException("Invalid token structure");
+            }
+        }
+
+        throw new IllegalArgumentException("User ID not found in token");
     }
 
-    /** HTTP 요청에서 JWT 토큰을 추출합니다. */
     private String getTokenFromRequest() {
         String authorization = httpServletRequest.getHeader("Authorization");
         if (StringUtils.hasText(authorization) && authorization.startsWith("Bearer ")) {
