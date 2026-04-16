@@ -30,6 +30,5 @@ public class LicenseMaster {
     private String category;
 
     /** 주요 항목 여부 (추천 리스트 상단 노출용) */
-    @Builder.Default
-    private boolean isMajor = false;
+    @Builder.Default private boolean isMajor = false;
 }

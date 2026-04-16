@@ -76,7 +76,8 @@ public class ApiDataService {
                             (Map<String, Object>) response.getBody().get("getFoodKr");
                     if (getFoodKr == null || getFoodKr.get("item") == null) break;
 
-                    List<Map<String, Object>> items = (List<Map<String, Object>>) getFoodKr.get("item");
+                    List<Map<String, Object>> items =
+                            (List<Map<String, Object>>) getFoodKr.get("item");
 
                     for (Map<String, Object> item : items) {
                         String externalId = String.valueOf(item.get("UC_SEQ"));
@@ -112,7 +113,8 @@ public class ApiDataService {
                         }
 
                         Object usageObj = item.get("USAGE_DAY_WEEK_AND_TIME");
-                        String usageTimeRaw = (usageObj != null) ? String.valueOf(usageObj).trim() : "";
+                        String usageTimeRaw =
+                                (usageObj != null) ? String.valueOf(usageObj).trim() : "";
 
                         BenefitPartner partner =
                                 BenefitPartner.builder()
@@ -183,7 +185,7 @@ public class ApiDataService {
                     break;
                 }
             }
-        }  catch (ApiTrafficExceededException e) {
+        } catch (ApiTrafficExceededException e) {
             log.warn("일일 트래픽 초과로 인해 수집이 중단되었습니다. (현재 페이지: {})", pageNo);
         } catch (Exception e) {
             log.error("API 데이터 수집 중 오류 발생", e);
@@ -193,8 +195,8 @@ public class ApiDataService {
     @Transactional
     @SuppressWarnings("unchecked")
     public void fetchAndSaveBusanFoodTourApi() {
-        ApiSyncMaster syncMaster = apiSyncMasterRepository.findById("FOOD")
-                .orElse(new ApiSyncMaster("FOOD",0,""));
+        ApiSyncMaster syncMaster =
+                apiSyncMasterRepository.findById("FOOD").orElse(new ApiSyncMaster("FOOD", 0, ""));
 
         String lastModTime = syncMaster.getLastModifiedTime();
         int pageNo = syncMaster.getLastSuccessPage() + 1;
@@ -203,7 +205,7 @@ public class ApiDataService {
         boolean hasNext = true;
 
         try {
-            while(hasNext) {
+            while (hasNext) {
                 UriComponentsBuilder uriBuilder =
                         UriComponentsBuilder.fromUriString(KOR_SERVICE_URL)
                                 .queryParam("serviceKey", serviceKey.trim())
@@ -224,11 +226,13 @@ public class ApiDataService {
                 checkTrafficLimit(responseBody);
 
                 if (response.getStatusCode() == HttpStatus.OK && responseBody != null) {
-                    Map<String, Object> resWrapper = (Map<String, Object>) responseBody.get("response");
+                    Map<String, Object> resWrapper =
+                            (Map<String, Object>) responseBody.get("response");
                     if (resWrapper == null || resWrapper.get("body") == null) break;
 
                     Map<String, Object> body = (Map<String, Object>) resWrapper.get("body");
-                    finalTotalCount = Integer.parseInt(String.valueOf(body.getOrDefault("totalCount", 0)));
+                    finalTotalCount =
+                            Integer.parseInt(String.valueOf(body.getOrDefault("totalCount", 0)));
 
                     Object itemsObj = body.get("items");
                     if (itemsObj instanceof String || itemsObj == null) {
@@ -238,7 +242,7 @@ public class ApiDataService {
                     }
 
                     Map<String, Object> itemsMap = (Map<String, Object>) itemsObj;
-                    if(itemsMap.get("item") != null) {
+                    if (itemsMap.get("item") != null) {
                         Object itemObj = itemsMap.get("item");
                         List<Map<String, Object>> items = new ArrayList<>();
                         if (itemObj instanceof List) {
@@ -301,10 +305,12 @@ public class ApiDataService {
                                             .source(BenefitPartner.DataSource.TOUR_API)
                                             .officialBusinessHours(
                                                     String.valueOf(
-                                                            intro.getOrDefault("opentimefood", "정보 없음")))
+                                                            intro.getOrDefault(
+                                                                    "opentimefood", "정보 없음")))
                                             .offDays(
                                                     String.valueOf(
-                                                            intro.getOrDefault("restdatefood", "정보 없음")))
+                                                            intro.getOrDefault(
+                                                                    "restdatefood", "정보 없음")))
                                             .build();
 
                             String mainMenu = String.valueOf(intro.getOrDefault("firstmenu", ""));
@@ -334,7 +340,8 @@ public class ApiDataService {
                     }
                 } else {
                     break;
-                } log.info("관광공사 부산 식당 데이터 수집 완료 (최종 확인된 총 개수: {}건)", finalTotalCount);
+                }
+                log.info("관광공사 부산 식당 데이터 수집 완료 (최종 확인된 총 개수: {}건)", finalTotalCount);
             }
         } catch (ApiTrafficExceededException e) {
             log.warn("트래픽 초과로 식당 데이터 수집 중단 (현재 페이지: {})", pageNo);
@@ -369,7 +376,8 @@ public class ApiDataService {
                 checkTrafficLimit(responseBody);
 
                 if (response.getStatusCode() == HttpStatus.OK && responseBody != null) {
-                    Map<String, Object> getShoppingKr = (Map<String, Object>) responseBody.get("getShoppingKr");
+                    Map<String, Object> getShoppingKr =
+                            (Map<String, Object>) responseBody.get("getShoppingKr");
                     if (getShoppingKr == null) break;
 
                     Object itemObj = getShoppingKr.get("item");
@@ -407,7 +415,9 @@ public class ApiDataService {
 
                         Object rawUrl = item.get("MAIN_IMG_NORMAL");
                         String fileUrl = (rawUrl != null) ? String.valueOf(rawUrl).trim() : null;
-                        if (fileUrl == null || fileUrl.isEmpty() || "null".equalsIgnoreCase(fileUrl)) {
+                        if (fileUrl == null
+                                || fileUrl.isEmpty()
+                                || "null".equalsIgnoreCase(fileUrl)) {
                             continue;
                         }
                         if (fileUrl.startsWith("http://")) {
@@ -430,7 +440,9 @@ public class ApiDataService {
                                         .category(PartnerCategory.SHOPPING)
                                         .source(BenefitPartner.DataSource.TOUR_API)
                                         .officialBusinessHours(
-                                                "null".equals(businessHours) ? "정보 없음" : businessHours)
+                                                "null".equals(businessHours)
+                                                        ? "정보 없음"
+                                                        : businessHours)
                                         .storeIntroduction(String.valueOf(item.get("ITEMCNTNTS")))
                                         .build();
                         partner.updateSearchName();
@@ -445,7 +457,8 @@ public class ApiDataService {
 
                         repository.save(partner);
                     }
-                    int totalCount = Integer.parseInt(String.valueOf(getShoppingKr.get("totalCount")));
+                    int totalCount =
+                            Integer.parseInt(String.valueOf(getShoppingKr.get("totalCount")));
                     if (pageNo * numOfRows >= totalCount) {
                         hasNext = false;
                         log.info("부산 쇼핑 데이터 수집 완료 (총 {}건)", totalCount);
@@ -469,17 +482,23 @@ public class ApiDataService {
     @Transactional
     @SuppressWarnings("unchecked")
     public void fetchAndSaveBusanShoppingTourApi() {
-        ApiSyncMaster syncMaster = apiSyncMasterRepository.findById("SHOPPING")
-                .orElseGet(() -> apiSyncMasterRepository.save(new ApiSyncMaster("SHOPPING", 0, "")));
+        ApiSyncMaster syncMaster =
+                apiSyncMasterRepository
+                        .findById("SHOPPING")
+                        .orElseGet(
+                                () ->
+                                        apiSyncMasterRepository.save(
+                                                new ApiSyncMaster("SHOPPING", 0, "")));
 
         String lastModTime = syncMaster.getLastModifiedTime();
-        int pageNo = syncMaster.getLastSuccessPage() + 1;;
+        int pageNo = syncMaster.getLastSuccessPage() + 1;
+        ;
         int numOfRows = 100;
         int finalTotalCount = 0;
         boolean hasNext = true;
 
         try {
-            while(hasNext) {
+            while (hasNext) {
                 UriComponentsBuilder uriBuilder =
                         UriComponentsBuilder.fromUriString(KOR_SERVICE_URL)
                                 .queryParam("serviceKey", serviceKey.trim())
@@ -501,11 +520,13 @@ public class ApiDataService {
                 checkTrafficLimit(responseBody);
 
                 if (response.getStatusCode() == HttpStatus.OK && responseBody != null) {
-                    Map<String, Object> resWrapper = (Map<String, Object>) responseBody.get("response");
+                    Map<String, Object> resWrapper =
+                            (Map<String, Object>) responseBody.get("response");
                     if (resWrapper == null || resWrapper.get("body") == null) break;
 
                     Map<String, Object> body = (Map<String, Object>) resWrapper.get("body");
-                    finalTotalCount = Integer.parseInt(String.valueOf(body.getOrDefault("totalCount", 0)));
+                    finalTotalCount =
+                            Integer.parseInt(String.valueOf(body.getOrDefault("totalCount", 0)));
                     Object itemsObj = body.get("items");
                     if (itemsObj instanceof String || itemsObj == null) {
                         terminateSync(syncMaster);
@@ -528,106 +549,110 @@ public class ApiDataService {
                             hasNext = false;
                             break;
                         }
-                    for (Map<String, Object> item : items) {
-                        String externalId = String.valueOf(item.get("contentid"));
-                        if (repository.existsByExternalId(externalId)) continue;
-                        Map<String, Object> intro = fetchDetailIntro(externalId, "38");
+                        for (Map<String, Object> item : items) {
+                            String externalId = String.valueOf(item.get("contentid"));
+                            if (repository.existsByExternalId(externalId)) continue;
+                            Map<String, Object> intro = fetchDetailIntro(externalId, "38");
 
-                        Double lat = null;
-                        Double lng = null;
+                            Double lat = null;
+                            Double lng = null;
 
-                        if (item.get("mapy") != null && item.get("mapx") != null) {
-                            String strLat = String.valueOf(item.get("mapy"));
-                            String strLng = String.valueOf(item.get("mapx"));
-                            if (!strLat.isBlank() && !strLng.isBlank()) {
-                                lat = Double.parseDouble(strLat);
-                                lng = Double.parseDouble(strLng);
-                            }
-                        }
-
-                        Object photoObj = item.get("firstimage");
-                        String photoUrl =
-                                (photoObj != null && !"null".equals(String.valueOf(photoObj)))
-                                        ? String.valueOf(photoObj).trim()
-                                        : "";
-
-                        if (photoUrl.isEmpty()) continue;
-
-                        if (photoUrl.startsWith("http://")) {
-                            photoUrl = photoUrl.replace("http://", "https://");
-                        }
-
-                        BenefitPartner partner =
-                                BenefitPartner.builder()
-                                        .businessName(String.valueOf(item.get("title")))
-                                        .roadAddress(String.valueOf(item.get("addr1")))
-                                        .businessNumber("OFFICIAL-SHOP-" + externalId)
-                                        .contactNumber(
-                                                String.valueOf(
-                                                        item.get("tel") != null ? item.get("tel") : ""))
-                                        .zipCode(
-                                                String.valueOf(
-                                                        item.get("zipcode") != null
-                                                                ? item.get("zipcode")
-                                                                : "00000"))
-                                        .photo(photoUrl)
-                                        .externalId(externalId)
-                                        .official(true)
-                                        .status(Status.APPROVED)
-                                        .category(PartnerCategory.SHOPPING)
-                                        .source(BenefitPartner.DataSource.TOUR_API)
-                                        .officialBusinessHours(String.valueOf(intro.get("opentime")))
-                                        .offDays(String.valueOf(intro.get("restdateshopping")))
-                                        .latitude(lat)
-                                        .longitude(lng)
-                                        .build();
-
-                        partner.updateSearchName();
-
-                        if (partner.getPhoto() != null && !partner.getPhoto().isEmpty()) {
-                            FriendsImage detailImg =
-                                    FriendsImage.builder()
-                                            .imagePath(partner.getPhoto())
-                                            .benefitPartner(partner)
-                                            .build();
-                            partner.addImage(detailImg);
-                        }
-                        Object saleItemObj = intro.get("saleitem");
-                        String saleItemName =
-                                (saleItemObj != null && !"null".equals(String.valueOf(saleItemObj)))
-                                        ? String.valueOf(saleItemObj).trim()
-                                        : "";
-
-                        Object costObj = intro.get("saleitemcost");
-                        String saleItemCost =
-                                (costObj != null && !"null".equals(String.valueOf(costObj)))
-                                        ? String.valueOf(costObj).trim()
-                                        : "";
-
-                        if (!saleItemName.isEmpty()) {
-                            long price = 0L;
-                            try {
-                                String numericCost = saleItemCost.replaceAll("[^0-9]", "");
-                                if (!numericCost.isEmpty()) {
-                                    price = Long.parseLong(numericCost);
+                            if (item.get("mapy") != null && item.get("mapx") != null) {
+                                String strLat = String.valueOf(item.get("mapy"));
+                                String strLng = String.valueOf(item.get("mapx"));
+                                if (!strLat.isBlank() && !strLng.isBlank()) {
+                                    lat = Double.parseDouble(strLat);
+                                    lng = Double.parseDouble(strLng);
                                 }
-                            } catch (NumberFormatException e) {
-                                log.warn("가격 파싱 실패: {}", saleItemCost);
                             }
 
-                            PartnerMenu menu =
-                                    PartnerMenu.builder()
-                                            .menuName(saleItemName)
-                                            .price(price)
-                                            .isMain(true)
-                                            .benefitPartner(partner)
+                            Object photoObj = item.get("firstimage");
+                            String photoUrl =
+                                    (photoObj != null && !"null".equals(String.valueOf(photoObj)))
+                                            ? String.valueOf(photoObj).trim()
+                                            : "";
+
+                            if (photoUrl.isEmpty()) continue;
+
+                            if (photoUrl.startsWith("http://")) {
+                                photoUrl = photoUrl.replace("http://", "https://");
+                            }
+
+                            BenefitPartner partner =
+                                    BenefitPartner.builder()
+                                            .businessName(String.valueOf(item.get("title")))
+                                            .roadAddress(String.valueOf(item.get("addr1")))
+                                            .businessNumber("OFFICIAL-SHOP-" + externalId)
+                                            .contactNumber(
+                                                    String.valueOf(
+                                                            item.get("tel") != null
+                                                                    ? item.get("tel")
+                                                                    : ""))
+                                            .zipCode(
+                                                    String.valueOf(
+                                                            item.get("zipcode") != null
+                                                                    ? item.get("zipcode")
+                                                                    : "00000"))
+                                            .photo(photoUrl)
+                                            .externalId(externalId)
+                                            .official(true)
+                                            .status(Status.APPROVED)
+                                            .category(PartnerCategory.SHOPPING)
+                                            .source(BenefitPartner.DataSource.TOUR_API)
+                                            .officialBusinessHours(
+                                                    String.valueOf(intro.get("opentime")))
+                                            .offDays(String.valueOf(intro.get("restdateshopping")))
+                                            .latitude(lat)
+                                            .longitude(lng)
                                             .build();
 
-                            menu.updateSearchName();
-                            partner.getMenus().add(menu);
-                        }
+                            partner.updateSearchName();
 
-                        repository.save(partner);
+                            if (partner.getPhoto() != null && !partner.getPhoto().isEmpty()) {
+                                FriendsImage detailImg =
+                                        FriendsImage.builder()
+                                                .imagePath(partner.getPhoto())
+                                                .benefitPartner(partner)
+                                                .build();
+                                partner.addImage(detailImg);
+                            }
+                            Object saleItemObj = intro.get("saleitem");
+                            String saleItemName =
+                                    (saleItemObj != null
+                                                    && !"null".equals(String.valueOf(saleItemObj)))
+                                            ? String.valueOf(saleItemObj).trim()
+                                            : "";
+
+                            Object costObj = intro.get("saleitemcost");
+                            String saleItemCost =
+                                    (costObj != null && !"null".equals(String.valueOf(costObj)))
+                                            ? String.valueOf(costObj).trim()
+                                            : "";
+
+                            if (!saleItemName.isEmpty()) {
+                                long price = 0L;
+                                try {
+                                    String numericCost = saleItemCost.replaceAll("[^0-9]", "");
+                                    if (!numericCost.isEmpty()) {
+                                        price = Long.parseLong(numericCost);
+                                    }
+                                } catch (NumberFormatException e) {
+                                    log.warn("가격 파싱 실패: {}", saleItemCost);
+                                }
+
+                                PartnerMenu menu =
+                                        PartnerMenu.builder()
+                                                .menuName(saleItemName)
+                                                .price(price)
+                                                .isMain(true)
+                                                .benefitPartner(partner)
+                                                .build();
+
+                                menu.updateSearchName();
+                                partner.getMenus().add(menu);
+                            }
+
+                            repository.save(partner);
                         }
                     }
                     syncMaster.updatePage(pageNo);
@@ -661,8 +686,13 @@ public class ApiDataService {
     }
 
     private void fetchBeautyData() {
-        ApiSyncMaster syncMaster = apiSyncMasterRepository.findById("BEAUTY")
-                .orElseGet(() -> apiSyncMasterRepository.save(new ApiSyncMaster("BEAUTY", 0, "")));
+        ApiSyncMaster syncMaster =
+                apiSyncMasterRepository
+                        .findById("BEAUTY")
+                        .orElseGet(
+                                () ->
+                                        apiSyncMasterRepository.save(
+                                                new ApiSyncMaster("BEAUTY", 0, "")));
         int pageNo = syncMaster.getLastSuccessPage() + 1;
         int numOfRows = 100;
         int totalCount = 0;
@@ -684,14 +714,15 @@ public class ApiDataService {
                                 .build(true)
                                 .toUri();
 
-                totalCount = processAndSave(
-                        uri,
-                        PartnerCategory.BEAUTY,
-                        "OFFICIAL-BEAUTY-",
-                        "orgImage",
-                        "contentId",
-                        "baseAddr",
-                        syncMaster);
+                totalCount =
+                        processAndSave(
+                                uri,
+                                PartnerCategory.BEAUTY,
+                                "OFFICIAL-BEAUTY-",
+                                "orgImage",
+                                "contentId",
+                                "baseAddr",
+                                syncMaster);
 
                 syncMaster.updatePage(pageNo);
                 apiSyncMasterRepository.save(syncMaster);
@@ -701,7 +732,8 @@ public class ApiDataService {
                 } else {
                     pageNo++;
                 }
-            }   log.info("부산 웰니스 데이터 수집 완료! 총 {}건", totalCount);
+            }
+            log.info("부산 웰니스 데이터 수집 완료! 총 {}건", totalCount);
         } catch (ApiTrafficExceededException e) {
             log.warn("웰니스 수집 중 일일 트래픽 초과 발생 (현재 페이지: {})", pageNo);
         } catch (Exception e) {
@@ -733,7 +765,6 @@ public class ApiDataService {
                 return totalCount;
             }
 
-
             Map<String, Object> itemsMap = (Map<String, Object>) itemsObj;
 
             if (itemsMap.get("item") != null) {
@@ -745,79 +776,79 @@ public class ApiDataService {
                 } else if (itemObj instanceof Map) {
                     items.add((Map<String, Object>) itemObj);
                 }
-                    for (Map<String, Object> item : items) {
-                        String externalId = String.valueOf(item.get(idKey));
-                        if (repository.existsByExternalId(externalId)) continue;
+                for (Map<String, Object> item : items) {
+                    String externalId = String.valueOf(item.get(idKey));
+                    if (repository.existsByExternalId(externalId)) continue;
 
-                        Double lat = null;
-                        Double lng = null;
+                    Double lat = null;
+                    Double lng = null;
 
-                        if (item.get("mapy") != null && item.get("mapx") != null) {
-                            String strLat = String.valueOf(item.get("mapy"));
-                            String strLng = String.valueOf(item.get("mapx"));
-                            if (!strLat.isBlank() && !strLng.isBlank()) {
-                                lat = Double.parseDouble(strLat);
-                                lng = Double.parseDouble(strLng);
-                            }
+                    if (item.get("mapy") != null && item.get("mapx") != null) {
+                        String strLat = String.valueOf(item.get("mapy"));
+                        String strLng = String.valueOf(item.get("mapx"));
+                        if (!strLat.isBlank() && !strLng.isBlank()) {
+                            lat = Double.parseDouble(strLat);
+                            lng = Double.parseDouble(strLng);
                         }
-
-                        Object photoObj = item.get(imageKey);
-                        String photoUrl =
-                                (photoObj != null && !"null".equals(String.valueOf(photoObj)))
-                                        ? String.valueOf(photoObj).trim()
-                                        : "";
-
-                        if (photoUrl.isEmpty()) continue;
-
-                        Map<String, Object> commonInfo = fetchWellnessCommon(externalId);
-                        String overview = String.valueOf(commonInfo.getOrDefault("overview", ""));
-                        String cleanOverview =
-                                overview.replaceAll("<[^>]*>", "").replaceAll("\\s+", " ").trim();
-
-                        if (photoUrl.startsWith("http://")) {
-                            photoUrl = photoUrl.replace("http://", "https://");
-                        }
-
-                        Object telObj = item.get("tel");
-                        String tel =
-                                (telObj != null && !"null".equals(String.valueOf(telObj)))
-                                        ? String.valueOf(telObj)
-                                        : "";
-
-                        BenefitPartner partner =
-                                BenefitPartner.builder()
-                                        .businessName(String.valueOf(item.get("title")))
-                                        .roadAddress(String.valueOf(item.get(addrKey)))
-                                        .businessNumber(idPrefix + externalId)
-                                        .contactNumber(tel)
-                                        .zipCode(
-                                                item.get("zipCd") != null
-                                                        ? String.valueOf(item.get("zipCd"))
-                                                        : "")
-                                        .photo(photoUrl)
-                                        .externalId(externalId)
-                                        .official(true)
-                                        .status(Status.APPROVED)
-                                        .category(category)
-                                        .source(BenefitPartner.DataSource.TOUR_API)
-                                        .storeIntroduction(cleanOverview)
-                                        .latitude(lat)
-                                        .longitude(lng)
-                                        .build();
-                        partner.updateSearchName();
-
-                        if (!partner.getPhoto().isEmpty()) {
-                            FriendsImage detailImg =
-                                    FriendsImage.builder()
-                                            .imagePath(partner.getPhoto())
-                                            .benefitPartner(partner)
-                                            .build();
-                            partner.addImage(detailImg);
-                        }
-
-                        repository.save(partner);
                     }
+
+                    Object photoObj = item.get(imageKey);
+                    String photoUrl =
+                            (photoObj != null && !"null".equals(String.valueOf(photoObj)))
+                                    ? String.valueOf(photoObj).trim()
+                                    : "";
+
+                    if (photoUrl.isEmpty()) continue;
+
+                    Map<String, Object> commonInfo = fetchWellnessCommon(externalId);
+                    String overview = String.valueOf(commonInfo.getOrDefault("overview", ""));
+                    String cleanOverview =
+                            overview.replaceAll("<[^>]*>", "").replaceAll("\\s+", " ").trim();
+
+                    if (photoUrl.startsWith("http://")) {
+                        photoUrl = photoUrl.replace("http://", "https://");
+                    }
+
+                    Object telObj = item.get("tel");
+                    String tel =
+                            (telObj != null && !"null".equals(String.valueOf(telObj)))
+                                    ? String.valueOf(telObj)
+                                    : "";
+
+                    BenefitPartner partner =
+                            BenefitPartner.builder()
+                                    .businessName(String.valueOf(item.get("title")))
+                                    .roadAddress(String.valueOf(item.get(addrKey)))
+                                    .businessNumber(idPrefix + externalId)
+                                    .contactNumber(tel)
+                                    .zipCode(
+                                            item.get("zipCd") != null
+                                                    ? String.valueOf(item.get("zipCd"))
+                                                    : "")
+                                    .photo(photoUrl)
+                                    .externalId(externalId)
+                                    .official(true)
+                                    .status(Status.APPROVED)
+                                    .category(category)
+                                    .source(BenefitPartner.DataSource.TOUR_API)
+                                    .storeIntroduction(cleanOverview)
+                                    .latitude(lat)
+                                    .longitude(lng)
+                                    .build();
+                    partner.updateSearchName();
+
+                    if (!partner.getPhoto().isEmpty()) {
+                        FriendsImage detailImg =
+                                FriendsImage.builder()
+                                        .imagePath(partner.getPhoto())
+                                        .benefitPartner(partner)
+                                        .build();
+                        partner.addImage(detailImg);
+                    }
+
+                    repository.save(partner);
                 }
+            }
             return totalCount;
         }
         return 0;
@@ -876,8 +907,13 @@ public class ApiDataService {
     @Transactional
     @SuppressWarnings("unchecked")
     public void fetchAndSaveBusanStayData() {
-        ApiSyncMaster syncMaster = apiSyncMasterRepository.findById("STAY")
-                .orElseGet(() -> apiSyncMasterRepository.save(new ApiSyncMaster("STAY", 0, "")));
+        ApiSyncMaster syncMaster =
+                apiSyncMasterRepository
+                        .findById("STAY")
+                        .orElseGet(
+                                () ->
+                                        apiSyncMasterRepository.save(
+                                                new ApiSyncMaster("STAY", 0, "")));
 
         String lastModTime = syncMaster.getLastModifiedTime();
         int pageNo = syncMaster.getLastSuccessPage() + 1;
@@ -887,7 +923,7 @@ public class ApiDataService {
 
         try {
             while (hasNext) {
-                UriComponentsBuilder uriBuilder  =
+                UriComponentsBuilder uriBuilder =
                         UriComponentsBuilder.fromUriString(STAY_BASE_URL)
                                 .queryParam("serviceKey", serviceKey.trim())
                                 .queryParam("numOfRows", numOfRows)
@@ -907,11 +943,13 @@ public class ApiDataService {
                 checkTrafficLimit(responseBody);
 
                 if (response.getStatusCode() == HttpStatus.OK && responseBody != null) {
-                    Map<String, Object> resWrapper = (Map<String, Object>) responseBody.get("response");
+                    Map<String, Object> resWrapper =
+                            (Map<String, Object>) responseBody.get("response");
                     if (resWrapper == null || resWrapper.get("body") == null) break;
 
                     Map<String, Object> body = (Map<String, Object>) resWrapper.get("body");
-                    finalTotalCount = Integer.parseInt(String.valueOf(body.getOrDefault("totalCount", 0)));
+                    finalTotalCount =
+                            Integer.parseInt(String.valueOf(body.getOrDefault("totalCount", 0)));
 
                     Object itemsObj = body.get("items");
                     if (itemsObj instanceof String || itemsObj == null) {
@@ -935,83 +973,87 @@ public class ApiDataService {
                             hasNext = false;
                             break;
                         }
-                    for (Map<String, Object> item : items) {
-                        Object photoObj = item.get("firstimage");
-                        String photoUrl =
-                                (photoObj != null && !"null".equals(String.valueOf(photoObj)))
-                                        ? String.valueOf(photoObj).trim()
-                                        : "";
+                        for (Map<String, Object> item : items) {
+                            Object photoObj = item.get("firstimage");
+                            String photoUrl =
+                                    (photoObj != null && !"null".equals(String.valueOf(photoObj)))
+                                            ? String.valueOf(photoObj).trim()
+                                            : "";
 
-                        if (photoUrl.isEmpty()) continue;
+                            if (photoUrl.isEmpty()) continue;
 
-                        String contentId = String.valueOf(item.get("contentid"));
-                        if (repository.existsByExternalId(contentId)) continue;
+                            String contentId = String.valueOf(item.get("contentid"));
+                            if (repository.existsByExternalId(contentId)) continue;
 
-                        Double lat = null;
-                        Double lng = null;
+                            Double lat = null;
+                            Double lng = null;
 
-                        if (item.get("mapy") != null && item.get("mapx") != null) {
-                            String strLat = String.valueOf(item.get("mapy"));
-                            String strLng = String.valueOf(item.get("mapx"));
-                            if (!strLat.isBlank() && !strLng.isBlank()) {
-                                lat = Double.parseDouble(strLat);
-                                lng = Double.parseDouble(strLng);
+                            if (item.get("mapy") != null && item.get("mapx") != null) {
+                                String strLat = String.valueOf(item.get("mapy"));
+                                String strLng = String.valueOf(item.get("mapx"));
+                                if (!strLat.isBlank() && !strLng.isBlank()) {
+                                    lat = Double.parseDouble(strLat);
+                                    lng = Double.parseDouble(strLng);
+                                }
                             }
-                        }
 
-                        Map<String, Object> introInfo = fetchDetailIntro(contentId, "32");
+                            Map<String, Object> introInfo = fetchDetailIntro(contentId, "32");
 
-                        if (photoUrl.startsWith("http://")) {
-                            photoUrl = photoUrl.replace("http://", "https://");
-                        }
+                            if (photoUrl.startsWith("http://")) {
+                                photoUrl = photoUrl.replace("http://", "https://");
+                            }
 
-                        String detailIntroduction =
-                                String.format(
-                                        "객실수: %s / 취사여부: %s / 주차: %s / 부대시설: %s",
-                                        introInfo.getOrDefault("roomcount", "-"),
-                                        introInfo.getOrDefault("chkcooking", "-"),
-                                        introInfo.getOrDefault("parkinglodging", "-"),
-                                        introInfo.getOrDefault("subfacility", "-"));
+                            String detailIntroduction =
+                                    String.format(
+                                            "객실수: %s / 취사여부: %s / 주차: %s / 부대시설: %s",
+                                            introInfo.getOrDefault("roomcount", "-"),
+                                            introInfo.getOrDefault("chkcooking", "-"),
+                                            introInfo.getOrDefault("parkinglodging", "-"),
+                                            introInfo.getOrDefault("subfacility", "-"));
 
-                        BenefitPartner partner =
-                                BenefitPartner.builder()
-                                        .businessName(String.valueOf(item.get("title")))
-                                        .roadAddress(String.valueOf(item.get("addr1")))
-                                        .businessNumber("OFFICIAL-STAY-" + contentId)
-                                        .contactNumber(
-                                                String.valueOf(
-                                                        item.get("tel") != null ? item.get("tel") : ""))
-                                        .zipCode(
-                                                String.valueOf(
-                                                        item.get("zipcode") != null
-                                                                ? item.get("zipcode")
-                                                                : "00000"))
-                                        .photo(photoUrl)
-                                        .externalId(contentId)
-                                        .official(true)
-                                        .status(Status.APPROVED)
-                                        .category(PartnerCategory.STAY)
-                                        .storeIntroduction(detailIntroduction)
-                                        .source(BenefitPartner.DataSource.TOUR_API)
-                                        .latitude(lat)
-                                        .longitude(lng)
-                                        .officialBusinessHours(
-                                                String.format(
-                                                        "입실: %s / 퇴실: %s",
-                                                        introInfo.getOrDefault("checkintime", "정보없음"),
-                                                        introInfo.getOrDefault("checkouttime", "정보없음")))
-                                        .build();
+                            BenefitPartner partner =
+                                    BenefitPartner.builder()
+                                            .businessName(String.valueOf(item.get("title")))
+                                            .roadAddress(String.valueOf(item.get("addr1")))
+                                            .businessNumber("OFFICIAL-STAY-" + contentId)
+                                            .contactNumber(
+                                                    String.valueOf(
+                                                            item.get("tel") != null
+                                                                    ? item.get("tel")
+                                                                    : ""))
+                                            .zipCode(
+                                                    String.valueOf(
+                                                            item.get("zipcode") != null
+                                                                    ? item.get("zipcode")
+                                                                    : "00000"))
+                                            .photo(photoUrl)
+                                            .externalId(contentId)
+                                            .official(true)
+                                            .status(Status.APPROVED)
+                                            .category(PartnerCategory.STAY)
+                                            .storeIntroduction(detailIntroduction)
+                                            .source(BenefitPartner.DataSource.TOUR_API)
+                                            .latitude(lat)
+                                            .longitude(lng)
+                                            .officialBusinessHours(
+                                                    String.format(
+                                                            "입실: %s / 퇴실: %s",
+                                                            introInfo.getOrDefault(
+                                                                    "checkintime", "정보없음"),
+                                                            introInfo.getOrDefault(
+                                                                    "checkouttime", "정보없음")))
+                                            .build();
 
-                        partner.updateSearchName();
+                            partner.updateSearchName();
 
-                        FriendsImage detailImg =
-                                FriendsImage.builder()
-                                        .imagePath(photoUrl)
-                                        .benefitPartner(partner)
-                                        .build();
-                        partner.addImage(detailImg);
+                            FriendsImage detailImg =
+                                    FriendsImage.builder()
+                                            .imagePath(photoUrl)
+                                            .benefitPartner(partner)
+                                            .build();
+                            partner.addImage(detailImg);
 
-                        repository.save(partner);
+                            repository.save(partner);
                         }
                     }
                     syncMaster.updatePage(pageNo);
@@ -1022,13 +1064,14 @@ public class ApiDataService {
                     } else {
                         pageNo++;
                     }
-                }  else {
+                } else {
                     break;
-                } log.info("관광공사 부산 숙박 데이터 수집 완료 (최종 확인된 총 개수: {}건)", finalTotalCount);
+                }
+                log.info("관광공사 부산 숙박 데이터 수집 완료 (최종 확인된 총 개수: {}건)", finalTotalCount);
             }
-        }  catch (ApiTrafficExceededException e) {
+        } catch (ApiTrafficExceededException e) {
             log.warn("트래픽 초과로 숙박 데이터 수집 중단 (현재 페이지: {})", pageNo);
-        }  catch (Exception e) {
+        } catch (Exception e) {
             log.error("부산 숙박 API 데이터 수집 중 오류 발생", e);
         }
     }
@@ -1184,8 +1227,7 @@ public class ApiDataService {
         if (body.containsKey("response")) {
             Map<String, Object> response = (Map<String, Object>) body.get("response");
             header = (Map<String, Object>) response.get("header");
-        }
-        else {
+        } else {
             String firstKey = body.keySet().stream().findFirst().orElse("");
             if (!firstKey.isEmpty() && body.get(firstKey) instanceof Map) {
                 Map<String, Object> serviceBody = (Map<String, Object>) body.get(firstKey);

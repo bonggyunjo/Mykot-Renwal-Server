@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -110,15 +109,18 @@ public class SupporterService {
         }
 
         if (request.getCertifications() != null) {
-            Set<SupporterCertification> certifications = request.getCertifications().stream()
-                    .map(c -> SupporterCertification.builder()
-                            .type(c.getType())
-                            .name(c.getName())
-                            .score(c.getScore())
-                            .date(c.getDate())
-                            .issuer(c.getIssuer())
-                            .build())
-                    .collect(Collectors.toSet());
+            Set<SupporterCertification> certifications =
+                    request.getCertifications().stream()
+                            .map(
+                                    c ->
+                                            SupporterCertification.builder()
+                                                    .type(c.getType())
+                                                    .name(c.getName())
+                                                    .score(c.getScore())
+                                                    .date(c.getDate())
+                                                    .issuer(c.getIssuer())
+                                                    .build())
+                            .collect(Collectors.toSet());
             supporter.setCertifications(certifications);
         }
 
@@ -236,15 +238,18 @@ public class SupporterService {
         response.setAverageRating(postService.getMateAverageRating(supporter.getId()));
         response.setReviewCount(postService.getMateReviewCount(supporter.getId()));
         if (supporter.getCertifications() != null && !supporter.getCertifications().isEmpty()) {
-            List<SupporterResponse.CertificationResponse> certResponses = supporter.getCertifications().stream()
-                    .map(cert -> SupporterResponse.CertificationResponse.builder()
-                            .type(cert.getType())
-                            .name(cert.getName())
-                            .score(cert.getScore())
-                            .date(cert.getDate())
-                            .issuer(cert.getIssuer())
-                            .build())
-                    .toList();
+            List<SupporterResponse.CertificationResponse> certResponses =
+                    supporter.getCertifications().stream()
+                            .map(
+                                    cert ->
+                                            SupporterResponse.CertificationResponse.builder()
+                                                    .type(cert.getType())
+                                                    .name(cert.getName())
+                                                    .score(cert.getScore())
+                                                    .date(cert.getDate())
+                                                    .issuer(cert.getIssuer())
+                                                    .build())
+                            .toList();
 
             response.setCertifications(certResponses);
         }
@@ -398,15 +403,18 @@ public class SupporterService {
         }
 
         if (request.getCertifications() != null) {
-            Set<SupporterCertification> certifications = request.getCertifications().stream()
-                    .map(c -> SupporterCertification.builder()
-                            .type(c.getType())
-                            .name(c.getName())
-                            .score(c.getScore())
-                            .date(c.getDate())
-                            .issuer(c.getIssuer())
-                            .build())
-                    .collect(Collectors.toSet());
+            Set<SupporterCertification> certifications =
+                    request.getCertifications().stream()
+                            .map(
+                                    c ->
+                                            SupporterCertification.builder()
+                                                    .type(c.getType())
+                                                    .name(c.getName())
+                                                    .score(c.getScore())
+                                                    .date(c.getDate())
+                                                    .issuer(c.getIssuer())
+                                                    .build())
+                            .collect(Collectors.toSet());
             supporter.getCertifications().clear();
             supporter.getCertifications().addAll(certifications);
         }
@@ -419,13 +427,14 @@ public class SupporterService {
 
     @Transactional
     public List<SupporterResponse.LicenseMasterDto> getLicenseMasterList(String type) {
-        return licenseMasterRepository.findAllByTypeOrderByIsMajorDescNameAsc(type)
-                .stream()
-                .map(m -> SupporterResponse.LicenseMasterDto.builder()
-                        .name(m.getName())
-                        .issuer(m.getIssuer())
-                        .type(m.getType())
-                        .build())
+        return licenseMasterRepository.findAllByTypeOrderByIsMajorDescNameAsc(type).stream()
+                .map(
+                        m ->
+                                SupporterResponse.LicenseMasterDto.builder()
+                                        .name(m.getName())
+                                        .issuer(m.getIssuer())
+                                        .type(m.getType())
+                                        .build())
                 .collect(Collectors.toList());
     }
 
@@ -436,28 +445,33 @@ public class SupporterService {
 
     @Transactional
     public void syncLicenseMaster() {
-        String url = "http://openapi.q-net.or.kr/api/service/rest/InquiryListNationalQualifcationSVC/getList?serviceKey=" + serviceKey + "&_type=json";
+        String url =
+                "http://openapi.q-net.or.kr/api/service/rest/InquiryListNationalQualifcationSVC/getList?serviceKey="
+                        + serviceKey
+                        + "&_type=json";
 
         try {
             QNetApiResult apiResponse = restTemplate.getForObject(url, QNetApiResult.class);
 
-            if (apiResponse != null &&
-                    apiResponse.getResponse() != null &&
-                    apiResponse.getResponse().getBody() != null &&
-                    apiResponse.getResponse().getBody().getItems() != null) {
+            if (apiResponse != null
+                    && apiResponse.getResponse() != null
+                    && apiResponse.getResponse().getBody() != null
+                    && apiResponse.getResponse().getBody().getItems() != null) {
 
-                List<QNetApiResult.ApiItem> itemList = apiResponse.getResponse().getBody().getItems().getItem();
+                List<QNetApiResult.ApiItem> itemList =
+                        apiResponse.getResponse().getBody().getItems().getItem();
                 int savedCount = 0;
 
                 for (QNetApiResult.ApiItem item : itemList) {
                     if (!licenseMasterRepository.existsByName(item.getJmfldnm())) {
-                        LicenseMaster master = LicenseMaster.builder()
-                                .type("LICENSE")
-                                .name(item.getJmfldnm())
-                                .issuer("한국산업인력공단")
-                                .category(item.getObligfldnm())
-                                .isMajor(false)
-                                .build();
+                        LicenseMaster master =
+                                LicenseMaster.builder()
+                                        .type("LICENSE")
+                                        .name(item.getJmfldnm())
+                                        .issuer("한국산업인력공단")
+                                        .category(item.getObligfldnm())
+                                        .isMajor(false)
+                                        .build();
                         licenseMasterRepository.save(master);
                         savedCount++;
                     }
@@ -477,33 +491,38 @@ public class SupporterService {
     public static class QNetApiResult {
         private Response response;
 
-        @Getter @Setter
+        @Getter
+        @Setter
         @JsonIgnoreProperties(ignoreUnknown = true)
         public static class Response {
             private ApiHeader header;
             private ApiBody body;
         }
 
-        @Getter @Setter
+        @Getter
+        @Setter
         @JsonIgnoreProperties(ignoreUnknown = true)
         public static class ApiHeader {
             private String resultCode;
             private String resultMsg;
         }
 
-        @Getter @Setter
+        @Getter
+        @Setter
         @JsonIgnoreProperties(ignoreUnknown = true)
         public static class ApiBody {
             private ApiItems items;
         }
 
-        @Getter @Setter
+        @Getter
+        @Setter
         @JsonIgnoreProperties(ignoreUnknown = true)
         public static class ApiItems {
             private List<ApiItem> item;
         }
 
-        @Getter @Setter
+        @Getter
+        @Setter
         @JsonIgnoreProperties(ignoreUnknown = true)
         public static class ApiItem {
             private String jmfldnm;
