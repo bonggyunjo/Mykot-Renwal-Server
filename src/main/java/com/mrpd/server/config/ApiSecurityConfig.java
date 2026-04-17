@@ -306,6 +306,7 @@ public class ApiSecurityConfig {
                         "http://10.0.2.2",
                         "https://www.mykot.kr",
                         "https://appleid.apple.com",
+                        "capacitor://localhost",
                         "https://exostosed-rex-semicommercially.ngrok-free.dev"));
 
         // 모든 헤더 허용
