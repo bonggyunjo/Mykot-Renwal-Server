@@ -103,7 +103,7 @@ public class JwtProvider {
         claims.put("roles", authorities);
         claims.put("provider", user.getSsoProvider());
         long now = new Date().getTime();
-        Date accessTokenExpiresln = new Date(now + seconds * 1000);
+        Date accessTokenExpiresln = new Date(now + (long) seconds * 1000);
         return Jwts.builder()
                 .claim("body", Ut.json.toStr(claims))
                 .setExpiration(accessTokenExpiresln)
