@@ -81,6 +81,10 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                                                             ExceptionCode.INVALID_TOKEN));
 
                     targetToken = tokenService.makeAuthCookies(user, response, true);
+
+                    response.setHeader("Authorization", "Bearer " + targetToken);
+                    response.setHeader("Refresh-Token", user.getRefreshToken());
+
                     log.info("사용자 {}의 세션이 필터에서 자동으로 연장되었습니다.", user.getAccountId());
 
                     SecurityUser securityUser = authService.getUserFromAccessToken(targetToken);

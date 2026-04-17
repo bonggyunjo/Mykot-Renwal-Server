@@ -39,13 +39,22 @@ public class TokenService {
 
     public String makeAuthCookies(User user, HttpServletResponse response, boolean isKeepLogin) {
         String accessToken = jwtProvider.genAccessToken(user);
-        String refreshToken = jwtProvider.genRefreshToken(user);
+        String refreshToken = user.getRefreshToken();
 
-        user.setRefreshToken(refreshToken);
-        userRepository.save(user);
+        if (refreshToken == null
+                || jwtProvider.getRemainingSeconds(refreshToken) < 60 * 60 * 24 * 7) {
+            refreshToken = jwtProvider.genRefreshToken(user);
+            user.setRefreshToken(refreshToken);
+            userRepository.save(user);
+        }
+
         setCookie(response, "accessToken", accessToken, 3600);
         int refreshTokenMaxAge = isKeepLogin ? 60 * 60 * 24 * 30 : -1;
         setCookie(response, "refreshToken", refreshToken, refreshTokenMaxAge);
+
+        response.setHeader("Authorization", "Bearer " + accessToken);
+        response.setHeader("Refresh-Token", refreshToken);
+
         return accessToken;
     }
 

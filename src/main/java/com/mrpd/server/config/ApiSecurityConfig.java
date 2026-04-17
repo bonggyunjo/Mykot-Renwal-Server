@@ -316,6 +316,7 @@ public class ApiSecurityConfig {
         config.setAllowCredentials(true);
 
         config.addExposedHeader("Authorization");
+        config.addExposedHeader("Refresh-Token");
 
         source.registerCorsConfiguration("/**", config);
         return source;
