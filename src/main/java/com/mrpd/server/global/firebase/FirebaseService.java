@@ -9,6 +9,8 @@ import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.Message;
 import com.google.firebase.messaging.Notification;
 import org.springframework.stereotype.Service;
+import com.google.firebase.messaging.AndroidConfig;
+import com.google.firebase.messaging.AndroidNotification;
 
 @Service
 public class FirebaseService {
@@ -38,26 +40,35 @@ public class FirebaseService {
         }
     }
 
-    public void sendPushNotificationToUser(Long userId, String title, String body, String roomId) {
-        String targetToken = getFcmTokenFromFirestore(userId);
+public void sendPushNotificationToUser(Long userId, String title, String body, String roomId) {
+    String targetToken = getFcmTokenFromFirestore(userId);
 
-        if (targetToken == null || targetToken.isEmpty()) return;
+    if (targetToken == null || targetToken.isEmpty()) return;
 
-        try {
-            Message message =
-                    Message.builder()
-                            .setToken(targetToken)
-                            .setNotification(
-                                    Notification.builder().setTitle(title).setBody(body).build())
-                            .putData("roomId", roomId)
-                            .putData("click_action", "OPEN_CHAT_ROOM")
-                            .build();
+    try {
+        Message message = Message.builder()
+                .setToken(targetToken)
+                .setNotification(Notification.builder()
+                        .setTitle(title)
+                        .setBody(body)
+                        .build())
+                .setAndroidConfig(AndroidConfig.builder()
+                        .setPriority(AndroidConfig.Priority.HIGH)
+                        .setNotification(AndroidNotification.builder()
+                                .setChannelId("chat-messages")
+                                .setIcon("ic_notification")
+                                .setClickAction("OPEN_CHAT_ROOM")
+                                .build())
+                        .build())
+                .putData("roomId", roomId)
+                .putData("click_action", "OPEN_CHAT_ROOM")
+                .build();
 
-            FirebaseMessaging.getInstance().send(message);
-        } catch (Exception e) {
-            System.err.println("알림 발송 에러: " + e.getMessage());
-        }
+        FirebaseMessaging.getInstance().send(message);
+    } catch (Exception e) {
+        System.err.println("알림 발송 에러: " + e.getMessage());
     }
+}
 
     public void deleteFcmToken(Long userId) {
         Firestore db = FirestoreClient.getFirestore();
