@@ -5,6 +5,8 @@ import com.google.cloud.firestore.Firestore;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.cloud.FirestoreClient;
+import com.google.firebase.messaging.AndroidConfig;
+import com.google.firebase.messaging.AndroidNotification;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.Message;
 import com.google.firebase.messaging.Notification;
@@ -49,6 +51,16 @@ public class FirebaseService {
                             .setToken(targetToken)
                             .setNotification(
                                     Notification.builder().setTitle(title).setBody(body).build())
+                            .setAndroidConfig(
+                                    AndroidConfig.builder()
+                                            .setPriority(AndroidConfig.Priority.HIGH)
+                                            .setNotification(
+                                                    AndroidNotification.builder()
+                                                            .setChannelId("chat-messages")
+                                                            .setIcon("ic_notification")
+                                                            .setClickAction("OPEN_CHAT_ROOM")
+                                                            .build())
+                                            .build())
                             .putData("roomId", roomId)
                             .putData("click_action", "OPEN_CHAT_ROOM")
                             .build();
