@@ -252,10 +252,8 @@ public class ApiSecurityConfig {
                                         .hasAnyRole("USER", "ADMIN")
 
                                         // 결제
-                                        .requestMatchers("/payment/request")
-                                        .authenticated()
-                                        .requestMatchers("/payment/return", "/payment/close")
-                                        .permitAll()
+                                        .requestMatchers("/api/*/payment/generate-url").authenticated()
+                                        .requestMatchers("/api/*/payment/**").permitAll()
 
                                         // 관리자 기능
                                         .requestMatchers("/api/*/admin/**")
@@ -308,6 +306,8 @@ public class ApiSecurityConfig {
                         "https://appleid.apple.com",
                         "capacitor://localhost",
                         "https://exostosed-rex-semicommercially.ngrok-free.dev"));
+
+        config.setAllowedOriginPatterns(List.of("*"));
 
         // 모든 헤더 허용
         config.addAllowedHeader("*");

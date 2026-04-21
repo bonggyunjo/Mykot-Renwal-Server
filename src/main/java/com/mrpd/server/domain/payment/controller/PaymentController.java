@@ -1,47 +1,99 @@
 package com.mrpd.server.domain.payment.controller;
 
 import com.mrpd.server.domain.payment.service.PaymentService;
+import com.mrpd.server.domain.supporter.entity.Supporter;
+import com.mrpd.server.domain.supporter.repository.SupporterRepository;
+import com.mrpd.server.domain.user.entity.User;
+import com.mrpd.server.domain.user.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
+
+import java.security.Principal;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 
 @Slf4j
 @Controller
-@RequestMapping("/payment")
+@RequestMapping("api/v1/payment")
 @RequiredArgsConstructor
 public class PaymentController {
 
     private final PaymentService paymentService;
+    private final UserRepository userRepository;
+    private final SupporterRepository supporterRepository;
+
+    @Value("${custom.dev.backUrl}")
+    private String backUrl;
+
+    @GetMapping("/generate-url")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> generatePaymentUrl(
+            @RequestParam("amount") Long clientAmount,
+            @RequestParam("hours") Integer hours,
+            @RequestParam("mateId") Long mateId,
+            @RequestParam("buyerId") Long buyerId) {
+
+        Supporter supporter = supporterRepository.findByUserId(mateId)
+                .orElseThrow(() -> new RuntimeException("해당 메이트 정보를 찾을 수 없습니다."));
+        Long dbServiceRate = supporter.getServiceRate();
+        Long serverCalculatedAmount = dbServiceRate * hours;
+        if (!serverCalculatedAmount.equals(clientAmount)) {
+            throw new RuntimeException("결제 금액이 불일치합니다.");
+        }
+
+        String baseUrl = paymentService.getBackUrl();
+        String paymentUrl = String.format("%s/api/v1/payment/request?amount=%s&mateId=%s&buyerId=%s",
+                baseUrl, serverCalculatedAmount, mateId, buyerId);
+
+        Map<String, String> response = new HashMap<>();
+        response.put("paymentUrl", paymentUrl);
+
+        return ResponseEntity.ok(response);
+    }
 
     @GetMapping("/request")
-    public String checkout(Model model) throws Exception {
-        Map<String, String> params = paymentService.getPaymentRequestParams();
+    public String checkout(@RequestParam("amount") String amount,
+                           @RequestParam("mateId") Long mateId,
+                           @RequestParam("buyerId") Long buyerId,
+                           Model model) throws Exception {
 
+        User user = userRepository.findById(buyerId)
+                .orElseThrow(() -> new RuntimeException("해당 ID의 사용자를 찾을 수 없습니다: " + buyerId));
+
+        Map<String, String> params = paymentService.getPaymentRequestParams(null, amount);
         model.addAllAttributes(params);
-        model.addAttribute("buyername", "현정");
-        model.addAttribute("buyertel", "01040183599");
-        model.addAttribute("buyeremail", "jane9701@naver.com");
+        model.addAttribute("returnUrl", paymentService.getReturnUrl());
+        model.addAttribute("closeUrl",  paymentService.getCloseUrl());
+        model.addAttribute("goodname", "MYKOT");
+        model.addAttribute("buyername", user.getName());
+        model.addAttribute("buyertel", user.getPhone());
+        model.addAttribute("buyeremail", user.getEmail());
+
+        String merchantData = "buyerId=" + buyerId + "&mateId=" + mateId;
+        model.addAttribute("merchantData", merchantData);
 
         return "payment/checkout";
     }
 
     @PostMapping("/return")
-    @ResponseBody
-    public String paymentReturn(HttpServletRequest request) throws Exception {
+    public String paymentReturn(HttpServletRequest request, Model model) throws Exception {
         String mid = request.getParameter("mid");
-        String orderNumber = request.getParameter("oid");
+        String orderNumber = request.getParameter("orderNumber");
+        if (orderNumber == null) {
+            orderNumber = request.getParameter("oid");
+        }
         String authToken = request.getParameter("authToken");
         String resultCode = request.getParameter("resultCode");
-
-        log.info("결제 인증 응답 수신 | 가맹점ID: {} | 주문번호: {} | 결과코드: {}", mid, orderNumber, resultCode);
+        String merchantData = request.getParameter("merchantData");
 
         if ("0000".equals(resultCode)) {
             Map<String, String> authParams = new HashMap<>();
@@ -50,13 +102,46 @@ public class PaymentController {
             authParams.put("mid", mid);
 
             String finalResultJson = paymentService.requestFinalApproval(authParams);
+            Map<String, String> resultMap = paymentService.parseJsonToMap(finalResultJson);
+            Map<String, String> dataMap = new HashMap<>();
+            if (merchantData != null && !merchantData.isEmpty()) {
+                String[] pairs = merchantData.split("&");
+                for (String pair : pairs) {
+                    String[] keyValue = pair.split("=");
+                    if (keyValue.length == 2) {
+                        dataMap.put(keyValue[0], keyValue[1]);
+                    }
+                }
+            }
 
-            log.info("최종 승인 결과 JSON: {}", finalResultJson);
-            return finalResultJson;
+            Long buyerId = Long.parseLong(dataMap.getOrDefault("buyerId", "0"));
+            Long mateId = Long.parseLong(dataMap.getOrDefault("mateId", "0"));
+            Integer hours = Integer.parseInt(dataMap.getOrDefault("hours", "1"));
+
+            log.info("수신된 merchantData 원본: [{}]", merchantData);
+
+            paymentService.processPaymentSuccess(resultMap, buyerId, mateId, hours);
+
+            model.addAttribute("script",
+                    "if (window.opener) {" +
+                            "  window.opener.postMessage({ type: 'PAYMENT_SUCCESS', tid: '" + resultMap.get("tid") + "' }, '*');" +
+                            "  window.close();" +
+                            "} else { self.close(); }");
+
+            return "payment/callback";
 
         } else {
             log.warn("결제 인증 실패 | 사유: {}", request.getParameter("resultMsg"));
-            return "결제 실패: " + request.getParameter("resultMsg");
+            model.addAttribute("message", request.getParameter("resultMsg"));
+            return "payment/error";
         }
+    }
+
+    @GetMapping("/close")
+    @ResponseBody
+    public String paymentClose() {
+        return "<html><body><script>" +
+                "try { window.close(); } catch(e) { self.close(); }" +
+                "</script></body></html>";
     }
 }

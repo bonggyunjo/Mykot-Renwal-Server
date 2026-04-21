@@ -2,17 +2,13 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>KG이니시스 결제 테스트</title>
     <script type="text/javascript" src="https://stgstdpay.inicis.com/stdjs/INIStdPay.js" charset="UTF-8"></script>
-    <script type="text/javascript">
-        function paybtn() {
-            INIStdPay.pay('SendPayForm_id');
-        }
-    </script>
 </head>
 <body>
-<div style="padding: 20px;">
-    <h2>결제 요청 테스트</h2>
+<div>
+    <div style="text-align:center; margin-top:100px;">
+        <p>결제 시스템을 연결 중입니다. 잠시만 기다려 주세요...</p>
+    </div>
     <form id="SendPayForm_id" name="" method="post">
         <input type="hidden" name="version" value="1.0">
         <input type="hidden" name="gopaymethod" value="Card">
@@ -22,20 +18,39 @@
         <input type="hidden" name="timestamp" th:value="${timestamp}">
         <input type="hidden" name="use_chkfake" value="Y">
         <input type="hidden" name="signature" th:value="${signature}">
-        <input type="hidden" name="verification" th:value="${verification}">
         <input type="hidden" name="mKey" th:value="${mKey}">
         <input type="hidden" name="currency" value="WON">
-
-        <p>상품명: <input type="text" name="goodname" value="테스트 상품"></p>
-        <p>구매자명: <input type="text" name="buyername" th:value="${buyername}"></p>
-        <p>연락처: <input type="text" name="buyertel" th:value="${buyertel}"></p>
-        <p>이메일: <input type="text" name="buyeremail" th:value="${buyeremail}"></p>
-
-        <input type="hidden" name="returnUrl" value="http://localhost:8090/payment/return">
-        <input type="hidden" name="closeUrl" value="http://localhost:8090/payment/close">
-
-        <button type="button" onclick="paybtn()" style="padding: 10px 20px;">결제하기</button>
+        <input type="hidden" name="returnUrl" th:value="${returnUrl}">
+        <input type="hidden" name="closeUrl" th:value="${closeUrl}">
+        <input type="hidden" name="buyername" th:value="${buyername}">
+        <input type="hidden" name="buyertel" th:value="${buyertel}">
+        <input type="hidden" name="buyeremail" th:value="${buyeremail}">
+        <input type="hidden" name="goodname" th:value="${goodname}">
+        <input type="hidden" name="verification" th:value="${verification}">
+        <input type="hidden" name="popupUrl" th:value="${returnUrl}">
+        <input type="hidden" name="merchantData" th:value="${merchantData}">
     </form>
+
+    <script type="text/javascript">
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                try {
+                    INIStdPay.pay('SendPayForm_id');
+                } catch (e) {
+                    console.error("결제창 호출 실패:", e);
+                    alert("결제 모듈 호출 중 오류가 발생했습니다.");
+                }
+            }, 100);
+        });
+
+        function INIStdPay_Close() {
+            // 이니시스 창이 닫힐 때 실행되는 예약 함수입니다.
+            window.close();
+        }
+    </script>
 </div>
 </body>
+<style>
+    body { margin: 0; padding: 0; overflow: hidden; background: none; }
+</style>
 </html>

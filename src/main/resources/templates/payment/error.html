@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: sans-serif; text-align: center; padding-top: 50px; }
+        .error-box { border: 1px solid #ffcccc; background: #fff5f5; display: inline-block; padding: 20px; border-radius: 8px; }
+        .btn { margin-top: 20px; padding: 10px 20px; cursor: pointer; background: #333; color: #fff; border: none; border-radius: 4px; }
+    </style>
+</head>
+<body>
+<div class="error-box">
+    <h2>결제에 실패하였습니다</h2>
+    <p th:text="${message}">실패 사유가 표시됩니다.</p>
+
+    <button class="btn" onclick="closeAndNotify()">닫기</button>
+</div>
+
+<script th:inline="javascript">
+    function closeAndNotify() {
+        if (window.opener) {
+            window.opener.postMessage({ type: 'PAYMENT_ERROR', message: [[${message}]] }, '*');
+        }
+        window.close();
+    }
+</script>
+</body>
+</html>
