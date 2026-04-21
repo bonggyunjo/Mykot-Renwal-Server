@@ -6,13 +6,8 @@ import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
-
-import java.security.Principal;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -42,8 +37,10 @@ public class PaymentController {
             @RequestParam("mateId") Long mateId,
             @RequestParam("buyerId") Long buyerId) {
 
-        Supporter supporter = supporterRepository.findByUserId(mateId)
-                .orElseThrow(() -> new RuntimeException("해당 메이트 정보를 찾을 수 없습니다."));
+        Supporter supporter =
+                supporterRepository
+                        .findByUserId(mateId)
+                        .orElseThrow(() -> new RuntimeException("해당 메이트 정보를 찾을 수 없습니다."));
         Long dbServiceRate = supporter.getServiceRate();
         Long serverCalculatedAmount = dbServiceRate * hours;
         if (!serverCalculatedAmount.equals(clientAmount)) {
@@ -51,8 +48,10 @@ public class PaymentController {
         }
 
         String baseUrl = paymentService.getBackUrl();
-        String paymentUrl = String.format("%s/api/v1/payment/request?amount=%s&mateId=%s&buyerId=%s",
-                baseUrl, serverCalculatedAmount, mateId, buyerId);
+        String paymentUrl =
+                String.format(
+                        "%s/api/v1/payment/request?amount=%s&mateId=%s&buyerId=%s",
+                        baseUrl, serverCalculatedAmount, mateId, buyerId);
 
         Map<String, String> response = new HashMap<>();
         response.put("paymentUrl", paymentUrl);
@@ -61,18 +60,23 @@ public class PaymentController {
     }
 
     @GetMapping("/request")
-    public String checkout(@RequestParam("amount") String amount,
-                           @RequestParam("mateId") Long mateId,
-                           @RequestParam("buyerId") Long buyerId,
-                           Model model) throws Exception {
+    public String checkout(
+            @RequestParam("amount") String amount,
+            @RequestParam("mateId") Long mateId,
+            @RequestParam("buyerId") Long buyerId,
+            Model model)
+            throws Exception {
 
-        User user = userRepository.findById(buyerId)
-                .orElseThrow(() -> new RuntimeException("해당 ID의 사용자를 찾을 수 없습니다: " + buyerId));
+        User user =
+                userRepository
+                        .findById(buyerId)
+                        .orElseThrow(
+                                () -> new RuntimeException("해당 ID의 사용자를 찾을 수 없습니다: " + buyerId));
 
         Map<String, String> params = paymentService.getPaymentRequestParams(null, amount);
         model.addAllAttributes(params);
         model.addAttribute("returnUrl", paymentService.getReturnUrl());
-        model.addAttribute("closeUrl",  paymentService.getCloseUrl());
+        model.addAttribute("closeUrl", paymentService.getCloseUrl());
         model.addAttribute("goodname", "MYKOT");
         model.addAttribute("buyername", user.getName());
         model.addAttribute("buyertel", user.getPhone());
@@ -120,11 +124,14 @@ public class PaymentController {
 
             paymentService.processPaymentSuccess(resultMap, buyerId, mateId, hours);
 
-            model.addAttribute("script",
-                    "if (window.opener) {" +
-                            "  window.opener.postMessage({ type: 'PAYMENT_SUCCESS', tid: '" + resultMap.get("tid") + "' }, '*');" +
-                            "  window.close();" +
-                            "} else { self.close(); }");
+            model.addAttribute(
+                    "script",
+                    "if (window.opener) {"
+                            + "  window.opener.postMessage({ type: 'PAYMENT_SUCCESS', tid: '"
+                            + resultMap.get("tid")
+                            + "' }, '*');"
+                            + "  window.close();"
+                            + "} else { self.close(); }");
 
             return "payment/callback";
 
@@ -138,8 +145,8 @@ public class PaymentController {
     @GetMapping("/close")
     @ResponseBody
     public String paymentClose() {
-        return "<html><body><script>" +
-                "try { window.close(); } catch(e) { self.close(); }" +
-                "</script></body></html>";
+        return "<html><body><script>"
+                + "try { window.close(); } catch(e) { self.close(); }"
+                + "</script></body></html>";
     }
 }

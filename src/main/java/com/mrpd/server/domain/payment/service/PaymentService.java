@@ -5,13 +5,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inicis.std.util.HttpUtil;
 import com.inicis.std.util.SignatureUtil;
 import com.mrpd.server.domain.payment.dto.PaymentResultDto;
-import java.util.HashMap;
-import java.util.Map;
-
 import com.mrpd.server.domain.payment.entity.Payment;
 import com.mrpd.server.domain.payment.repository.PaymentRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,9 +31,11 @@ public class PaymentService {
     @Getter
     @Value("${custom.dev.backUrl}")
     private String backUrl;
+
     public String getReturnUrl() {
         return backUrl + "/api/v1/payment/return";
     }
+
     public String getCloseUrl() {
         return backUrl + "/api/v1/payment/close";
     }
@@ -52,9 +53,11 @@ public class PaymentService {
         }
     }
 
-    public Map<String, String> getPaymentRequestParams(String orderId, String price) throws Exception {
+    public Map<String, String> getPaymentRequestParams(String orderId, String price)
+            throws Exception {
         String timestamp = SignatureUtil.getTimestamp();
-        String orderNumber = (orderId != null && !orderId.isEmpty()) ? orderId : mid + "_" + timestamp;
+        String orderNumber =
+                (orderId != null && !orderId.isEmpty()) ? orderId : mid + "_" + timestamp;
 
         String mKey = SignatureUtil.hash(signKey, "SHA-256");
 
@@ -124,25 +127,31 @@ public class PaymentService {
     }
 
     @Transactional
-    public void processPaymentSuccess(Map<String, String> resultMap, Long buyerId, Long mateId, Integer hours) {
+    public void processPaymentSuccess(
+            Map<String, String> resultMap, Long buyerId, Long mateId, Integer hours) {
         String resultCode = resultMap.get("resultCode");
         if (!"0000".equals(resultCode)) {
             throw new RuntimeException("결제 승인 실패: " + resultMap.get("resultMsg"));
         }
 
-        User buyer = userRepository.findById(buyerId)
-                .orElseThrow(() -> new RuntimeException("구매자 정보를 찾을 수 없습니다."));
-        User mate = userRepository.findById(mateId)
-                .orElseThrow(() -> new RuntimeException("메이트 정보를 찾을 수 없습니다."));
+        User buyer =
+                userRepository
+                        .findById(buyerId)
+                        .orElseThrow(() -> new RuntimeException("구매자 정보를 찾을 수 없습니다."));
+        User mate =
+                userRepository
+                        .findById(mateId)
+                        .orElseThrow(() -> new RuntimeException("메이트 정보를 찾을 수 없습니다."));
 
-        Payment payment = Payment.builder()
-                .tid(resultMap.get("tid"))
-                .amount(Long.parseLong(resultMap.get("TotPrice")))
-                .payMethod(resultMap.get("payMethod"))
-                .status(Payment.PaymentStatus.PAID)
-                .buyer(buyer)
-                .mate(mate)
-                .build();
+        Payment payment =
+                Payment.builder()
+                        .tid(resultMap.get("tid"))
+                        .amount(Long.parseLong(resultMap.get("TotPrice")))
+                        .payMethod(resultMap.get("payMethod"))
+                        .status(Payment.PaymentStatus.PAID)
+                        .buyer(buyer)
+                        .mate(mate)
+                        .build();
 
         paymentRepository.save(payment);
     }
