@@ -1,17 +1,26 @@
 package com.mrpd.server.domain.payment.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inicis.std.util.HttpUtil;
 import com.inicis.std.util.SignatureUtil;
 import com.mrpd.server.domain.payment.dto.PaymentResultDto;
+import com.mrpd.server.domain.payment.entity.Payment;
+import com.mrpd.server.domain.payment.repository.PaymentRepository;
+import com.mrpd.server.domain.user.entity.User;
+import com.mrpd.server.domain.user.repository.UserRepository;
 import java.util.HashMap;
 import java.util.Map;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class PaymentService {
     @Value("${inicis.mid}")
     private String mid;
@@ -19,12 +28,36 @@ public class PaymentService {
     @Value("${inicis.signKey}")
     private String signKey;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    @Getter
+    @Value("${custom.dev.backUrl}")
+    private String backUrl;
 
-    public Map<String, String> getPaymentRequestParams() throws Exception {
+    public String getReturnUrl() {
+        return backUrl + "/api/v1/payment/return";
+    }
+
+    public String getCloseUrl() {
+        return backUrl + "/api/v1/payment/close";
+    }
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final UserRepository userRepository;
+    private final PaymentRepository paymentRepository;
+
+    public Map<String, String> parseJsonToMap(String json) {
+        try {
+            return objectMapper.readValue(json, new TypeReference<Map<String, String>>() {});
+        } catch (Exception e) {
+            log.error("JSON 파싱 중 오류 발생: {}", e.getMessage());
+            throw new RuntimeException("결제 결과 데이터를 읽는 데 실패했습니다.");
+        }
+    }
+
+    public Map<String, String> getPaymentRequestParams(String orderId, String price)
+            throws Exception {
         String timestamp = SignatureUtil.getTimestamp();
-        String orderNumber = mid + "_" + timestamp;
-        String price = "1000";
+        String orderNumber =
+                (orderId != null && !orderId.isEmpty()) ? orderId : mid + "_" + timestamp;
 
         String mKey = SignatureUtil.hash(signKey, "SHA-256");
 
@@ -91,5 +124,35 @@ public class PaymentService {
         }
 
         return authResult;
+    }
+
+    @Transactional
+    public void processPaymentSuccess(
+            Map<String, String> resultMap, Long buyerId, Long mateId, Integer hours) {
+        String resultCode = resultMap.get("resultCode");
+        if (!"0000".equals(resultCode)) {
+            throw new RuntimeException("결제 승인 실패: " + resultMap.get("resultMsg"));
+        }
+
+        User buyer =
+                userRepository
+                        .findById(buyerId)
+                        .orElseThrow(() -> new RuntimeException("구매자 정보를 찾을 수 없습니다."));
+        User mate =
+                userRepository
+                        .findById(mateId)
+                        .orElseThrow(() -> new RuntimeException("메이트 정보를 찾을 수 없습니다."));
+
+        Payment payment =
+                Payment.builder()
+                        .tid(resultMap.get("tid"))
+                        .amount(Long.parseLong(resultMap.get("TotPrice")))
+                        .payMethod(resultMap.get("payMethod"))
+                        .status(Payment.PaymentStatus.PAID)
+                        .buyer(buyer)
+                        .mate(mate)
+                        .build();
+
+        paymentRepository.save(payment);
     }
 }
