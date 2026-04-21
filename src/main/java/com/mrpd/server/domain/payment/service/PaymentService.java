@@ -145,7 +145,5 @@ public class PaymentService {
                 .build();
 
         paymentRepository.save(payment);
-
-        log.info("결제 기록 저장 완료: TID={}", payment.getTid());
     }
 }

@@ -118,8 +118,6 @@ public class PaymentController {
             Long mateId = Long.parseLong(dataMap.getOrDefault("mateId", "0"));
             Integer hours = Integer.parseInt(dataMap.getOrDefault("hours", "1"));
 
-            log.info("수신된 merchantData 원본: [{}]", merchantData);
-
             paymentService.processPaymentSuccess(resultMap, buyerId, mateId, hours);
 
             model.addAttribute("script",
