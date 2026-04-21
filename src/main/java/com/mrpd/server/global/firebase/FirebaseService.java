@@ -40,25 +40,48 @@ public class FirebaseService {
         }
     }
 
-    public void sendPushNotificationToUser(Long userId, String title, String body, String roomId) {
-        String targetToken = getFcmTokenFromFirestore(userId);
+    private int getUnreadCountFromFirestore(String roomId) {
+        try {
+            Firestore db = FirestoreClient.getFirestore();
+            DocumentSnapshot roomDoc = db.collection("rooms").document(roomId).get().get();
+            if (roomDoc.exists() && roomDoc.contains("unreadCount")) {
+                return roomDoc.getLong("unreadCount").intValue();
+            }
+        } catch (Exception e) {
+            System.err.println("unreadCount 조회 실패: " + e.getMessage());
+        }
+        return 0;
+    }
 
+    public void sendPushNotificationToUser(
+            Long userId, String senderName, String messageText, String roomId) {
+        String targetToken = getFcmTokenFromFirestore(userId);
         if (targetToken == null || targetToken.isEmpty()) return;
+
+        int unreadCount = getUnreadCountFromFirestore(roomId);
+
+        String notificationTitle = "MYKOT" + (unreadCount > 0 ? " (" + unreadCount + ")" : "");
+        String notificationBody = senderName + ": " + messageText;
 
         try {
             Message message =
                     Message.builder()
                             .setToken(targetToken)
                             .setNotification(
-                                    Notification.builder().setTitle(title).setBody(body).build())
+                                    Notification.builder()
+                                            .setTitle(notificationTitle)
+                                            .setBody(notificationBody)
+                                            .build())
                             .setAndroidConfig(
                                     AndroidConfig.builder()
                                             .setPriority(AndroidConfig.Priority.HIGH)
+                                            .setCollapseKey("chat_messages")
                                             .setNotification(
                                                     AndroidNotification.builder()
                                                             .setChannelId("chat-messages")
                                                             .setIcon("ic_notification")
                                                             .setClickAction("OPEN_CHAT_ROOM")
+                                                            .setTag("chat_" + roomId)
                                                             .build())
                                             .build())
                             .putData("roomId", roomId)
