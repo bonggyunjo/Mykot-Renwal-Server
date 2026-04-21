@@ -252,8 +252,10 @@ public class ApiSecurityConfig {
                                         .hasAnyRole("USER", "ADMIN")
 
                                         // 결제
-                                        .requestMatchers("/api/*/payment/generate-url").authenticated()
-                                        .requestMatchers("/api/*/payment/**").permitAll()
+                                        .requestMatchers("/api/*/payment/generate-url")
+                                        .authenticated()
+                                        .requestMatchers("/api/*/payment/**")
+                                        .permitAll()
 
                                         // 관리자 기능
                                         .requestMatchers("/api/*/admin/**")

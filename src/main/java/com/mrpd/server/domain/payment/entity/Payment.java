@@ -40,6 +40,9 @@ public class Payment extends BaseEntity {
     private User mate;
 
     public enum PaymentStatus {
-        READY, PAID, CANCELLED, FAILED
+        READY,
+        PAID,
+        CANCELLED,
+        FAILED
     }
 }
