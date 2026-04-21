@@ -39,31 +39,48 @@ public class FirebaseService {
             return null;
         }
     }
-
-    public void sendPushNotificationToUser(Long userId, String title, String body, String roomId) {
+private int getUnreadCountFromFirestore(String roomId) {
+        try {
+            Firestore db = FirestoreClient.getFirestore();
+            DocumentSnapshot roomDoc = db.collection("rooms").document(roomId).get().get();
+            if (roomDoc.exists() && roomDoc.contains("unreadCount")) {
+                return roomDoc.getLong("unreadCount").intValue();
+            }
+        } catch (Exception e) {
+            System.err.println("unreadCount 조회 실패: " + e.getMessage());
+        }
+        return 0;
+    }
+    
+public void sendPushNotificationToUser(Long userId, String senderName, String messageText, String roomId) {
         String targetToken = getFcmTokenFromFirestore(userId);
-
         if (targetToken == null || targetToken.isEmpty()) return;
 
+        int unreadCount = getUnreadCountFromFirestore(roomId);
+
+        String notificationTitle = "MYKOT" + (unreadCount > 0 ? " (" + unreadCount + ")" : "");
+        String notificationBody = senderName + ": " + messageText;
+
         try {
-            Message message =
-                    Message.builder()
-                            .setToken(targetToken)
-                            .setNotification(
-                                    Notification.builder().setTitle(title).setBody(body).build())
-                            .setAndroidConfig(
-                                    AndroidConfig.builder()
-                                            .setPriority(AndroidConfig.Priority.HIGH)
-                                            .setNotification(
-                                                    AndroidNotification.builder()
-                                                            .setChannelId("chat-messages")
-                                                            .setIcon("ic_notification")
-                                                            .setClickAction("OPEN_CHAT_ROOM")
-                                                            .build())
-                                            .build())
-                            .putData("roomId", roomId)
-                            .putData("click_action", "OPEN_CHAT_ROOM")
-                            .build();
+            Message message = Message.builder()
+                    .setToken(targetToken)
+                    .setNotification(Notification.builder()
+                            .setTitle(notificationTitle)
+                            .setBody(notificationBody)
+                            .build())
+                    .setAndroidConfig(AndroidConfig.builder()
+                            .setPriority(AndroidConfig.Priority.HIGH)
+                            .setCollapseKey("chat_messages")
+                            .setNotification(AndroidNotification.builder()
+                                    .setChannelId("chat-messages")
+                                    .setIcon("ic_notification")
+                                    .setClickAction("OPEN_CHAT_ROOM")
+                                    .setTag("chat_" + roomId)
+                                    .build())
+                            .build())
+                    .putData("roomId", roomId)
+                    .putData("click_action", "OPEN_CHAT_ROOM")
+                    .build();
 
             FirebaseMessaging.getInstance().send(message);
         } catch (Exception e) {
