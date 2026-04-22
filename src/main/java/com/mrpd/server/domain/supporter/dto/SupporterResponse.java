@@ -124,30 +124,6 @@ public class SupporterResponse {
     @Schema(description = "짧은 소개(상세)")
     private String shortIntro;
 
-    @Schema(description = "평일 활동 가능 여부")
-    private boolean weekdayAvailable;
-
-    @Schema(description = "평일 시작 시간", example = "09:00")
-    private java.time.LocalTime weekdayStartTime;
-
-    @Schema(description = "평일 종료 시간", example = "18:00")
-    private java.time.LocalTime weekdayEndTime;
-
-    @Schema(description = "주말 활동 가능 여부")
-    private boolean weekendAvailable;
-
-    @Schema(description = "주말 시작 시간", example = "10:00")
-    private java.time.LocalTime weekendStartTime;
-
-    @Schema(description = "주말 종료 시간", example = "22:00")
-    private java.time.LocalTime weekendEndTime;
-
-    @Schema(description = "평일 선택", example = "22:00")
-    private List<String> weekdayDays;
-
-    @Schema(description = "주말 선택", example = "22:00")
-    private List<String> weekendDays;
-
     @Schema(description = "리뷰 평균 평점", example = "4.5")
     private Double averageRating;
 
@@ -211,5 +187,18 @@ public class SupporterResponse {
 
         @Schema(description = "구분 (LICENSE, LANGUAGE)", example = "LICENSE")
         private String type;
+    }
+
+    @Schema(description = "요일별 활동 가능 시간 목록")
+    private List<ScheduleResponse> availableSchedules;
+
+    @Getter
+    @Setter
+    @Builder
+    public static class ScheduleResponse {
+        private String day;
+        private List<String> sessions;
+        private java.time.LocalTime startTime;
+        private java.time.LocalTime endTime;
     }
 }

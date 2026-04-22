@@ -19,10 +19,7 @@ import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import java.time.LocalTime;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -53,8 +50,20 @@ public class SupporterService {
             SupporterRequest request,
             MultipartFile profileImage,
             List<MultipartFile> attachmentFiles) {
+        Supporter supporter = supporterMapper.toEntity(request);
 
-        validateAvailability(request);
+        if (request.getAvailableSchedules() != null && !request.getAvailableSchedules().isEmpty()) {
+            Set<SupporterSchedule> schedules = request.getAvailableSchedules().stream()
+                    .map(sDto -> SupporterSchedule.builder()
+                            .supporter(supporter)
+                            .day(sDto.getDay())
+                            .sessions(String.join(",", sDto.getSessions()))
+                            .startTime(LocalTime.parse(sDto.getStartTime()))
+                            .endTime(LocalTime.parse(sDto.getEndTime()))
+                            .build())
+                    .collect(Collectors.toSet());
+            supporter.setSchedules(schedules);
+        }
 
         Optional<Supporter> existingSupporter = supporterRepository.findByUserId(userId);
 
@@ -76,8 +85,6 @@ public class SupporterService {
                         .findById(userId)
                         .orElseThrow(
                                 () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
-
-        Supporter supporter = supporterMapper.toEntity(request);
 
         supporter.setUser(user);
         supporter.setStatus(Status.PENDING);
@@ -146,36 +153,6 @@ public class SupporterService {
             }
         }
         supporterRepository.save(supporter);
-    }
-
-    private void validateAvailability(SupporterRequest request) {
-        if (request.isWeekdayAvailable()) {
-            if (request.getWeekdayDays() == null || request.getWeekdayDays().isEmpty()) {
-                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
-            }
-            if (request.getWeekdayStartTime() == null || request.getWeekdayEndTime() == null) {
-                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
-            }
-            LocalTime start = LocalTime.parse(request.getWeekdayStartTime());
-            LocalTime end = LocalTime.parse(request.getWeekdayEndTime());
-            if (start.isAfter(end) || start.equals(end)) {
-                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
-            }
-        }
-
-        if (request.isWeekendAvailable()) {
-            if (request.getWeekendDays() == null || request.getWeekendDays().isEmpty()) {
-                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
-            }
-            if (request.getWeekendStartTime() == null || request.getWeekendEndTime() == null) {
-                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
-            }
-            LocalTime start = LocalTime.parse(request.getWeekendStartTime());
-            LocalTime end = LocalTime.parse(request.getWeekendEndTime());
-            if (start.isAfter(end) || start.equals(end)) {
-                throw new BusinessLogicException(ExceptionCode.INVALID_TIME_RANGE);
-            }
-        }
     }
 
     public SupporterResponse getMyApplication(Long userId) {
@@ -356,8 +333,6 @@ public class SupporterService {
                                         new BusinessLogicException(
                                                 ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
 
-        validateAvailability(request);
-
         if (profileImage != null && !profileImage.isEmpty()) {
             String oldImageKey = supporter.getProfileImageUrl();
             if (oldImageKey != null && !oldImageKey.isEmpty()) {
@@ -369,6 +344,22 @@ public class SupporterService {
         supporterMapper.updateFromRequest(request, supporter);
 
         supporter.setPartnerType(PartnerType.valueOf(request.getPartnerType().toUpperCase()));
+
+        if (request.getAvailableSchedules() != null) {
+            supporter.getSchedules().clear();
+
+            Set<SupporterSchedule> newSchedules = request.getAvailableSchedules().stream()
+                    .map(sDto -> SupporterSchedule.builder()
+                            .supporter(supporter)
+                            .day(sDto.getDay())
+                            .sessions(String.join(",", sDto.getSessions()))
+                            .startTime(LocalTime.parse(sDto.getStartTime()))
+                            .endTime(LocalTime.parse(sDto.getEndTime()))
+                            .build())
+                    .collect(Collectors.toSet());
+
+            supporter.getSchedules().addAll(newSchedules);
+        }
 
         if (request.getCategoryIds() != null) {
             List<Category> categoryList = categoryRepository.findAllById(request.getCategoryIds());
