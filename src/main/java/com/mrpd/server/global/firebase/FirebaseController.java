@@ -46,8 +46,7 @@ public class FirebaseController {
             @Parameter(description = "발신자 이름") @RequestParam String senderName,
             @Parameter(description = "메시지 내용") @RequestParam String message,
             @Parameter(description = "채팅방 ID (알림 클릭 시 이동용)") @RequestParam String roomId) {
-        firebaseService.sendPushNotificationToUser(
-                receiverId, senderName + "", message, roomId);
+        firebaseService.sendPushNotificationToUser(receiverId, senderName + "", message, roomId);
 
         return ResponseEntity.ok(new RsData<>("200-1", "채팅 푸시 알림 발송 완료", "Success"));
     }

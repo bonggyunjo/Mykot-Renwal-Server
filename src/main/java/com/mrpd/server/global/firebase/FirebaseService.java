@@ -58,11 +58,13 @@ public class FirebaseService {
         String targetToken = getFcmTokenFromFirestore(userId);
         if (targetToken == null || targetToken.isEmpty()) return;
 
-        String safeSenderName = (senderName == null || senderName.trim().isEmpty()) ? "알 수 없는 사용자" : senderName;
-        
+        String safeSenderName =
+                (senderName == null || senderName.trim().isEmpty()) ? "알 수 없는 사용자" : senderName;
+
         int unreadCount = getUnreadCountFromFirestore(roomId);
 
-        String notificationTitle = safeSenderName + (unreadCount > 0 ? " (" + unreadCount + ")" : "");
+        String notificationTitle =
+                safeSenderName + (unreadCount > 0 ? " (" + unreadCount + ")" : "");
         String notificationBody = messageText;
 
         try {
