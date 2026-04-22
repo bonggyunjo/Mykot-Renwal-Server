@@ -18,16 +18,16 @@ public class DataInitializer implements CommandLineRunner {
         if (categoryRepository.count() == 0) {
             List<Category> categories =
                     List.of(
-                            Category.builder().code("FOOD_CAFE").name("맛집/카페").sortOrder(1).build(),
+                            Category.builder().code("FOOD").name("맛집·카페").sortOrder(1).build(),
                             Category.builder().code("SHOPPING").name("쇼핑").sortOrder(2).build(),
                             Category.builder()
-                                    .code("ACCOMMODATION")
+                                    .code("STAY")
                                     .name("숙박")
                                     .sortOrder(3)
                                     .build(),
                             Category.builder()
-                                    .code("BEAUTY_WELLNESS")
-                                    .name("뷰티/웰니스")
+                                    .code("BEAUTY")
+                                    .name("뷰티·웰니스")
                                     .sortOrder(4)
                                     .build());
 
