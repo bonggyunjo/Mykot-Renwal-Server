@@ -55,15 +55,18 @@ public class FirebaseService {
 
     public void sendPushNotificationToUser(
             Long userId, String senderName, String messageText, String roomId) {
+
+        if (senderName == null || senderName.trim().isEmpty() || "null".equals(senderName)) {
+            System.out.println("⚠️ 발신자 이름이 비어있어 유령 푸시 발송을 차단합니다.");
+            return;
+        }
+
         String targetToken = getFcmTokenFromFirestore(userId);
         if (targetToken == null || targetToken.isEmpty()) return;
 
         int unreadCount = getUnreadCountFromFirestore(roomId);
 
-        String safeSenderName =
-                (senderName == null || senderName.trim().isEmpty()) ? "MYKOT" : senderName;
-        String notificationTitle =
-                safeSenderName + (unreadCount > 1 ? " (" + unreadCount + ")" : "");
+        String notificationTitle = senderName + (unreadCount > 1 ? " (" + unreadCount + ")" : "");
         String notificationBody = messageText;
 
         try {
@@ -97,7 +100,7 @@ public class FirebaseService {
                                                             .build())
                                             .build())
                             .putData("roomId", roomId)
-                            .putData("senderName", safeSenderName)
+                            .putData("senderName", senderName)
                             .build();
 
             FirebaseMessaging.getInstance().send(message);
