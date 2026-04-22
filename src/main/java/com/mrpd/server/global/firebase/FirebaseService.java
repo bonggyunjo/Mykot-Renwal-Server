@@ -58,14 +58,22 @@ public class FirebaseService {
         String targetToken = getFcmTokenFromFirestore(userId);
         if (targetToken == null || targetToken.isEmpty()) return;
 
+        String safeSenderName =
+                (senderName == null || senderName.trim().isEmpty()) ? "알 수 없는 사용자" : senderName;
+
         int unreadCount = getUnreadCountFromFirestore(roomId);
 
+<<<<<<< HEAD
         // 1. 발신자 이름을 제목(Title)으로, 메시지를 내용(Body)으로 설정 (카카오톡 스타일)
         // 이름이 없을 경우를 대비해 safeSenderName 처리
         String safeSenderName =
                 (senderName == null || senderName.trim().isEmpty()) ? "MYKOT" : senderName;
         String notificationTitle =
                 safeSenderName + (unreadCount > 1 ? " (" + unreadCount + ")" : "");
+=======
+        String notificationTitle =
+                safeSenderName + (unreadCount > 0 ? " (" + unreadCount + ")" : "");
+>>>>>>> d1eaab2fe7ad68bc847abe02af13a1e5a082609b
         String notificationBody = messageText;
 
         try {
@@ -101,7 +109,10 @@ public class FirebaseService {
                                                             .build())
                                             .build())
                             .putData("roomId", roomId)
+<<<<<<< HEAD
                             .putData("senderName", safeSenderName) // 프론트 이동 처리를 위해 이름 전달
+=======
+>>>>>>> d1eaab2fe7ad68bc847abe02af13a1e5a082609b
                             .build();
 
             FirebaseMessaging.getInstance().send(message);
