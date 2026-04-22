@@ -60,18 +60,26 @@ public class FirebaseService {
 
         int unreadCount = getUnreadCountFromFirestore(roomId);
 
-        String notificationTitle = "MYKOT" + (unreadCount > 0 ? " (" + unreadCount + ")" : "");
-        String notificationBody = senderName + ": " + messageText;
+        // 1. 발신자 이름을 제목(Title)으로, 메시지를 내용(Body)으로 설정 (카카오톡 스타일)
+        // 이름이 없을 경우를 대비해 safeSenderName 처리
+        String safeSenderName =
+                (senderName == null || senderName.trim().isEmpty()) ? "MYKOT" : senderName;
+        String notificationTitle =
+                safeSenderName + (unreadCount > 1 ? " (" + unreadCount + ")" : "");
+        String notificationBody = messageText;
 
         try {
+            // 2. 알림 객체 생성 (중복 방지를 위해 하나만 생성해서 공유)
+            Notification notification =
+                    Notification.builder()
+                            .setTitle(notificationTitle)
+                            .setBody(notificationBody)
+                            .build();
+
             Message message =
                     Message.builder()
                             .setToken(targetToken)
-                            .setNotification(
-                                    Notification.builder()
-                                            .setTitle(notificationTitle)
-                                            .setBody(notificationBody)
-                                            .build())
+                            .setNotification(notification) // 공통 알림 설정
                             .setAndroidConfig(
                                     AndroidConfig.builder()
                                             .setPriority(AndroidConfig.Priority.HIGH)
@@ -80,12 +88,20 @@ public class FirebaseService {
                                                     AndroidNotification.builder()
                                                             .setChannelId("chat-messages")
                                                             .setIcon("ic_notification")
-                                                            .setClickAction("OPEN_CHAT_ROOM")
                                                             .setTag("chat_" + roomId)
+                                                            // .setClickAction 제거됨 (JS에서 처리)
+                                                            .build())
+                                            .build())
+                            .setApnsConfig(
+                                    com.google.firebase.messaging.ApnsConfig.builder()
+                                            .setAps(
+                                                    com.google.firebase.messaging.Aps.builder()
+                                                            .setCategory("chat_messages")
+                                                            .setThreadId("chat_" + roomId)
                                                             .build())
                                             .build())
                             .putData("roomId", roomId)
-                            .putData("click_action", "OPEN_CHAT_ROOM")
+                            .putData("senderName", safeSenderName) // 프론트 이동 처리를 위해 이름 전달
                             .build();
 
             FirebaseMessaging.getInstance().send(message);
