@@ -53,6 +53,50 @@ public class FirebaseService {
         return 0;
     }
 
+    public void sendPushNotificationToUser(Long userId, String senderName, String messageText, String roomId) {
+        String targetToken = getFcmTokenFromFirestore(userId);
+        if (targetToken == null || targetToken.isEmpty()) return;
+
+        int unreadCount = getUnreadCountFromFirestore(roomId);
+
+        String safeSenderName = (senderName == null || senderName.trim().isEmpty()) ? "MYKOT" : senderName;
+        String notificationTitle = safeSenderName + (unreadCount > 1 ? " (" + unreadCount + ")" : "");
+        String notificationBody = messageText;
+
+        try {
+            Notification notification = Notification.builder()
+                    .setTitle(notificationTitle)
+                    .setBody(notificationBody)
+                    .build();
+
+            Message message = Message.builder()
+                    .setToken(targetToken)
+                    .setNotification(notification)
+                    .setAndroidConfig(AndroidConfig.builder()
+                            .setPriority(AndroidConfig.Priority.HIGH)
+                            .setCollapseKey("chat_messages")
+                            .setNotification(AndroidNotification.builder()
+                                    .setChannelId("chat-messages")
+                                    .setIcon("ic_notification")
+                                    .setTag("chat_" + roomId)
+                                    .build())
+                            .build())
+                    .setApnsConfig(com.google.firebase.messaging.ApnsConfig.builder()
+                            .setAps(com.google.firebase.messaging.Aps.builder()
+                                    .setCategory("chat_messages")
+                                    .setThreadId("chat_" + roomId)
+                                    .build())
+                            .build())
+                    .putData("roomId", roomId)
+                    .putData("senderName", safeSenderName)
+                    .build();
+
+            FirebaseMessaging.getInstance().send(message);
+        } catch (Exception e) {
+            System.err.println("알림 발송 에러: " + e.getMessage());
+        }
+    }
+
     public void deleteFcmToken(Long userId) {
         Firestore db = FirestoreClient.getFirestore();
 
