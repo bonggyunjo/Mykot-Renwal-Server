@@ -80,7 +80,6 @@ public class FirebaseService {
                                                     AndroidNotification.builder()
                                                             .setChannelId("chat-messages")
                                                             .setIcon("ic_notification")
-                                                            .setClickAction("OPEN_CHAT_ROOM")
                                                             .setTag("chat_" + roomId)
                                                             .build())
                                             .build())
