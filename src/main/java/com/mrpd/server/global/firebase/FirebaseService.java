@@ -58,10 +58,12 @@ public class FirebaseService {
         String targetToken = getFcmTokenFromFirestore(userId);
         if (targetToken == null || targetToken.isEmpty()) return;
 
+        String safeSenderName = (senderName == null || senderName.trim().isEmpty()) ? "알 수 없는 사용자" : senderName;
+        
         int unreadCount = getUnreadCountFromFirestore(roomId);
 
-        String notificationTitle = "MYKOT" + (unreadCount > 0 ? " (" + unreadCount + ")" : "");
-        String notificationBody = senderName + ": " + messageText;
+        String notificationTitle = safeSenderName + (unreadCount > 0 ? " (" + unreadCount + ")" : "");
+        String notificationBody = messageText;
 
         try {
             Message message =
@@ -84,7 +86,6 @@ public class FirebaseService {
                                                             .build())
                                             .build())
                             .putData("roomId", roomId)
-                            .putData("click_action", "OPEN_CHAT_ROOM")
                             .build();
 
             FirebaseMessaging.getInstance().send(message);
