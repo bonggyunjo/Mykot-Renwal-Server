@@ -18,19 +18,30 @@ import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
+
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class SupporterService {
@@ -126,6 +137,7 @@ public class SupporterService {
                                                     .score(c.getScore())
                                                     .date(c.getDate())
                                                     .issuer(c.getIssuer())
+                                                    .certNo(c.getCertNo())
                                                     .build())
                             .collect(Collectors.toSet());
             supporter.setCertifications(certifications);
@@ -404,6 +416,7 @@ public class SupporterService {
                                                     .score(c.getScore())
                                                     .date(c.getDate())
                                                     .issuer(c.getIssuer())
+                                                    .certNo(c.getCertNo())
                                                     .build())
                             .collect(Collectors.toSet());
             supporter.getCertifications().clear();
@@ -519,6 +532,119 @@ public class SupporterService {
             private String jmfldnm;
             private String obligfldnm;
             private String jmcd;
+        }
+    }
+
+    @Getter @Setter
+    public static class CertAuthRequest {
+        private String userName;
+        private String phoneNo;
+        private String identity;
+        private String telecom;
+        private String loginTypeLevel;
+    }
+
+    @Getter @Setter
+    public static class CertFinalRequest {
+        private boolean is2Way = true;
+        private String simpleAuth = "1";
+        private Map<String, Object> twoWayInfo;
+    }
+
+    @Value("${codef.client-id}")
+    private String codefClientId;
+
+    @Value("${codef.client-secret}")
+    private String codefClientSecret;
+
+    private final String CODEF_TOKEN_URL = "https://oauth.codef.io/oauth/token";
+
+    public String getAccessToken() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+
+        String auth = codefClientId + ":" + codefClientSecret;
+        String authHeader = "Basic " + Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
+        headers.set("Authorization", authHeader);
+
+        MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
+        map.add("grant_type", "client_credentials");
+        map.add("scope", "read");
+
+        HttpEntity<MultiValueMap<String, String>> entity = new HttpEntity<>(map, headers);
+
+        Map<String, Object> response = restTemplate.postForObject(CODEF_TOKEN_URL, entity, Map.class);
+        return (String) response.get("access_token");
+    }
+
+    private final String CODEF_API_URL = "https://development.codef.io/v1/kr/public/mw/national-technical-certification/info";
+
+    private HttpHeaders createHeaders(String accessToken) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.set("Authorization", "Bearer " + accessToken);
+        headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+        return headers;
+    }
+    private final com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+
+    public Object requestCertAuth(CertAuthRequest authRequest) {
+        try {
+            String token = getAccessToken();
+
+            Map<String, Object> body = new HashMap<>();
+            body.put("organization", "0001");
+            body.put("loginType", "5");
+            body.put("loginTypeLevel", authRequest.getLoginTypeLevel());
+            body.put("userName", authRequest.getUserName());
+            body.put("phoneNo", authRequest.getPhoneNo().replaceAll("[^0-9]", ""));
+            body.put("identity", authRequest.getIdentity());
+            body.put("telecom", authRequest.getTelecom());
+            body.put("identityEncYn", "N");
+
+            String jsonBody = objectMapper.writeValueAsString(body);
+            HttpEntity<String> entity = new HttpEntity<>(jsonBody, createHeaders(token));
+            ResponseEntity<String> responseEntity = restTemplate.postForEntity(CODEF_API_URL, entity, String.class);
+            String responseBody = responseEntity.getBody();
+            String decodedBody = URLDecoder.decode(responseBody, StandardCharsets.UTF_8);
+            return objectMapper.readValue(decodedBody, Object.class);
+
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            log.error("JSON 생성 에러: {}", e.getMessage());
+            throw new BusinessLogicException(ExceptionCode.INTERNAL_SERVER_ERROR);
+        } catch (Exception e) {
+            log.error("상세 에러 로그: ", e);
+            throw e;
+        }
+    }
+
+    public List<Map<String, String>> confirmCertAuth(CertFinalRequest finalRequest) {
+        String token = getAccessToken();
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("is2Way", true);
+        body.put("simpleAuth", "1");
+        body.put("twoWayInfo", finalRequest.getTwoWayInfo());
+
+        try {
+            String jsonBody = objectMapper.writeValueAsString(body);
+            HttpEntity<String> entity = new HttpEntity<>(jsonBody, createHeaders(token));
+
+            ResponseEntity<String> responseEntity = restTemplate.postForEntity(CODEF_API_URL, entity, String.class);
+            String decodedBody = URLDecoder.decode(responseEntity.getBody(), StandardCharsets.UTF_8);
+
+            Map<String, Object> responseMap = objectMapper.readValue(decodedBody, Map.class);
+
+            Map<String, Object> data = (Map<String, Object>) responseMap.get("data");
+
+            if (data != null && data.get("resLicenseList") != null) {
+                return (List<Map<String, String>>) data.get("resLicenseList");
+            }
+
+            return new ArrayList<>();
+        } catch (Exception e) {
+            log.error("2차 인증 결과 조회 중 상세 에러: ", e);
+            throw new BusinessLogicException(ExceptionCode.INTERNAL_SERVER_ERROR);
         }
     }
 }

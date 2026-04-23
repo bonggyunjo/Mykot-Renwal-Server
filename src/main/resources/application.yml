@@ -108,3 +108,7 @@ admin:
 inicis:
   mid: ${INICIS_MID:}
   signKey: ${INICIS_SIGNKEY:}
+
+codef:
+  client_id:  ${CLIENT_ID:}
+  client_secret:  ${CLIENT_SECRET:}

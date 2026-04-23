@@ -158,19 +158,17 @@ public class SupporterResponse {
     public static class CertificationResponse {
         @Schema(description = "구분 (LICENSE, LANGUAGE)")
         private String type;
-
         @Translate
         @Schema(description = "명칭")
         private String name;
-
         @Schema(description = "점수/급수")
         private String score;
-
         @Schema(description = "취득일자")
         private String date;
-
         @Schema(description = "발급기관")
         private String issuer;
+        @Schema(description = "자격증번호", example = "20-40-123456")
+        private String certNo;
     }
 
     @Getter
