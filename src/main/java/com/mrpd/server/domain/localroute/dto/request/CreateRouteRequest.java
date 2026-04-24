@@ -37,6 +37,7 @@ public class CreateRouteRequest {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class ItemRequest {
+        private Long id;
         private String placeName;
         private String zipNo;
         private String roadAddr;
@@ -50,5 +51,6 @@ public class CreateRouteRequest {
         private String content;
         private String tip;
         private String linkUrl;
+        private List<String> keepImageUrls;
     }
 }

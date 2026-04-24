@@ -280,76 +280,68 @@ public class RouteService {
                                                     .build()));
         }
 
-        Map<Integer, List<MultipartFile>> imageGroup = new HashMap<>();
+        Map<String, List<MultipartFile>> filesByItemId = new HashMap<>();
         if (itemImages != null) {
             for (MultipartFile file : itemImages) {
                 String name = file.getName();
-                try {
-                    if (name.contains("_")) {
-                        int itemIdx = Integer.parseInt(name.substring(name.lastIndexOf("_") + 1));
-                        imageGroup.computeIfAbsent(itemIdx, k -> new ArrayList<>()).add(file);
-                    }
-                } catch (Exception e) {
-                    log.warn("이미지 인덱스 추출 실패: {}", name);
+                if (name.startsWith("itemImages_ID_")) {
+                    String itemIdStr = name.substring("itemImages_ID_".length());
+                    filesByItemId.computeIfAbsent(itemIdStr, k -> new ArrayList<>()).add(file);
                 }
             }
         }
-        List<List<String>> oldImageGroup = route.getRouteItems().stream()
-                .map(item -> item.getImages() != null
-                        ? item.getImages().stream().map(RouteItemImage::getImagePath).collect(Collectors.toList())
-                        : new ArrayList<String>())
-                .toList();
 
-        route.getRouteItems().clear();
+        Map<Long, RouteItem> existingItemMap = route.getRouteItems().stream()
+                .collect(Collectors.toMap(RouteItem::getId, item -> item));
+
+        List<RouteItem> updatedItems = new ArrayList<>();
 
         for (int i = 0; i < request.getItems().size(); i++) {
             CreateRouteRequest.ItemRequest itemReq = request.getItems().get(i);
 
-            RouteItem item =
-                    RouteItem.builder()
-                            .route(route)
-                            .placeName(itemReq.getPlaceName())
-                            .zipNo(itemReq.getZipNo())
-                            .roadAddr(itemReq.getRoadAddr())
-                            .detailAddr(itemReq.getDetailAddr())
-                            .latitude(itemReq.getLatitude())
-                            .longitude(itemReq.getLongitude())
-                            .sequence(itemReq.getSequence())
-                            .visitTime(
-                                    itemReq.getVisitTime() != null
-                                            ? LocalTime.parse(itemReq.getVisitTime())
-                                            : null)
-                            .transportMethod(itemReq.getTransportMethod())
-                            .transportMemo(itemReq.getTransportMemo())
-                            .content(itemReq.getContent())
-                            .tip(itemReq.getTip())
-                            .linkUrl(itemReq.getLinkUrl())
-                            .build();
+            RouteItem item;
 
+            if (itemReq.getId() != null && existingItemMap.containsKey(itemReq.getId())) {
+                item = existingItemMap.get(itemReq.getId());
+                item.update(itemReq);
+            } else {
+                item = RouteItem.builder().route(route).build();
+                item.update(itemReq);
+            }
 
-            List<RouteItemImage> newImages = new ArrayList<>();
-            List<MultipartFile> currentFiles = imageGroup.get(i);
-            if (currentFiles != null && !currentFiles.isEmpty()) {
-                for (MultipartFile file : currentFiles) {
+            List<RouteItemImage> newImageList = new ArrayList<>();
+
+            if (itemReq.getKeepImageUrls() != null) {
+                for (String fullUrl : itemReq.getKeepImageUrls()) {
+                    String purePath = extractPathFromUrl(fullUrl);
+                    newImageList.add(RouteItemImage.builder().imagePath(purePath).routeItem(item).build());
+                }
+            }
+
+            String lookupKey = itemReq.getId() != null ? String.valueOf(itemReq.getId()) : "temp_" + i;
+            List<MultipartFile> newFilesForThisItem = filesByItemId.get(lookupKey);
+            if (newFilesForThisItem != null) {
+                for (MultipartFile file : newFilesForThisItem) {
                     String path = fileStorageService.saveRouteItemImage(file);
-                    newImages.add(RouteItemImage.builder()
-                            .imagePath(path)
-                            .routeItem(item)
-                            .build());
+                    newImageList.add(RouteItemImage.builder().imagePath(path).routeItem(item).build());
                 }
             }
-            if (newImages.isEmpty() && oldImageGroup.size() > i) {
-                for (String oldPath : oldImageGroup.get(i)) {
-                    newImages.add(RouteItemImage.builder()
-                            .imagePath(oldPath)
-                            .routeItem(item)
-                            .build());
-                }
+
+            if (item.getImages() == null) {
+                item.setImages(new ArrayList<>());
             }
-            item.setImages(newImages);
-            route.getRouteItems().add(item);
+            item.getImages().clear();
+            item.getImages().addAll(newImageList);
+            updatedItems.add(item);
         }
+        route.getRouteItems().clear();
+        route.getRouteItems().addAll(updatedItems);
         return new RsData<>("200", "로컬 루트가 수정되었습니다.", route.getId());
+    }
+
+    private String extractPathFromUrl(String url) {
+        if (url == null || !url.contains("/images/")) return url;
+        return url.substring(url.indexOf("/images/") + 8);
     }
 
     @Transactional
