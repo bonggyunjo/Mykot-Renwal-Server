@@ -4,6 +4,8 @@ import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;
 import com.mrpd.server.global.annotation.Translate;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.*;
@@ -82,6 +84,7 @@ public class RouteDetailResponse {
     @Builder
     @AllArgsConstructor
     public static class RouteItemResponse {
+        private Long id;
         @Translate private String placeName;
         @Translate private String roadAddr;
         @Translate private String detailAddr;
@@ -98,27 +101,29 @@ public class RouteDetailResponse {
 
         public static RouteItemResponse from(
                 RouteItem item, FileStorageService fileStorageService) {
-            return RouteItemResponse.builder()
-                    .placeName(item.getPlaceName())
-                    .roadAddr(item.getRoadAddr())
-                    .detailAddr(item.getDetailAddr())
-                    .latitude(item.getLatitude())
-                    .longitude(item.getLongitude())
-                    .sequence(item.getSequence())
-                    .visitTime(item.getVisitTime() != null ? item.getVisitTime().toString() : null)
-                    .transportMethod(item.getTransportMethod().name())
-                    .transportMemo(item.getTransportMemo())
-                    .content(item.getContent())
-                    .tip(item.getTip())
-                    .itemImages(
-                            item.getImages().stream()
-                                    .map(
-                                            img ->
-                                                    fileStorageService.getRouteImageUrl(
-                                                            img.getImagePath()))
-                                    .collect(Collectors.toList()))
-                    .linkUrl(item.getLinkUrl())
-                    .build();
+            List<String> imageUrls = new ArrayList<>();
+            if (item.getImages() != null) {
+                imageUrls = item.getImages().stream()
+                        .map(img -> fileStorageService.getRouteImageUrl(img.getImagePath()))
+                        .toList();
+            }
+
+                return RouteItemResponse.builder()
+                        .id(item.getId())
+                        .placeName(item.getPlaceName())
+                        .roadAddr(item.getRoadAddr())
+                        .detailAddr(item.getDetailAddr())
+                        .latitude(item.getLatitude())
+                        .longitude(item.getLongitude())
+                        .sequence(item.getSequence())
+                        .visitTime(item.getVisitTime() != null ? item.getVisitTime().toString() : null)
+                        .transportMethod(item.getTransportMethod().name())
+                        .transportMemo(item.getTransportMemo())
+                        .content(item.getContent())
+                        .tip(item.getTip())
+                        .itemImages(imageUrls)
+                        .linkUrl(item.getLinkUrl())
+                        .build();
         }
     }
 }

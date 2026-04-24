@@ -62,15 +62,23 @@ public class RouteService {
                         .registrationType(regType)
                         .build();
 
+        Map<Integer, List<MultipartFile>> imageGroup = new HashMap<>();
+        if (itemImages != null) {
+            for (MultipartFile file : itemImages) {
+                String name = file.getName();
+                try {
+                    if (name.contains("_")) {
+                        int itemIdx = Integer.parseInt(name.substring(name.lastIndexOf("_") + 1));
+                        imageGroup.computeIfAbsent(itemIdx, k -> new ArrayList<>()).add(file);
+                    }
+                } catch (Exception e) {
+                    log.warn("파일 이름에서 인덱스 추출 실패: {}", name);
+                }
+            }
+        }
         List<RouteItem> items = new ArrayList<>();
         for (int i = 0; i < request.getItems().size(); i++) {
             CreateRouteRequest.ItemRequest itemReq = request.getItems().get(i);
-
-            String itemImgPath =
-                    (itemImages != null && itemImages.size() > i)
-                            ? fileStorageService.saveRouteItemImage(itemImages.get(i))
-                            : null;
-
             RouteItem item =
                     RouteItem.builder()
                             .route(route)
@@ -91,11 +99,19 @@ public class RouteService {
                             .tip(itemReq.getTip())
                             .linkUrl(itemReq.getLinkUrl())
                             .build();
-            if (itemImgPath != null) {
-                RouteItemImage itemImage =
-                        RouteItemImage.builder().imagePath(itemImgPath).routeItem(item).build();
-                item.setImages(List.of(itemImage));
+            List<RouteItemImage> routeItemImages = new ArrayList<>();
+            List<MultipartFile> filesForThisItem = imageGroup.get(i);
+
+            if (filesForThisItem != null) {
+                for (MultipartFile file : filesForThisItem) {
+                    String path = fileStorageService.saveRouteItemImage(file);
+                    routeItemImages.add(RouteItemImage.builder()
+                            .imagePath(path)
+                            .routeItem(item)
+                            .build());
+                }
             }
+            item.setImages(routeItemImages);
             items.add(item);
         }
         route.setRouteItems(items);
@@ -264,29 +280,31 @@ public class RouteService {
                                                     .build()));
         }
 
-        List<String> oldImagePaths =
-                route.getRouteItems().stream()
-                        .map(
-                                item ->
-                                        (item.getImages() != null && !item.getImages().isEmpty())
-                                                ? item.getImages().get(0).getImagePath()
-                                                : null)
-                        .collect(Collectors.toList());
+        Map<Integer, List<MultipartFile>> imageGroup = new HashMap<>();
+        if (itemImages != null) {
+            for (MultipartFile file : itemImages) {
+                String name = file.getName();
+                try {
+                    if (name.contains("_")) {
+                        int itemIdx = Integer.parseInt(name.substring(name.lastIndexOf("_") + 1));
+                        imageGroup.computeIfAbsent(itemIdx, k -> new ArrayList<>()).add(file);
+                    }
+                } catch (Exception e) {
+                    log.warn("이미지 인덱스 추출 실패: {}", name);
+                }
+            }
+        }
+        List<List<String>> oldImageGroup = route.getRouteItems().stream()
+                .map(item -> item.getImages() != null
+                        ? item.getImages().stream().map(RouteItemImage::getImagePath).collect(Collectors.toList())
+                        : new ArrayList<String>())
+                .toList();
 
         route.getRouteItems().clear();
 
         for (int i = 0; i < request.getItems().size(); i++) {
             CreateRouteRequest.ItemRequest itemReq = request.getItems().get(i);
-            MultipartFile currentFile =
-                    (itemImages != null && itemImages.size() > i) ? itemImages.get(i) : null;
-            String itemImgPath = null;
-            if (currentFile != null && !currentFile.isEmpty() && currentFile.getSize() > 0) {
-                itemImgPath = fileStorageService.saveRouteItemImage(currentFile);
-            } else {
-                if (oldImagePaths.size() > i) {
-                    itemImgPath = oldImagePaths.get(i);
-                }
-            }
+
             RouteItem item =
                     RouteItem.builder()
                             .route(route)
@@ -308,11 +326,27 @@ public class RouteService {
                             .linkUrl(itemReq.getLinkUrl())
                             .build();
 
-            if (itemImgPath != null) {
-                RouteItemImage itemImage =
-                        RouteItemImage.builder().imagePath(itemImgPath).routeItem(item).build();
-                item.setImages(List.of(itemImage));
+
+            List<RouteItemImage> newImages = new ArrayList<>();
+            List<MultipartFile> currentFiles = imageGroup.get(i);
+            if (currentFiles != null && !currentFiles.isEmpty()) {
+                for (MultipartFile file : currentFiles) {
+                    String path = fileStorageService.saveRouteItemImage(file);
+                    newImages.add(RouteItemImage.builder()
+                            .imagePath(path)
+                            .routeItem(item)
+                            .build());
+                }
             }
+            if (newImages.isEmpty() && oldImageGroup.size() > i) {
+                for (String oldPath : oldImageGroup.get(i)) {
+                    newImages.add(RouteItemImage.builder()
+                            .imagePath(oldPath)
+                            .routeItem(item)
+                            .build());
+                }
+            }
+            item.setImages(newImages);
             route.getRouteItems().add(item);
         }
         return new RsData<>("200", "로컬 루트가 수정되었습니다.", route.getId());
