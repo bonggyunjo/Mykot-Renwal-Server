@@ -55,27 +55,31 @@ public class FirebaseService {
 
     public void sendPushNotificationToUser(
             Long userId, String senderName, String messageText, String roomId) {
+
+        if (senderName == null || senderName.trim().isEmpty() || "null".equals(senderName)) {
+            System.out.println("⚠️ 발신자 이름이 비어있어 유령 푸시 발송을 차단합니다.");
+            return;
+        }
+
         String targetToken = getFcmTokenFromFirestore(userId);
         if (targetToken == null || targetToken.isEmpty()) return;
 
-        String safeSenderName =
-                (senderName == null || senderName.trim().isEmpty()) ? "알 수 없는 사용자" : senderName;
-
         int unreadCount = getUnreadCountFromFirestore(roomId);
 
-        String notificationTitle =
-                safeSenderName + (unreadCount > 0 ? " (" + unreadCount + ")" : "");
+        String notificationTitle = senderName + (unreadCount > 1 ? " (" + unreadCount + ")" : "");
         String notificationBody = messageText;
 
         try {
+            Notification notification =
+                    Notification.builder()
+                            .setTitle(notificationTitle)
+                            .setBody(notificationBody)
+                            .build();
+
             Message message =
                     Message.builder()
                             .setToken(targetToken)
-                            .setNotification(
-                                    Notification.builder()
-                                            .setTitle(notificationTitle)
-                                            .setBody(notificationBody)
-                                            .build())
+                            .setNotification(notification)
                             .setAndroidConfig(
                                     AndroidConfig.builder()
                                             .setPriority(AndroidConfig.Priority.HIGH)
@@ -87,7 +91,16 @@ public class FirebaseService {
                                                             .setTag("chat_" + roomId)
                                                             .build())
                                             .build())
+                            .setApnsConfig(
+                                    com.google.firebase.messaging.ApnsConfig.builder()
+                                            .setAps(
+                                                    com.google.firebase.messaging.Aps.builder()
+                                                            .setCategory("chat_messages")
+                                                            .setThreadId("chat_" + roomId)
+                                                            .build())
+                                            .build())
                             .putData("roomId", roomId)
+                            .putData("senderName", senderName)
                             .build();
 
             FirebaseMessaging.getInstance().send(message);
@@ -101,7 +114,6 @@ public class FirebaseService {
 
         try {
             db.collection("users").document(String.valueOf(userId)).update("fcmToken", null).get();
-
             System.out.println("유저 " + userId + "의 FCM 토큰 삭제 완료");
         } catch (Exception e) {
             System.err.println("FCM 토큰 삭제 에러: " + e.getMessage());
