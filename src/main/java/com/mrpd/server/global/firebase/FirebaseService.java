@@ -57,7 +57,7 @@ public class FirebaseService {
             Long userId, String senderName, String messageText, String roomId) {
 
         if (senderName == null || senderName.trim().isEmpty() || "null".equals(senderName)) {
-            System.out.println("⚠️ 발신자 이름이 비어있어 유령 푸시 발송을 차단합니다.");
+            System.out.println(" 발신자 이름이 비어있어 유령 푸시 발송을 차단합니다.");
             return;
         }
 
