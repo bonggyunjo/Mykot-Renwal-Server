@@ -93,10 +93,12 @@ public class FirebaseService {
                                             .build())
                             .setApnsConfig(
                                     com.google.firebase.messaging.ApnsConfig.builder()
+                                    .putHeader("apns-priority", "10")
                                             .setAps(
                                                     com.google.firebase.messaging.Aps.builder()
                                                             .setCategory("chat_messages")
                                                             .setThreadId("chat_" + roomId)
+                                                            .setSound("default")
                                                             .build())
                                             .build())
                             .putData("roomId", roomId)
