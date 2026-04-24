@@ -16,6 +16,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Map;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -123,5 +125,19 @@ public class SupporterController {
         List<SupporterResponse.LicenseMasterDto> response =
                 supporterService.getLicenseMasterList(type);
         return ResponseEntity.ok(response);
+    }
+
+    @Operation(summary = "국가기술자격증 간편인증 요청", description = "자격증 조회를 위해 간편인증 푸시를 발송합니다.")
+    @PostMapping("/license/auth-request")
+    public RsData<Object> requestLicenseAuth(@RequestBody SupporterService.CertAuthRequest request) {
+        Object response = supporterService.requestCertAuth(request);
+        return new RsData<>("200", "인증 요청이 완료되었습니다.", response);
+    }
+
+    @Operation(summary = "국가기술자격증 최종 조회", description = "인증 완료 후 실제 자격증 목록을 가져옵니다.")
+    @PostMapping("/license/auth-confirm")
+    public RsData<List<Map<String, String>>> confirmLicenseAuth(@RequestBody SupporterService.CertFinalRequest request) {
+        List<Map<String, String>> licenses = supporterService.confirmCertAuth(request);
+        return new RsData<>("200", "자격증 조회가 성공했습니다.", licenses);
     }
 }

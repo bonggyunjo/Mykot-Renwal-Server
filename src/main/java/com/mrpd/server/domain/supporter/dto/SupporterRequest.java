@@ -82,30 +82,6 @@ public class SupporterRequest {
     @Schema(description = "운전 가능 여부", example = "true")
     private boolean drivingAvailable;
 
-    @Schema(description = "평일 활동 가능 여부", example = "true")
-    private boolean weekdayAvailable;
-
-    @Schema(description = "평일 시작 시간", example = "09:00")
-    private String weekdayStartTime;
-
-    @Schema(description = "평일 종료 시간", example = "18:00")
-    private String weekdayEndTime;
-
-    @Schema(description = "주말 활동 가능 여부", example = "false")
-    private boolean weekendAvailable;
-
-    @Schema(description = "주말 시작 시간", example = "10:00")
-    private String weekendStartTime;
-
-    @Schema(description = "주말 종료 시간", example = "22:00")
-    private String weekendEndTime;
-
-    @Schema(description = "평일 선택", example = "22:00")
-    private List<String> weekdayDays;
-
-    @Schema(description = "주말 선택", example = "22:00")
-    private List<String> weekendDays;
-
     @Schema(description = "sns 링크", example = "instagram.com")
     private String sns;
 
@@ -120,17 +96,34 @@ public class SupporterRequest {
     public static class CertificationDto {
         @Schema(description = "구분 (LICENSE, LANGUAGE)", example = "LICENSE")
         private String type;
-
         @Schema(description = "명칭", example = "관광통역안내사")
         private String name;
-
         @Schema(description = "점수/급수", example = "합격")
         private String score;
-
-        @Schema(description = "취득일자", example = "2024-04")
+        @Schema(description = "취득일자", example = "2026-04")
         private String date;
-
         @Schema(description = "발급기관", example = "한국산업인력공단")
         private String issuer;
+        @Schema(description = "자격증번호", example = "20-40-123456")
+        private String certNo;
+    }
+
+    @Schema(description = "요일별 상세 활동 가능 시간 설정")
+    private List<ScheduleDto> availableSchedules;
+
+    @Getter
+    @Setter
+    public static class ScheduleDto {
+        @Schema(description = "요일 (MON, TUE, WED, THU, FRI, SAT, SUN)", example = "MON")
+        private String day;
+
+        @Schema(description = "활성화된 세션 (MORNING, AFTERNOON, NIGHT)", example = "[\"AFTERNOON\"]")
+        private List<String> sessions;
+
+        @Schema(description = "시작 시간", example = "09:00")
+        private String startTime;
+
+        @Schema(description = "종료 시간", example = "18:00")
+        private String endTime;
     }
 }

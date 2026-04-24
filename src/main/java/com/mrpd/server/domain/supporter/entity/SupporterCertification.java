@@ -5,6 +5,7 @@ import lombok.*;
 
 @Embeddable
 @Getter
+@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
@@ -14,4 +15,5 @@ public class SupporterCertification {
     private String score;
     private String date;
     private String issuer;
+    private String certNo;
 }

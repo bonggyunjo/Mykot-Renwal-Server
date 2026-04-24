@@ -21,12 +21,6 @@ public interface SupporterMapper {
     @Mapping(target = "attachments", ignore = true)
     @Mapping(target = "languages", ignore = true)
     @Mapping(target = "profileImageUrl", ignore = true)
-    @Mapping(target = "weekdayStartTime", source = "weekdayStartTime", dateFormat = "HH:mm")
-    @Mapping(target = "weekdayEndTime", source = "weekdayEndTime", dateFormat = "HH:mm")
-    @Mapping(target = "weekendStartTime", source = "weekendStartTime", dateFormat = "HH:mm")
-    @Mapping(target = "weekendEndTime", source = "weekendEndTime", dateFormat = "HH:mm")
-    @Mapping(target = "weekdayDays", expression = "java(mapListToString(request.getWeekdayDays()))")
-    @Mapping(target = "weekendDays", expression = "java(mapListToString(request.getWeekendDays()))")
     Supporter toEntity(SupporterRequest request);
 
     @Mapping(target = "user", ignore = true)
@@ -36,23 +30,11 @@ public interface SupporterMapper {
     @Mapping(target = "attachments", ignore = true)
     @Mapping(target = "languages", ignore = true)
     @Mapping(target = "profileImageUrl", ignore = true)
-    @Mapping(target = "weekdayStartTime", source = "weekdayStartTime", dateFormat = "HH:mm")
-    @Mapping(target = "weekdayEndTime", source = "weekdayEndTime", dateFormat = "HH:mm")
-    @Mapping(target = "weekendStartTime", source = "weekendStartTime", dateFormat = "HH:mm")
-    @Mapping(target = "weekendEndTime", source = "weekendEndTime", dateFormat = "HH:mm")
-    @Mapping(target = "weekdayDays", expression = "java(mapListToString(request.getWeekdayDays()))")
-    @Mapping(target = "weekendDays", expression = "java(mapListToString(request.getWeekendDays()))")
     void updateFromRequest(SupporterRequest request, @MappingTarget Supporter supporter);
 
     @Mapping(target = "partnerType", expression = "java(supporter.getPartnerType().name())")
     @Mapping(target = "email", source = "user.email")
     @Mapping(target = "userId", source = "user.id")
-    @Mapping(
-            target = "weekdayDays",
-            expression = "java(mapStringToList(supporter.getWeekdayDays()))")
-    @Mapping(
-            target = "weekendDays",
-            expression = "java(mapStringToList(supporter.getWeekendDays()))")
     SupporterResponse toResponse(Supporter supporter);
 
     default String mapListToString(List<String> list) {

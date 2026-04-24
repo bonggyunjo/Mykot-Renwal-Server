@@ -90,29 +90,9 @@ public class Supporter extends BaseEntity {
 
     @Builder.Default private boolean drivingAvailable = false;
 
-    @Column(name = "weekday_available")
-    private Boolean weekdayAvailable;
-
-    @Column(name = "weekday_start_time")
-    private LocalTime weekdayStartTime;
-
-    @Column(name = "weekday_end_time")
-    private LocalTime weekdayEndTime;
-
-    @Column(name = "weekend_available")
-    private Boolean weekendAvailable;
-
-    @Column(name = "weekend_start_time")
-    private LocalTime weekendStartTime;
-
-    @Column(name = "weekend_end_time")
-    private LocalTime weekendEndTime;
-
-    @Column(name = "weekday_days")
-    private String weekdayDays;
-
-    @Column(name = "weekend_days")
-    private String weekendDays;
+    @OneToMany(mappedBy = "supporter", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private Set<SupporterSchedule> schedules = new LinkedHashSet<>();
 
     @Column(name = "sns")
     private String sns;
