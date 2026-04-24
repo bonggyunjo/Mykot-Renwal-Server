@@ -64,9 +64,8 @@ public class RouteItem {
         this.latitude = itemReq.getLatitude();
         this.longitude = itemReq.getLongitude();
         this.sequence = itemReq.getSequence();
-        this.visitTime = itemReq.getVisitTime() != null
-                ? LocalTime.parse(itemReq.getVisitTime())
-                : null;
+        this.visitTime =
+                itemReq.getVisitTime() != null ? LocalTime.parse(itemReq.getVisitTime()) : null;
         this.transportMethod = itemReq.getTransportMethod();
         this.transportMemo = itemReq.getTransportMemo();
         this.content = itemReq.getContent();

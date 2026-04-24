@@ -105,10 +105,8 @@ public class RouteService {
             if (filesForThisItem != null) {
                 for (MultipartFile file : filesForThisItem) {
                     String path = fileStorageService.saveRouteItemImage(file);
-                    routeItemImages.add(RouteItemImage.builder()
-                            .imagePath(path)
-                            .routeItem(item)
-                            .build());
+                    routeItemImages.add(
+                            RouteItemImage.builder().imagePath(path).routeItem(item).build());
                 }
             }
             item.setImages(routeItemImages);
@@ -291,8 +289,9 @@ public class RouteService {
             }
         }
 
-        Map<Long, RouteItem> existingItemMap = route.getRouteItems().stream()
-                .collect(Collectors.toMap(RouteItem::getId, item -> item));
+        Map<Long, RouteItem> existingItemMap =
+                route.getRouteItems().stream()
+                        .collect(Collectors.toMap(RouteItem::getId, item -> item));
 
         List<RouteItem> updatedItems = new ArrayList<>();
 
@@ -314,16 +313,19 @@ public class RouteService {
             if (itemReq.getKeepImageUrls() != null) {
                 for (String fullUrl : itemReq.getKeepImageUrls()) {
                     String purePath = extractPathFromUrl(fullUrl);
-                    newImageList.add(RouteItemImage.builder().imagePath(purePath).routeItem(item).build());
+                    newImageList.add(
+                            RouteItemImage.builder().imagePath(purePath).routeItem(item).build());
                 }
             }
 
-            String lookupKey = itemReq.getId() != null ? String.valueOf(itemReq.getId()) : "temp_" + i;
+            String lookupKey =
+                    itemReq.getId() != null ? String.valueOf(itemReq.getId()) : "temp_" + i;
             List<MultipartFile> newFilesForThisItem = filesByItemId.get(lookupKey);
             if (newFilesForThisItem != null) {
                 for (MultipartFile file : newFilesForThisItem) {
                     String path = fileStorageService.saveRouteItemImage(file);
-                    newImageList.add(RouteItemImage.builder().imagePath(path).routeItem(item).build());
+                    newImageList.add(
+                            RouteItemImage.builder().imagePath(path).routeItem(item).build());
                 }
             }
 

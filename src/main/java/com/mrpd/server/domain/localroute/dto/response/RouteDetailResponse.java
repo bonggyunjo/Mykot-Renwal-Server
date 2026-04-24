@@ -4,7 +4,6 @@ import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;
 import com.mrpd.server.global.annotation.Translate;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -103,27 +102,28 @@ public class RouteDetailResponse {
                 RouteItem item, FileStorageService fileStorageService) {
             List<String> imageUrls = new ArrayList<>();
             if (item.getImages() != null) {
-                imageUrls = item.getImages().stream()
-                        .map(img -> fileStorageService.getRouteImageUrl(img.getImagePath()))
-                        .toList();
+                imageUrls =
+                        item.getImages().stream()
+                                .map(img -> fileStorageService.getRouteImageUrl(img.getImagePath()))
+                                .toList();
             }
 
-                return RouteItemResponse.builder()
-                        .id(item.getId())
-                        .placeName(item.getPlaceName())
-                        .roadAddr(item.getRoadAddr())
-                        .detailAddr(item.getDetailAddr())
-                        .latitude(item.getLatitude())
-                        .longitude(item.getLongitude())
-                        .sequence(item.getSequence())
-                        .visitTime(item.getVisitTime() != null ? item.getVisitTime().toString() : null)
-                        .transportMethod(item.getTransportMethod().name())
-                        .transportMemo(item.getTransportMemo())
-                        .content(item.getContent())
-                        .tip(item.getTip())
-                        .itemImages(imageUrls)
-                        .linkUrl(item.getLinkUrl())
-                        .build();
+            return RouteItemResponse.builder()
+                    .id(item.getId())
+                    .placeName(item.getPlaceName())
+                    .roadAddr(item.getRoadAddr())
+                    .detailAddr(item.getDetailAddr())
+                    .latitude(item.getLatitude())
+                    .longitude(item.getLongitude())
+                    .sequence(item.getSequence())
+                    .visitTime(item.getVisitTime() != null ? item.getVisitTime().toString() : null)
+                    .transportMethod(item.getTransportMethod().name())
+                    .transportMemo(item.getTransportMemo())
+                    .content(item.getContent())
+                    .tip(item.getTip())
+                    .itemImages(imageUrls)
+                    .linkUrl(item.getLinkUrl())
+                    .build();
         }
     }
 }
