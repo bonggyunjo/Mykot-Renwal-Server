@@ -226,6 +226,22 @@ public class SupporterService {
         SupporterResponse response = supporterMapper.toResponse(supporter);
         response.setAverageRating(postService.getMateAverageRating(supporter.getId()));
         response.setReviewCount(postService.getMateReviewCount(supporter.getId()));
+
+        if (supporter.getSchedules() != null && !supporter.getSchedules().isEmpty()) {
+            List<SupporterResponse.ScheduleResponse> scheduleResponses = supporter.getSchedules().stream()
+                    .map(s -> SupporterResponse.ScheduleResponse.builder()
+                            .day(s.getDay())
+                            .sessions(s.getSessions() != null ?
+                                    Arrays.stream(s.getSessions().split(","))
+                                            .filter(str -> !str.isBlank())
+                                            .collect(Collectors.toList()) : new ArrayList<>())
+                            .startTime(s.getStartTime())
+                            .endTime(s.getEndTime())
+                            .build())
+                    .collect(Collectors.toList());
+
+            response.setAvailableSchedules(scheduleResponses);
+        }
         if (supporter.getCertifications() != null && !supporter.getCertifications().isEmpty()) {
             List<SupporterResponse.CertificationResponse> certResponses =
                     supporter.getCertifications().stream()
