@@ -93,7 +93,7 @@ public class FirebaseService {
                                             .build())
                             .setApnsConfig(
                                     com.google.firebase.messaging.ApnsConfig.builder()
-                                    .putHeader("apns-priority", "10")
+                                            .putHeader("apns-priority", "10")
                                             .setAps(
                                                     com.google.firebase.messaging.Aps.builder()
                                                             .setCategory("chat_messages")
