@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.localroute.entity;
 
+import com.mrpd.server.domain.localroute.dto.request.CreateRouteRequest;
 import jakarta.persistence.*;
 import java.time.LocalTime;
 import java.util.List;
@@ -54,4 +55,21 @@ public class RouteItem {
     private String tip;
 
     private String linkUrl;
+
+    public void update(CreateRouteRequest.ItemRequest itemReq) {
+        this.placeName = itemReq.getPlaceName();
+        this.zipNo = itemReq.getZipNo();
+        this.roadAddr = itemReq.getRoadAddr();
+        this.detailAddr = itemReq.getDetailAddr();
+        this.latitude = itemReq.getLatitude();
+        this.longitude = itemReq.getLongitude();
+        this.sequence = itemReq.getSequence();
+        this.visitTime =
+                itemReq.getVisitTime() != null ? LocalTime.parse(itemReq.getVisitTime()) : null;
+        this.transportMethod = itemReq.getTransportMethod();
+        this.transportMemo = itemReq.getTransportMemo();
+        this.content = itemReq.getContent();
+        this.tip = itemReq.getTip();
+        this.linkUrl = itemReq.getLinkUrl();
+    }
 }

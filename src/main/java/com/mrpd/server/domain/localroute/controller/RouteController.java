@@ -17,12 +17,15 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 @Tag(name = "마이콧 로컬루트", description = "로컬루트 정보 관리 API")
 @RestController
@@ -49,8 +52,17 @@ public class RouteController {
     public RsData<?> createRoute(
             @RequestPart("request") CreateRouteRequest request,
             @RequestPart(value = "coverImage", required = false) MultipartFile coverImage,
-            @RequestPart(value = "itemImages", required = false) List<MultipartFile> itemImages,
+            MultipartHttpServletRequest multiRequest,
             @CurrentUser SecurityUser user) {
+        List<MultipartFile> itemImages = new ArrayList<>();
+        Iterator<String> fileNames = multiRequest.getFileNames();
+
+        while (fileNames.hasNext()) {
+            String fileName = fileNames.next();
+            if (fileName.startsWith("itemImages_")) {
+                itemImages.addAll(multiRequest.getFiles(fileName));
+            }
+        }
         return routeService.create(request, coverImage, itemImages, user.getId());
     }
 
@@ -95,9 +107,17 @@ public class RouteController {
             @PathVariable("id") Long id,
             @RequestPart("request") CreateRouteRequest request,
             @RequestPart(value = "coverImage", required = false) MultipartFile coverImage,
-            @RequestPart(value = "itemImages", required = false) List<MultipartFile> itemImages,
+            MultipartHttpServletRequest multiRequest,
             @CurrentUser SecurityUser user) {
-        return routeService.update(id, request, coverImage, itemImages, user.getId());
+        List<MultipartFile> allItemImages = new ArrayList<>();
+        Iterator<String> fileNames = multiRequest.getFileNames();
+        while (fileNames.hasNext()) {
+            String fileName = fileNames.next();
+            if (fileName.startsWith("itemImages_")) {
+                allItemImages.addAll(multiRequest.getFiles(fileName));
+            }
+        }
+        return routeService.update(id, request, coverImage, allItemImages, user.getId());
     }
 
     @Operation(summary = "로컬 루트 삭제")
