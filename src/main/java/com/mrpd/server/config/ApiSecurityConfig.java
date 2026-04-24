@@ -91,9 +91,13 @@ public class ApiSecurityConfig {
                                         // 서포터즈
                                         .requestMatchers(HttpMethod.GET, "/api/*/supporters/my")
                                         .authenticated()
-                                        .requestMatchers(HttpMethod.POST, "/api/*/supporters/license/auth-request")
+                                        .requestMatchers(
+                                                HttpMethod.POST,
+                                                "/api/*/supporters/license/auth-request")
                                         .authenticated()
-                                        .requestMatchers(HttpMethod.POST, "/api/*/supporters/license/auth-confirm")
+                                        .requestMatchers(
+                                                HttpMethod.POST,
+                                                "/api/*/supporters/license/auth-confirm")
                                         .authenticated()
                                         .requestMatchers(HttpMethod.POST, "/api/*/supporters/apply")
                                         .authenticated()

@@ -1,9 +1,8 @@
 package com.mrpd.server.domain.supporter.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
-
 import java.time.LocalTime;
+import lombok.*;
 
 @Entity
 @Getter
@@ -13,7 +12,8 @@ import java.time.LocalTime;
 @AllArgsConstructor
 @Table(name = "supporter_schedules")
 public class SupporterSchedule {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)

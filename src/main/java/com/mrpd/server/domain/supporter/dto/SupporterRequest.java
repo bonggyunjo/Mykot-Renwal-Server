@@ -96,14 +96,19 @@ public class SupporterRequest {
     public static class CertificationDto {
         @Schema(description = "구분 (LICENSE, LANGUAGE)", example = "LICENSE")
         private String type;
+
         @Schema(description = "명칭", example = "관광통역안내사")
         private String name;
+
         @Schema(description = "점수/급수", example = "합격")
         private String score;
+
         @Schema(description = "취득일자", example = "2026-04")
         private String date;
+
         @Schema(description = "발급기관", example = "한국산업인력공단")
         private String issuer;
+
         @Schema(description = "자격증번호", example = "20-40-123456")
         private String certNo;
     }

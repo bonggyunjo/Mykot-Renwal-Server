@@ -18,7 +18,6 @@ import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
-
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalTime;
@@ -64,15 +63,18 @@ public class SupporterService {
         Supporter supporter = supporterMapper.toEntity(request);
 
         if (request.getAvailableSchedules() != null && !request.getAvailableSchedules().isEmpty()) {
-            Set<SupporterSchedule> schedules = request.getAvailableSchedules().stream()
-                    .map(sDto -> SupporterSchedule.builder()
-                            .supporter(supporter)
-                            .day(sDto.getDay())
-                            .sessions(String.join(",", sDto.getSessions()))
-                            .startTime(LocalTime.parse(sDto.getStartTime()))
-                            .endTime(LocalTime.parse(sDto.getEndTime()))
-                            .build())
-                    .collect(Collectors.toSet());
+            Set<SupporterSchedule> schedules =
+                    request.getAvailableSchedules().stream()
+                            .map(
+                                    sDto ->
+                                            SupporterSchedule.builder()
+                                                    .supporter(supporter)
+                                                    .day(sDto.getDay())
+                                                    .sessions(String.join(",", sDto.getSessions()))
+                                                    .startTime(LocalTime.parse(sDto.getStartTime()))
+                                                    .endTime(LocalTime.parse(sDto.getEndTime()))
+                                                    .build())
+                            .collect(Collectors.toSet());
             supporter.setSchedules(schedules);
         }
 
@@ -228,17 +230,30 @@ public class SupporterService {
         response.setReviewCount(postService.getMateReviewCount(supporter.getId()));
 
         if (supporter.getSchedules() != null && !supporter.getSchedules().isEmpty()) {
-            List<SupporterResponse.ScheduleResponse> scheduleResponses = supporter.getSchedules().stream()
-                    .map(s -> SupporterResponse.ScheduleResponse.builder()
-                            .day(s.getDay())
-                            .sessions(s.getSessions() != null ?
-                                    Arrays.stream(s.getSessions().split(","))
-                                            .filter(str -> !str.isBlank())
-                                            .collect(Collectors.toList()) : new ArrayList<>())
-                            .startTime(s.getStartTime())
-                            .endTime(s.getEndTime())
-                            .build())
-                    .collect(Collectors.toList());
+            List<SupporterResponse.ScheduleResponse> scheduleResponses =
+                    supporter.getSchedules().stream()
+                            .map(
+                                    s ->
+                                            SupporterResponse.ScheduleResponse.builder()
+                                                    .day(s.getDay())
+                                                    .sessions(
+                                                            s.getSessions() != null
+                                                                    ? Arrays.stream(
+                                                                                    s.getSessions()
+                                                                                            .split(
+                                                                                                    ","))
+                                                                            .filter(
+                                                                                    str ->
+                                                                                            !str
+                                                                                                    .isBlank())
+                                                                            .collect(
+                                                                                    Collectors
+                                                                                            .toList())
+                                                                    : new ArrayList<>())
+                                                    .startTime(s.getStartTime())
+                                                    .endTime(s.getEndTime())
+                                                    .build())
+                            .collect(Collectors.toList());
 
             response.setAvailableSchedules(scheduleResponses);
         }
@@ -376,15 +391,18 @@ public class SupporterService {
         if (request.getAvailableSchedules() != null) {
             supporter.getSchedules().clear();
 
-            Set<SupporterSchedule> newSchedules = request.getAvailableSchedules().stream()
-                    .map(sDto -> SupporterSchedule.builder()
-                            .supporter(supporter)
-                            .day(sDto.getDay())
-                            .sessions(String.join(",", sDto.getSessions()))
-                            .startTime(LocalTime.parse(sDto.getStartTime()))
-                            .endTime(LocalTime.parse(sDto.getEndTime()))
-                            .build())
-                    .collect(Collectors.toSet());
+            Set<SupporterSchedule> newSchedules =
+                    request.getAvailableSchedules().stream()
+                            .map(
+                                    sDto ->
+                                            SupporterSchedule.builder()
+                                                    .supporter(supporter)
+                                                    .day(sDto.getDay())
+                                                    .sessions(String.join(",", sDto.getSessions()))
+                                                    .startTime(LocalTime.parse(sDto.getStartTime()))
+                                                    .endTime(LocalTime.parse(sDto.getEndTime()))
+                                                    .build())
+                            .collect(Collectors.toSet());
 
             supporter.getSchedules().addAll(newSchedules);
         }
@@ -551,7 +569,8 @@ public class SupporterService {
         }
     }
 
-    @Getter @Setter
+    @Getter
+    @Setter
     public static class CertAuthRequest {
         private String userName;
         private String phoneNo;
@@ -560,7 +579,8 @@ public class SupporterService {
         private String loginTypeLevel;
     }
 
-    @Getter @Setter
+    @Getter
+    @Setter
     public static class CertFinalRequest {
         private boolean is2Way = true;
         private String simpleAuth = "1";
@@ -580,7 +600,9 @@ public class SupporterService {
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 
         String auth = codefClientId + ":" + codefClientSecret;
-        String authHeader = "Basic " + Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
+        String authHeader =
+                "Basic "
+                        + Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
         headers.set("Authorization", authHeader);
 
         MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
@@ -589,11 +611,13 @@ public class SupporterService {
 
         HttpEntity<MultiValueMap<String, String>> entity = new HttpEntity<>(map, headers);
 
-        Map<String, Object> response = restTemplate.postForObject(CODEF_TOKEN_URL, entity, Map.class);
+        Map<String, Object> response =
+                restTemplate.postForObject(CODEF_TOKEN_URL, entity, Map.class);
         return (String) response.get("access_token");
     }
 
-    private final String CODEF_API_URL = "https://development.codef.io/v1/kr/public/mw/national-technical-certification/info";
+    private final String CODEF_API_URL =
+            "https://development.codef.io/v1/kr/public/mw/national-technical-certification/info";
 
     private HttpHeaders createHeaders(String accessToken) {
         HttpHeaders headers = new HttpHeaders();
@@ -602,7 +626,9 @@ public class SupporterService {
         headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
         return headers;
     }
-    private final com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+
+    private final com.fasterxml.jackson.databind.ObjectMapper objectMapper =
+            new com.fasterxml.jackson.databind.ObjectMapper();
 
     public Object requestCertAuth(CertAuthRequest authRequest) {
         try {
@@ -620,7 +646,8 @@ public class SupporterService {
 
             String jsonBody = objectMapper.writeValueAsString(body);
             HttpEntity<String> entity = new HttpEntity<>(jsonBody, createHeaders(token));
-            ResponseEntity<String> responseEntity = restTemplate.postForEntity(CODEF_API_URL, entity, String.class);
+            ResponseEntity<String> responseEntity =
+                    restTemplate.postForEntity(CODEF_API_URL, entity, String.class);
             String responseBody = responseEntity.getBody();
             String decodedBody = URLDecoder.decode(responseBody, StandardCharsets.UTF_8);
             return objectMapper.readValue(decodedBody, Object.class);
@@ -646,8 +673,10 @@ public class SupporterService {
             String jsonBody = objectMapper.writeValueAsString(body);
             HttpEntity<String> entity = new HttpEntity<>(jsonBody, createHeaders(token));
 
-            ResponseEntity<String> responseEntity = restTemplate.postForEntity(CODEF_API_URL, entity, String.class);
-            String decodedBody = URLDecoder.decode(responseEntity.getBody(), StandardCharsets.UTF_8);
+            ResponseEntity<String> responseEntity =
+                    restTemplate.postForEntity(CODEF_API_URL, entity, String.class);
+            String decodedBody =
+                    URLDecoder.decode(responseEntity.getBody(), StandardCharsets.UTF_8);
 
             Map<String, Object> responseMap = objectMapper.readValue(decodedBody, Map.class);
 
