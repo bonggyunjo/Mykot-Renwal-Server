@@ -11,15 +11,17 @@ import org.springframework.stereotype.Repository;
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
     List<Payment> findByBuyerIdOrderByCreatedAtDesc(Long buyerId);
 
-    @Query("SELECT p FROM Payment p " +
-            "JOIN FETCH p.buyer " +
-            "JOIN FETCH p.mate " +
-            "ORDER BY p.createdAt DESC")
+    @Query(
+            "SELECT p FROM Payment p "
+                    + "JOIN FETCH p.buyer "
+                    + "JOIN FETCH p.mate "
+                    + "ORDER BY p.createdAt DESC")
     List<Payment> findAllWithDetails();
 
-    @Query("SELECT p FROM Payment p " +
-            "JOIN FETCH p.buyer " +
-            "WHERE p.mate.id = :mateId " +
-            "ORDER BY p.createdAt DESC")
+    @Query(
+            "SELECT p FROM Payment p "
+                    + "JOIN FETCH p.buyer "
+                    + "WHERE p.mate.id = :mateId "
+                    + "ORDER BY p.createdAt DESC")
     List<Payment> findByMateIdWithBuyer(@Param("mateId") Long mateId);
 }

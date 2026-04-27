@@ -57,5 +57,4 @@ public class Payment extends BaseEntity {
         WAITING,
         COMPLETED
     }
-
 }

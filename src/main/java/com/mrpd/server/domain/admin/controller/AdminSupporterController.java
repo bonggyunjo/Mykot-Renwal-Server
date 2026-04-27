@@ -10,7 +10,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.Map;
-
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -77,5 +76,4 @@ public class AdminSupporterController {
         paymentService.completeSettlement(paymentId);
         return ResponseEntity.ok(Map.of("message", "정산 처리가 완료되었습니다."));
     }
-
 }
