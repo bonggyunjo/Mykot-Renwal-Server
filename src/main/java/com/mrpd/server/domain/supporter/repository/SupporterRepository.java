@@ -78,4 +78,7 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
     @Transactional
     @Query("DELETE FROM Supporter s WHERE s.user.id = :userId")
     void deleteByUserIdDirectly(@Param("userId") Long userId);
+
+    @EntityGraph(attributePaths = {"user"})
+    List<Supporter> findAllByUserIdIn(List<Long> userIds);
 }

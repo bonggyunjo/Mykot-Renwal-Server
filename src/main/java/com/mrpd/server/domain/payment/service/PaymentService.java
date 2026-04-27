@@ -172,13 +172,17 @@ public class PaymentService {
     @Transactional(readOnly = true)
     public List<PaymentHistoryDto> getMyPaymentHistory(Long buyerId) {
         List<Payment> payments = paymentRepository.findByBuyerIdOrderByCreatedAtDesc(buyerId);
+        List<Long> mateUserIds = payments.stream()
+                .map(p -> p.getMate().getId())
+                .distinct()
+                .toList();
+        Map<Long, Supporter> supporterMap = supporterRepository.findAllByUserIdIn(mateUserIds).stream()
+                .collect(Collectors.toMap(s -> s.getUser().getId(), s -> s));
 
         return payments.stream()
                 .map(payment -> {
                     User mateUser = payment.getMate();
-                    Supporter supporter = supporterRepository.findByUserId(mateUser.getId())
-                            .orElse(null);
-
+                    Supporter supporter = supporterMap.get(mateUser.getId());
                     String profileUrl = "";
                     if (supporter != null && supporter.getProfileImageUrl() != null) {
                          profileUrl = fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl());
@@ -200,7 +204,8 @@ public class PaymentService {
 
     @Transactional(readOnly = true)
     public List<SettlementListDto> getMateSettlementList(Long mateUserId) {
-        List<Payment> payments = paymentRepository.findByMateIdOrderByCreatedAtDesc(mateUserId);
+        List<Payment> payments = paymentRepository.findByMateIdWithBuyer(mateUserId);
+        Supporter supporter = supporterRepository.findByUserId(mateUserId).orElse(null);
 
         double feeRate = 0.1;
 
@@ -208,15 +213,12 @@ public class PaymentService {
                 .map(p -> {
                     long total = p.getAmount();
                     long fee = (long) (total * feeRate);
-                    User mateUser = p.getMate();
-                    Supporter supporter = supporterRepository.findByUserId(mateUser.getId())
-                            .orElse(null);
 
                     return SettlementListDto.builder()
                             .id(p.getId())
                             .buyerNickname(p.getBuyer().getNickname())
                             .mateId(supporter != null ? supporter.getId() : null)
-                            .mateName(supporter != null ? supporter.getName() : mateUser.getName())
+                            .mateName(supporter != null ? supporter.getName() : p.getMate().getName())
                             .totalAmount(total)
                             .fee(fee)
                             .settlementAmount(total - fee)
@@ -239,7 +241,14 @@ public class PaymentService {
 
     @Transactional(readOnly = true)
     public List<SettlementListDto> getAllSettlementList() {
-        List<Payment> payments = paymentRepository.findAllByOrderByCreatedAtDesc();
+        List<Payment> payments = paymentRepository.findAllWithDetails();
+        List<Long> mateIds = payments.stream()
+                .map(p -> p.getMate().getId())
+                .distinct()
+                .toList();
+
+        Map<Long, Supporter> supporterMap = supporterRepository.findAllByUserIdIn(mateIds).stream()
+                .collect(Collectors.toMap(s -> s.getUser().getId(), s -> s));
 
         double feeRate = 0.1;
 
@@ -248,8 +257,7 @@ public class PaymentService {
                     long total = p.getAmount();
                     long fee = (long) (total * feeRate);
                     User mateUser = p.getMate();
-                    Supporter supporter = supporterRepository.findByUserId(mateUser.getId())
-                            .orElse(null);
+                    Supporter supporter = supporterMap.get(mateUser.getId());
 
                     return SettlementListDto.builder()
                             .id(p.getId())
