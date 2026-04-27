@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.payment.controller;
 
 import com.mrpd.server.domain.payment.dto.PaymentHistoryDto;
+import com.mrpd.server.domain.payment.dto.SettlementListDto;
 import com.mrpd.server.domain.payment.service.PaymentService;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
@@ -162,5 +163,15 @@ public class PaymentController {
         log.info("인증된 유저의 결제 내역 조회 - buyerId: {}", buyerId);
         List<PaymentHistoryDto> history = paymentService.getMyPaymentHistory(buyerId);
         return ResponseEntity.ok(Map.of("data", history));
+    }
+
+    @GetMapping("/settlement")
+    public ResponseEntity<?> getMateSettlementList(
+            @AuthenticationPrincipal SecurityUser userDetails
+    ) {
+        Long mateUserId = userDetails.getId();
+        List<SettlementListDto> settlements = paymentService.getMateSettlementList(mateUserId);
+
+        return ResponseEntity.ok(Map.of("data", settlements));
     }
 }

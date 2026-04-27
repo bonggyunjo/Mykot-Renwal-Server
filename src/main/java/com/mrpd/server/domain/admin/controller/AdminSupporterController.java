@@ -1,5 +1,7 @@
 package com.mrpd.server.domain.admin.controller;
 
+import com.mrpd.server.domain.payment.dto.SettlementListDto;
+import com.mrpd.server.domain.payment.service.PaymentService;
 import com.mrpd.server.domain.supporter.dto.SupporterResponse;
 import com.mrpd.server.domain.supporter.service.SupporterService;
 import com.mrpd.server.global.Status;
@@ -7,9 +9,12 @@ import com.mrpd.server.global.rsdata.RsData;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import java.util.Map;
+
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,13 +26,12 @@ import org.springframework.web.bind.annotation.*;
 public class AdminSupporterController {
 
     private final SupporterService supporterService;
+    private final PaymentService paymentService;
 
     @Operation(summary = "전체 서포터즈 신청 목록 조회", description = "상태(Status)별로 신청 목록을 조회합니다.")
     @GetMapping
     public RsData<List<SupporterResponse>> getAllApplications(
             @RequestParam(required = false) Status status) {
-        // [수정] 컨트롤러가 받은 status 파라미터를 서비스에 전달합니다.
-        // 서비스에서 getAllApplications(Status status) 오버로딩 메서드가 호출됩니다.
         List<SupporterResponse> applications = supporterService.getAllApplications(status);
         return new RsData<>("200", "신청 목록 조회 성공", applications);
     }
@@ -35,7 +39,6 @@ public class AdminSupporterController {
     @Operation(summary = "서포터즈 신청 상세 조회", description = "특정 신청서의 모든 상세 정보(첨부파일 포함)를 조회합니다.")
     @GetMapping("/{id}")
     public RsData<SupporterResponse> getApplication(@PathVariable Long id) {
-        // [수정] PathVariable로 받은 id를 서비스 메서드 인자로 전달합니다.
         SupporterResponse response = supporterService.getApplication(id);
         return new RsData<>("200", "상세 정보 조회 성공", response);
     }
@@ -60,4 +63,19 @@ public class AdminSupporterController {
         private Status status;
         private String comment;
     }
+
+    @Operation(summary = "전체 정산 내역 조회", description = "모든 메이트의 결제 및 정산 현황을 조회합니다.")
+    @GetMapping("/settlements")
+    public RsData<List<SettlementListDto>> getAllSettlements() {
+        List<SettlementListDto> settlements = paymentService.getAllSettlementList();
+        return new RsData<>("200", "전체 정산 내역 조회 성공", settlements);
+    }
+
+    @Operation(summary = "정산완료", description = "정산후 상태를 변경합니다.")
+    @PostMapping("/complete/{paymentId}")
+    public ResponseEntity<?> completeSettlement(@PathVariable Long paymentId) {
+        paymentService.completeSettlement(paymentId);
+        return ResponseEntity.ok(Map.of("message", "정산 처리가 완료되었습니다."));
+    }
+
 }

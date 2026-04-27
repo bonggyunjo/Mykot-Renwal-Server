@@ -7,6 +7,7 @@ import com.inicis.std.util.SignatureUtil;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.payment.dto.PaymentHistoryDto;
 import com.mrpd.server.domain.payment.dto.PaymentResultDto;
+import com.mrpd.server.domain.payment.dto.SettlementListDto;
 import com.mrpd.server.domain.payment.entity.Payment;
 import com.mrpd.server.domain.payment.repository.PaymentRepository;
 import com.mrpd.server.domain.supporter.entity.Supporter;
@@ -166,6 +167,7 @@ public class PaymentService {
 
         paymentRepository.save(payment);
     }
+
     @Transactional(readOnly = true)
     public List<PaymentHistoryDto> getMyPaymentHistory(Long buyerId) {
         List<Payment> payments = paymentRepository.findByBuyerIdOrderByCreatedAtDesc(buyerId);
@@ -194,4 +196,77 @@ public class PaymentService {
                 })
                 .collect(Collectors.toList());
     }
+
+    @Transactional(readOnly = true)
+    public List<SettlementListDto> getMateSettlementList(Long mateUserId) {
+        List<Payment> payments = paymentRepository.findByMateIdOrderByCreatedAtDesc(mateUserId);
+
+        double feeRate = 0.1;
+
+        return payments.stream()
+                .map(p -> {
+                    long total = p.getAmount();
+                    long fee = (long) (total * feeRate);
+                    User mateUser = p.getMate();
+                    Supporter supporter = supporterRepository.findByUserId(mateUser.getId())
+                            .orElse(null);
+
+                    return SettlementListDto.builder()
+                            .id(p.getId())
+                            .buyerNickname(p.getBuyer().getNickname())
+                            .mateId(supporter != null ? supporter.getId() : null)
+                            .mateName(supporter != null ? supporter.getName() : mateUser.getName())
+                            .totalAmount(total)
+                            .fee(fee)
+                            .settlementAmount(total - fee)
+                            .hours(p.getHours())
+                            .status(p.getSettlementStatus().name())
+                            .serviceDate(p.getCreatedAt())
+                            .rateType(supporter != null ? supporter.getRateType() : "hours")
+                            .build();
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public void completeSettlement(Long paymentId) {
+        Payment payment = paymentRepository.findById(paymentId)
+                .orElseThrow(() -> new IllegalArgumentException("해당 결제 내역이 없습니다."));
+        payment.setSettlementStatus(Payment.SettlementStatus.COMPLETED);
+    }
+
+
+    @Transactional(readOnly = true)
+    public List<SettlementListDto> getAllSettlementList() {
+        List<Payment> payments = paymentRepository.findAllByOrderByCreatedAtDesc();
+
+        double feeRate = 0.1;
+
+        return payments.stream()
+                .map(p -> {
+                    long total = p.getAmount();
+                    long fee = (long) (total * feeRate);
+                    User mateUser = p.getMate();
+                    Supporter supporter = supporterRepository.findByUserId(mateUser.getId())
+                            .orElse(null);
+
+                    return SettlementListDto.builder()
+                            .id(p.getId())
+                            .buyerNickname(p.getBuyer().getNickname())
+                            .mateId(supporter != null ? supporter.getId() : null)
+                            .mateName(supporter != null ? supporter.getName() : mateUser.getName())
+                            .totalAmount(total)
+                            .fee(fee)
+                            .settlementAmount(total - fee)
+                            .hours(p.getHours())
+                            .status(p.getSettlementStatus().name())
+                            .serviceDate(p.getCreatedAt())
+                            .rateType(supporter != null ? supporter.getRateType() : "hours")
+                            .bankName(supporter != null ? supporter.getBankName() : null)
+                            .accountNumber(supporter != null ? supporter.getAccountNumber() : null)
+                            .build();
+                })
+                .collect(Collectors.toList());
+    }
+
 }

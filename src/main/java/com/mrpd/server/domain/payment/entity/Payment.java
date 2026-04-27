@@ -49,4 +49,13 @@ public class Payment extends BaseEntity {
     @Column(nullable = false)
     private Integer hours;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "settlement_status")
+    private SettlementStatus settlementStatus = SettlementStatus.WAITING;
+
+    public enum SettlementStatus {
+        WAITING,
+        COMPLETED
+    }
+
 }
