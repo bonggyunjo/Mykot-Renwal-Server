@@ -160,6 +160,7 @@ public class PaymentService {
                         .amount(Long.parseLong(resultMap.get("TotPrice")))
                         .payMethod(resultMap.get("payMethod"))
                         .status(Payment.PaymentStatus.PAID)
+                        .settlementStatus(Payment.SettlementStatus.WAITING)
                         .buyer(buyer)
                         .mate(mateUser)
                         .hours(hours)
