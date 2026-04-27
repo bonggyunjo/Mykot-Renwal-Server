@@ -4,13 +4,20 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inicis.std.util.HttpUtil;
 import com.inicis.std.util.SignatureUtil;
+import com.mrpd.server.domain.image.service.FileStorageService;
+import com.mrpd.server.domain.payment.dto.PaymentHistoryDto;
 import com.mrpd.server.domain.payment.dto.PaymentResultDto;
 import com.mrpd.server.domain.payment.entity.Payment;
 import com.mrpd.server.domain.payment.repository.PaymentRepository;
+import com.mrpd.server.domain.supporter.entity.Supporter;
+import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -43,6 +50,8 @@ public class PaymentService {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final UserRepository userRepository;
     private final PaymentRepository paymentRepository;
+    private final SupporterRepository supporterRepository;
+    private final FileStorageService fileStorageService;
 
     public Map<String, String> parseJsonToMap(String json) {
         try {
@@ -138,10 +147,11 @@ public class PaymentService {
                 userRepository
                         .findById(buyerId)
                         .orElseThrow(() -> new RuntimeException("구매자 정보를 찾을 수 없습니다."));
-        User mate =
-                userRepository
-                        .findById(mateId)
-                        .orElseThrow(() -> new RuntimeException("메이트 정보를 찾을 수 없습니다."));
+
+        Supporter supporter = supporterRepository.findById(mateId)
+                .orElseThrow(() -> new RuntimeException("메이트 정보를 찾을 수 없습니다."));
+
+        User mateUser = supporter.getUser();
 
         Payment payment =
                 Payment.builder()
@@ -150,9 +160,38 @@ public class PaymentService {
                         .payMethod(resultMap.get("payMethod"))
                         .status(Payment.PaymentStatus.PAID)
                         .buyer(buyer)
-                        .mate(mate)
+                        .mate(mateUser)
+                        .hours(hours)
                         .build();
 
         paymentRepository.save(payment);
+    }
+    @Transactional(readOnly = true)
+    public List<PaymentHistoryDto> getMyPaymentHistory(Long buyerId) {
+        List<Payment> payments = paymentRepository.findByBuyerIdOrderByCreatedAtDesc(buyerId);
+
+        return payments.stream()
+                .map(payment -> {
+                    User mateUser = payment.getMate();
+                    Supporter supporter = supporterRepository.findByUserId(mateUser.getId())
+                            .orElse(null);
+
+                    String profileUrl = "";
+                    if (supporter != null && supporter.getProfileImageUrl() != null) {
+                         profileUrl = fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl());
+                    }
+
+                    return PaymentHistoryDto.builder()
+                            .id(payment.getId())
+                            .mateId(supporter != null ? supporter.getId() : null)
+                            .mateName(supporter != null ? supporter.getName() : mateUser.getName())
+                            .mateProfile(profileUrl)
+                            .amount(payment.getAmount())
+                            .hours(payment.getHours())
+                            .createdAt(payment.getCreatedAt())
+                            .rateType(supporter != null ? supporter.getRateType() : "hours")
+                            .build();
+                })
+                .collect(Collectors.toList());
     }
 }

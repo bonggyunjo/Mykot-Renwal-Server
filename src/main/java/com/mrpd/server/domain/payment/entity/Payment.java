@@ -45,4 +45,8 @@ public class Payment extends BaseEntity {
         CANCELLED,
         FAILED
     }
+
+    @Column(nullable = false)
+    private Integer hours;
+
 }

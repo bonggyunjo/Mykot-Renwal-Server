@@ -1,17 +1,21 @@
 package com.mrpd.server.domain.payment.controller;
 
+import com.mrpd.server.domain.payment.dto.PaymentHistoryDto;
 import com.mrpd.server.domain.payment.service.PaymentService;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
+import com.mrpd.server.global.security.SecurityUser;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -39,7 +43,7 @@ public class PaymentController {
 
         Supporter supporter =
                 supporterRepository
-                        .findByUserId(mateId)
+                        .findById(mateId)
                         .orElseThrow(() -> new RuntimeException("해당 메이트 정보를 찾을 수 없습니다."));
         Long dbServiceRate = supporter.getServiceRate();
         Long serverCalculatedAmount = dbServiceRate * hours;
@@ -50,8 +54,8 @@ public class PaymentController {
         String baseUrl = paymentService.getBackUrl();
         String paymentUrl =
                 String.format(
-                        "%s/api/v1/payment/request?amount=%s&mateId=%s&buyerId=%s",
-                        baseUrl, serverCalculatedAmount, mateId, buyerId);
+                        "%s/api/v1/payment/request?amount=%s&hours=%s&mateId=%s&buyerId=%s",
+                        backUrl, serverCalculatedAmount, hours, mateId, buyerId);
 
         Map<String, String> response = new HashMap<>();
         response.put("paymentUrl", paymentUrl);
@@ -62,6 +66,7 @@ public class PaymentController {
     @GetMapping("/request")
     public String checkout(
             @RequestParam("amount") String amount,
+            @RequestParam("hours") Integer hours,
             @RequestParam("mateId") Long mateId,
             @RequestParam("buyerId") Long buyerId,
             Model model)
@@ -82,7 +87,7 @@ public class PaymentController {
         model.addAttribute("buyertel", user.getPhone());
         model.addAttribute("buyeremail", user.getEmail());
 
-        String merchantData = "buyerId=" + buyerId + "&mateId=" + mateId;
+        String merchantData = "buyerId=" + buyerId + "&mateId=" + mateId + "&hours=" + hours;
         model.addAttribute("merchantData", merchantData);
 
         return "payment/checkout";
@@ -148,5 +153,14 @@ public class PaymentController {
         return "<html><body><script>"
                 + "try { window.close(); } catch(e) { self.close(); }"
                 + "</script></body></html>";
+    }
+
+    @GetMapping("/history")
+    @ResponseBody
+    public ResponseEntity<?> getMyPaymentHistory(@AuthenticationPrincipal SecurityUser user) {
+        Long buyerId = user.getId();
+        log.info("인증된 유저의 결제 내역 조회 - buyerId: {}", buyerId);
+        List<PaymentHistoryDto> history = paymentService.getMyPaymentHistory(buyerId);
+        return ResponseEntity.ok(Map.of("data", history));
     }
 }
