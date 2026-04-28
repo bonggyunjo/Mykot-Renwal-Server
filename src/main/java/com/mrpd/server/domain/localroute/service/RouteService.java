@@ -10,6 +10,8 @@ import com.mrpd.server.domain.localroute.repository.RouteRepository;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.post.service.PostService;
+import com.mrpd.server.domain.search.entity.IntegratedSearch;
+import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.service.UserService;
@@ -35,6 +37,7 @@ public class RouteService {
     private final RouteLikeRepository routeLikeRepository;
     private final SupporterRepository supporterRepository;
     private final PostRepository postRepository;
+    private final IntegratedSearchRepository integratedSearchRepository;
 
     @Transactional
     public RsData<?> create(
@@ -129,6 +132,7 @@ public class RouteService {
         }
 
         routeRepository.save(route);
+        integratedSearchRepository.save(IntegratedSearch.from(route));
         return new RsData<>("201", "로컬 루트가 등록되었습니다.", route.getId());
     }
 
@@ -338,6 +342,14 @@ public class RouteService {
         }
         route.getRouteItems().clear();
         route.getRouteItems().addAll(updatedItems);
+        integratedSearchRepository
+                .findByDomainTypeAndDomainId("ROUTE", id)
+                .ifPresentOrElse(
+                        search -> {
+                            search.updateFrom(route);
+                            integratedSearchRepository.save(search);
+                        },
+                        () -> integratedSearchRepository.save(IntegratedSearch.from(route)));
         return new RsData<>("200", "로컬 루트가 수정되었습니다.", route.getId());
     }
 
@@ -374,7 +386,7 @@ public class RouteService {
             log.error("파일 삭제 중 오류 발생: {}", e.getMessage());
         }
         routeRepository.delete(route);
-
+        integratedSearchRepository.deleteByDomainTypeAndDomainId("ROUTE", id);
         return new RsData<>("200", "로컬 루트와 관련 파일이 모두 삭제되었습니다.", null);
     }
 

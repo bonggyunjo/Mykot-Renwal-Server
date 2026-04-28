@@ -5,6 +5,8 @@ import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
 import com.mrpd.server.domain.post.service.PostService;
+import com.mrpd.server.domain.search.entity.IntegratedSearch;
+import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
 import com.mrpd.server.domain.supporter.dto.SupporterRequest;
 import com.mrpd.server.domain.supporter.dto.SupporterResponse;
 import com.mrpd.server.domain.supporter.entity.*;
@@ -53,6 +55,7 @@ public class SupporterService {
     private final PostService postService;
     private final RouteRepository routeRepository;
     private final LicenseMasterRepository licenseMasterRepository;
+    private final IntegratedSearchRepository integratedSearchRepository;
 
     @Transactional
     public void apply(
@@ -268,6 +271,7 @@ public class SupporterService {
                                                     .score(cert.getScore())
                                                     .date(cert.getDate())
                                                     .issuer(cert.getIssuer())
+                                                    .certNo(cert.getCertNo())
                                                     .build())
                             .toList();
 
@@ -308,6 +312,19 @@ public class SupporterService {
             User user = supporter.getUser();
             user.getRoles().add(Role.SUPPORTER);
             userRepository.save(user);
+            integratedSearchRepository
+                    .findByDomainTypeAndDomainId("SUPPORTER", supporter.getId())
+                    .ifPresentOrElse(
+                            search -> {
+                                search.updateFrom(supporter);
+                                integratedSearchRepository.save(search);
+                            },
+                            () ->
+                                    integratedSearchRepository.save(
+                                            IntegratedSearch.from(supporter)));
+        } else {
+            integratedSearchRepository.deleteByDomainTypeAndDomainId(
+                    "SUPPORTER", supporter.getId());
         }
     }
 
@@ -459,6 +476,15 @@ public class SupporterService {
 
         supporter.setStatus(Status.PENDING);
         supporter.setAdminComment("정보 수정으로 인한 재심사 진행 중");
+
+        integratedSearchRepository
+                .findByDomainTypeAndDomainId("SUPPORTER", supporter.getId())
+                .ifPresentOrElse(
+                        search -> {
+                            search.updateFrom(supporter);
+                            integratedSearchRepository.save(search);
+                        },
+                        () -> integratedSearchRepository.save(IntegratedSearch.from(supporter)));
 
         supporterRepository.save(supporter);
     }

@@ -190,6 +190,8 @@ public class SupporterResponse {
 
         @Schema(description = "구분 (LICENSE, LANGUAGE)", example = "LICENSE")
         private String type;
+
+        private String certNo;
     }
 
     @Schema(description = "요일별 활동 가능 시간 목록")

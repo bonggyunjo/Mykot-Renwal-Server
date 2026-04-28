@@ -18,6 +18,8 @@ import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.post.repository.PostViewHistoryRepository;
 import com.mrpd.server.domain.postcomment.service.PostCommentService;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
+import com.mrpd.server.domain.search.entity.IntegratedSearch;
+import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.entity.User;
@@ -54,6 +56,7 @@ public class PostService {
     private final BenefitPartnerRepository benefitPartnerRepository;
     private final SupporterRepository supporterRepository;
     private final RouteRepository routeRepository;
+    private final IntegratedSearchRepository integratedSearchRepository;
 
     private static final List<String> PROFANITY_WORDS =
             Arrays.asList(
@@ -121,6 +124,8 @@ public class PostService {
                                     .mateId(request.getMateId())
                                     .tags(request.getTags())
                                     .build());
+
+            integratedSearchRepository.save(IntegratedSearch.from(saved));
 
             CreatePostResponse response =
                     CreatePostResponse.builder()
@@ -427,6 +432,17 @@ public class PostService {
                 post.setRating(request.getRating());
             }
 
+            integratedSearchRepository
+                    .findByDomainTypeAndDomainId("POST", postId)
+                    .ifPresentOrElse(
+                            existingSearch -> {
+                                existingSearch.updateFrom(post);
+                                integratedSearchRepository.save(existingSearch);
+                            },
+                            () -> {
+                                integratedSearchRepository.save(IntegratedSearch.from(post));
+                            });
+
             CreatePostResponse response =
                     CreatePostResponse.builder()
                             .id(postId)
@@ -461,6 +477,7 @@ public class PostService {
             fileStorageService.deleteVideos(post.getVideoPaths());
 
             postRepository.delete(post);
+            integratedSearchRepository.deleteByDomainTypeAndDomainId("POST", postId);
             return ResponseEntity.noContent().build();
         } else {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
