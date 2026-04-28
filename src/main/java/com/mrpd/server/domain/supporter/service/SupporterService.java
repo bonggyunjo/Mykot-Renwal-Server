@@ -312,18 +312,20 @@ public class SupporterService {
             User user = supporter.getUser();
             user.getRoles().add(Role.SUPPORTER);
             userRepository.save(user);
-            integratedSearchRepository.findByDomainTypeAndDomainId("SUPPORTER", supporter.getId())
+            integratedSearchRepository
+                    .findByDomainTypeAndDomainId("SUPPORTER", supporter.getId())
                     .ifPresentOrElse(
                             search -> {
                                 search.updateFrom(supporter);
                                 integratedSearchRepository.save(search);
                             },
-                            () -> integratedSearchRepository.save(IntegratedSearch.from(supporter))
-                    );
-        }  else {
-            integratedSearchRepository.deleteByDomainTypeAndDomainId("SUPPORTER", supporter.getId());
+                            () ->
+                                    integratedSearchRepository.save(
+                                            IntegratedSearch.from(supporter)));
+        } else {
+            integratedSearchRepository.deleteByDomainTypeAndDomainId(
+                    "SUPPORTER", supporter.getId());
         }
-
     }
 
     public List<SupporterResponse.CategoryDto> getAllCategories() {
@@ -475,14 +477,14 @@ public class SupporterService {
         supporter.setStatus(Status.PENDING);
         supporter.setAdminComment("정보 수정으로 인한 재심사 진행 중");
 
-        integratedSearchRepository.findByDomainTypeAndDomainId("SUPPORTER", supporter.getId())
+        integratedSearchRepository
+                .findByDomainTypeAndDomainId("SUPPORTER", supporter.getId())
                 .ifPresentOrElse(
                         search -> {
                             search.updateFrom(supporter);
                             integratedSearchRepository.save(search);
                         },
-                        () -> integratedSearchRepository.save(IntegratedSearch.from(supporter))
-                );
+                        () -> integratedSearchRepository.save(IntegratedSearch.from(supporter)));
 
         supporterRepository.save(supporter);
     }

@@ -264,8 +264,8 @@ public class ApiSecurityConfig {
                                         .authenticated()
                                         .requestMatchers("/api/*/payment/**")
                                         .permitAll()
-
-                                        .requestMatchers(HttpMethod.GET,"/api/*/search/**").permitAll()
+                                        .requestMatchers(HttpMethod.GET, "/api/*/search/**")
+                                        .permitAll()
 
                                         // 관리자 기능
                                         .requestMatchers("/api/*/admin/**")

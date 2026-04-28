@@ -575,7 +575,8 @@ public class UserService {
                 .findByUserId(userId)
                 .ifPresent(
                         supporter -> {
-                            integratedSearchRepository.deleteByDomainTypeAndDomainId("SUPPORTER", supporter.getId());
+                            integratedSearchRepository.deleteByDomainTypeAndDomainId(
+                                    "SUPPORTER", supporter.getId());
                             if (supporter.getProfileImageUrl() != null) {
                                 fileStorageService.deleteProfileImage(
                                         supporter.getProfileImageUrl());

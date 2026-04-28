@@ -8,8 +8,8 @@ import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.entity.PostCategory;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import jakarta.persistence.*;
-import lombok.*;
 import java.time.LocalDateTime;
+import lombok.*;
 
 @Entity
 @Getter
@@ -40,12 +40,15 @@ public class IntegratedSearch {
     private LocalDateTime createdAt;
 
     public static IntegratedSearch from(Post post) {
-        String titleSample = post.getContent() != null && post.getContent().length() > 30
-                ? post.getContent().substring(0, 30) + "..."
-                : post.getContent();
+        String titleSample =
+                post.getContent() != null && post.getContent().length() > 30
+                        ? post.getContent().substring(0, 30) + "..."
+                        : post.getContent();
 
-        String combinedTags = (post.getCategory() != null ? post.getCategory().getName() : "")
-                + " " + (post.getTags() != null ? post.getTags() : "");
+        String combinedTags =
+                (post.getCategory() != null ? post.getCategory().getName() : "")
+                        + " "
+                        + (post.getTags() != null ? post.getTags() : "");
 
         return IntegratedSearch.builder()
                 .domainType("POST")
@@ -56,17 +59,20 @@ public class IntegratedSearch {
                 .createdAt(post.getCreatedAt())
                 .build();
     }
+
     public void updateFrom(Post post) {
         this.title = generateTitle(post);
         this.content = post.getContent();
         this.tags = generateTags(post);
     }
+
     private String generateTitle(Post post) {
         if (post.getContent() == null) return "";
         return post.getContent().length() > 30
                 ? post.getContent().substring(0, 30) + "..."
                 : post.getContent();
     }
+
     private String generateTags(Post post) {
         String categoryName = "";
         if (post.getCategory() != null && post.getCategory() != PostCategory.UNDEFINED) {
@@ -87,6 +93,7 @@ public class IntegratedSearch {
                 .createdAt(route.getCreatedAt())
                 .build();
     }
+
     private static String generateRouteContent(Route route) {
         StringBuilder sb = new StringBuilder();
         if (route.getIntroduction() != null) {
@@ -101,6 +108,7 @@ public class IntegratedSearch {
         }
         return sb.toString().trim();
     }
+
     private static String generateRouteTags(Route route) {
         StringBuilder sb = new StringBuilder();
         if (route.getRouteTags() != null) {
@@ -114,16 +122,18 @@ public class IntegratedSearch {
             }
         }
         if (route.getTransportation() != null) {
-            String trans = switch(route.getTransportation()) {
-                case WALK -> "도보";
-                case CAR -> "차량";
-                case PUBLIC_TRANSPORTATION -> "대중교통";
-                default -> route.getTransportation().name();
-            };
+            String trans =
+                    switch (route.getTransportation()) {
+                        case WALK -> "도보";
+                        case CAR -> "차량";
+                        case PUBLIC_TRANSPORTATION -> "대중교통";
+                        default -> route.getTransportation().name();
+                    };
             sb.append(trans).append(" ");
         }
         return sb.toString().trim();
     }
+
     public void updateFrom(Route route) {
         this.title = route.getTitle();
         this.content = generateRouteContent(route);
@@ -140,12 +150,14 @@ public class IntegratedSearch {
                 .createdAt(supporter.getCreatedAt())
                 .build();
     }
+
     private static String generateSupporterContent(Supporter supporter) {
         StringBuilder sb = new StringBuilder();
         if (supporter.getShortIntro() != null) {
             String cleanShortIntro = supporter.getShortIntro().replace("|", " ");
             sb.append(cleanShortIntro).append(" ");
-        }        if (supporter.getLocation() != null) sb.append(supporter.getLocation()).append(" ");
+        }
+        if (supporter.getLocation() != null) sb.append(supporter.getLocation()).append(" ");
         if (supporter.getIntroduction() != null) sb.append(supporter.getIntroduction()).append(" ");
         if (supporter.getExperience() != null) sb.append(supporter.getExperience()).append(" ");
         if (supporter.getUniversity() != null) sb.append(supporter.getUniversity()).append(" ");
@@ -153,6 +165,7 @@ public class IntegratedSearch {
 
         return sb.toString().trim().replaceAll("\\s+", " ");
     }
+
     private static String generateSupporterTags(Supporter supporter) {
         StringBuilder sb = new StringBuilder();
         if (supporter.getPartnerType() != null) {
@@ -163,6 +176,7 @@ public class IntegratedSearch {
         }
         return sb.toString().trim();
     }
+
     public void updateFrom(Supporter supporter) {
         this.title = supporter.getName();
         this.content = generateSupporterContent(supporter);
@@ -179,10 +193,12 @@ public class IntegratedSearch {
                 .createdAt(partner.getCreatedAt())
                 .build();
     }
+
     private static String generatePartnerContent(BenefitPartner partner) {
         StringBuilder sb = new StringBuilder();
 
-        if (partner.getStoreIntroduction() != null) sb.append(partner.getStoreIntroduction()).append(" ");
+        if (partner.getStoreIntroduction() != null)
+            sb.append(partner.getStoreIntroduction()).append(" ");
         if (partner.getStoreTagline() != null) sb.append(partner.getStoreTagline()).append(" ");
 
         if (partner.getMenus() != null) {
@@ -204,11 +220,10 @@ public class IntegratedSearch {
 
         return sb.toString().trim();
     }
+
     public void updateFrom(BenefitPartner partner) {
         this.title = partner.getBusinessName();
         this.content = generatePartnerContent(partner);
         this.tags = generatePartnerTags(partner);
     }
 }
-
-

@@ -1,10 +1,9 @@
 package com.mrpd.server.domain.search.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDateTime;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.time.LocalDateTime;
 
 @Getter
 @Builder
@@ -27,5 +26,4 @@ public class SearchResponse {
 
     @Schema(description = "생성 일시")
     private LocalDateTime createdAt;
-
 }

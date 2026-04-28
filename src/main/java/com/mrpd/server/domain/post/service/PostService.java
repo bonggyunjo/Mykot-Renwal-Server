@@ -432,7 +432,8 @@ public class PostService {
                 post.setRating(request.getRating());
             }
 
-            integratedSearchRepository.findByDomainTypeAndDomainId("POST", postId)
+            integratedSearchRepository
+                    .findByDomainTypeAndDomainId("POST", postId)
                     .ifPresentOrElse(
                             existingSearch -> {
                                 existingSearch.updateFrom(post);
@@ -440,8 +441,7 @@ public class PostService {
                             },
                             () -> {
                                 integratedSearchRepository.save(IntegratedSearch.from(post));
-                            }
-                    );
+                            });
 
             CreatePostResponse response =
                     CreatePostResponse.builder()
@@ -893,5 +893,4 @@ public class PostService {
                         })
                 .orElse(new RsData<>("404", "공지사항이 없습니다.", null));
     }
-
 }

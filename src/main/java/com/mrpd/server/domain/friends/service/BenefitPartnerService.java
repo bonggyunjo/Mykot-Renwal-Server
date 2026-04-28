@@ -554,14 +554,14 @@ public class BenefitPartnerService {
         }
 
         if (saved.getStatus() == Status.APPROVED) {
-            integratedSearchRepository.findByDomainTypeAndDomainId("FRIENDS", saved.getId())
+            integratedSearchRepository
+                    .findByDomainTypeAndDomainId("FRIENDS", saved.getId())
                     .ifPresentOrElse(
                             search -> {
                                 search.updateFrom(saved);
                                 integratedSearchRepository.save(search);
                             },
-                            () -> integratedSearchRepository.save(IntegratedSearch.from(saved))
-                    );
+                            () -> integratedSearchRepository.save(IntegratedSearch.from(saved)));
         }
 
         return new RsData<>("200", "정보가 성공적으로 수정되었습니다.", response);
@@ -616,14 +616,16 @@ public class BenefitPartnerService {
         }
 
         if (status == Status.APPROVED) {
-            integratedSearchRepository.findByDomainTypeAndDomainId("FRIENDS", partnerId)
+            integratedSearchRepository
+                    .findByDomainTypeAndDomainId("FRIENDS", partnerId)
                     .ifPresentOrElse(
                             search -> {
                                 search.updateFrom(benefitPartner);
                                 integratedSearchRepository.save(search);
                             },
-                            () -> integratedSearchRepository.save(IntegratedSearch.from(benefitPartner))
-                    );
+                            () ->
+                                    integratedSearchRepository.save(
+                                            IntegratedSearch.from(benefitPartner)));
         } else {
             integratedSearchRepository.deleteByDomainTypeAndDomainId("FRIENDS", partnerId);
         }
@@ -675,14 +677,14 @@ public class BenefitPartnerService {
         BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
 
         if (saved.getStatus() == Status.APPROVED) {
-            integratedSearchRepository.findByDomainTypeAndDomainId("FRIENDS", saved.getId())
+            integratedSearchRepository
+                    .findByDomainTypeAndDomainId("FRIENDS", saved.getId())
                     .ifPresentOrElse(
                             search -> {
                                 search.updateFrom(saved);
                                 integratedSearchRepository.save(search);
                             },
-                            () -> integratedSearchRepository.save(IntegratedSearch.from(saved))
-                    );
+                            () -> integratedSearchRepository.save(IntegratedSearch.from(saved)));
         }
 
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(saved);

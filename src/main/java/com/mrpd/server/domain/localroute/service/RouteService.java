@@ -342,14 +342,14 @@ public class RouteService {
         }
         route.getRouteItems().clear();
         route.getRouteItems().addAll(updatedItems);
-        integratedSearchRepository.findByDomainTypeAndDomainId("ROUTE", id)
+        integratedSearchRepository
+                .findByDomainTypeAndDomainId("ROUTE", id)
                 .ifPresentOrElse(
                         search -> {
                             search.updateFrom(route);
                             integratedSearchRepository.save(search);
                         },
-                        () -> integratedSearchRepository.save(IntegratedSearch.from(route))
-                );
+                        () -> integratedSearchRepository.save(IntegratedSearch.from(route)));
         return new RsData<>("200", "로컬 루트가 수정되었습니다.", route.getId());
     }
 
