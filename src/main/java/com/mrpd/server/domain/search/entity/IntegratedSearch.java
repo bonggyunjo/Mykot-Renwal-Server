@@ -4,6 +4,7 @@ import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.entity.PostCategory;
+import com.mrpd.server.domain.supporter.entity.Supporter;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -125,6 +126,45 @@ public class IntegratedSearch {
         this.title = route.getTitle();
         this.content = generateRouteContent(route);
         this.tags = generateRouteTags(route);
+    }
+
+    public static IntegratedSearch from(Supporter supporter) {
+        return IntegratedSearch.builder()
+                .domainType("SUPPORTER")
+                .domainId(supporter.getId())
+                .title(supporter.getName())
+                .content(generateSupporterContent(supporter))
+                .tags(generateSupporterTags(supporter))
+                .createdAt(supporter.getCreatedAt())
+                .build();
+    }
+    private static String generateSupporterContent(Supporter supporter) {
+        StringBuilder sb = new StringBuilder();
+        if (supporter.getShortIntro() != null) {
+            String cleanShortIntro = supporter.getShortIntro().replace("|", " ");
+            sb.append(cleanShortIntro).append(" ");
+        }        if (supporter.getLocation() != null) sb.append(supporter.getLocation()).append(" ");
+        if (supporter.getIntroduction() != null) sb.append(supporter.getIntroduction()).append(" ");
+        if (supporter.getExperience() != null) sb.append(supporter.getExperience()).append(" ");
+        if (supporter.getUniversity() != null) sb.append(supporter.getUniversity()).append(" ");
+        if (supporter.getJobTitle() != null) sb.append(supporter.getJobTitle()).append(" ");
+
+        return sb.toString().trim().replaceAll("\\s+", " ");
+    }
+    private static String generateSupporterTags(Supporter supporter) {
+        StringBuilder sb = new StringBuilder();
+        if (supporter.getPartnerType() != null) {
+            sb.append(supporter.getPartnerType().name()).append(" ");
+        }
+        if (supporter.getCategories() != null) {
+            supporter.getCategories().forEach(cat -> sb.append(cat.getName()).append(" "));
+        }
+        return sb.toString().trim();
+    }
+    public void updateFrom(Supporter supporter) {
+        this.title = supporter.getName();
+        this.content = generateSupporterContent(supporter);
+        this.tags = generateSupporterTags(supporter);
     }
 }
 
