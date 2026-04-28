@@ -265,6 +265,8 @@ public class ApiSecurityConfig {
                                         .requestMatchers("/api/*/payment/**")
                                         .permitAll()
 
+                                        .requestMatchers(HttpMethod.GET,"/api/*/search/**").permitAll()
+
                                         // 관리자 기능
                                         .requestMatchers("/api/*/admin/**")
                                         .hasRole("ADMIN")
