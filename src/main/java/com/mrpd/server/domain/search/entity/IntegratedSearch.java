@@ -1,5 +1,7 @@
 package com.mrpd.server.domain.search.entity;
 
+import com.mrpd.server.domain.localroute.entity.Route;
+import com.mrpd.server.domain.localroute.entity.RouteItem;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.entity.PostCategory;
 import jakarta.persistence.*;
@@ -70,6 +72,59 @@ public class IntegratedSearch {
 
         String tags = (post.getTags() != null) ? post.getTags() : "";
         return (categoryName + " " + tags).trim();
+    }
+
+    public static IntegratedSearch from(Route route) {
+        return IntegratedSearch.builder()
+                .domainType("ROUTE")
+                .domainId(route.getId())
+                .title(route.getTitle())
+                .content(generateRouteContent(route))
+                .tags(generateRouteTags(route))
+                .createdAt(route.getCreatedAt())
+                .build();
+    }
+    private static String generateRouteContent(Route route) {
+        StringBuilder sb = new StringBuilder();
+        if (route.getIntroduction() != null) {
+            sb.append(route.getIntroduction()).append(" ");
+        }
+
+        if (route.getRouteItems() != null) {
+            for (RouteItem item : route.getRouteItems()) {
+                sb.append(item.getPlaceName()).append(" ");
+                sb.append(item.getContent()).append(" ");
+            }
+        }
+        return sb.toString().trim();
+    }
+    private static String generateRouteTags(Route route) {
+        StringBuilder sb = new StringBuilder();
+        if (route.getRouteTags() != null) {
+            for (Route.RouteTag tag : route.getRouteTags()) {
+                if (tag.getTheme() != null) {
+                    sb.append(tag.getTheme().getDescription()).append(" ");
+                }
+                if (tag.getTagName() != null) {
+                    sb.append(tag.getTagName()).append(" ");
+                }
+            }
+        }
+        if (route.getTransportation() != null) {
+            String trans = switch(route.getTransportation()) {
+                case WALK -> "도보";
+                case CAR -> "차량";
+                case PUBLIC_TRANSPORTATION -> "대중교통";
+                default -> route.getTransportation().name();
+            };
+            sb.append(trans).append(" ");
+        }
+        return sb.toString().trim();
+    }
+    public void updateFrom(Route route) {
+        this.title = route.getTitle();
+        this.content = generateRouteContent(route);
+        this.tags = generateRouteTags(route);
     }
 }
 
