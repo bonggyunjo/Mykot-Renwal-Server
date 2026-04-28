@@ -16,6 +16,8 @@ import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.post.service.PostService;
+import com.mrpd.server.domain.search.entity.IntegratedSearch;
+import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.Status;
@@ -54,6 +56,7 @@ public class BenefitPartnerService {
     private final FriendsImageRepository friendsImageRepository;
     private final FriendsEditInformationRepository friendsEditInformationRepository;
     private final PostRepository postRepository;
+    private final IntegratedSearchRepository integratedSearchRepository;
 
     /**
      * 새로운 베네핏 파트너 정보를 생성합니다. 현재 로그인한 사용자가 베네핏 파트너를 등록합니다.
@@ -550,6 +553,17 @@ public class BenefitPartnerService {
             response.setUserId(null);
         }
 
+        if (saved.getStatus() == Status.APPROVED) {
+            integratedSearchRepository.findByDomainTypeAndDomainId("FRIENDS", saved.getId())
+                    .ifPresentOrElse(
+                            search -> {
+                                search.updateFrom(saved);
+                                integratedSearchRepository.save(search);
+                            },
+                            () -> integratedSearchRepository.save(IntegratedSearch.from(saved))
+                    );
+        }
+
         return new RsData<>("200", "정보가 성공적으로 수정되었습니다.", response);
     }
 
@@ -601,6 +615,19 @@ public class BenefitPartnerService {
             benefitPartner.setRejectionReason(null);
         }
 
+        if (status == Status.APPROVED) {
+            integratedSearchRepository.findByDomainTypeAndDomainId("FRIENDS", partnerId)
+                    .ifPresentOrElse(
+                            search -> {
+                                search.updateFrom(benefitPartner);
+                                integratedSearchRepository.save(search);
+                            },
+                            () -> integratedSearchRepository.save(IntegratedSearch.from(benefitPartner))
+                    );
+        } else {
+            integratedSearchRepository.deleteByDomainTypeAndDomainId("FRIENDS", partnerId);
+        }
+
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(benefitPartner);
 
         return new RsData<>("200", "프렌즈 상태가 변경되었습니다.", response);
@@ -646,6 +673,18 @@ public class BenefitPartnerService {
         }
 
         BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
+
+        if (saved.getStatus() == Status.APPROVED) {
+            integratedSearchRepository.findByDomainTypeAndDomainId("FRIENDS", saved.getId())
+                    .ifPresentOrElse(
+                            search -> {
+                                search.updateFrom(saved);
+                                integratedSearchRepository.save(search);
+                            },
+                            () -> integratedSearchRepository.save(IntegratedSearch.from(saved))
+                    );
+        }
+
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(saved);
 
         return new RsData<>("200", "베네핏 파트너 정보가 수정되었습니다.", response);
@@ -676,6 +715,7 @@ public class BenefitPartnerService {
         cleanupRelatedPosts(partnerId);
 
         deleteAllPhysicalFiles(benefitPartner);
+        integratedSearchRepository.deleteByDomainTypeAndDomainId("FRIENDS", partnerId);
 
         benefitPartnerRepository.delete(benefitPartner);
         return new RsData<>("200", "정보가 삭제되었습니다.", null);
@@ -701,6 +741,7 @@ public class BenefitPartnerService {
         cleanupRelatedPosts(partnerId);
 
         deleteAllPhysicalFiles(benefitPartner);
+        integratedSearchRepository.deleteByDomainTypeAndDomainId("FRIENDS", partnerId);
 
         benefitPartnerRepository.delete(benefitPartner);
 

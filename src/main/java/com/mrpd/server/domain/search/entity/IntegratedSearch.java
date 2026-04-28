@@ -1,5 +1,7 @@
 package com.mrpd.server.domain.search.entity;
 
+import com.mrpd.server.domain.friends.entity.BenefitPartner;
+import com.mrpd.server.domain.friends.entity.PartnerMenu;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;
 import com.mrpd.server.domain.post.entity.Post;
@@ -165,6 +167,47 @@ public class IntegratedSearch {
         this.title = supporter.getName();
         this.content = generateSupporterContent(supporter);
         this.tags = generateSupporterTags(supporter);
+    }
+
+    public static IntegratedSearch from(BenefitPartner partner) {
+        return IntegratedSearch.builder()
+                .domainType("FRIENDS")
+                .domainId(partner.getId())
+                .title(partner.getBusinessName())
+                .content(generatePartnerContent(partner))
+                .tags(generatePartnerTags(partner))
+                .createdAt(partner.getCreatedAt())
+                .build();
+    }
+    private static String generatePartnerContent(BenefitPartner partner) {
+        StringBuilder sb = new StringBuilder();
+
+        if (partner.getStoreIntroduction() != null) sb.append(partner.getStoreIntroduction()).append(" ");
+        if (partner.getStoreTagline() != null) sb.append(partner.getStoreTagline()).append(" ");
+
+        if (partner.getMenus() != null) {
+            for (PartnerMenu menu : partner.getMenus()) {
+                sb.append(menu.getMenuName()).append(" ");
+            }
+        }
+        if (partner.getRoadAddress() != null) sb.append(partner.getRoadAddress()).append(" ");
+        if (partner.getBenefit() != null) sb.append(partner.getBenefit()).append(" ");
+
+        return sb.toString().trim().replaceAll("\\s+", " ");
+    }
+
+    private static String generatePartnerTags(BenefitPartner partner) {
+        StringBuilder sb = new StringBuilder();
+        if (partner.getCategory() != null) {
+            sb.append(partner.getCategory().name()).append(" ");
+        }
+
+        return sb.toString().trim();
+    }
+    public void updateFrom(BenefitPartner partner) {
+        this.title = partner.getBusinessName();
+        this.content = generatePartnerContent(partner);
+        this.tags = generatePartnerTags(partner);
     }
 }
 

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @Builder
 @Schema(description = "통합 검색 결과 응답")
 public class SearchResponse {
-    @Schema(description = "도메인 유형 (POST, ROUTE, PARTNER 등)", example = "POST")
+    @Schema(description = "도메인 유형", example = "POST")
     private String domainType;
 
     @Schema(description = "해당 도메인의 PK ID", example = "1")
