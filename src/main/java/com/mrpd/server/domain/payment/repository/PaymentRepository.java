@@ -3,10 +3,25 @@ package com.mrpd.server.domain.payment.repository;
 import com.mrpd.server.domain.payment.entity.Payment;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
+@Repository
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
+    List<Payment> findByBuyerIdOrderByCreatedAtDesc(Long buyerId);
 
-    List<Payment> findAllByBuyerIdOrderByCreatedAtDesc(Long buyerId);
+    @Query(
+            "SELECT p FROM Payment p "
+                    + "JOIN FETCH p.buyer "
+                    + "JOIN FETCH p.mate "
+                    + "ORDER BY p.createdAt DESC")
+    List<Payment> findAllWithDetails();
 
-    List<Payment> findAllByMateIdOrderByCreatedAtDesc(Long mateId);
+    @Query(
+            "SELECT p FROM Payment p "
+                    + "JOIN FETCH p.buyer "
+                    + "WHERE p.mate.id = :mateId "
+                    + "ORDER BY p.createdAt DESC")
+    List<Payment> findByMateIdWithBuyer(@Param("mateId") Long mateId);
 }
