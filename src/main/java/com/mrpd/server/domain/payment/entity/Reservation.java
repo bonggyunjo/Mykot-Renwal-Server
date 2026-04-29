@@ -3,14 +3,13 @@ package com.mrpd.server.domain.payment.entity;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.entity.BaseEntity;
-import jakarta.persistence.Entity;
 import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
-
-import java.time.LocalDateTime;
 
 @Entity
 @Getter

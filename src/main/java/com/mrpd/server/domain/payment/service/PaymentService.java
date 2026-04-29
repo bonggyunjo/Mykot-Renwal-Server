@@ -172,15 +172,14 @@ public class PaymentService {
 
         paymentRepository.save(payment);
 
-
-        Reservation reservation = Reservation.builder()
-                .payment(payment)
-                .supporter(supporter)
-                .user(buyer)
-                .status(Reservation.ReservationStatus.PENDING)
-                .build();
+        Reservation reservation =
+                Reservation.builder()
+                        .payment(payment)
+                        .supporter(supporter)
+                        .user(buyer)
+                        .status(Reservation.ReservationStatus.PENDING)
+                        .build();
         reservationRepository.save(reservation);
-
     }
 
     @Transactional(readOnly = true)
@@ -203,7 +202,10 @@ public class PaymentService {
                                         fileStorageService.getProfileImageUrl(
                                                 supporter.getProfileImageUrl());
                             }
-                            Reservation reservation = reservationRepository.findByPaymentId(payment.getId()).orElse(null);
+                            Reservation reservation =
+                                    reservationRepository
+                                            .findByPaymentId(payment.getId())
+                                            .orElse(null);
 
                             return PaymentHistoryDto.builder()
                                     .id(payment.getId())
@@ -218,7 +220,10 @@ public class PaymentService {
                                     .createdAt(payment.getCreatedAt())
                                     .rateType(supporter != null ? supporter.getRateType() : "hours")
                                     .reservationId(reservation != null ? reservation.getId() : null)
-                                    .reservationStatus(reservation != null ? reservation.getStatus().name() : null)
+                                    .reservationStatus(
+                                            reservation != null
+                                                    ? reservation.getStatus().name()
+                                                    : null)
                                     .build();
                         })
                 .collect(Collectors.toList());
@@ -227,14 +232,13 @@ public class PaymentService {
     @Transactional(readOnly = true)
     public List<SettlementListDto> getMateSettlementList(Long mateUserId) {
         List<Payment> payments = paymentRepository.findByMateIdWithBuyer(mateUserId);
-        List<Long> paymentIds = payments.stream()
-                .map(Payment::getId)
-                .collect(Collectors.toList());
+        List<Long> paymentIds = payments.stream().map(Payment::getId).collect(Collectors.toList());
 
         List<Reservation> reservations = reservationRepository.findAllByPaymentIdIn(paymentIds);
 
-        Map<Long, Reservation> reservationMap = reservations.stream()
-                .collect(Collectors.toMap(r -> r.getPayment().getId(), r -> r));
+        Map<Long, Reservation> reservationMap =
+                reservations.stream()
+                        .collect(Collectors.toMap(r -> r.getPayment().getId(), r -> r));
         Supporter supporter = supporterRepository.findByUserId(mateUserId).orElse(null);
 
         double feeRate = 0.1;
@@ -262,7 +266,10 @@ public class PaymentService {
                                     .serviceDate(p.getCreatedAt())
                                     .rateType(supporter != null ? supporter.getRateType() : "hours")
                                     .reservationId(reservation != null ? reservation.getId() : null)
-                                    .reservationStatus(reservation != null ? reservation.getStatus().name() : null)
+                                    .reservationStatus(
+                                            reservation != null
+                                                    ? reservation.getStatus().name()
+                                                    : null)
                                     .build();
                         })
                 .collect(Collectors.toList());
