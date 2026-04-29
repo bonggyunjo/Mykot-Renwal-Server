@@ -1,0 +1,13 @@
+package com.mrpd.server.domain.payment.repository;
+
+import com.mrpd.server.domain.payment.entity.Reservation;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.*;
+
+public interface ReservationRepository extends JpaRepository<Reservation, Long> {
+    long countBySupporterIdAndStatus(Long supporterId, Reservation.ReservationStatus status);
+    List<Reservation> findBySupporterIdOrderByCreatedAtDesc(Long supporterId);
+    Optional<Reservation> findByPaymentId(Long paymentId);
+
+}

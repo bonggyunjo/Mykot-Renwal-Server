@@ -9,7 +9,9 @@ import com.mrpd.server.domain.payment.dto.PaymentHistoryDto;
 import com.mrpd.server.domain.payment.dto.PaymentResultDto;
 import com.mrpd.server.domain.payment.dto.SettlementListDto;
 import com.mrpd.server.domain.payment.entity.Payment;
+import com.mrpd.server.domain.payment.entity.Reservation;
 import com.mrpd.server.domain.payment.repository.PaymentRepository;
+import com.mrpd.server.domain.payment.repository.ReservationRepository;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.entity.User;
@@ -52,6 +54,7 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final SupporterRepository supporterRepository;
     private final FileStorageService fileStorageService;
+    private final ReservationRepository reservationRepository;
 
     public Map<String, String> parseJsonToMap(String json) {
         try {
@@ -168,6 +171,16 @@ public class PaymentService {
                         .build();
 
         paymentRepository.save(payment);
+
+
+        Reservation reservation = Reservation.builder()
+                .payment(payment)
+                .supporter(supporter)
+                .user(buyer)
+                .status(Reservation.ReservationStatus.PENDING)
+                .build();
+        reservationRepository.save(reservation);
+
     }
 
     @Transactional(readOnly = true)
@@ -220,6 +233,7 @@ public class PaymentService {
                         p -> {
                             long total = p.getAmount();
                             long fee = (long) (total * feeRate);
+                            Reservation reservation = reservationRepository.findByPaymentId(p.getId()).orElse(null);
 
                             return SettlementListDto.builder()
                                     .id(p.getId())
@@ -236,6 +250,8 @@ public class PaymentService {
                                     .status(p.getSettlementStatus().name())
                                     .serviceDate(p.getCreatedAt())
                                     .rateType(supporter != null ? supporter.getRateType() : "hours")
+                                    .reservationId(reservation != null ? reservation.getId() : null)
+                                    .reservationStatus(reservation != null ? reservation.getStatus().name() : null)
                                     .build();
                         })
                 .collect(Collectors.toList());
