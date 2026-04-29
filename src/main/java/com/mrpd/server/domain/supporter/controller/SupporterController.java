@@ -136,9 +136,8 @@ public class SupporterController {
 
     @Operation(summary = "국가기술자격증 최종 조회", description = "인증 완료 후 실제 자격증 목록을 가져옵니다.")
     @PostMapping("/license/auth-confirm")
-    public RsData<List<Map<String, String>>> confirmLicenseAuth(
-            @RequestBody SupporterService.CertFinalRequest request) {
-        List<Map<String, String>> licenses = supporterService.confirmCertAuth(request);
+    public RsData<List<Map<String, Object>>> confirmLicenseAuth(@RequestBody SupporterService.CertFinalRequest request) {
+        List<Map<String, Object>> licenses = supporterService.confirmCertAuth(request);
         return new RsData<>("200", "자격증 조회가 성공했습니다.", licenses);
     }
 }
