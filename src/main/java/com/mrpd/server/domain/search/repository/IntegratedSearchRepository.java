@@ -11,7 +11,7 @@ public interface IntegratedSearchRepository extends JpaRepository<IntegratedSear
     @Query(
             value =
                     "SELECT * FROM integrated_search "
-                            + "WHERE MATCH(title, content, tags) AGAINST(:keyword IN NATURAL LANGUAGE MODE) "
+                            + "WHERE MATCH(title, content, tags) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE) "
                             + "ORDER BY (MATCH(title) AGAINST(:keyword)) DESC, created_at DESC",
             nativeQuery = true)
     List<IntegratedSearch> searchByKeyword(@Param("keyword") String keyword);
