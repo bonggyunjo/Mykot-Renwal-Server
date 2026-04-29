@@ -227,6 +227,14 @@ public class PaymentService {
     @Transactional(readOnly = true)
     public List<SettlementListDto> getMateSettlementList(Long mateUserId) {
         List<Payment> payments = paymentRepository.findByMateIdWithBuyer(mateUserId);
+        List<Long> paymentIds = payments.stream()
+                .map(Payment::getId)
+                .collect(Collectors.toList());
+
+        List<Reservation> reservations = reservationRepository.findAllByPaymentIdIn(paymentIds);
+
+        Map<Long, Reservation> reservationMap = reservations.stream()
+                .collect(Collectors.toMap(r -> r.getPayment().getId(), r -> r));
         Supporter supporter = supporterRepository.findByUserId(mateUserId).orElse(null);
 
         double feeRate = 0.1;
@@ -236,7 +244,7 @@ public class PaymentService {
                         p -> {
                             long total = p.getAmount();
                             long fee = (long) (total * feeRate);
-                            Reservation reservation = reservationRepository.findByPaymentId(p.getId()).orElse(null);
+                            Reservation reservation = reservationMap.get(p.getId());
 
                             return SettlementListDto.builder()
                                     .id(p.getId())
