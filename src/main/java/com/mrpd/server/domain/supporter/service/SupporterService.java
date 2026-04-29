@@ -687,12 +687,13 @@ public class SupporterService {
         }
     }
 
-    public List<Map<String, String>> confirmCertAuth(CertFinalRequest finalRequest) {
+    public List<Map<String, Object>> confirmCertAuth(CertFinalRequest finalRequest) {
         String token = getAccessToken();
 
         Map<String, Object> body = new HashMap<>();
         body.put("is2Way", true);
         body.put("simpleAuth", "1");
+        body.put("organization", "0001");
         body.put("twoWayInfo", finalRequest.getTwoWayInfo());
 
         try {
@@ -707,12 +708,21 @@ public class SupporterService {
             Map<String, Object> responseMap = objectMapper.readValue(decodedBody, Map.class);
 
             Map<String, Object> data = (Map<String, Object>) responseMap.get("data");
-
-            if (data != null && data.get("resLicenseList") != null) {
-                return (List<Map<String, String>>) data.get("resLicenseList");
+            List<Map<String, Object>> resultList = new ArrayList<>();
+            if (data != null) {
+                if (data.get("resLicenseList") instanceof List) {
+                    resultList = (List<Map<String, Object>>) data.get("resLicenseList");
+                } else if (data.containsKey("resCategory")) {
+                    resultList.add(data);
+                }
             }
+            log.info("==== 2차 인증 최종 리턴 데이터 분석 ====");
+            log.info("결과 리스트 크기: {}", resultList.size());
+            for (int i = 0; i < resultList.size(); i++) {
+                log.info("인덱스 {}: {}", i, resultList.get(i));
+            }
+            return resultList;
 
-            return new ArrayList<>();
         } catch (Exception e) {
             log.error("2차 인증 결과 조회 중 상세 에러: ", e);
             throw new BusinessLogicException(ExceptionCode.INTERNAL_SERVER_ERROR);
