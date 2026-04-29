@@ -712,14 +712,13 @@ public class SupporterService {
             if (data != null) {
                 if (data.get("resLicenseList") instanceof List) {
                     resultList = (List<Map<String, Object>>) data.get("resLicenseList");
-                }
-                else if (data.containsKey("resCategory")) {
+                } else if (data.containsKey("resCategory")) {
                     resultList.add(data);
                 }
             }
             log.info("==== 2차 인증 최종 리턴 데이터 분석 ====");
             log.info("결과 리스트 크기: {}", resultList.size());
-            for(int i=0; i<resultList.size(); i++) {
+            for (int i = 0; i < resultList.size(); i++) {
                 log.info("인덱스 {}: {}", i, resultList.get(i));
             }
             return resultList;
