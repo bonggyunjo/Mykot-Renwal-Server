@@ -203,6 +203,7 @@ public class PaymentService {
                                         fileStorageService.getProfileImageUrl(
                                                 supporter.getProfileImageUrl());
                             }
+                            Reservation reservation = reservationRepository.findByPaymentId(payment.getId()).orElse(null);
 
                             return PaymentHistoryDto.builder()
                                     .id(payment.getId())
@@ -216,6 +217,8 @@ public class PaymentService {
                                     .hours(payment.getHours())
                                     .createdAt(payment.getCreatedAt())
                                     .rateType(supporter != null ? supporter.getRateType() : "hours")
+                                    .reservationId(reservation != null ? reservation.getId() : null)
+                                    .reservationStatus(reservation != null ? reservation.getStatus().name() : null)
                                     .build();
                         })
                 .collect(Collectors.toList());
