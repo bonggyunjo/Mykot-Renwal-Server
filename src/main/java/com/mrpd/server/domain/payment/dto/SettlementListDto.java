@@ -20,4 +20,6 @@ public class SettlementListDto {
     private LocalDateTime serviceDate;
     private String bankName;
     private String accountNumber;
+    private Long reservationId;
+    private String reservationStatus;
 }

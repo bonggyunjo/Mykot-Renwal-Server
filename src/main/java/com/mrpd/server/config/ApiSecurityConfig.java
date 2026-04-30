@@ -266,6 +266,10 @@ public class ApiSecurityConfig {
                                         .permitAll()
                                         .requestMatchers(HttpMethod.GET, "/api/*/search/**")
                                         .permitAll()
+                                        .requestMatchers(HttpMethod.GET, "/api/*/reservations/**")
+                                        .authenticated()
+                                        .requestMatchers(HttpMethod.POST, "/api/*/reservations/**")
+                                        .authenticated()
 
                                         // 관리자 기능
                                         .requestMatchers("/api/*/admin/**")

@@ -15,4 +15,6 @@ public class PaymentHistoryDto {
     private Integer hours;
     private String rateType;
     private LocalDateTime createdAt;
+    private Long reservationId;
+    private String reservationStatus;
 }
