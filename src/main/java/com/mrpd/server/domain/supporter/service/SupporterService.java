@@ -398,25 +398,36 @@ public class SupporterService {
 
         boolean isMajorInfoChanged = false;
 
-        if (!Objects.equals(supporter.getServiceRate(), request.getServiceRate()) ||
-                !Objects.equals(supporter.getRateType(), request.getRateType())) {
+        if (!Objects.equals(supporter.getServiceRate(), request.getServiceRate())
+                || !Objects.equals(supporter.getRateType(), request.getRateType())) {
             isMajorInfoChanged = true;
         }
         if (request.getCertifications() != null) {
             if (supporter.getCertifications().size() != request.getCertifications().size()) {
                 isMajorInfoChanged = true;
             } else {
-                List<SupporterCertification> existingCerts = new ArrayList<>(supporter.getCertifications());
+                List<SupporterCertification> existingCerts =
+                        new ArrayList<>(supporter.getCertifications());
                 List<SupporterRequest.CertificationDto> requestCerts = request.getCertifications();
 
                 for (int i = 0; i < requestCerts.size(); i++) {
                     SupporterRequest.CertificationDto req = requestCerts.get(i);
-                    boolean isSame = existingCerts.stream().anyMatch(existing ->
-                            Objects.equals(existing.getName(), req.getName()) &&
-                                    Objects.equals(existing.getScore(), req.getScore()) &&
-                                    Objects.equals(existing.getType(), req.getType()) &&
-                                    Objects.equals(existing.getCertNo(), req.getCertNo())
-                    );
+                    boolean isSame =
+                            existingCerts.stream()
+                                    .anyMatch(
+                                            existing ->
+                                                    Objects.equals(
+                                                                    existing.getName(),
+                                                                    req.getName())
+                                                            && Objects.equals(
+                                                                    existing.getScore(),
+                                                                    req.getScore())
+                                                            && Objects.equals(
+                                                                    existing.getType(),
+                                                                    req.getType())
+                                                            && Objects.equals(
+                                                                    existing.getCertNo(),
+                                                                    req.getCertNo()));
                     if (!isSame) {
                         isMajorInfoChanged = true;
                         break;
@@ -437,9 +448,10 @@ public class SupporterService {
         supporter.setForeignServiceAvailable(request.isForeignServiceAvailable());
 
         if (request.getSns() != null) {
-            String snsCombined = request.getSns().stream()
-                    .filter(s -> s != null && !s.isBlank())
-                    .collect(Collectors.joining(","));
+            String snsCombined =
+                    request.getSns().stream()
+                            .filter(s -> s != null && !s.isBlank())
+                            .collect(Collectors.joining(","));
             supporter.setSns(snsCombined);
         }
 

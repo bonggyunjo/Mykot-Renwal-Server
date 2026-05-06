@@ -106,6 +106,5 @@ public class Supporter extends BaseEntity {
     @Builder.Default
     private Set<SupporterCertification> certifications = new LinkedHashSet<>();
 
-    @Builder.Default
-    private boolean foreignServiceAvailable = false;
+    @Builder.Default private boolean foreignServiceAvailable = false;
 }
