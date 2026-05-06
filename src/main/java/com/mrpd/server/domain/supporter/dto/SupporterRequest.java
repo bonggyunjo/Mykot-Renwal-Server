@@ -83,7 +83,7 @@ public class SupporterRequest {
     private boolean drivingAvailable;
 
     @Schema(description = "sns 링크", example = "instagram.com")
-    private String sns;
+    private List<String> sns;
 
     @Schema(description = "주 활동지역", example = "해운대구")
     private String location;
@@ -131,4 +131,7 @@ public class SupporterRequest {
         @Schema(description = "종료 시간", example = "18:00")
         private String endTime;
     }
+
+    @Schema(description = "외국인 관광객 서비스 제공 여부 (무료 지원 동의)", example = "true")
+    private boolean foreignServiceAvailable;
 }

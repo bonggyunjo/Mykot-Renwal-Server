@@ -131,7 +131,7 @@ public class SupporterResponse {
     private Long reviewCount;
 
     @Schema(description = "sns 링크", example = "instagram.com")
-    private String sns;
+    private List<String> sns;
 
     @Translate
     @Schema(description = "주 활동지역", example = "해운대구")
@@ -206,4 +206,7 @@ public class SupporterResponse {
         private java.time.LocalTime startTime;
         private java.time.LocalTime endTime;
     }
+
+    @Schema(description = "외국인 관광객 서비스 제공 여부 (무료 지원 동의)", example = "true")
+    private boolean foreignServiceAvailable;
 }

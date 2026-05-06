@@ -115,13 +115,15 @@ public class SupporterService {
         } else {
             supporter.setJobTitle(request.getJobTitle());
         }
-
+        supporter.setForeignServiceAvailable(request.isForeignServiceAvailable());
         supporter.setServiceRate(request.getServiceRate());
         supporter.setRateType(request.getRateType());
         supporter.setBankName(request.getBankName());
         supporter.setAccountNumber(request.getAccountNumber());
         supporter.setAccountHolder(request.getAccountHolder());
-        supporter.setSns(request.getSns());
+        if (request.getSns() != null && !request.getSns().isEmpty()) {
+            supporter.setSns(String.join(",", request.getSns()));
+        }
 
         if (request.getLanguages() != null) {
             Set<SupporterLanguage> languages =
@@ -292,6 +294,7 @@ public class SupporterService {
                                 attachment.setFileUrl(fullUrl);
                             });
         }
+        response.setForeignServiceAvailable(supporter.isForeignServiceAvailable());
         return response;
     }
 
@@ -393,6 +396,35 @@ public class SupporterService {
                                         new BusinessLogicException(
                                                 ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
 
+        boolean isMajorInfoChanged = false;
+
+        if (!Objects.equals(supporter.getServiceRate(), request.getServiceRate()) ||
+                !Objects.equals(supporter.getRateType(), request.getRateType())) {
+            isMajorInfoChanged = true;
+        }
+        if (request.getCertifications() != null) {
+            if (supporter.getCertifications().size() != request.getCertifications().size()) {
+                isMajorInfoChanged = true;
+            } else {
+                List<SupporterCertification> existingCerts = new ArrayList<>(supporter.getCertifications());
+                List<SupporterRequest.CertificationDto> requestCerts = request.getCertifications();
+
+                for (int i = 0; i < requestCerts.size(); i++) {
+                    SupporterRequest.CertificationDto req = requestCerts.get(i);
+                    boolean isSame = existingCerts.stream().anyMatch(existing ->
+                            Objects.equals(existing.getName(), req.getName()) &&
+                                    Objects.equals(existing.getScore(), req.getScore()) &&
+                                    Objects.equals(existing.getType(), req.getType()) &&
+                                    Objects.equals(existing.getCertNo(), req.getCertNo())
+                    );
+                    if (!isSame) {
+                        isMajorInfoChanged = true;
+                        break;
+                    }
+                }
+            }
+        }
+
         if (profileImage != null && !profileImage.isEmpty()) {
             String oldImageKey = supporter.getProfileImageUrl();
             if (oldImageKey != null && !oldImageKey.isEmpty()) {
@@ -402,6 +434,14 @@ public class SupporterService {
         }
 
         supporterMapper.updateFromRequest(request, supporter);
+        supporter.setForeignServiceAvailable(request.isForeignServiceAvailable());
+
+        if (request.getSns() != null) {
+            String snsCombined = request.getSns().stream()
+                    .filter(s -> s != null && !s.isBlank())
+                    .collect(Collectors.joining(","));
+            supporter.setSns(snsCombined);
+        }
 
         supporter.setPartnerType(PartnerType.valueOf(request.getPartnerType().toUpperCase()));
 
@@ -474,8 +514,10 @@ public class SupporterService {
             supporter.getCertifications().addAll(certifications);
         }
 
-        supporter.setStatus(Status.PENDING);
-        supporter.setAdminComment("정보 수정으로 인한 재심사 진행 중");
+        if (isMajorInfoChanged) {
+            supporter.setStatus(Status.PENDING);
+            supporter.setAdminComment("중요 정보(요금/자격증 등) 수정으로 인한 재심사 진행 중");
+        }
 
         integratedSearchRepository
                 .findByDomainTypeAndDomainId("SUPPORTER", supporter.getId())
