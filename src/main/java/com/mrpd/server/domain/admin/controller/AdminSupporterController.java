@@ -76,4 +76,15 @@ public class AdminSupporterController {
         paymentService.completeSettlement(paymentId);
         return ResponseEntity.ok(Map.of("message", "정산 처리가 완료되었습니다."));
     }
+
+    @Operation(summary = "수수료 변경", description = "해당 메이트의 수수료를 변경합니다.")
+    @PutMapping("/{mateId}/fee-rate")
+    public ResponseEntity<Void> updateFeeRate(
+            @PathVariable Long mateId,
+            @RequestBody Map<String, Double> request) {
+
+        Double newRate = request.get("feeRate");
+        paymentService.updateSupporterFeeRate(mateId, newRate);
+        return ResponseEntity.ok().build();
+    }
 }
