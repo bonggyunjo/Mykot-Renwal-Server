@@ -105,4 +105,6 @@ public class Supporter extends BaseEntity {
             joinColumns = @JoinColumn(name = "supporter_id"))
     @Builder.Default
     private Set<SupporterCertification> certifications = new LinkedHashSet<>();
+
+    @Builder.Default private boolean foreignServiceAvailable = false;
 }
