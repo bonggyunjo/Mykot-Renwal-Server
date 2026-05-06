@@ -53,6 +53,7 @@ public class IntegratedSearchController {
                                                 .title(res.getTitle())
                                                 .content(res.getContent())
                                                 .tags(res.getTags())
+                                                .imageUrl(res.getImageUrl())
                                                 .createdAt(res.getCreatedAt())
                                                 .build())
                         .toList();

@@ -8,15 +8,18 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface IntegratedSearchRepository extends JpaRepository<IntegratedSearch, Long> {
-    @Query(
-            value =
-                    "SELECT * FROM integrated_search "
-                            + "WHERE MATCH(title, content, tags) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE) "
-                            + "ORDER BY (MATCH(title) AGAINST(:keyword)) DESC, created_at DESC",
+    @Query(value =
+            "SELECT * FROM integrated_search "
+            + "WHERE MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE) "
+            + "ORDER BY created_at DESC", 
             nativeQuery = true)
     List<IntegratedSearch> searchByKeyword(@Param("keyword") String keyword);
 
     Optional<IntegratedSearch> findByDomainTypeAndDomainId(String domainType, Long domainId);
 
     void deleteByDomainTypeAndDomainId(String domainType, Long domainId);
+
+    void deleteByTargetIdAndTargetType(Long targetId, String targetType);
+
+    Optional<IntegratedSearch> findByTargetIdAndTargetType(Long targetId, String targetType);
 }

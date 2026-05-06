@@ -22,6 +22,13 @@ public class IntegratedSearch {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private Long targetId;
+
+    private String targetType;
+
+    @Column(columnDefinition = "TEXT")
+    private String searchText;
+
     @Column(name = "domain_type", nullable = false, length = 20)
     private String domainType;
 
@@ -38,6 +45,8 @@ public class IntegratedSearch {
     private String tags;
 
     private LocalDateTime createdAt;
+    
+    private String imageUrl;
 
     public static IntegratedSearch from(Post post) {
         String titleSample =
@@ -53,9 +62,12 @@ public class IntegratedSearch {
         return IntegratedSearch.builder()
                 .domainType("POST")
                 .domainId(post.getId())
+                .targetId(post.getId())
+                .targetType("POST")
                 .title(titleSample)
                 .content(post.getContent())
                 .tags(combinedTags)
+                .imageUrl(post.getImagePaths() != null && !post.getImagePaths().isEmpty() ? post.getImagePaths().get(0) : null)
                 .createdAt(post.getCreatedAt())
                 .build();
     }
@@ -87,9 +99,12 @@ public class IntegratedSearch {
         return IntegratedSearch.builder()
                 .domainType("ROUTE")
                 .domainId(route.getId())
+                .targetId(route.getId())
+                .targetType("ROUTE")
                 .title(route.getTitle())
                 .content(generateRouteContent(route))
                 .tags(generateRouteTags(route))
+                .imageUrl(route.getCoverImagePath())
                 .createdAt(route.getCreatedAt())
                 .build();
     }
@@ -144,9 +159,12 @@ public class IntegratedSearch {
         return IntegratedSearch.builder()
                 .domainType("SUPPORTER")
                 .domainId(supporter.getId())
+                .targetId(supporter.getId())
+                .targetType("SUPPORTER")
                 .title(supporter.getName())
                 .content(generateSupporterContent(supporter))
                 .tags(generateSupporterTags(supporter))
+                .imageUrl(supporter.getProfileImageUrl())
                 .createdAt(supporter.getCreatedAt())
                 .build();
     }
@@ -187,9 +205,12 @@ public class IntegratedSearch {
         return IntegratedSearch.builder()
                 .domainType("FRIENDS")
                 .domainId(partner.getId())
+                .targetId(partner.getId())
+                .targetType("FRIENDS")
                 .title(partner.getBusinessName())
                 .content(generatePartnerContent(partner))
                 .tags(generatePartnerTags(partner))
+                .imageUrl(partner.getPhoto())
                 .createdAt(partner.getCreatedAt())
                 .build();
     }
@@ -225,5 +246,14 @@ public class IntegratedSearch {
         this.title = partner.getBusinessName();
         this.content = generatePartnerContent(partner);
         this.tags = generatePartnerTags(partner);
+    }
+
+    public void setSearchFullText(String fullText) {
+        this.searchText = fullText;
+    }
+
+    @PrePersist @PreUpdate
+    public void generateSearchText() {
+        this.searchText = (title != null ? title : "") + " " + (content != null ? content : "") + " " + (tags != null ? tags : "");
     }
 }

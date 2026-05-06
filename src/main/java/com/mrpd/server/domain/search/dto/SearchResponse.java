@@ -24,6 +24,9 @@ public class SearchResponse {
     @Schema(description = "관련 태그 및 카테고리 정보", example = "REVIEW 맛집 해운대")
     private String tags;
 
+    @Schema(description = "썸네일 이미지 경로", example = "https://...")
+    private String imageUrl;
+    
     @Schema(description = "생성 일시")
     private LocalDateTime createdAt;
 }
