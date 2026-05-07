@@ -286,8 +286,10 @@ public class PaymentService {
 
     @Transactional
     public void updateSupporterFeeRate(Long mateId, Double newRate) {
-        Supporter supporter = supporterRepository.findById(mateId)
-                .orElseThrow(() -> new IllegalArgumentException("해당 메이트를 찾을 수 없습니다."));
+        Supporter supporter =
+                supporterRepository
+                        .findById(mateId)
+                        .orElseThrow(() -> new IllegalArgumentException("해당 메이트를 찾을 수 없습니다."));
         supporter.setCustomFeeRate(newRate);
     }
 
@@ -300,44 +302,61 @@ public class PaymentService {
                 supporterRepository.findAllByUserIdIn(mateIds).stream()
                         .collect(Collectors.toMap(s -> s.getUser().getId(), s -> s));
 
-
-        Map<Long, List<Payment>> groupedBySupporter = payments.stream()
-                .collect(Collectors.groupingBy(p -> {
-                    Supporter s = supporterMap.get(p.getMate().getId());
-                    return s != null ? s.getId() : -1L;
-                }));
+        Map<Long, List<Payment>> groupedBySupporter =
+                payments.stream()
+                        .collect(
+                                Collectors.groupingBy(
+                                        p -> {
+                                            Supporter s = supporterMap.get(p.getMate().getId());
+                                            return s != null ? s.getId() : -1L;
+                                        }));
 
         return groupedBySupporter.entrySet().stream()
                 .filter(entry -> entry.getKey() != -1L)
-                .map(entry -> {
-                    Long mateId = entry.getKey();
-                    List<Payment> matePayments = entry.getValue();
+                .map(
+                        entry -> {
+                            Long mateId = entry.getKey();
+                            List<Payment> matePayments = entry.getValue();
 
-                    Supporter supporter = supporterMap.get(matePayments.get(0).getMate().getId());
+                            Supporter supporter =
+                                    supporterMap.get(matePayments.get(0).getMate().getId());
 
-                    double feeRate = (supporter.getCustomFeeRate() != null) ? supporter.getCustomFeeRate() : 0.15;
+                            double feeRate =
+                                    (supporter.getCustomFeeRate() != null)
+                                            ? supporter.getCustomFeeRate()
+                                            : 0.15;
 
-                    long totalAmount = matePayments.stream().mapToLong(Payment::getAmount).sum();
-                    long totalFee = (long) (totalAmount * feeRate);
-                    long totalSettlementAmount = totalAmount - totalFee;
-                    int totalHours = matePayments.stream().mapToInt(Payment::getHours).sum();
+                            long totalAmount =
+                                    matePayments.stream().mapToLong(Payment::getAmount).sum();
+                            long totalFee = (long) (totalAmount * feeRate);
+                            long totalSettlementAmount = totalAmount - totalFee;
+                            int totalHours =
+                                    matePayments.stream().mapToInt(Payment::getHours).sum();
 
-                    return SettlementListDto.builder()
-                            .mateId(mateId)
-                            .mateName(supporter.getName())
-                            .totalAmount(totalAmount)
-                            .feeRate(feeRate)
-                            .fee(totalFee)
-                            .settlementAmount(totalSettlementAmount)
-                            .hours(totalHours)
-                            .serviceRate(supporter.getServiceRate())
-                            .rateType(supporter.getRateType())
-                            .bankName(supporter.getBankName())
-                            .accountNumber(supporter.getAccountNumber())
-                            .status(matePayments.stream().anyMatch(p -> p.getSettlementStatus() == Payment.SettlementStatus.WAITING)
-                                    ? "WAITING" : "COMPLETED")
-                            .build();
-                })
+                            return SettlementListDto.builder()
+                                    .mateId(mateId)
+                                    .mateName(supporter.getName())
+                                    .totalAmount(totalAmount)
+                                    .feeRate(feeRate)
+                                    .fee(totalFee)
+                                    .settlementAmount(totalSettlementAmount)
+                                    .hours(totalHours)
+                                    .serviceRate(supporter.getServiceRate())
+                                    .rateType(supporter.getRateType())
+                                    .bankName(supporter.getBankName())
+                                    .accountNumber(supporter.getAccountNumber())
+                                    .status(
+                                            matePayments.stream()
+                                                            .anyMatch(
+                                                                    p ->
+                                                                            p.getSettlementStatus()
+                                                                                    == Payment
+                                                                                            .SettlementStatus
+                                                                                            .WAITING)
+                                                    ? "WAITING"
+                                                    : "COMPLETED")
+                                    .build();
+                        })
                 .collect(Collectors.toList());
     }
 }

@@ -90,9 +90,12 @@ public class BenefitPartnerService {
         }
 
         if (request.getBusinessNumber() != null && !request.getBusinessNumber().isBlank()) {
-            if (licenseImages != null && !licenseImages.isEmpty() && !licenseImages.get(0).isEmpty()) {
+            if (licenseImages != null
+                    && !licenseImages.isEmpty()
+                    && !licenseImages.get(0).isEmpty()) {
                 List<String> licensePaths =
-                        fileStorageService.saveFriendsImages(licenseImages, request.getBusinessName());
+                        fileStorageService.saveFriendsImages(
+                                licenseImages, request.getBusinessName());
 
                 for (String path : licensePaths) {
                     FriendsLicenseImage licenseImage =

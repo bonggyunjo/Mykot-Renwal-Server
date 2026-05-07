@@ -56,6 +56,5 @@ public class CreateRouteRequest {
         private Integer expense;
         private String durationToNext;
         private Integer transportExpense;
-
     }
 }
