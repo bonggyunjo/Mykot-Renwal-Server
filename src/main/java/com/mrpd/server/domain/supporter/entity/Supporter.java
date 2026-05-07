@@ -107,4 +107,7 @@ public class Supporter extends BaseEntity {
     private Set<SupporterCertification> certifications = new LinkedHashSet<>();
 
     @Builder.Default private boolean foreignServiceAvailable = false;
+
+    @Column(nullable = false)
+    private Double customFeeRate = 0.15;
 }

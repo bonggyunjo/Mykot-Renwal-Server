@@ -97,6 +97,10 @@ public class RouteDetailResponse {
         @Translate private String tip;
         private List<String> itemImages;
         private String linkUrl;
+        private String spendingTime;
+        private Integer expense;
+        private String durationToNext;
+        private Integer transportExpense;
 
         public static RouteItemResponse from(
                 RouteItem item, FileStorageService fileStorageService) {
@@ -123,6 +127,10 @@ public class RouteDetailResponse {
                     .tip(item.getTip())
                     .itemImages(imageUrls)
                     .linkUrl(item.getLinkUrl())
+                    .spendingTime(item.getSpendingTime())
+                    .expense(item.getExpense())
+                    .durationToNext(item.getDurationToNext())
+                    .transportExpense(item.getTransportExpense())
                     .build();
         }
     }

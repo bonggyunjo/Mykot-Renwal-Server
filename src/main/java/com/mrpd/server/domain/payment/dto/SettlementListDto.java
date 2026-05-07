@@ -22,4 +22,6 @@ public class SettlementListDto {
     private String accountNumber;
     private Long reservationId;
     private String reservationStatus;
+    private Double feeRate;
+    private Long serviceRate;
 }

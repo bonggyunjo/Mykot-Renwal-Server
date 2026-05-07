@@ -75,10 +75,6 @@ public class BenefitPartnerService {
             List<MultipartFile> licenseImages,
             Long userId) {
 
-        if (licenseImages == null || licenseImages.isEmpty() || licenseImages.get(0).isEmpty()) {
-            throw new BusinessLogicException(ExceptionCode.FILE_EMPTY);
-        }
-
         BenefitPartner benefitPartner = benefitPartnerMapper.toEntity(request);
         benefitPartner.updateSearchName();
         benefitPartner.setUser(userService.findById(userId));
@@ -93,17 +89,22 @@ public class BenefitPartnerService {
             benefitPartner.setPhoto(mainPhotoPath);
         }
 
-        if (!licenseImages.isEmpty()) {
-            List<String> licensePaths =
-                    fileStorageService.saveFriendsImages(licenseImages, request.getBusinessName());
+        if (request.getBusinessNumber() != null && !request.getBusinessNumber().isBlank()) {
+            if (licenseImages != null
+                    && !licenseImages.isEmpty()
+                    && !licenseImages.get(0).isEmpty()) {
+                List<String> licensePaths =
+                        fileStorageService.saveFriendsImages(
+                                licenseImages, request.getBusinessName());
 
-            for (String path : licensePaths) {
-                FriendsLicenseImage licenseImage =
-                        FriendsLicenseImage.builder()
-                                .imagePath(path)
-                                .benefitPartner(benefitPartner)
-                                .build();
-                benefitPartner.addLicenseImage(licenseImage);
+                for (String path : licensePaths) {
+                    FriendsLicenseImage licenseImage =
+                            FriendsLicenseImage.builder()
+                                    .imagePath(path)
+                                    .benefitPartner(benefitPartner)
+                                    .build();
+                    benefitPartner.addLicenseImage(licenseImage);
+                }
             }
         }
 
