@@ -40,16 +40,19 @@ public class IntegratedSearchController {
     @GetMapping
     public RsData<Page<SearchResponse>> search(
             @Parameter(description = "검색어 (제목, 내용, 태그 포함)", required = true, example = "부산 맛집")
-            @RequestParam(name = "keyword") String keyword,
-            
-            @Parameter(description = "특정 도메인만 필터링 (POST, ROUTE, SUPPORTER, FRIENDS)", required = false)
-            @RequestParam(name = "domainType", required = false) String domainType,
-            
+                    @RequestParam(name = "keyword")
+                    String keyword,
+            @Parameter(
+                            description = "특정 도메인만 필터링 (POST, ROUTE, SUPPORTER, FRIENDS)",
+                            required = false)
+                    @RequestParam(name = "domainType", required = false)
+                    String domainType,
             @Parameter(description = "페이지 번호 (0부터 시작)", example = "0")
-            @RequestParam(name = "page", defaultValue = "0") int page,
-            
+                    @RequestParam(name = "page", defaultValue = "0")
+                    int page,
             @Parameter(description = "페이지 크기", example = "10")
-            @RequestParam(name = "size", defaultValue = "10") int size) {
+                    @RequestParam(name = "size", defaultValue = "10")
+                    int size) {
 
         String safeKeyword = keyword.replaceAll("[+\\-><~*\"@]", " ").trim();
 
@@ -61,7 +64,9 @@ public class IntegratedSearchController {
         Page<IntegratedSearch> searchResults;
 
         if (domainType != null && !domainType.trim().isEmpty()) {
-            searchResults = integratedSearchRepository.searchByKeywordAndDomainType(safeKeyword, domainType.toUpperCase(), pageable);
+            searchResults =
+                    integratedSearchRepository.searchByKeywordAndDomainType(
+                            safeKeyword, domainType.toUpperCase(), pageable);
         } else {
             searchResults = integratedSearchRepository.searchByKeyword(safeKeyword, pageable);
         }

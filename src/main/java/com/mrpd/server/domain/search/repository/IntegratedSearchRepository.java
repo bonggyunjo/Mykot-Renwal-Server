@@ -10,24 +10,34 @@ import org.springframework.data.repository.query.Param;
 
 public interface IntegratedSearchRepository extends JpaRepository<IntegratedSearch, Long> {
 
-    @Query(value =
-            "SELECT * FROM integrated_search "
-            + "WHERE MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE) "
-            + "ORDER BY MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE) DESC, created_at DESC", 
-            countQuery = "SELECT count(*) FROM integrated_search WHERE MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE)",
+    @Query(
+            value =
+                    "SELECT * FROM integrated_search "
+                            + "WHERE MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE) "
+                            + "ORDER BY MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE) DESC, created_at DESC",
+            countQuery =
+                    "SELECT count(*) FROM integrated_search WHERE MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE)",
             nativeQuery = true)
     Page<IntegratedSearch> searchByKeyword(@Param("keyword") String keyword, Pageable pageable);
 
-    @Query(value =
-            "SELECT * FROM integrated_search "
-            + "WHERE domain_type = :domainType AND MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE) "
-            + "ORDER BY MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE) DESC, created_at DESC",
-            countQuery = "SELECT count(*) FROM integrated_search WHERE domain_type = :domainType AND MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE)",
+    @Query(
+            value =
+                    "SELECT * FROM integrated_search "
+                            + "WHERE domain_type = :domainType AND MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE) "
+                            + "ORDER BY MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE) DESC, created_at DESC",
+            countQuery =
+                    "SELECT count(*) FROM integrated_search WHERE domain_type = :domainType AND MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE)",
             nativeQuery = true)
-    Page<IntegratedSearch> searchByKeywordAndDomainType(@Param("keyword") String keyword, @Param("domainType") String domainType, Pageable pageable);
+    Page<IntegratedSearch> searchByKeywordAndDomainType(
+            @Param("keyword") String keyword,
+            @Param("domainType") String domainType,
+            Pageable pageable);
 
     Optional<IntegratedSearch> findByDomainTypeAndDomainId(String domainType, Long domainId);
+
     void deleteByDomainTypeAndDomainId(String domainType, Long domainId);
+
     void deleteByTargetIdAndTargetType(Long targetId, String targetType);
+
     Optional<IntegratedSearch> findByTargetIdAndTargetType(Long targetId, String targetType);
 }

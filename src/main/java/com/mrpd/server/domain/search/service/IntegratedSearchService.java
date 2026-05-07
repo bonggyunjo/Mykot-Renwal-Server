@@ -6,12 +6,11 @@ import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.search.entity.IntegratedSearch;
 import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -24,14 +23,14 @@ public class IntegratedSearchService {
 
     @Transactional
     public void syncAllData() {
-    searchRepository.deleteAllInBatch();
-    List<IntegratedSearch> searchList = new ArrayList<>();
+        searchRepository.deleteAllInBatch();
+        List<IntegratedSearch> searchList = new ArrayList<>();
 
-    postRepository.findAll().forEach(post -> searchList.add(IntegratedSearch.from(post)));
-    routeRepository.findAll().forEach(route -> searchList.add(IntegratedSearch.from(route)));
-    supporterRepository.findAll().forEach(s -> searchList.add(IntegratedSearch.from(s)));
-    benefitPartnerRepository.findAll().forEach(b -> searchList.add(IntegratedSearch.from(b)));
+        postRepository.findAll().forEach(post -> searchList.add(IntegratedSearch.from(post)));
+        routeRepository.findAll().forEach(route -> searchList.add(IntegratedSearch.from(route)));
+        supporterRepository.findAll().forEach(s -> searchList.add(IntegratedSearch.from(s)));
+        benefitPartnerRepository.findAll().forEach(b -> searchList.add(IntegratedSearch.from(b)));
 
-    searchRepository.saveAll(searchList);
-}
+        searchRepository.saveAll(searchList);
+    }
 }

@@ -45,7 +45,7 @@ public class IntegratedSearch {
     private String tags;
 
     private LocalDateTime createdAt;
-    
+
     private String imageUrl;
 
     public static IntegratedSearch from(Post post) {
@@ -67,7 +67,10 @@ public class IntegratedSearch {
                 .title(titleSample)
                 .content(post.getContent())
                 .tags(combinedTags)
-                .imageUrl(post.getImagePaths() != null && !post.getImagePaths().isEmpty() ? post.getImagePaths().get(0) : null)
+                .imageUrl(
+                        post.getImagePaths() != null && !post.getImagePaths().isEmpty()
+                                ? post.getImagePaths().get(0)
+                                : null)
                 .createdAt(post.getCreatedAt())
                 .build();
     }
@@ -252,8 +255,14 @@ public class IntegratedSearch {
         this.searchText = fullText;
     }
 
-    @PrePersist @PreUpdate
+    @PrePersist
+    @PreUpdate
     public void generateSearchText() {
-        this.searchText = (title != null ? title : "") + " " + (content != null ? content : "") + " " + (tags != null ? tags : "");
+        this.searchText =
+                (title != null ? title : "")
+                        + " "
+                        + (content != null ? content : "")
+                        + " "
+                        + (tags != null ? tags : "");
     }
 }
