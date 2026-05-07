@@ -13,7 +13,7 @@ public interface IntegratedSearchRepository extends JpaRepository<IntegratedSear
     @Query(value =
             "SELECT * FROM integrated_search "
             + "WHERE MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE) "
-            + "ORDER BY created_at DESC", 
+            + "ORDER BY MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE) DESC, created_at DESC", 
             countQuery = "SELECT count(*) FROM integrated_search WHERE MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE)",
             nativeQuery = true)
     Page<IntegratedSearch> searchByKeyword(@Param("keyword") String keyword, Pageable pageable);
@@ -21,7 +21,7 @@ public interface IntegratedSearchRepository extends JpaRepository<IntegratedSear
     @Query(value =
             "SELECT * FROM integrated_search "
             + "WHERE domain_type = :domainType AND MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE) "
-            + "ORDER BY created_at DESC",
+            + "ORDER BY MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE) DESC, created_at DESC",
             countQuery = "SELECT count(*) FROM integrated_search WHERE domain_type = :domainType AND MATCH(search_text) AGAINST(CONCAT(:keyword, '*') IN BOOLEAN MODE)",
             nativeQuery = true)
     Page<IntegratedSearch> searchByKeywordAndDomainType(@Param("keyword") String keyword, @Param("domainType") String domainType, Pageable pageable);
