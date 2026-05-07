@@ -25,7 +25,7 @@ public class BenefitPartner extends BaseEntity {
     @Column(name = "business_name", nullable = false)
     private String businessName;
 
-    @Column(name = "business_number", nullable = false)
+    @Column(name = "business_number")
     private String businessNumber;
 
     @OneToMany(mappedBy = "benefitPartner", cascade = CascadeType.ALL, orphanRemoval = true)

@@ -56,6 +56,11 @@ public class RouteItem {
 
     private String linkUrl;
 
+    private String spendingTime;
+    private Integer expense;
+    private String durationToNext;
+    private Integer transportExpense;
+
     public void update(CreateRouteRequest.ItemRequest itemReq) {
         this.placeName = itemReq.getPlaceName();
         this.zipNo = itemReq.getZipNo();
@@ -71,5 +76,9 @@ public class RouteItem {
         this.content = itemReq.getContent();
         this.tip = itemReq.getTip();
         this.linkUrl = itemReq.getLinkUrl();
+        this.spendingTime = itemReq.getSpendingTime();
+        this.expense = itemReq.getExpense();
+        this.durationToNext = itemReq.getDurationToNext();
+        this.transportExpense = itemReq.getTransportExpense();
     }
 }

@@ -52,5 +52,10 @@ public class CreateRouteRequest {
         private String tip;
         private String linkUrl;
         private List<String> keepImageUrls;
+        private String spendingTime;
+        private Integer expense;
+        private String durationToNext;
+        private Integer transportExpense;
+
     }
 }

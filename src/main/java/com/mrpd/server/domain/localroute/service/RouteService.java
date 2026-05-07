@@ -101,6 +101,10 @@ public class RouteService {
                             .content(itemReq.getContent())
                             .tip(itemReq.getTip())
                             .linkUrl(itemReq.getLinkUrl())
+                            .spendingTime(itemReq.getSpendingTime())
+                            .expense(itemReq.getExpense())
+                            .durationToNext(itemReq.getDurationToNext())
+                            .transportExpense(itemReq.getTransportExpense())
                             .build();
             List<RouteItemImage> routeItemImages = new ArrayList<>();
             List<MultipartFile> filesForThisItem = imageGroup.get(i);

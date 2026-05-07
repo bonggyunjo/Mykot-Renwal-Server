@@ -15,7 +15,6 @@ public class FriendsLicenseImage {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
     private String imagePath;
 
     @ManyToOne(fetch = FetchType.LAZY)
