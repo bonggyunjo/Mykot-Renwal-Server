@@ -90,7 +90,6 @@ public class IntegratedSearch {
                 : null;
     }
 
-    // --- Route (로컬 루트) 매핑 ---
     public static IntegratedSearch from(Route route) {
         return IntegratedSearch.builder()
                 .domainType("ROUTE")
