@@ -219,10 +219,10 @@ public class IntegratedSearch {
 
     private static String formatUserImageUrl(String path) {
         if (path == null || path.isEmpty()) return null;
-        if (path.startsWith("http") || path.startsWith("/api/v1/files/users/profile/")) {
+        if (path.startsWith("http") || path.startsWith("/api/v1/files/user/profile/")) {
             return path;
         }
-        return "/api/v1/files/users/" + path;
+        return "/api/v1/files/user/profile/" + path;
     }
 
     @PrePersist
