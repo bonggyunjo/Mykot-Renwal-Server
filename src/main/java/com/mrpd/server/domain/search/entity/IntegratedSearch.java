@@ -90,6 +90,7 @@ public class IntegratedSearch {
                 : null;
     }
 
+    // --- Route (로컬 루트) 매핑 ---
     public static IntegratedSearch from(Route route) {
         return IntegratedSearch.builder()
                 .domainType("ROUTE")
@@ -143,7 +144,7 @@ public class IntegratedSearch {
                 .title(supporter.getName())
                 .content(generateSupporterContent(supporter))
                 .tags(generateSupporterTags(supporter))
-                .imageUrl(formatImageUrl(supporter.getProfileImageUrl()))
+                .imageUrl(formatUserImageUrl(supporter.getProfileImageUrl()))
                 .createdAt(supporter.getCreatedAt())
                 .build();
     }
@@ -152,7 +153,7 @@ public class IntegratedSearch {
         this.title = supporter.getName();
         this.content = generateSupporterContent(supporter);
         this.tags = generateSupporterTags(supporter);
-        this.imageUrl = formatImageUrl(supporter.getProfileImageUrl());
+        this.imageUrl = formatUserImageUrl(supporter.getProfileImageUrl());
     }
 
     private static String generateSupporterContent(Supporter supporter) {
@@ -215,6 +216,14 @@ public class IntegratedSearch {
             return path;
         }
         return "/api/v1/files/images/" + path;
+    }
+
+    private static String formatUserImageUrl(String path) {
+        if (path == null || path.isEmpty()) return null;
+        if (path.startsWith("http") || path.startsWith("/api/v1/files/users/")) {
+            return path;
+        }
+        return "/api/v1/files/users/" + path;
     }
 
     @PrePersist
