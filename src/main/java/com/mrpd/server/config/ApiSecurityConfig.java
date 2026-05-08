@@ -270,6 +270,8 @@ public class ApiSecurityConfig {
                                         .authenticated()
                                         .requestMatchers(HttpMethod.POST, "/api/*/reservations/**")
                                         .authenticated()
+                                        .requestMatchers(HttpMethod.PATCH, "/api/*/reservations/**")
+                                        .authenticated()
 
                                         // 관리자 기능
                                         .requestMatchers("/api/*/admin/**")

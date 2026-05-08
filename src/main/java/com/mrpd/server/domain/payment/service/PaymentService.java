@@ -16,6 +16,14 @@ import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +31,7 @@ import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.minidev.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -241,13 +250,17 @@ public class PaymentService {
                         .collect(Collectors.toMap(r -> r.getPayment().getId(), r -> r));
         Supporter supporter = supporterRepository.findByUserId(mateUserId).orElse(null);
 
-        double feeRate = 0.1;
+        double feeRate = 0.15;
+        if (supporter != null && supporter.getCustomFeeRate() != null) {
+            feeRate = supporter.getCustomFeeRate();
+        }
+        final double finalFeeRate = feeRate;
 
         return payments.stream()
                 .map(
                         p -> {
                             long total = p.getAmount();
-                            long fee = (long) (total * feeRate);
+                            long fee = (long) (total * finalFeeRate);
                             Reservation reservation = reservationMap.get(p.getId());
 
                             return SettlementListDto.builder()
@@ -261,6 +274,7 @@ public class PaymentService {
                                     .totalAmount(total)
                                     .fee(fee)
                                     .settlementAmount(total - fee)
+                                    .feeRate(finalFeeRate)
                                     .hours(p.getHours())
                                     .status(p.getSettlementStatus().name())
                                     .serviceDate(p.getCreatedAt())
@@ -359,4 +373,67 @@ public class PaymentService {
                         })
                 .collect(Collectors.toList());
     }
+
+    public boolean requestInicisRefund(Payment payment) throws Exception {
+        SimpleDateFormat fourteenFormat = new SimpleDateFormat("yyyyMMddHHmmss");
+        String timestamp = fourteenFormat.format(new Date());
+        String type = "refund";
+        String clientIp = "127.0.0.1";
+        String key = signKey;
+
+        Map<String, Object> dataMap = new HashMap<>();
+        dataMap.put("tid", payment.getTid());
+        dataMap.put("msg", "예약 거절 환불");
+
+        JSONObject dataJson = new JSONObject(dataMap);
+
+        String plainTxt = key + mid + type + timestamp + dataJson;
+        plainTxt = plainTxt.replaceAll("\\\\", "");
+
+        String hashData = calculateSHA512(plainTxt);
+
+        JSONObject respJson = new JSONObject();
+        respJson.put("mid", mid);
+        respJson.put("type", type);
+        respJson.put("timestamp", timestamp);
+        respJson.put("clientIp", clientIp);
+        respJson.put("data", dataJson);
+        respJson.put("hashData", hashData);
+
+        String apiUrl = "https://iniapi.inicis.com/v2/pg/refund";
+        URL reqUrl = new URL(apiUrl);
+        HttpURLConnection conn = (HttpURLConnection) reqUrl.openConnection();
+
+        conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+        conn.setRequestMethod("POST");
+        conn.setDoOutput(true);
+
+        try (java.io.OutputStream os = conn.getOutputStream()) {
+            os.write(respJson.toString().getBytes(StandardCharsets.UTF_8));
+            os.flush();
+        }
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+            String responseLine = br.readLine();
+            Map<String, Object> responseMap = objectMapper.readValue(responseLine, new TypeReference<>() {});
+            String resultCode = (String) responseMap.get("resultCode");
+
+            if ("00".equals(resultCode) || "0000".equals(resultCode)) {
+                payment.setStatus(Payment.PaymentStatus.CANCELLED);
+                return true;
+            } else {
+                log.error("환불 실패 사유: {}", responseMap.get("resultMsg"));
+                return false;
+            }
+        } catch (Exception e) {
+            log.error("환불 통신 중 오류: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    private String calculateSHA512(String plainText) throws Exception {
+        java.security.MessageDigest msg = java.security.MessageDigest.getInstance("SHA-512");
+        msg.update(plainText.getBytes());
+        return String.format("%0128x", new java.math.BigInteger(1, msg.digest()));
+    }
+
 }
