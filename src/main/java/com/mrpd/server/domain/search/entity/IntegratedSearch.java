@@ -67,10 +67,7 @@ public class IntegratedSearch {
                 .title(titleSample)
                 .content(post.getContent())
                 .tags(combinedTags)
-                .imageUrl(
-                        post.getImagePaths() != null && !post.getImagePaths().isEmpty()
-                                ? post.getImagePaths().get(0)
-                                : null)
+                .imageUrl(extractPostImage(post))
                 .createdAt(post.getCreatedAt())
                 .build();
     }
@@ -79,6 +76,7 @@ public class IntegratedSearch {
         this.title = generateTitle(post);
         this.content = post.getContent();
         this.tags = generateTags(post);
+        this.imageUrl = extractPostImage(post);
     }
 
     private String generateTitle(Post post) {
@@ -107,7 +105,7 @@ public class IntegratedSearch {
                 .title(route.getTitle())
                 .content(generateRouteContent(route))
                 .tags(generateRouteTags(route))
-                .imageUrl(route.getCoverImagePath())
+                .imageUrl(extractRouteImage(route))
                 .createdAt(route.getCreatedAt())
                 .build();
     }
@@ -156,6 +154,16 @@ public class IntegratedSearch {
         this.title = route.getTitle();
         this.content = generateRouteContent(route);
         this.tags = generateRouteTags(route);
+        this.imageUrl = extractRouteImage(route);
+    }
+
+    private static String extractRouteImage(Route route) {
+        if (route.getCoverImagePath() != null && !route.getCoverImagePath().isEmpty()) {
+            return route.getCoverImagePath();
+        }
+        if (route.getRouteItems() != null && !route.getRouteItems().isEmpty()) {
+        }
+        return null;
     }
 
     public static IntegratedSearch from(Supporter supporter) {
@@ -202,6 +210,7 @@ public class IntegratedSearch {
         this.title = supporter.getName();
         this.content = generateSupporterContent(supporter);
         this.tags = generateSupporterTags(supporter);
+        this.imageUrl = supporter.getProfileImageUrl();
     }
 
     public static IntegratedSearch from(BenefitPartner partner) {
@@ -249,6 +258,7 @@ public class IntegratedSearch {
         this.title = partner.getBusinessName();
         this.content = generatePartnerContent(partner);
         this.tags = generatePartnerTags(partner);
+        this.imageUrl = partner.getPhoto();
     }
 
     public void setSearchFullText(String fullText) {
