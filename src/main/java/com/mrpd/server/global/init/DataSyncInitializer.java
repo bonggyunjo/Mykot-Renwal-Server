@@ -4,8 +4,8 @@ import com.mrpd.server.domain.search.service.IntegratedSearchService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.stereotype.Component;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
@@ -17,7 +17,9 @@ public class DataSyncInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        Integer count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM integrated_search", Integer.class);
+        Integer count =
+                jdbcTemplate.queryForObject(
+                        "SELECT COUNT(*) FROM integrated_search", Integer.class);
 
         if (count != null && count == 0) {
             log.info("통합 검색 데이터 최초 전체 동기화 진행");

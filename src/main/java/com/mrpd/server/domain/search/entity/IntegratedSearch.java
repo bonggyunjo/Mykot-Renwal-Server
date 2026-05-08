@@ -161,8 +161,7 @@ public class IntegratedSearch {
         if (route.getCoverImagePath() != null && !route.getCoverImagePath().isEmpty()) {
             return route.getCoverImagePath();
         }
-        if (route.getRouteItems() != null && !route.getRouteItems().isEmpty()) {
-        }
+        if (route.getRouteItems() != null && !route.getRouteItems().isEmpty()) {}
         return null;
     }
 
