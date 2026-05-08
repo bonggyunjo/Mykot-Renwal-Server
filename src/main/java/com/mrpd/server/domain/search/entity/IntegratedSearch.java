@@ -214,13 +214,13 @@ public class IntegratedSearch {
         if (path == null || path.isEmpty()) return null;
         if (path.startsWith("http") || path.startsWith("/api/v1/files/images/")) {
             return path;
-        }
+        }/
         return "/api/v1/files/images/" + path;
     }
 
     private static String formatUserImageUrl(String path) {
         if (path == null || path.isEmpty()) return null;
-        if (path.startsWith("http") || path.startsWith("/api/v1/files/users/")) {
+        if (path.startsWith("http") || path.startsWith("/api/v1/files/users/profile/")) {
             return path;
         }
         return "/api/v1/files/users/" + path;
