@@ -214,7 +214,7 @@ public class IntegratedSearch {
         if (path == null || path.isEmpty()) return null;
         if (path.startsWith("http") || path.startsWith("/api/v1/files/images/")) {
             return path;
-        }/
+        }
         return "/api/v1/files/images/" + path;
     }
 
