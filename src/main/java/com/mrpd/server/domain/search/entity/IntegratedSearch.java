@@ -165,6 +165,12 @@ public class IntegratedSearch {
         return null;
     }
 
+    private static String extractPostImage(Post post) {
+        return (post.getImagePaths() != null && !post.getImagePaths().isEmpty())
+                ? post.getImagePaths().get(0)
+                : null;
+    }
+
     public static IntegratedSearch from(Supporter supporter) {
         return IntegratedSearch.builder()
                 .domainType("SUPPORTER")
