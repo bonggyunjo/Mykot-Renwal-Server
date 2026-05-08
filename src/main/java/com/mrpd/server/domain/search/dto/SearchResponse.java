@@ -33,6 +33,6 @@ public class SearchResponse {
     @Schema(description = "썸네일 이미지 경로", example = "https://...")
     private String imageUrl;
 
-    @Schema(description = "생성 일시")
+    @Schema(description = "생성 일시", example ="YYYY-MM-DD")
     private LocalDateTime createdAt;
 }
