@@ -23,7 +23,6 @@ public class IntegratedSearch {
     private Long id;
 
     private Long targetId;
-
     private String targetType;
 
     @Column(columnDefinition = "TEXT")
@@ -49,51 +48,46 @@ public class IntegratedSearch {
     private String imageUrl;
 
     public static IntegratedSearch from(Post post) {
-        String titleSample =
-                post.getContent() != null && post.getContent().length() > 30
-                        ? post.getContent().substring(0, 30) + "..."
-                        : post.getContent();
-
-        String combinedTags =
-                (post.getCategory() != null ? post.getCategory().getName() : "")
-                        + " "
-                        + (post.getTags() != null ? post.getTags() : "");
-
         return IntegratedSearch.builder()
                 .domainType("POST")
                 .domainId(post.getId())
                 .targetId(post.getId())
                 .targetType("POST")
-                .title(titleSample)
+                .title(generatePostTitle(post))
                 .content(post.getContent())
-                .tags(combinedTags)
-                .imageUrl(extractPostImage(post))
+                .tags(generatePostTags(post))
+                .imageUrl(formatImageUrl(extractPostImage(post)))
                 .createdAt(post.getCreatedAt())
                 .build();
     }
 
     public void updateFrom(Post post) {
-        this.title = generateTitle(post);
+        this.title = generatePostTitle(post);
         this.content = post.getContent();
-        this.tags = generateTags(post);
-        this.imageUrl = extractPostImage(post);
+        this.tags = generatePostTags(post);
+        this.imageUrl = formatImageUrl(extractPostImage(post));
     }
 
-    private String generateTitle(Post post) {
+    private static String generatePostTitle(Post post) {
         if (post.getContent() == null) return "";
         return post.getContent().length() > 30
                 ? post.getContent().substring(0, 30) + "..."
                 : post.getContent();
     }
 
-    private String generateTags(Post post) {
-        String categoryName = "";
-        if (post.getCategory() != null && post.getCategory() != PostCategory.UNDEFINED) {
-            categoryName = post.getCategory().getName();
-        }
-
+    private static String generatePostTags(Post post) {
+        String categoryName =
+                (post.getCategory() != null && post.getCategory() != PostCategory.UNDEFINED)
+                        ? post.getCategory().getName()
+                        : "";
         String tags = (post.getTags() != null) ? post.getTags() : "";
         return (categoryName + " " + tags).trim();
+    }
+
+    private static String extractPostImage(Post post) {
+        return (post.getImagePaths() != null && !post.getImagePaths().isEmpty())
+                ? post.getImagePaths().get(0)
+                : null;
     }
 
     public static IntegratedSearch from(Route route) {
@@ -105,17 +99,21 @@ public class IntegratedSearch {
                 .title(route.getTitle())
                 .content(generateRouteContent(route))
                 .tags(generateRouteTags(route))
-                .imageUrl(extractRouteImage(route))
+                .imageUrl(formatImageUrl(route.getCoverImagePath()))
                 .createdAt(route.getCreatedAt())
                 .build();
     }
 
+    public void updateFrom(Route route) {
+        this.title = route.getTitle();
+        this.content = generateRouteContent(route);
+        this.tags = generateRouteTags(route);
+        this.imageUrl = formatImageUrl(route.getCoverImagePath());
+    }
+
     private static String generateRouteContent(Route route) {
         StringBuilder sb = new StringBuilder();
-        if (route.getIntroduction() != null) {
-            sb.append(route.getIntroduction()).append(" ");
-        }
-
+        if (route.getIntroduction() != null) sb.append(route.getIntroduction()).append(" ");
         if (route.getRouteItems() != null) {
             for (RouteItem item : route.getRouteItems()) {
                 sb.append(item.getPlaceName()).append(" ");
@@ -129,54 +127,11 @@ public class IntegratedSearch {
         StringBuilder sb = new StringBuilder();
         if (route.getRouteTags() != null) {
             for (Route.RouteTag tag : route.getRouteTags()) {
-                if (tag.getTheme() != null) {
-                    sb.append(tag.getTheme().getDescription()).append(" ");
-                }
-                if (tag.getTagName() != null) {
-                    sb.append(tag.getTagName()).append(" ");
-                }
+                if (tag.getTheme() != null) sb.append(tag.getTheme().getDescription()).append(" ");
+                if (tag.getTagName() != null) sb.append(tag.getTagName()).append(" ");
             }
-        }
-        if (route.getTransportation() != null) {
-            String trans =
-                    switch (route.getTransportation()) {
-                        case WALK -> "도보";
-                        case CAR -> "차량";
-                        case PUBLIC_TRANSPORTATION -> "대중교통";
-                        default -> route.getTransportation().name();
-                    };
-            sb.append(trans).append(" ");
         }
         return sb.toString().trim();
-    }
-
-    public void updateFrom(Route route) {
-        this.title = route.getTitle();
-        this.content = generateRouteContent(route);
-        this.tags = generateRouteTags(route);
-        this.imageUrl = extractRouteImage(route);
-    }
-
-    private static String extractRouteImage(Route route) {
-        String path = null;
-        if (route.getCoverImagePath() != null && !route.getCoverImagePath().isEmpty()) {
-            path = route.getCoverImagePath();
-        } else if (route.getRouteItems() != null && !route.getRouteItems().isEmpty()) {
-            RouteItem firstItem = route.getRouteItems().get(0);
-            if (firstItem.getRouteItemImages() != null
-                    && !firstItem.getRouteItemImages().isEmpty()) {
-                path = firstItem.getRouteItemImages().get(0).getImageUrl();
-            }
-        }
-        return formatImageUrl(path); // 가공 메서드 적용
-    }
-
-    private static String extractPostImage(Post post) {
-        String path =
-                (post.getImagePaths() != null && !post.getImagePaths().isEmpty())
-                        ? post.getImagePaths().get(0)
-                        : null;
-        return formatImageUrl(path); // 가공 메서드 적용
     }
 
     public static IntegratedSearch from(Supporter supporter) {
@@ -193,37 +148,30 @@ public class IntegratedSearch {
                 .build();
     }
 
+    public void updateFrom(Supporter supporter) {
+        this.title = supporter.getName();
+        this.content = generateSupporterContent(supporter);
+        this.tags = generateSupporterTags(supporter);
+        this.imageUrl = formatImageUrl(supporter.getProfileImageUrl());
+    }
+
     private static String generateSupporterContent(Supporter supporter) {
         StringBuilder sb = new StringBuilder();
-        if (supporter.getShortIntro() != null) {
-            String cleanShortIntro = supporter.getShortIntro().replace("|", " ");
-            sb.append(cleanShortIntro).append(" ");
-        }
+        if (supporter.getShortIntro() != null)
+            sb.append(supporter.getShortIntro().replace("|", " ")).append(" ");
         if (supporter.getLocation() != null) sb.append(supporter.getLocation()).append(" ");
         if (supporter.getIntroduction() != null) sb.append(supporter.getIntroduction()).append(" ");
-        if (supporter.getExperience() != null) sb.append(supporter.getExperience()).append(" ");
-        if (supporter.getUniversity() != null) sb.append(supporter.getUniversity()).append(" ");
-        if (supporter.getJobTitle() != null) sb.append(supporter.getJobTitle()).append(" ");
-
         return sb.toString().trim().replaceAll("\\s+", " ");
     }
 
     private static String generateSupporterTags(Supporter supporter) {
         StringBuilder sb = new StringBuilder();
-        if (supporter.getPartnerType() != null) {
+        if (supporter.getPartnerType() != null)
             sb.append(supporter.getPartnerType().name()).append(" ");
-        }
         if (supporter.getCategories() != null) {
             supporter.getCategories().forEach(cat -> sb.append(cat.getName()).append(" "));
         }
         return sb.toString().trim();
-    }
-
-    public void updateFrom(Supporter supporter) {
-        this.title = supporter.getName();
-        this.content = generateSupporterContent(supporter);
-        this.tags = generateSupporterTags(supporter);
-        this.imageUrl = supporter.getProfileImageUrl();
     }
 
     public static IntegratedSearch from(BenefitPartner partner) {
@@ -240,42 +188,33 @@ public class IntegratedSearch {
                 .build();
     }
 
-    private static String generatePartnerContent(BenefitPartner partner) {
-        StringBuilder sb = new StringBuilder();
-
-        if (partner.getStoreIntroduction() != null)
-            sb.append(partner.getStoreIntroduction()).append(" ");
-        if (partner.getStoreTagline() != null) sb.append(partner.getStoreTagline()).append(" ");
-
-        if (partner.getMenus() != null) {
-            for (PartnerMenu menu : partner.getMenus()) {
-                sb.append(menu.getMenuName()).append(" ");
-            }
-        }
-        if (partner.getRoadAddress() != null) sb.append(partner.getRoadAddress()).append(" ");
-        if (partner.getBenefit() != null) sb.append(partner.getBenefit()).append(" ");
-
-        return sb.toString().trim().replaceAll("\\s+", " ");
-    }
-
-    private static String generatePartnerTags(BenefitPartner partner) {
-        StringBuilder sb = new StringBuilder();
-        if (partner.getCategory() != null) {
-            sb.append(partner.getCategory().name()).append(" ");
-        }
-
-        return sb.toString().trim();
-    }
-
     public void updateFrom(BenefitPartner partner) {
         this.title = partner.getBusinessName();
         this.content = generatePartnerContent(partner);
         this.tags = generatePartnerTags(partner);
-        this.imageUrl = partner.getPhoto();
+        this.imageUrl = formatImageUrl(partner.getPhoto());
     }
 
-    public void setSearchFullText(String fullText) {
-        this.searchText = fullText;
+    private static String generatePartnerContent(BenefitPartner partner) {
+        StringBuilder sb = new StringBuilder();
+        if (partner.getStoreIntroduction() != null)
+            sb.append(partner.getStoreIntroduction()).append(" ");
+        if (partner.getMenus() != null) {
+            for (PartnerMenu menu : partner.getMenus()) sb.append(menu.getMenuName()).append(" ");
+        }
+        return sb.toString().trim().replaceAll("\\s+", " ");
+    }
+
+    private static String generatePartnerTags(BenefitPartner partner) {
+        return partner.getCategory() != null ? partner.getCategory().name() : "";
+    }
+
+    private static String formatImageUrl(String path) {
+        if (path == null || path.isEmpty()) return null;
+        if (path.startsWith("http") || path.startsWith("/api/v1/files/images/")) {
+            return path;
+        }
+        return "/api/v1/files/images/" + path;
     }
 
     @PrePersist
@@ -287,13 +226,5 @@ public class IntegratedSearch {
                         + (content != null ? content : "")
                         + " "
                         + (tags != null ? tags : "");
-    }
-
-    private static String formatImageUrl(String path) {
-        if (path == null || path.isEmpty()) return null;
-        if (path.startsWith("http") || path.startsWith("/api/v1/files/images/")) {
-            return path;
-        }
-        return "/api/v1/files/images/" + path;
     }
 }
