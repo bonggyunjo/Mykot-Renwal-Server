@@ -3,6 +3,8 @@ package com.mrpd.server.domain.friends.service;
 import com.mrpd.server.domain.friends.entity.*;
 import com.mrpd.server.domain.friends.repository.ApiSyncMasterRepository;
 import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
+import com.mrpd.server.domain.search.entity.IntegratedSearch;
+import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
 import com.mrpd.server.domain.translation.service.TranslationService;
 import com.mrpd.server.global.Status;
 import java.net.URI;
@@ -34,6 +36,7 @@ public class ApiDataService {
     private final RestTemplate restTemplate;
     private final TranslationService translationService;
     private final ApiSyncMasterRepository apiSyncMasterRepository;
+    private final IntegratedSearchRepository searchRepository;
 
     @Value("${api.service-key}")
     private String serviceKey;
@@ -171,7 +174,8 @@ public class ApiDataService {
                             partner.getMenus().add(menu);
                         }
 
-                        repository.save(partner);
+                        BenefitPartner savedPartner = repository.save(partner);
+                        searchRepository.save(IntegratedSearch.from(savedPartner));
                     }
 
                     int totalCount = Integer.parseInt(String.valueOf(getFoodKr.get("totalCount")));
@@ -326,7 +330,8 @@ public class ApiDataService {
                                 partner.getMenus().add(menu);
                             }
 
-                            repository.save(partner);
+                            BenefitPartner savedPartner = repository.save(partner);
+                            searchRepository.save(IntegratedSearch.from(savedPartner));
                         }
                     }
                     syncMaster.updatePage(pageNo);
@@ -455,7 +460,8 @@ public class ApiDataService {
                             partner.addImage(detailImg);
                         }
 
-                        repository.save(partner);
+                        BenefitPartner savedPartner = repository.save(partner);
+                        searchRepository.save(IntegratedSearch.from(savedPartner));
                     }
                     int totalCount =
                             Integer.parseInt(String.valueOf(getShoppingKr.get("totalCount")));
@@ -652,7 +658,8 @@ public class ApiDataService {
                                 partner.getMenus().add(menu);
                             }
 
-                            repository.save(partner);
+                            BenefitPartner savedPartner = repository.save(partner);
+                            searchRepository.save(IntegratedSearch.from(savedPartner));
                         }
                     }
                     syncMaster.updatePage(pageNo);
@@ -846,7 +853,8 @@ public class ApiDataService {
                         partner.addImage(detailImg);
                     }
 
-                    repository.save(partner);
+                    BenefitPartner savedPartner = repository.save(partner);
+                    searchRepository.save(IntegratedSearch.from(savedPartner));
                 }
             }
             return totalCount;
@@ -1053,7 +1061,8 @@ public class ApiDataService {
                                             .build();
                             partner.addImage(detailImg);
 
-                            repository.save(partner);
+                            BenefitPartner savedPartner = repository.save(partner);
+                            searchRepository.save(IntegratedSearch.from(savedPartner));
                         }
                     }
                     syncMaster.updatePage(pageNo);
@@ -1199,7 +1208,8 @@ public class ApiDataService {
                                     .build();
 
                     partner.updateSearchName();
-                    repository.save(partner);
+                    BenefitPartner savedPartner = repository.save(partner);
+                    searchRepository.save(IntegratedSearch.from(savedPartner));
                 }
             }
         } catch (Exception e) {
