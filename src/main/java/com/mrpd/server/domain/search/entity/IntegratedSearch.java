@@ -158,17 +158,25 @@ public class IntegratedSearch {
     }
 
     private static String extractRouteImage(Route route) {
+        String path = null;
         if (route.getCoverImagePath() != null && !route.getCoverImagePath().isEmpty()) {
-            return route.getCoverImagePath();
+            path = route.getCoverImagePath();
+        } else if (route.getRouteItems() != null && !route.getRouteItems().isEmpty()) {
+            RouteItem firstItem = route.getRouteItems().get(0);
+            if (firstItem.getRouteItemImages() != null
+                    && !firstItem.getRouteItemImages().isEmpty()) {
+                path = firstItem.getRouteItemImages().get(0).getImageUrl();
+            }
         }
-        if (route.getRouteItems() != null && !route.getRouteItems().isEmpty()) {}
-        return null;
+        return formatImageUrl(path); // 가공 메서드 적용
     }
 
     private static String extractPostImage(Post post) {
-        return (post.getImagePaths() != null && !post.getImagePaths().isEmpty())
-                ? post.getImagePaths().get(0)
-                : null;
+        String path =
+                (post.getImagePaths() != null && !post.getImagePaths().isEmpty())
+                        ? post.getImagePaths().get(0)
+                        : null;
+        return formatImageUrl(path); // 가공 메서드 적용
     }
 
     public static IntegratedSearch from(Supporter supporter) {
@@ -180,7 +188,7 @@ public class IntegratedSearch {
                 .title(supporter.getName())
                 .content(generateSupporterContent(supporter))
                 .tags(generateSupporterTags(supporter))
-                .imageUrl(supporter.getProfileImageUrl())
+                .imageUrl(formatImageUrl(supporter.getProfileImageUrl()))
                 .createdAt(supporter.getCreatedAt())
                 .build();
     }
@@ -227,7 +235,7 @@ public class IntegratedSearch {
                 .title(partner.getBusinessName())
                 .content(generatePartnerContent(partner))
                 .tags(generatePartnerTags(partner))
-                .imageUrl(partner.getPhoto())
+                .imageUrl(formatImageUrl(partner.getPhoto()))
                 .createdAt(partner.getCreatedAt())
                 .build();
     }
@@ -279,5 +287,13 @@ public class IntegratedSearch {
                         + (content != null ? content : "")
                         + " "
                         + (tags != null ? tags : "");
+    }
+
+    private static String formatImageUrl(String path) {
+        if (path == null || path.isEmpty()) return null;
+        if (path.startsWith("http") || path.startsWith("/api/v1/files/images/")) {
+            return path;
+        }
+        return "/api/v1/files/images/" + path;
     }
 }
