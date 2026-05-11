@@ -24,4 +24,6 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
                     + "WHERE p.mate.id = :mateId "
                     + "ORDER BY p.createdAt DESC")
     List<Payment> findByMateIdWithBuyer(@Param("mateId") Long mateId);
+
+    List<Payment> findByMateIdAndSettlementStatus(Long mateId, Payment.SettlementStatus status);
 }

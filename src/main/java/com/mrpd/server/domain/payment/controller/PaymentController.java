@@ -168,8 +168,8 @@ public class PaymentController {
     @GetMapping("/settlement")
     public ResponseEntity<?> getMateSettlementList(
             @AuthenticationPrincipal SecurityUser userDetails) {
-        Long mateUserId = userDetails.getId();
-        List<SettlementListDto> settlements = paymentService.getMateSettlementList(mateUserId);
+        Long userId = userDetails.getId();
+        List<SettlementListDto> settlements = paymentService.getSettlementListByUserId(userId);
 
         return ResponseEntity.ok(Map.of("data", settlements));
     }

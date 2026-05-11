@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.payment.entity;
 
+import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
@@ -36,8 +37,8 @@ public class Payment extends BaseEntity {
     private User buyer;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "mate_id")
-    private User mate;
+    @JoinColumn(name = "mate_id", referencedColumnName = "id")
+    private Supporter mate;
 
     public enum PaymentStatus {
         READY,
@@ -49,12 +50,14 @@ public class Payment extends BaseEntity {
     @Column(nullable = false)
     private Integer hours;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "settlement_status")
-    private SettlementStatus settlementStatus = SettlementStatus.WAITING;
+    private SettlementStatus settlementStatus = SettlementStatus.NOT_STARTED;
 
     public enum SettlementStatus {
         WAITING,
-        COMPLETED
+        COMPLETED,
+        NOT_STARTED
     }
 }

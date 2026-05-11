@@ -23,10 +23,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -165,17 +162,15 @@ public class PaymentService {
                         .findById(mateId)
                         .orElseThrow(() -> new RuntimeException("메이트 정보를 찾을 수 없습니다."));
 
-        User mateUser = supporter.getUser();
-
         Payment payment =
                 Payment.builder()
                         .tid(resultMap.get("tid"))
                         .amount(Long.parseLong(resultMap.get("TotPrice")))
                         .payMethod(resultMap.get("payMethod"))
                         .status(Payment.PaymentStatus.PAID)
-                        .settlementStatus(Payment.SettlementStatus.WAITING)
+                        .settlementStatus(Payment.SettlementStatus.NOT_STARTED)
                         .buyer(buyer)
-                        .mate(mateUser)
+                        .mate(supporter)
                         .hours(hours)
                         .build();
 
@@ -203,8 +198,7 @@ public class PaymentService {
         return payments.stream()
                 .map(
                         payment -> {
-                            User mateUser = payment.getMate();
-                            Supporter supporter = supporterMap.get(mateUser.getId());
+                            Supporter supporter = payment.getMate();
                             String profileUrl = "";
                             if (supporter != null && supporter.getProfileImageUrl() != null) {
                                 profileUrl =
@@ -219,10 +213,7 @@ public class PaymentService {
                             return PaymentHistoryDto.builder()
                                     .id(payment.getId())
                                     .mateId(supporter != null ? supporter.getId() : null)
-                                    .mateName(
-                                            supporter != null
-                                                    ? supporter.getName()
-                                                    : mateUser.getName())
+                                    .mateName(supporter != null ? supporter.getName() : "알 수 없는 메이트")
                                     .mateProfile(profileUrl)
                                     .amount(payment.getAmount())
                                     .hours(payment.getHours())
@@ -239,16 +230,18 @@ public class PaymentService {
     }
 
     @Transactional(readOnly = true)
-    public List<SettlementListDto> getMateSettlementList(Long mateUserId) {
-        List<Payment> payments = paymentRepository.findByMateIdWithBuyer(mateUserId);
-        List<Long> paymentIds = payments.stream().map(Payment::getId).collect(Collectors.toList());
+    public List<SettlementListDto> getMateSettlementList(Long mateId) {
+        List<Payment> payments = paymentRepository.findByMateIdWithBuyer(mateId);
+        if (payments.isEmpty()) {
+            return Collections.emptyList();
+        }
 
+        List<Long> paymentIds = payments.stream().map(Payment::getId).toList();
         List<Reservation> reservations = reservationRepository.findAllByPaymentIdIn(paymentIds);
 
-        Map<Long, Reservation> reservationMap =
-                reservations.stream()
-                        .collect(Collectors.toMap(r -> r.getPayment().getId(), r -> r));
-        Supporter supporter = supporterRepository.findByUserId(mateUserId).orElse(null);
+        Map<Long, Reservation> reservationMap = reservations.stream()
+                .collect(Collectors.toMap(r -> r.getPayment().getId(), r -> r));
+        Supporter supporter = supporterRepository.findById(mateId).orElse(null);
 
         double feeRate = 0.15;
         if (supporter != null && supporter.getCustomFeeRate() != null) {
@@ -266,11 +259,8 @@ public class PaymentService {
                             return SettlementListDto.builder()
                                     .id(p.getId())
                                     .buyerNickname(p.getBuyer().getNickname())
-                                    .mateId(supporter != null ? supporter.getId() : null)
-                                    .mateName(
-                                            supporter != null
-                                                    ? supporter.getName()
-                                                    : p.getMate().getName())
+                                    .mateId(mateId)
+                                    .mateName(supporter != null ? supporter.getName() : "알 수 없는 메이트")
                                     .totalAmount(total)
                                     .fee(fee)
                                     .settlementAmount(total - fee)
@@ -278,7 +268,7 @@ public class PaymentService {
                                     .hours(p.getHours())
                                     .status(p.getSettlementStatus().name())
                                     .serviceDate(p.getCreatedAt())
-                                    .rateType(supporter != null ? supporter.getRateType() : "hours")
+                                    .rateType(supporter != null ? supporter.getRateType() : "hour")
                                     .reservationId(reservation != null ? reservation.getId() : null)
                                     .reservationStatus(
                                             reservation != null
@@ -290,12 +280,15 @@ public class PaymentService {
     }
 
     @Transactional
-    public void completeSettlement(Long paymentId) {
-        Payment payment =
-                paymentRepository
-                        .findById(paymentId)
-                        .orElseThrow(() -> new IllegalArgumentException("해당 결제 내역이 없습니다."));
-        payment.setSettlementStatus(Payment.SettlementStatus.COMPLETED);
+    public void completeSettlement(Long mateId) {
+        List<Payment> waitingPayments = paymentRepository.findByMateIdAndSettlementStatus(
+                mateId, Payment.SettlementStatus.WAITING);
+        if (waitingPayments.isEmpty()) {
+            throw new IllegalArgumentException("정산 대기 중인 결제 내역이 없습니다. 메이트 ID: " + mateId);
+        }
+        waitingPayments.forEach(payment ->
+                payment.setSettlementStatus(Payment.SettlementStatus.COMPLETED)
+        );
     }
 
     @Transactional
@@ -307,33 +300,65 @@ public class PaymentService {
         supporter.setCustomFeeRate(newRate);
     }
 
+    public String getBankCode(String bankName) {
+        if (bankName == null || bankName.isBlank()) return "000";
+        String cleanName = bankName.replaceAll("\\s", "");
+
+        if (cleanName.contains("국민")) return "004";
+        if (cleanName.contains("경남")) return "039";
+        if (cleanName.contains("우리")) return "020";
+        if (cleanName.contains("신한")) return "088";
+        if (cleanName.contains("하나") || cleanName.contains("KEB")) return "081";
+        if (cleanName.contains("농협")) return "011";
+        if (cleanName.contains("기업")) return "003";
+        if (cleanName.contains("외환")) return "005";
+        if (cleanName.contains("수협")) return "007";
+        if (cleanName.contains("부산")) return "032";
+        if (cleanName.contains("대구")) return "031";
+        if (cleanName.contains("광주")) return "034";
+        if (cleanName.contains("전북")) return "037";
+        if (cleanName.contains("제주")) return "035";
+        if (cleanName.contains("산업")) return "002";
+        if (cleanName.contains("제일") || cleanName.contains("SC")) return "023";
+        if (cleanName.contains("씨티")) return "027";
+        if (cleanName.contains("우체국")) return "071";
+        if (cleanName.contains("신협")) return "048";
+        if (cleanName.contains("새마을")) return "045";
+        if (cleanName.contains("저축")) return "050";
+        if (cleanName.contains("카카오")) return "090";
+        if (cleanName.contains("토스")) return "092";
+        if (cleanName.contains("케이")) return "089";
+
+        return "000";
+    }
+
     @Transactional(readOnly = true)
     public List<SettlementListDto> getAllSettlementList() {
         List<Payment> payments = paymentRepository.findAllWithDetails();
-        List<Long> mateIds = payments.stream().map(p -> p.getMate().getId()).distinct().toList();
+        List<Long> mateIds = payments.stream()
+                .map(p -> p.getMate().getId())
+                .distinct()
+                .toList();
 
-        Map<Long, Supporter> supporterMap =
-                supporterRepository.findAllByUserIdIn(mateIds).stream()
-                        .collect(Collectors.toMap(s -> s.getUser().getId(), s -> s));
+        Map<Long, Supporter> supporterMap = supporterRepository.findAllById(mateIds).stream()
+                .collect(Collectors.toMap(Supporter::getId, s -> s));
 
-        Map<Long, List<Payment>> groupedBySupporter =
-                payments.stream()
-                        .collect(
-                                Collectors.groupingBy(
-                                        p -> {
-                                            Supporter s = supporterMap.get(p.getMate().getId());
-                                            return s != null ? s.getId() : -1L;
-                                        }));
+        Map<String, List<Payment>> groupedBySupporter = payments.stream()
+                .filter(p -> p.getStatus() == Payment.PaymentStatus.PAID)
+                .collect(Collectors.groupingBy(p ->
+                        p.getMate().getId() + ":" + p.getSettlementStatus().name()
+                ));
 
         return groupedBySupporter.entrySet().stream()
-                .filter(entry -> entry.getKey() != -1L)
                 .map(
                         entry -> {
-                            Long mateId = entry.getKey();
+                            String[] keyParts = entry.getKey().split(":");
+                            Long mateId = Long.parseLong(keyParts[0]);
+                            String status = keyParts[1];
                             List<Payment> matePayments = entry.getValue();
 
-                            Supporter supporter =
-                                    supporterMap.get(matePayments.get(0).getMate().getId());
+                            Supporter supporter = supporterMap.get(mateId);
+                            if (supporter == null) return null;
 
                             double feeRate =
                                     (supporter.getCustomFeeRate() != null)
@@ -358,19 +383,13 @@ public class PaymentService {
                                     .serviceRate(supporter.getServiceRate())
                                     .rateType(supporter.getRateType())
                                     .bankName(supporter.getBankName())
+                                    .bankCode(getBankCode(supporter.getBankName()))
                                     .accountNumber(supporter.getAccountNumber())
-                                    .status(
-                                            matePayments.stream()
-                                                            .anyMatch(
-                                                                    p ->
-                                                                            p.getSettlementStatus()
-                                                                                    == Payment
-                                                                                            .SettlementStatus
-                                                                                            .WAITING)
-                                                    ? "WAITING"
-                                                    : "COMPLETED")
+                                    .status(status)
                                     .build();
                         })
+                .filter(Objects::nonNull)
+                .sorted(Comparator.comparing(SettlementListDto::getStatus).reversed())
                 .collect(Collectors.toList());
     }
 
@@ -436,4 +455,10 @@ public class PaymentService {
         return String.format("%0128x", new java.math.BigInteger(1, msg.digest()));
     }
 
+    @Transactional(readOnly = true)
+    public List<SettlementListDto> getSettlementListByUserId(Long userId) {
+        Supporter supporter = supporterRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("서포터즈 권한이 없는 사용자입니다."));
+        return getMateSettlementList(supporter.getId());
+    }
 }

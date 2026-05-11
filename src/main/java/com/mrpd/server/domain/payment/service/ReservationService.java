@@ -60,6 +60,8 @@ public class ReservationService {
         }
 
         reservation.setStatus(Reservation.ReservationStatus.CONFIRMED);
+        Payment payment = reservation.getPayment();
+        payment.setSettlementStatus(Payment.SettlementStatus.WAITING);
     }
 
     public void rejectReservation(Long reservationId) {
