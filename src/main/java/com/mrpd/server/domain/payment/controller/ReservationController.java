@@ -41,8 +41,7 @@ public class ReservationController {
     }
 
     @PatchMapping("/{id}/reject")
-    public ResponseEntity<Void> rejectReservation(
-            @PathVariable Long id) {
+    public ResponseEntity<Void> rejectReservation(@PathVariable Long id) {
         reservationService.rejectReservation(id);
 
         return ResponseEntity.ok().build();

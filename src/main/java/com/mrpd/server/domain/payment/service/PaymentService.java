@@ -16,7 +16,6 @@ import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
-
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -146,7 +145,11 @@ public class PaymentService {
 
     @Transactional
     public void processPaymentSuccess(
-            Map<String, String> resultMap, Long buyerId, Long mateId, Integer hours, Integer peopleCount) {
+            Map<String, String> resultMap,
+            Long buyerId,
+            Long mateId,
+            Integer hours,
+            Integer peopleCount) {
         String resultCode = resultMap.get("resultCode");
         if (!"0000".equals(resultCode)) {
             throw new RuntimeException("결제 승인 실패: " + resultMap.get("resultMsg"));
@@ -214,7 +217,8 @@ public class PaymentService {
                             return PaymentHistoryDto.builder()
                                     .id(payment.getId())
                                     .mateId(supporter != null ? supporter.getId() : null)
-                                    .mateName(supporter != null ? supporter.getName() : "알 수 없는 메이트")
+                                    .mateName(
+                                            supporter != null ? supporter.getName() : "알 수 없는 메이트")
                                     .mateProfile(profileUrl)
                                     .amount(payment.getAmount())
                                     .hours(payment.getHours())
@@ -240,8 +244,9 @@ public class PaymentService {
         List<Long> paymentIds = payments.stream().map(Payment::getId).toList();
         List<Reservation> reservations = reservationRepository.findAllByPaymentIdIn(paymentIds);
 
-        Map<Long, Reservation> reservationMap = reservations.stream()
-                .collect(Collectors.toMap(r -> r.getPayment().getId(), r -> r));
+        Map<Long, Reservation> reservationMap =
+                reservations.stream()
+                        .collect(Collectors.toMap(r -> r.getPayment().getId(), r -> r));
         Supporter supporter = supporterRepository.findById(mateId).orElse(null);
 
         double feeRate = 0.15;
@@ -261,7 +266,8 @@ public class PaymentService {
                                     .id(p.getId())
                                     .buyerNickname(p.getBuyer().getNickname())
                                     .mateId(mateId)
-                                    .mateName(supporter != null ? supporter.getName() : "알 수 없는 메이트")
+                                    .mateName(
+                                            supporter != null ? supporter.getName() : "알 수 없는 메이트")
                                     .totalAmount(total)
                                     .fee(fee)
                                     .settlementAmount(total - fee)
@@ -282,14 +288,14 @@ public class PaymentService {
 
     @Transactional
     public void completeSettlement(Long mateId) {
-        List<Payment> waitingPayments = paymentRepository.findByMateIdAndSettlementStatus(
-                mateId, Payment.SettlementStatus.WAITING);
+        List<Payment> waitingPayments =
+                paymentRepository.findByMateIdAndSettlementStatus(
+                        mateId, Payment.SettlementStatus.WAITING);
         if (waitingPayments.isEmpty()) {
             throw new IllegalArgumentException("정산 대기 중인 결제 내역이 없습니다. 메이트 ID: " + mateId);
         }
-        waitingPayments.forEach(payment ->
-                payment.setSettlementStatus(Payment.SettlementStatus.COMPLETED)
-        );
+        waitingPayments.forEach(
+                payment -> payment.setSettlementStatus(Payment.SettlementStatus.COMPLETED));
     }
 
     @Transactional
@@ -336,19 +342,21 @@ public class PaymentService {
     @Transactional(readOnly = true)
     public List<SettlementListDto> getAllSettlementList() {
         List<Payment> payments = paymentRepository.findAllWithDetails();
-        List<Long> mateIds = payments.stream()
-                .map(p -> p.getMate().getId())
-                .distinct()
-                .toList();
+        List<Long> mateIds = payments.stream().map(p -> p.getMate().getId()).distinct().toList();
 
-        Map<Long, Supporter> supporterMap = supporterRepository.findAllById(mateIds).stream()
-                .collect(Collectors.toMap(Supporter::getId, s -> s));
+        Map<Long, Supporter> supporterMap =
+                supporterRepository.findAllById(mateIds).stream()
+                        .collect(Collectors.toMap(Supporter::getId, s -> s));
 
-        Map<String, List<Payment>> groupedBySupporter = payments.stream()
-                .filter(p -> p.getStatus() == Payment.PaymentStatus.PAID)
-                .collect(Collectors.groupingBy(p ->
-                        p.getMate().getId() + ":" + p.getSettlementStatus().name()
-                ));
+        Map<String, List<Payment>> groupedBySupporter =
+                payments.stream()
+                        .filter(p -> p.getStatus() == Payment.PaymentStatus.PAID)
+                        .collect(
+                                Collectors.groupingBy(
+                                        p ->
+                                                p.getMate().getId()
+                                                        + ":"
+                                                        + p.getSettlementStatus().name()));
 
         return groupedBySupporter.entrySet().stream()
                 .map(
@@ -432,9 +440,12 @@ public class PaymentService {
             os.write(respJson.toString().getBytes(StandardCharsets.UTF_8));
             os.flush();
         }
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+        try (BufferedReader br =
+                new BufferedReader(
+                        new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
             String responseLine = br.readLine();
-            Map<String, Object> responseMap = objectMapper.readValue(responseLine, new TypeReference<>() {});
+            Map<String, Object> responseMap =
+                    objectMapper.readValue(responseLine, new TypeReference<>() {});
             String resultCode = (String) responseMap.get("resultCode");
 
             if ("00".equals(resultCode) || "0000".equals(resultCode)) {
@@ -458,8 +469,10 @@ public class PaymentService {
 
     @Transactional(readOnly = true)
     public List<SettlementListDto> getSettlementListByUserId(Long userId) {
-        Supporter supporter = supporterRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("서포터즈 권한이 없는 사용자입니다."));
+        Supporter supporter =
+                supporterRepository
+                        .findByUserId(userId)
+                        .orElseThrow(() -> new RuntimeException("서포터즈 권한이 없는 사용자입니다."));
         return getMateSettlementList(supporter.getId());
     }
 }

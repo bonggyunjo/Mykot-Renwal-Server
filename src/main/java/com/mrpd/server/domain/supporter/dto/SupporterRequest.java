@@ -5,8 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
-
-import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -139,7 +137,9 @@ public class SupporterRequest {
 
     @Schema(description = "추가 옵션")
     private List<AdditionalOptionDto> additionalOptions;
-    @Getter @Setter
+
+    @Getter
+    @Setter
     public static class AdditionalOptionDto {
         private String name;
         private Long price;

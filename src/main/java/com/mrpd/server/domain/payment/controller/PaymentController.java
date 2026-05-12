@@ -55,10 +55,11 @@ public class PaymentController {
         Long dbServiceRate = supporter.getServiceRate();
         Long serverCalculatedAmount = dbServiceRate * hours * peopleCount;
         if (optionNames != null && !optionNames.isEmpty()) {
-            Long optionsTotal = supporter.getAdditionalOptions().stream()
-                    .filter(opt -> optionNames.contains(opt.getName()))
-                    .mapToLong(SupporterOption::getPrice)
-                    .sum();
+            Long optionsTotal =
+                    supporter.getAdditionalOptions().stream()
+                            .filter(opt -> optionNames.contains(opt.getName()))
+                            .mapToLong(SupporterOption::getPrice)
+                            .sum();
             serverCalculatedAmount += optionsTotal;
         }
         if (!serverCalculatedAmount.equals(clientAmount)) {
@@ -140,7 +141,7 @@ public class PaymentController {
             Long buyerId = Long.parseLong(dataMap.getOrDefault("buyerId", "0"));
             Long mateId = Long.parseLong(dataMap.getOrDefault("mateId", "0"));
             Integer hours = Integer.parseInt(dataMap.getOrDefault("hours", "1"));
-            Integer peopleCount = Integer.parseInt(dataMap.getOrDefault("peopleCount","1"));
+            Integer peopleCount = Integer.parseInt(dataMap.getOrDefault("peopleCount", "1"));
 
             paymentService.processPaymentSuccess(resultMap, buyerId, mateId, hours, peopleCount);
 

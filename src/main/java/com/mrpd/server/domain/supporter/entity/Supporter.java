@@ -4,7 +4,6 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
-
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;

@@ -173,13 +173,16 @@ public class SupporterService {
         }
 
         if (request.getAdditionalOptions() != null && !request.getAdditionalOptions().isEmpty()) {
-            List<SupporterOption> options = request.getAdditionalOptions().stream()
-                    .map(optDto -> SupporterOption.builder()
-                            .supporter(supporter)
-                            .name(optDto.getName())
-                            .price(optDto.getPrice())
-                            .build())
-                    .collect(Collectors.toList());
+            List<SupporterOption> options =
+                    request.getAdditionalOptions().stream()
+                            .map(
+                                    optDto ->
+                                            SupporterOption.builder()
+                                                    .supporter(supporter)
+                                                    .name(optDto.getName())
+                                                    .price(optDto.getPrice())
+                                                    .build())
+                            .collect(Collectors.toList());
             supporter.setAdditionalOptions(options);
         }
 
@@ -308,13 +311,16 @@ public class SupporterService {
         }
         response.setForeignServiceAvailable(supporter.isForeignServiceAvailable());
 
-        if (supporter.getAdditionalOptions() != null && !supporter.getAdditionalOptions().isEmpty()) {
+        if (supporter.getAdditionalOptions() != null
+                && !supporter.getAdditionalOptions().isEmpty()) {
             List<SupporterResponse.AdditionalOptionDto> optionResponses =
                     supporter.getAdditionalOptions().stream()
-                            .map(opt -> SupporterResponse.AdditionalOptionDto.builder()
-                                    .name(opt.getName())
-                                    .price(opt.getPrice())
-                                    .build())
+                            .map(
+                                    opt ->
+                                            SupporterResponse.AdditionalOptionDto.builder()
+                                                    .name(opt.getName())
+                                                    .price(opt.getPrice())
+                                                    .build())
                             .collect(Collectors.toList());
 
             response.setAdditionalOptions(optionResponses);
@@ -428,7 +434,7 @@ public class SupporterService {
             isMajorInfoChanged = true;
         }
 
-            if (request.getCertifications() != null) {
+        if (request.getCertifications() != null) {
             if (supporter.getCertifications().size() != request.getCertifications().size()) {
                 isMajorInfoChanged = true;
             } else {
@@ -555,13 +561,16 @@ public class SupporterService {
         if (request.getAdditionalOptions() != null) {
             supporter.getAdditionalOptions().clear();
 
-            List<SupporterOption> newOptions = request.getAdditionalOptions().stream()
-                    .map(optDto -> SupporterOption.builder()
-                            .supporter(supporter)
-                            .name(optDto.getName())
-                            .price(optDto.getPrice())
-                            .build())
-                    .collect(Collectors.toList());
+            List<SupporterOption> newOptions =
+                    request.getAdditionalOptions().stream()
+                            .map(
+                                    optDto ->
+                                            SupporterOption.builder()
+                                                    .supporter(supporter)
+                                                    .name(optDto.getName())
+                                                    .price(optDto.getPrice())
+                                                    .build())
+                            .collect(Collectors.toList());
 
             supporter.getAdditionalOptions().addAll(newOptions);
         }
