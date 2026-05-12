@@ -182,6 +182,9 @@ public class UserService {
         final String platform = StringUtils.hasText(headerPlatform) ? headerPlatform : "web";
 
         String refreshToken = getCookieValue(request, "refreshToken");
+        if (!StringUtils.hasText(refreshToken)) {
+            refreshToken = request.getHeader("Refresh-Token");
+        }
 
         if (StringUtils.hasText(refreshToken)) {
             Optional<User> userOpt = "app".equals(platform) 
@@ -196,7 +199,6 @@ public class UserService {
         }
 
         tokenService.clearAuthCookies(response);
-
         return new RsData<>("200", "로그아웃되었습니다.");
     }
 
