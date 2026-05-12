@@ -39,15 +39,22 @@ public class TokenService {
 
     public String makeAuthCookies(User user, HttpServletResponse response, boolean isKeepLogin) {
         String accessToken = jwtProvider.genAccessToken(user);
-        String refreshToken = user.getRefreshToken();
 
+        // 🌟 1. 요청 헤더에서 플랫폼 정보 가져오기 (기본값: web)
+        String platform = getPlatformFromRequest();
+
+        // 🌟 2. 플랫폼에 맞는 Refresh Token 가져오기
+        String refreshToken = user.getRefreshTokenByPlatform(platform);
+
+        // 🌟 3. 토큰이 없거나 만료 임박 시 새로 발급 후 플랫폼별 필드에 저장
         if (refreshToken == null
                 || jwtProvider.getRemainingSeconds(refreshToken) < 60 * 60 * 24 * 7) {
             refreshToken = jwtProvider.genRefreshToken(user);
-            user.setRefreshToken(refreshToken);
+            user.setRefreshTokenByPlatform(platform, refreshToken); // 새로 만든 엔티티 메서드 사용
             userRepository.save(user);
         }
 
+        // 이하 쿠키 및 헤더 세팅 로직 동일
         setCookie(response, "accessToken", accessToken, 3600);
         int refreshTokenMaxAge = isKeepLogin ? 60 * 60 * 24 * 30 : -1;
         setCookie(response, "refreshToken", refreshToken, refreshTokenMaxAge);
@@ -56,6 +63,12 @@ public class TokenService {
         response.setHeader("Refresh-Token", refreshToken);
 
         return accessToken;
+    }
+
+    // 🌟 플랫폼 확인용 헬퍼 메서드 추가
+    private String getPlatformFromRequest() {
+        String platform = httpServletRequest.getHeader("X-Client-Platform");
+        return StringUtils.hasText(platform) ? platform.toLowerCase() : "web";
     }
 
     /**

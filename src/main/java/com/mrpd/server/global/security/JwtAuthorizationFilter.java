@@ -22,7 +22,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/** JWT 인증/인가 필터 수정한 포인트: 토큰이 없는 경우 401을 내뱉지 않고 SecurityConfig의 permitAll 설정을 따르도록 수정함. */
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -44,21 +43,35 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         }
 
         String requestURI = request.getRequestURI();
+
+        if (requestURI.equals("/api/v1/users/login") || requestURI.equals("/api/v1/users/signup")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String method = request.getMethod();
         String accessToken = _getAccessToken(request);
 
         boolean isResourceAccess =
                 method.equals("GET")
-                                && (requestURI.startsWith("/api/v1/files")
-                                        || requestURI.startsWith("/api/v1/friends")
-                                        || requestURI.startsWith("/api/v1/post")
-                                        || requestURI.startsWith("/api/v1/routes")
-                                        || requestURI.startsWith("/api/v1/tour")
-                                        || requestURI.startsWith("/api/v1/supporters")
-                                        || requestURI.startsWith("/api/v1/search"))
+                        && (requestURI.startsWith("/api/v1/files")
+                        || requestURI.startsWith("/api/v1/friends")
+                        || requestURI.startsWith("/api/v1/post")
+                        || requestURI.startsWith("/api/v1/routes")
+                        || requestURI.startsWith("/api/v1/tour")
+                        || requestURI.startsWith("/api/v1/supporters")
+                        || requestURI.startsWith("/api/v1/search"))
                         || requestURI.startsWith("/api/v1/popups");
 
         boolean isPublic = isPublicUri(requestURI) || isResourceAccess;
+
+        String platform = request.getHeader("X-Client-Platform");
+        if (!StringUtils.hasText(platform)) platform = "web";
+
+        String clientRefreshToken = request.getHeader("Refresh-Token");
+        if (!StringUtils.hasText(clientRefreshToken)) {
+            clientRefreshToken = _getCookie(request, "refreshToken");
+        }
 
         String targetToken = accessToken;
 
@@ -66,27 +79,33 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 || !authService.validationToken(accessToken)
                 || authService.isTokenExpiringSoon(accessToken)) {
 
-            String refreshToken = request.getHeader("Refresh-Token");
-            if (!StringUtils.hasText(refreshToken)) {
-                refreshToken = _getCookie(request, "refreshToken");
-            }
-
-            if (StringUtils.hasText(refreshToken)) {
+            if (StringUtils.hasText(clientRefreshToken)) {
                 try {
-                    User user =
-                            userRepository
-                                    .findByRefreshToken(refreshToken)
-                                    .orElseThrow(
-                                            () ->
-                                                    new BusinessLogicException(
-                                                            ExceptionCode.INVALID_TOKEN));
+                    User user = "app".equals(platform)
+                            ? userRepository.findByAppRefreshToken(clientRefreshToken).orElse(null)
+                            : userRepository.findByWebRefreshToken(clientRefreshToken).orElse(null);
+
+                    if (user == null) {
+                        if (isPublic) {
+                            filterChain.doFilter(request, response);
+                            return;
+                        }
+
+                        if ("web".equals(platform)) {
+                            tokenService.clearAuthCookies(response); 
+                            
+                            _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "DUPLICATE_LOGIN", "다른 브라우저에서 로그인하여 로그아웃됩니다.");
+                            return;
+                        }
+                        throw new BusinessLogicException(ExceptionCode.INVALID_TOKEN);
+                    }
 
                     targetToken = tokenService.makeAuthCookies(user, response, true);
 
                     response.setHeader("Authorization", "Bearer " + targetToken);
-                    response.setHeader("Refresh-Token", user.getRefreshToken());
+                    response.setHeader("Refresh-Token", user.getRefreshTokenByPlatform(platform));
 
-                    log.info("사용자 {}의 세션이 필터에서 자동으로 연장되었습니다.", user.getAccountId());
+                    log.info("사용자 {}의 세션이 필터에서 자동으로 연장되었습니다. (플랫폼: {})", user.getAccountId(), platform);
 
                     SecurityUser securityUser = authService.getUserFromAccessToken(targetToken);
                     SecurityContextHolder.getContext()
@@ -104,6 +123,28 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             if (authService.validationToken(targetToken)) {
                 try {
                     SecurityUser securityUser = authService.getUserFromAccessToken(targetToken);
+
+                    if ("web".equals(platform)) {
+                        User user = userRepository.findByAccountId(securityUser.getUsername()).orElse(null);
+                        
+                        if (user != null) {
+                            String dbWebToken = user.getWebRefreshToken();
+                            if (StringUtils.hasText(dbWebToken) && !dbWebToken.equals(clientRefreshToken)) {
+                                log.warn("중복 로그인 즉시 감지 - 튕겨냄: {}", user.getAccountId());
+                                
+                                if (isPublic) {
+                                    filterChain.doFilter(request, response);
+                                    return;
+                                }
+
+                                tokenService.clearAuthCookies(response);
+
+                                _sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "DUPLICATE_LOGIN", "다른 브라우저에서 로그인하여 로그아웃됩니다.");
+                                return;
+                            }
+                        }
+                    }
+
                     SecurityContextHolder.getContext()
                             .setAuthentication(securityUser.getAuthentication());
                 } catch (Exception e) {
@@ -114,7 +155,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         if (SecurityContextHolder.getContext().getAuthentication() == null && !isPublic) {
             _sendErrorResponse(
-                    response, HttpServletResponse.SC_UNAUTHORIZED, "Invalid or expired session.");
+                    response, HttpServletResponse.SC_UNAUTHORIZED, "F-1", "Invalid or expired session.");
             return;
         }
 
@@ -126,20 +167,17 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         if (bearerToken != null && bearerToken.startsWith("Bearer ")) {
             return bearerToken.substring(7);
         }
-
         return _getCookie(request, "accessToken");
     }
 
-    /** 에러 응답을 JSON 형식으로 즉시 반환합니다. */
-    private void _sendErrorResponse(HttpServletResponse response, int status, String message)
+    private void _sendErrorResponse(HttpServletResponse response, int status, String resultCode, String message)
             throws IOException {
         response.setStatus(status);
         response.setContentType("application/json;charset=UTF-8");
-        String json = String.format("{\"resultCode\": \"F-1\", \"msg\": \"%s\"}", message);
+        String json = String.format("{\"resultCode\": \"%s\", \"msg\": \"%s\"}", resultCode, message);
         response.getWriter().write(json);
     }
 
-    /** 필터를 거치지 않을 공개 URI 목록 [수정 포인트] 중복 확인 API들을 목록에 포함시켰습니다. */
     private boolean isPublicUri(String uri) {
         return uri.startsWith("/swagger-ui")
                 || uri.startsWith("/v3/api-docs")
@@ -147,6 +185,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 || uri.contains("/users/check-nickname")
                 || uri.contains("/users/find-account-id")
                 || uri.contains("/users/check-email")
+                || uri.contains("/users/refresh")
                 || uri.startsWith("/api/v1/auth/")
                 || uri.contains("/password")
                 || uri.contains("/google-reviews")
@@ -164,17 +203,5 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 .findFirst()
                 .map(Cookie::getValue)
                 .orElse("");
-    }
-
-    private void _addHeaderCookie(String tokenName, String token) {
-        ResponseCookie cookie =
-                ResponseCookie.from(tokenName, token)
-                        .path("/")
-                        .sameSite("Lax")
-                        .secure(false)
-                        .httpOnly(true)
-                        .maxAge(60 * 60)
-                        .build();
-        resp.addHeader("Set-Cookie", cookie.toString());
     }
 }

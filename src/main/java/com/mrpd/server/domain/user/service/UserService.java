@@ -143,6 +143,10 @@ public class UserService {
             throw new BusinessLogicException(ExceptionCode.INCORRECT_PASSWORD);
         }
 
+        String platform = httpServletRequest.getHeader("X-Client-Platform");
+        if (!StringUtils.hasText(platform)) platform = "web";
+        user.setRefreshTokenByPlatform(platform, null);
+
         String accessToken = tokenService.makeAuthCookies(user, response, request.isKeepLogin());
 
         String refreshToken = "";
@@ -170,20 +174,25 @@ public class UserService {
     }
 
     /**
-     * 사용자 로그아웃을 처리합니다.
-     *
-     * @param request HTTP 요청 객체
-     * @param response HTTP 응답 객체
-     * @return 로그아웃 처리 결과
+     * 사용자 로그아웃을 처리합니다. (플랫폼별 컬럼 null 처리 추가)
      */
     @Transactional
     public RsData<?> logout(HttpServletRequest request, HttpServletResponse response) {
+        String headerPlatform = request.getHeader("X-Client-Platform");
+        final String platform = StringUtils.hasText(headerPlatform) ? headerPlatform : "web";
+
         String refreshToken = getCookieValue(request, "refreshToken");
 
         if (StringUtils.hasText(refreshToken)) {
-            userRepository
-                    .findByRefreshToken(refreshToken)
-                    .ifPresent(user -> user.setRefreshToken(null));
+            Optional<User> userOpt = "app".equals(platform) 
+                    ? userRepository.findByAppRefreshToken(refreshToken) 
+                    : userRepository.findByWebRefreshToken(refreshToken);
+            
+            userOpt.ifPresent(user -> {
+                user.setRefreshTokenByPlatform(platform, null);
+                userRepository.save(user);
+                log.info("로그아웃 처리 완료 - 사용자: {}, 플랫폼: {} 컬럼 null 처리됨", user.getAccountId(), platform);
+            });
         }
 
         tokenService.clearAuthCookies(response);
@@ -204,7 +213,7 @@ public class UserService {
         }
         return null;
     }
-
+    
     /**
      * 회원 정보를 수정합니다.
      *

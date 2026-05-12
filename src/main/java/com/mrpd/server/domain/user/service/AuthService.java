@@ -43,21 +43,24 @@ public class AuthService {
     }
 
     /**
-     * Refresh Token을 이용해 새로운 Access Token을 발급합니다.
+     * Refresh Token을 이용해 새로운 Access Token을 발급합니다. (플랫폼 분리 적용)
      *
-     * <p>1. 전달받은 refreshToken으로 유저 정보를 조회합니다.<br>
-     * 2. 유효한 토큰이면 새로운 accessToken을 생성합니다.
-     *
+     * @param platform 클라이언트 플랫폼 ("web" 또는 "app")
      * @param refreshToken 클라이언트에서 전달받은 Refresh Token
      * @return 새로운 Access Token을 포함한 {@link RsData} 객체
      * @throws BusinessLogicException 유효하지 않은 토큰일 경우 발생
      */
-    public RsData<String> refreshAccessToken(String refreshToken) {
-        log.info("Refresh Token: " + refreshToken);
-        User user =
-                userRepository
-                        .findByRefreshToken(refreshToken)
-                        .orElseThrow(() -> new BusinessLogicException(ExceptionCode.INVALID_TOKEN));
+    public RsData<String> refreshAccessToken(String platform, String refreshToken) {
+        log.info("Refresh Token: " + refreshToken + ", Platform: " + platform);
+        
+        User user;
+        if ("app".equals(platform)) {
+            user = userRepository.findByAppRefreshToken(refreshToken)
+                    .orElseThrow(() -> new BusinessLogicException(ExceptionCode.INVALID_TOKEN));
+        } else {
+            user = userRepository.findByWebRefreshToken(refreshToken)
+                    .orElseThrow(() -> new BusinessLogicException(ExceptionCode.INVALID_TOKEN));
+        }
 
         String accessToken = jwtProvider.genAccessToken(user);
 
