@@ -34,9 +34,16 @@ public class ReservationController {
         return new RsData<>("200", "조회 성공", data);
     }
 
-    @PostMapping("/{id}/confirm")
+    @PatchMapping("/{id}/confirm")
     public RsData<Void> confirm(@PathVariable Long id) {
         reservationService.confirmReservation(id);
         return new RsData<>("200", "예약이 수락되었습니다.");
+    }
+
+    @PatchMapping("/{id}/reject")
+    public ResponseEntity<Void> rejectReservation(@PathVariable Long id) {
+        reservationService.rejectReservation(id);
+
+        return ResponseEntity.ok().build();
     }
 }

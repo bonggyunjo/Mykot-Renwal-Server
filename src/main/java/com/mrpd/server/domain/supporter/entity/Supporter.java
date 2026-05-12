@@ -4,7 +4,9 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -110,4 +112,13 @@ public class Supporter extends BaseEntity {
 
     @Column(nullable = false)
     private Double customFeeRate = 0.15;
+
+    @OneToMany(mappedBy = "supporter", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<SupporterOption> additionalOptions = new ArrayList<>();
+
+    public void addOption(SupporterOption option) {
+        additionalOptions.add(option);
+        option.setSupporter(this);
+    }
 }

@@ -4,6 +4,7 @@ import com.mrpd.server.domain.payment.dto.PaymentHistoryDto;
 import com.mrpd.server.domain.payment.dto.SettlementListDto;
 import com.mrpd.server.domain.payment.service.PaymentService;
 import com.mrpd.server.domain.supporter.entity.Supporter;
+import com.mrpd.server.domain.supporter.entity.SupporterOption;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,9 +38,12 @@ public class PaymentController {
 
     @GetMapping("/generate-url")
     @ResponseBody
+    @Transactional(readOnly = true)
     public ResponseEntity<Map<String, String>> generatePaymentUrl(
             @RequestParam("amount") Long clientAmount,
             @RequestParam("hours") Integer hours,
+            @RequestParam("peopleCount") Integer peopleCount,
+            @RequestParam(value = "optionNames", required = false) List<String> optionNames,
             @RequestParam("mateId") Long mateId,
             @RequestParam("buyerId") Long buyerId) {
 
@@ -46,8 +51,17 @@ public class PaymentController {
                 supporterRepository
                         .findById(mateId)
                         .orElseThrow(() -> new RuntimeException("해당 메이트 정보를 찾을 수 없습니다."));
+
         Long dbServiceRate = supporter.getServiceRate();
-        Long serverCalculatedAmount = dbServiceRate * hours;
+        Long serverCalculatedAmount = dbServiceRate * hours * peopleCount;
+        if (optionNames != null && !optionNames.isEmpty()) {
+            Long optionsTotal =
+                    supporter.getAdditionalOptions().stream()
+                            .filter(opt -> optionNames.contains(opt.getName()))
+                            .mapToLong(SupporterOption::getPrice)
+                            .sum();
+            serverCalculatedAmount += optionsTotal;
+        }
         if (!serverCalculatedAmount.equals(clientAmount)) {
             throw new RuntimeException("결제 금액이 불일치합니다.");
         }
@@ -55,8 +69,8 @@ public class PaymentController {
         String baseUrl = paymentService.getBackUrl();
         String paymentUrl =
                 String.format(
-                        "%s/api/v1/payment/request?amount=%s&hours=%s&mateId=%s&buyerId=%s",
-                        backUrl, serverCalculatedAmount, hours, mateId, buyerId);
+                        "%s/api/v1/payment/request?amount=%s&hours=%s&peopleCount=%s&mateId=%s&buyerId=%s",
+                        backUrl, serverCalculatedAmount, hours, peopleCount, mateId, buyerId);
 
         Map<String, String> response = new HashMap<>();
         response.put("paymentUrl", paymentUrl);
@@ -127,8 +141,9 @@ public class PaymentController {
             Long buyerId = Long.parseLong(dataMap.getOrDefault("buyerId", "0"));
             Long mateId = Long.parseLong(dataMap.getOrDefault("mateId", "0"));
             Integer hours = Integer.parseInt(dataMap.getOrDefault("hours", "1"));
+            Integer peopleCount = Integer.parseInt(dataMap.getOrDefault("peopleCount", "1"));
 
-            paymentService.processPaymentSuccess(resultMap, buyerId, mateId, hours);
+            paymentService.processPaymentSuccess(resultMap, buyerId, mateId, hours, peopleCount);
 
             model.addAttribute(
                     "script",
@@ -168,8 +183,8 @@ public class PaymentController {
     @GetMapping("/settlement")
     public ResponseEntity<?> getMateSettlementList(
             @AuthenticationPrincipal SecurityUser userDetails) {
-        Long mateUserId = userDetails.getId();
-        List<SettlementListDto> settlements = paymentService.getMateSettlementList(mateUserId);
+        Long userId = userDetails.getId();
+        List<SettlementListDto> settlements = paymentService.getSettlementListByUserId(userId);
 
         return ResponseEntity.ok(Map.of("data", settlements));
     }

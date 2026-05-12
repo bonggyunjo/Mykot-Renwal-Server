@@ -209,4 +209,14 @@ public class SupporterResponse {
 
     @Schema(description = "외국인 관광객 서비스 제공 여부 (무료 지원 동의)", example = "true")
     private boolean foreignServiceAvailable;
+
+    private List<AdditionalOptionDto> additionalOptions;
+
+    @Getter
+    @Setter
+    @Builder
+    public static class AdditionalOptionDto {
+        private String name;
+        private Long price;
+    }
 }

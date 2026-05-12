@@ -7,6 +7,6 @@ import lombok.*;
 @Builder
 public class ReservationDto {
     private Long id;
-    private String status; // PENDING, CONFIRMED 등
+    private String status;
     private Long paymentId;
 }
