@@ -5,6 +5,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
+
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -134,4 +136,12 @@ public class SupporterRequest {
 
     @Schema(description = "외국인 관광객 서비스 제공 여부 (무료 지원 동의)", example = "true")
     private boolean foreignServiceAvailable;
+
+    @Schema(description = "추가 옵션")
+    private List<AdditionalOptionDto> additionalOptions;
+    @Getter @Setter
+    public static class AdditionalOptionDto {
+        private String name;
+        private Long price;
+    }
 }

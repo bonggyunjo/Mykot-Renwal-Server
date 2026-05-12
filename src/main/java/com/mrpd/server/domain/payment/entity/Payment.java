@@ -60,4 +60,8 @@ public class Payment extends BaseEntity {
         COMPLETED,
         NOT_STARTED
     }
+
+    @Column(name = "people_count", nullable = false)
+    @Builder.Default
+    private Integer peopleCount = 1;
 }

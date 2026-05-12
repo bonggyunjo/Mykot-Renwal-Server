@@ -146,7 +146,7 @@ public class PaymentService {
 
     @Transactional
     public void processPaymentSuccess(
-            Map<String, String> resultMap, Long buyerId, Long mateId, Integer hours) {
+            Map<String, String> resultMap, Long buyerId, Long mateId, Integer hours, Integer peopleCount) {
         String resultCode = resultMap.get("resultCode");
         if (!"0000".equals(resultCode)) {
             throw new RuntimeException("결제 승인 실패: " + resultMap.get("resultMsg"));
@@ -172,6 +172,7 @@ public class PaymentService {
                         .buyer(buyer)
                         .mate(supporter)
                         .hours(hours)
+                        .peopleCount(peopleCount)
                         .build();
 
         paymentRepository.save(payment);

@@ -171,6 +171,18 @@ public class SupporterService {
                 supporter.getAttachments().add(attachment);
             }
         }
+
+        if (request.getAdditionalOptions() != null && !request.getAdditionalOptions().isEmpty()) {
+            List<SupporterOption> options = request.getAdditionalOptions().stream()
+                    .map(optDto -> SupporterOption.builder()
+                            .supporter(supporter)
+                            .name(optDto.getName())
+                            .price(optDto.getPrice())
+                            .build())
+                    .collect(Collectors.toList());
+            supporter.setAdditionalOptions(options);
+        }
+
         supporterRepository.save(supporter);
     }
 
@@ -295,6 +307,19 @@ public class SupporterService {
                             });
         }
         response.setForeignServiceAvailable(supporter.isForeignServiceAvailable());
+
+        if (supporter.getAdditionalOptions() != null && !supporter.getAdditionalOptions().isEmpty()) {
+            List<SupporterResponse.AdditionalOptionDto> optionResponses =
+                    supporter.getAdditionalOptions().stream()
+                            .map(opt -> SupporterResponse.AdditionalOptionDto.builder()
+                                    .name(opt.getName())
+                                    .price(opt.getPrice())
+                                    .build())
+                            .collect(Collectors.toList());
+
+            response.setAdditionalOptions(optionResponses);
+        }
+
         return response;
     }
 
@@ -402,7 +427,8 @@ public class SupporterService {
                 || !Objects.equals(supporter.getRateType(), request.getRateType())) {
             isMajorInfoChanged = true;
         }
-        if (request.getCertifications() != null) {
+
+            if (request.getCertifications() != null) {
             if (supporter.getCertifications().size() != request.getCertifications().size()) {
                 isMajorInfoChanged = true;
             } else {
@@ -524,6 +550,20 @@ public class SupporterService {
                             .collect(Collectors.toSet());
             supporter.getCertifications().clear();
             supporter.getCertifications().addAll(certifications);
+        }
+
+        if (request.getAdditionalOptions() != null) {
+            supporter.getAdditionalOptions().clear();
+
+            List<SupporterOption> newOptions = request.getAdditionalOptions().stream()
+                    .map(optDto -> SupporterOption.builder()
+                            .supporter(supporter)
+                            .name(optDto.getName())
+                            .price(optDto.getPrice())
+                            .build())
+                    .collect(Collectors.toList());
+
+            supporter.getAdditionalOptions().addAll(newOptions);
         }
 
         if (isMajorInfoChanged) {
