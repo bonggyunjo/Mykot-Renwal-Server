@@ -69,7 +69,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                     user.getEmail(),
                     securityUsername,
                     securityPassword,
-                    user.getAuthorities(), // attributes
+                    user.getAuthorities(),
                     oAuth2User.getAttributes(),
                     registrationId.toUpperCase());
         } catch (BusinessLogicException e) {

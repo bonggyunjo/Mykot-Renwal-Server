@@ -222,6 +222,8 @@ public class ApiSecurityConfig {
                                         .authenticated()
                                         .requestMatchers(HttpMethod.GET, "/api/*/users/*/profile")
                                         .permitAll()
+                                        .requestMatchers(HttpMethod.POST, "/api/v1/users/refresh")
+                                        .permitAll()
 
                                         // 이메일 인증
                                         .requestMatchers(

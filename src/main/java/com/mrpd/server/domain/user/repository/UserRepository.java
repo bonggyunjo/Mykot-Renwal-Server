@@ -17,14 +17,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    /**
-     * Refresh Token으로 사용자를 조회합니다.
-     *
-     * @param refreshToken 조회할 Refresh Token
-     * @return 해당 Refresh Token을 가진 사용자 (Optional)
-     */
-    Optional<User> findByRefreshToken(String refreshToken);
-
     Optional<User> findByAccountId(String accountId);
 
     Optional<User> findByEmail(String email);
@@ -51,4 +43,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     // 사용자 가입 일자에 대한 상세 정보 확인
     List<User> findByCreatedAtBetweenOrderByCreatedAtDesc(LocalDateTime start, LocalDateTime end);
+
+    Optional<User> findByWebRefreshToken(String webRefreshToken);
+
+    Optional<User> findByAppRefreshToken(String appRefreshToken);
 }

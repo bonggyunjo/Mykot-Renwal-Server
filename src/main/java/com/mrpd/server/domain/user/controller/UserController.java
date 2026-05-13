@@ -84,7 +84,7 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    @Operation(summary = "로그인", description = "아이디와 비밀번호를 통해 인증을 수행하고 토큰 쿠키를 발급합니다.")
+    @Operation(summary = "로그인", description = "아이디와 비밀번호를 통해 인증을 수행하고 플랫폼별 토큰을 발급합니다.") // 설명 살짝 수정
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "로그인 성공"),
         @ApiResponse(responseCode = "401", description = "아이디 또는 비밀번호 불일치")
@@ -92,7 +92,10 @@ public class UserController {
     public RsData<?> login(
             @RequestBody LoginRequest request,
             HttpServletRequest httpServletRequest,
-            HttpServletResponse response) {
+            HttpServletResponse response,
+            @RequestHeader(value = "X-Client-Platform", required = false, defaultValue = "web")
+                    String platform) {
+
         return userService.login(request, response, httpServletRequest);
     }
 
@@ -219,5 +222,15 @@ public class UserController {
 
         RsData<UserPublicProfileResponse> rsData = userService.getUserPublicProfile(id);
         return ResponseEntity.ok(rsData);
+    }
+
+    @PostMapping("/refresh")
+    @Operation(summary = "토큰 재발급", description = "Refresh Token을 이용해 새로운 Access Token을 발급받습니다.")
+    public RsData<String> refresh(
+            @RequestHeader(value = "Refresh-Token") String refreshToken,
+            @RequestHeader(value = "X-Client-Platform", required = false, defaultValue = "web")
+                    String platform) {
+
+        return authService.refreshAccessToken(platform, refreshToken);
     }
 }

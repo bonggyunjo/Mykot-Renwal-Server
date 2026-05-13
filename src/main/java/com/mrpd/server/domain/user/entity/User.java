@@ -1,6 +1,5 @@
 package com.mrpd.server.domain.user.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.domain.expert.entity.Expert;
 import com.mrpd.server.domain.friends.entity.BenefitPartner;
@@ -74,10 +73,25 @@ public class User extends BaseEntity {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
-    /** Refresh Token (응답에서 제외됨) */
-    @JsonIgnore
-    @Column(name = "refresh_token", length = 512)
-    private String refreshToken;
+    /** 웹용 토큰 */
+    @Column(columnDefinition = "TEXT")
+    private String webRefreshToken;
+
+    /** 앱용 토큰 */
+    @Column(columnDefinition = "TEXT")
+    private String appRefreshToken;
+
+    public String getRefreshTokenByPlatform(String platform) {
+        return "app".equals(platform) ? appRefreshToken : webRefreshToken;
+    }
+
+    public void setRefreshTokenByPlatform(String platform, String token) {
+        if ("app".equals(platform)) {
+            this.appRefreshToken = token;
+        } else {
+            this.webRefreshToken = token;
+        }
+    }
 
     /** 소셜 로그인 제공자 (예: "GOOGLE", "KAKAO") */
     @Column(name = "sso_provider", length = 50)
