@@ -45,7 +45,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findByCreatedAtBetweenOrderByCreatedAtDesc(LocalDateTime start, LocalDateTime end);
 
     Optional<User> findByWebRefreshToken(String webRefreshToken);
-    
+
     Optional<User> findByAppRefreshToken(String appRefreshToken);
-    
 }

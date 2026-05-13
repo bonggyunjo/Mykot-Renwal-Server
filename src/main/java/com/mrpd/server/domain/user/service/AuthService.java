@@ -52,14 +52,20 @@ public class AuthService {
      */
     public RsData<String> refreshAccessToken(String platform, String refreshToken) {
         log.info("Refresh Token: " + refreshToken + ", Platform: " + platform);
-        
+
         User user;
         if ("app".equals(platform)) {
-            user = userRepository.findByAppRefreshToken(refreshToken)
-                    .orElseThrow(() -> new BusinessLogicException(ExceptionCode.INVALID_TOKEN));
+            user =
+                    userRepository
+                            .findByAppRefreshToken(refreshToken)
+                            .orElseThrow(
+                                    () -> new BusinessLogicException(ExceptionCode.INVALID_TOKEN));
         } else {
-            user = userRepository.findByWebRefreshToken(refreshToken)
-                    .orElseThrow(() -> new BusinessLogicException(ExceptionCode.INVALID_TOKEN));
+            user =
+                    userRepository
+                            .findByWebRefreshToken(refreshToken)
+                            .orElseThrow(
+                                    () -> new BusinessLogicException(ExceptionCode.INVALID_TOKEN));
         }
 
         String accessToken = jwtProvider.genAccessToken(user);

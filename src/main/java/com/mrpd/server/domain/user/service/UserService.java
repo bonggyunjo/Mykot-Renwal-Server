@@ -173,9 +173,7 @@ public class UserService {
         return new RsData<>("200", "로그인하였습니다.", loginResponse);
     }
 
-    /**
-     * 사용자 로그아웃을 처리합니다. (플랫폼별 컬럼 null 처리 추가)
-     */
+    /** 사용자 로그아웃을 처리합니다. (플랫폼별 컬럼 null 처리 추가) */
     @Transactional
     public RsData<?> logout(HttpServletRequest request, HttpServletResponse response) {
         String headerPlatform = request.getHeader("X-Client-Platform");
@@ -187,15 +185,20 @@ public class UserService {
         }
 
         if (StringUtils.hasText(refreshToken)) {
-            Optional<User> userOpt = "app".equals(platform) 
-                    ? userRepository.findByAppRefreshToken(refreshToken) 
-                    : userRepository.findByWebRefreshToken(refreshToken);
-            
-            userOpt.ifPresent(user -> {
-                user.setRefreshTokenByPlatform(platform, null);
-                userRepository.save(user);
-                log.info("로그아웃 처리 완료 - 사용자: {}, 플랫폼: {} 컬럼 null 처리됨", user.getAccountId(), platform);
-            });
+            Optional<User> userOpt =
+                    "app".equals(platform)
+                            ? userRepository.findByAppRefreshToken(refreshToken)
+                            : userRepository.findByWebRefreshToken(refreshToken);
+
+            userOpt.ifPresent(
+                    user -> {
+                        user.setRefreshTokenByPlatform(platform, null);
+                        userRepository.save(user);
+                        log.info(
+                                "로그아웃 처리 완료 - 사용자: {}, 플랫폼: {} 컬럼 null 처리됨",
+                                user.getAccountId(),
+                                platform);
+                    });
         }
 
         tokenService.clearAuthCookies(response);
@@ -215,7 +218,7 @@ public class UserService {
         }
         return null;
     }
-    
+
     /**
      * 회원 정보를 수정합니다.
      *

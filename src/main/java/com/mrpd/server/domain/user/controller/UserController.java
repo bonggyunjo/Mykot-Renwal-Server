@@ -93,8 +93,9 @@ public class UserController {
             @RequestBody LoginRequest request,
             HttpServletRequest httpServletRequest,
             HttpServletResponse response,
-            @RequestHeader(value = "X-Client-Platform", required = false, defaultValue = "web") String platform) {
-        
+            @RequestHeader(value = "X-Client-Platform", required = false, defaultValue = "web")
+                    String platform) {
+
         return userService.login(request, response, httpServletRequest);
     }
 
@@ -227,8 +228,9 @@ public class UserController {
     @Operation(summary = "토큰 재발급", description = "Refresh Token을 이용해 새로운 Access Token을 발급받습니다.")
     public RsData<String> refresh(
             @RequestHeader(value = "Refresh-Token") String refreshToken,
-            @RequestHeader(value = "X-Client-Platform", required = false, defaultValue = "web") String platform) {
-        
+            @RequestHeader(value = "X-Client-Platform", required = false, defaultValue = "web")
+                    String platform) {
+
         return authService.refreshAccessToken(platform, refreshToken);
     }
 }
