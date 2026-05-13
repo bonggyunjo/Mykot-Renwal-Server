@@ -110,7 +110,7 @@ public class Supporter extends BaseEntity {
 
     @Builder.Default private boolean foreignServiceAvailable = false;
 
-    @Column(nullable = false)
+    @Column(name = "custom_fee_rate", nullable = false)
     private Double customFeeRate = 0.15;
 
     @OneToMany(mappedBy = "supporter", cascade = CascadeType.ALL, orphanRemoval = true)

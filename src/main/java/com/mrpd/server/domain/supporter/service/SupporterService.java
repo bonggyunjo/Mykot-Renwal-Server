@@ -65,6 +65,10 @@ public class SupporterService {
             List<MultipartFile> attachmentFiles) {
         Supporter supporter = supporterMapper.toEntity(request);
 
+        if (supporter.getCustomFeeRate() == null) {
+            supporter.setCustomFeeRate(0.15);
+        }
+
         if (request.getAvailableSchedules() != null && !request.getAvailableSchedules().isEmpty()) {
             Set<SupporterSchedule> schedules =
                     request.getAvailableSchedules().stream()
