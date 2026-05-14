@@ -103,6 +103,8 @@ public class ApiSecurityConfig {
                                         .authenticated()
                                         .requestMatchers(HttpMethod.PATCH, "/api/*/supporters/my")
                                         .authenticated()
+                                        .requestMatchers(HttpMethod.DELETE, "/api/*/supporters/*")
+                                        .authenticated()
                                         .requestMatchers("/api/*/admin/supporters/**")
                                         .hasRole("ADMIN")
                                         .requestMatchers(HttpMethod.GET, "/api/*/supporters/**")

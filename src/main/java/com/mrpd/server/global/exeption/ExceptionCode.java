@@ -52,7 +52,9 @@ public enum ExceptionCode {
     INVALID_TIME_RANGE(400, "시작 시간은 종료 시간보다 빨라야 합니다."),
     NOT_ADMIN(403, "관리자가 아닙니다."),
     INTERNAL_SERVER_ERROR(500, "서버 오류입니다."),
-    DUPLICATE_LOGIN(401, "다른 브라우저에서 로그인하여 로그아웃됩니다.");
+    DUPLICATE_LOGIN(401, "다른 브라우저에서 로그인하여 로그아웃됩니다."),
+    SUPPORTER_NOT_FOUND(401, "서포터를 찾을 수 없습니다."),
+    MEMBER_NOT_FOUND(401, "유저를 찾을 수 없습니다.");
 
     @Getter private int status;
 
