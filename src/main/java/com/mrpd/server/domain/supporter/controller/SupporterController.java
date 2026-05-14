@@ -153,7 +153,6 @@ public class SupporterController {
     public RsData<Void> deleteSupporter(
             @PathVariable Long id, @CurrentUser SecurityUser securityUser) {
 
-        // 서비스에서 구현한 삭제 로직 호출 (securityUser.getUser()로 현재 로그인 유저 객체 전달)
         return supporterService.deleteSupporter(id, securityUser.getId());
     }
 }
