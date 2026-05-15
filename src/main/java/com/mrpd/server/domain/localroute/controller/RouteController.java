@@ -165,4 +165,9 @@ public class RouteController {
     public RsData<List<RouteListResponse>> getMyRoutes(@CurrentUser SecurityUser user) {
         return routeService.getMyRoutes(user.getId());
     }
+
+    @GetMapping("/sitemap")
+    public RsData<List<RouteListResponse.SitemapDto>> getRoutesForSitemap() {
+        return new RsData<>("200", "루트 사이트맵 데이터 조회 성공", routeService.getSitemapRouteList());
+    }
 }

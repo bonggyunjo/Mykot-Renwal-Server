@@ -5,6 +5,7 @@ import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.List;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -56,4 +57,12 @@ public class CreatePostResponse {
 
     @Schema(description = "태그", example = "맛집정보")
     private String tags;
+
+    @Getter
+    @AllArgsConstructor
+    @Builder
+    public static class SitemapDto {
+        private Long id;
+        private LocalDateTime modifiedAt;
+    }
 }

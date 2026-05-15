@@ -1250,4 +1250,9 @@ public class BenefitPartnerService {
 
         return new RsData<>("200", "홍보 매장 조회 성공", dto);
     }
+
+    @Transactional(readOnly = true)
+    public List<BenefitPartnerDetailResponse.SitemapDto> getSitemapFriendsList() {
+        return benefitPartnerRepository.findSitemapData();
+    }
 }

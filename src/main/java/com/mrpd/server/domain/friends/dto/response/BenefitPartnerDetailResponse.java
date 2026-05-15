@@ -120,4 +120,11 @@ public class BenefitPartnerDetailResponse {
 
     private Double latitude;
     private Double longitude;
+
+    @Getter
+    @AllArgsConstructor
+    public static class SitemapDto {
+        private Long id;
+        private LocalDateTime modifiedAt;
+    }
 }

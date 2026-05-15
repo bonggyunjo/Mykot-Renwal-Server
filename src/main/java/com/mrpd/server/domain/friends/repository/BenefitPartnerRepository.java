@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.friends.repository;
 
+import com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse;
 import com.mrpd.server.domain.friends.entity.BenefitPartner;
 import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import com.mrpd.server.global.Status;
@@ -148,4 +149,9 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
             @Param("lat") Double lat, @Param("lng") Double lng, @Param("radius") Double radius);
 
     List<BenefitPartner> findAllByIsPromotedTrue();
+
+    @Query(
+            "SELECT new com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse$SitemapDto(b.id, b.modifiedAt) "
+                    + "FROM BenefitPartner b")
+    List<BenefitPartnerDetailResponse.SitemapDto> findSitemapData();
 }

@@ -469,10 +469,11 @@ public class PostService {
 
     /** 특정 게시글을 삭제합니다. */
     @Transactional
-    public ResponseEntity<Void> deletePost(Long postId, User user) {
+    public ResponseEntity<Void> deletePost(Long postId, Long userId, String role) {
         Post post = findById(postId);
+        boolean isAdmin = role.equals("ROLE_ADMIN") || role.equals("ADMIN");
 
-        if (isOwner(post, user.getId()) || user.isAdmin()) {
+        if (isOwner(post, userId) || isAdmin) {
             fileStorageService.deleteImages(post.getImagePaths());
             fileStorageService.deleteVideos(post.getVideoPaths());
 
@@ -892,5 +893,10 @@ public class PostService {
                                             .build());
                         })
                 .orElse(new RsData<>("404", "공지사항이 없습니다.", null));
+    }
+
+    @Transactional(readOnly = true)
+    public List<CreatePostResponse.SitemapDto> getSitemapPostList() {
+        return postRepository.findSitemapData();
     }
 }

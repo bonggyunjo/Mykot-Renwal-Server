@@ -13,6 +13,7 @@ public class SettlementListDto {
     private String mateName;
     private Long totalAmount;
     private Long fee;
+    private Long taxAmount;
     private Long settlementAmount;
     private Integer hours;
     private String status;

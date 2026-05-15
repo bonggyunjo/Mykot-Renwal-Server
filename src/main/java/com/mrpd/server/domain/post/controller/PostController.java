@@ -279,4 +279,11 @@ public class PostController {
     public RsData<BenefitPartnerDetailResponse> getPromotedPartner() {
         return benefitPartnerService.getRandomPromotedFriends();
     }
+
+    @Operation(summary = "사이트맵용 게시글 목록 조회", description = "SEO를 위한 게시글 ID 목록을 조회합니다.")
+    @GetMapping("/sitemap")
+    public RsData<List<CreatePostResponse.SitemapDto>> getPostsForSitemap() {
+        List<CreatePostResponse.SitemapDto> response = postService.getSitemapPostList();
+        return new RsData<>("200", "게시글 사이트맵 데이터 조회 성공", response);
+    }
 }

@@ -219,4 +219,12 @@ public class SupporterResponse {
         private String name;
         private Long price;
     }
+
+    @Getter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class SitemapDto {
+        private Long id;
+        private LocalDateTime createdAt;
+    }
 }

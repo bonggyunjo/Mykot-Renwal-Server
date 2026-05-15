@@ -5,6 +5,7 @@ import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
@@ -93,5 +94,12 @@ public class RouteListResponse {
                 .likeCount(likeCount)
                 .isLiked(isLiked)
                 .build();
+    }
+
+    @Getter
+    @AllArgsConstructor
+    public static class SitemapDto {
+        private Long id;
+        private LocalDateTime modifiedAt;
     }
 }

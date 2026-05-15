@@ -866,4 +866,9 @@ public class SupporterService {
 
         return new RsData<>("200", "서포터 정보가 삭제되었습니다.", null);
     }
+
+    @Transactional(readOnly = true)
+    public List<SupporterResponse.SitemapDto> getSitemapMateList() {
+        return supporterRepository.findSitemapDataByStatus(Status.APPROVED);
+    }
 }
