@@ -478,55 +478,65 @@ public class PaymentService {
 
     @Transactional(readOnly = true)
     public List<SettlementListDto> getMonthlySettlement(Long userId, String yearMonth) {
-        Supporter supporter = supporterRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("서포터 정보를 찾을 수 없습니다."));
+        Supporter supporter =
+                supporterRepository
+                        .findByUserId(userId)
+                        .orElseThrow(() -> new RuntimeException("서포터 정보를 찾을 수 없습니다."));
 
         java.time.YearMonth targetMonth = java.time.YearMonth.parse(yearMonth);
         java.time.LocalDateTime start = targetMonth.atDay(1).atStartOfDay();
         java.time.LocalDateTime end = targetMonth.atEndOfMonth().atTime(23, 59, 59);
 
-        List<Payment> payments = paymentRepository.findByMateIdAndCreatedAtBetweenWithBuyer(supporter.getId(), start, end);
+        List<Payment> payments =
+                paymentRepository.findByMateIdAndCreatedAtBetweenWithBuyer(
+                        supporter.getId(), start, end);
         if (payments.isEmpty()) {
             return Collections.emptyList();
         }
 
         List<Long> paymentIds = payments.stream().map(Payment::getId).toList();
         List<Reservation> reservations = reservationRepository.findAllByPaymentIdIn(paymentIds);
-        Map<Long, Reservation> reservationMap = reservations.stream()
-                .collect(Collectors.toMap(r -> r.getPayment().getId(), r -> r));
+        Map<Long, Reservation> reservationMap =
+                reservations.stream()
+                        .collect(Collectors.toMap(r -> r.getPayment().getId(), r -> r));
 
-        double totalFeeRate = (supporter.getCustomFeeRate() != null) ? supporter.getCustomFeeRate() : 0.15;
+        double totalFeeRate =
+                (supporter.getCustomFeeRate() != null) ? supporter.getCustomFeeRate() : 0.15;
 
         return payments.stream()
                 .filter(p -> p.getStatus() == Payment.PaymentStatus.PAID)
-                .map(p -> {
-                    long total = p.getAmount();
+                .map(
+                        p -> {
+                            long total = p.getAmount();
 
-                    long tax = (long) (total * 0.033);
-                    double platformRate = totalFeeRate - 0.033;
-                    long platformFee = (long) (total * platformRate);
-                    long finalSettlement = total - tax - platformFee;
+                            long tax = (long) (total * 0.033);
+                            double platformRate = totalFeeRate - 0.033;
+                            long platformFee = (long) (total * platformRate);
+                            long finalSettlement = total - tax - platformFee;
 
-                    Reservation reservation = reservationMap.get(p.getId());
+                            Reservation reservation = reservationMap.get(p.getId());
 
-                    return SettlementListDto.builder()
-                            .id(p.getId())
-                            .buyerNickname(p.getBuyer().getNickname())
-                            .mateId(supporter.getId())
-                            .mateName(supporter.getName())
-                            .totalAmount(total)
-                            .fee(platformFee)
-                            .taxAmount(tax)
-                            .settlementAmount(finalSettlement)
-                            .feeRate(platformRate)
-                            .hours(p.getHours())
-                            .status(p.getSettlementStatus().name())
-                            .serviceDate(p.getCreatedAt())
-                            .rateType(supporter.getRateType())
-                            .reservationId(reservation != null ? reservation.getId() : null)
-                            .reservationStatus(reservation != null ? reservation.getStatus().name() : null)
-                            .build();
-                })
+                            return SettlementListDto.builder()
+                                    .id(p.getId())
+                                    .buyerNickname(p.getBuyer().getNickname())
+                                    .mateId(supporter.getId())
+                                    .mateName(supporter.getName())
+                                    .totalAmount(total)
+                                    .fee(platformFee)
+                                    .taxAmount(tax)
+                                    .settlementAmount(finalSettlement)
+                                    .feeRate(platformRate)
+                                    .hours(p.getHours())
+                                    .status(p.getSettlementStatus().name())
+                                    .serviceDate(p.getCreatedAt())
+                                    .rateType(supporter.getRateType())
+                                    .reservationId(reservation != null ? reservation.getId() : null)
+                                    .reservationStatus(
+                                            reservation != null
+                                                    ? reservation.getStatus().name()
+                                                    : null)
+                                    .build();
+                        })
                 .collect(Collectors.toList());
     }
 }

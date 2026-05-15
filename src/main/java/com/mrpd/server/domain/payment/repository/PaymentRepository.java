@@ -1,7 +1,6 @@
 package com.mrpd.server.domain.payment.repository;
 
 import com.mrpd.server.domain.payment.entity.Payment;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -29,10 +28,10 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     List<Payment> findByMateIdAndSettlementStatus(Long mateId, Payment.SettlementStatus status);
 
-    @Query("SELECT p FROM Payment p JOIN FETCH p.buyer WHERE p.mate.id = :mateId AND p.createdAt BETWEEN :start AND :end")
+    @Query(
+            "SELECT p FROM Payment p JOIN FETCH p.buyer WHERE p.mate.id = :mateId AND p.createdAt BETWEEN :start AND :end")
     List<Payment> findByMateIdAndCreatedAtBetweenWithBuyer(
             @Param("mateId") Long mateId,
             @Param("start") LocalDateTime start,
-            @Param("end") LocalDateTime end
-    );
+            @Param("end") LocalDateTime end);
 }

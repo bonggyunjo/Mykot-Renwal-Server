@@ -191,10 +191,10 @@ public class PaymentController {
 
     @GetMapping("/settlement/monthly")
     public ResponseEntity<?> getMonthlySettlement(
-            @AuthenticationPrincipal SecurityUser userPrincipal,
-            @RequestParam String yearMonth) {
+            @AuthenticationPrincipal SecurityUser userPrincipal, @RequestParam String yearMonth) {
 
-        List<SettlementListDto> result = paymentService.getMonthlySettlement(userPrincipal.getId(), yearMonth);
+        List<SettlementListDto> result =
+                paymentService.getMonthlySettlement(userPrincipal.getId(), yearMonth);
         return ResponseEntity.ok(Map.of("data", result));
     }
 }

@@ -1,7 +1,6 @@
 package com.mrpd.server.domain.post.repository;
 
 import com.mrpd.server.domain.post.dto.response.CreatePostResponse;
-import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.entity.PostCategory;
 import java.time.LocalDateTime;
@@ -94,8 +93,8 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             "UPDATE Post p SET p.friendsId = null WHERE p.friendsId = :friendsId AND p.isShared = true")
     void anonymizeBenefitPartnerReviews(@Param("friendsId") Long FriendsId);
 
-
-    @Query("SELECT new com.mrpd.server.domain.post.dto.response.CreatePostResponse$SitemapDto(p.id, p.modifiedAt) " +
-            "FROM Post p")
+    @Query(
+            "SELECT new com.mrpd.server.domain.post.dto.response.CreatePostResponse$SitemapDto(p.id, p.modifiedAt) "
+                    + "FROM Post p")
     List<CreatePostResponse.SitemapDto> findSitemapData();
 }

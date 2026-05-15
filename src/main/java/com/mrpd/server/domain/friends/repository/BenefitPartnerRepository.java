@@ -150,7 +150,8 @@ public interface BenefitPartnerRepository extends JpaRepository<BenefitPartner, 
 
     List<BenefitPartner> findAllByIsPromotedTrue();
 
-    @Query("SELECT new com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse$SitemapDto(b.id, b.modifiedAt) " +
-            "FROM BenefitPartner b")
+    @Query(
+            "SELECT new com.mrpd.server.domain.friends.dto.response.BenefitPartnerDetailResponse$SitemapDto(b.id, b.modifiedAt) "
+                    + "FROM BenefitPartner b")
     List<BenefitPartnerDetailResponse.SitemapDto> findSitemapData();
 }

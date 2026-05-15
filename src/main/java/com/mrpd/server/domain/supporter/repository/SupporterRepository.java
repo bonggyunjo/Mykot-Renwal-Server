@@ -83,7 +83,8 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
     @EntityGraph(attributePaths = {"user"})
     List<Supporter> findAllByUserIdIn(List<Long> userIds);
 
-    @Query("SELECT new com.mrpd.server.domain.supporter.dto.SupporterResponse$SitemapDto(s.id, s.modifiedAt) " +
-            "FROM Supporter s WHERE s.status = :status")
+    @Query(
+            "SELECT new com.mrpd.server.domain.supporter.dto.SupporterResponse$SitemapDto(s.id, s.modifiedAt) "
+                    + "FROM Supporter s WHERE s.status = :status")
     List<SupporterResponse.SitemapDto> findSitemapDataByStatus(@Param("status") Status status);
 }
