@@ -155,4 +155,10 @@ public class SupporterController {
 
         return supporterService.deleteSupporter(id, securityUser.getId());
     }
+
+    @GetMapping("/sitemap")
+    public RsData<List<SupporterResponse.SitemapDto>> getMatesForSitemap() {
+        List<SupporterResponse.SitemapDto> sitemapData = supporterService.getSitemapMateList();
+        return new RsData<>("200", "사이트맵 데이터 조회 성공", sitemapData);
+    }
 }

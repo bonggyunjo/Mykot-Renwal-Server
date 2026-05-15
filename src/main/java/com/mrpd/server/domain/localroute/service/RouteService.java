@@ -537,4 +537,9 @@ public class RouteService {
 
         return new RsData<>("200", "내 루트 목록 조회 성공", responses);
     }
+
+    @Transactional(readOnly = true)
+    public List<RouteListResponse.SitemapDto> getSitemapRouteList() {
+        return routeRepository.findSitemapData();
+    }
 }

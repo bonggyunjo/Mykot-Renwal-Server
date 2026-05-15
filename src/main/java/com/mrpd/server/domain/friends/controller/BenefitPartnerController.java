@@ -270,4 +270,10 @@ public class BenefitPartnerController {
                 benefitPartnerService.getTopRatedPerCategory();
         return ResponseEntity.ok(response);
     }
+
+    @Operation(summary = "사이트맵용 프렌즈 목록 조회")
+    @GetMapping("/sitemap")
+    public RsData<List<BenefitPartnerDetailResponse.SitemapDto>> getFriendsForSitemap() {
+        return new RsData<>("200", "프렌즈 사이트맵 데이터 조회 성공", benefitPartnerService.getSitemapFriendsList());
+    }
 }
