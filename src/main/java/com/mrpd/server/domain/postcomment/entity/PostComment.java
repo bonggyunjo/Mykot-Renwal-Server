@@ -24,7 +24,7 @@ import lombok.experimental.SuperBuilder;
 public class PostComment extends BaseEntity {
 
     /** 댓글 내용 */
-    @Column(name = "comment", nullable = false)
+    @Column(name = "comment", nullable = false, columnDefinition = "TEXT")
     private String comment;
 
     /** 댓글이 달린 게시글 */
