@@ -20,6 +20,7 @@ import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
+import com.mrpd.server.global.rsdata.RsData;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalTime;
@@ -834,5 +835,35 @@ public class SupporterService {
             log.error("2차 인증 결과 조회 중 상세 에러: ", e);
             throw new BusinessLogicException(ExceptionCode.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    @Transactional
+    public RsData<Void> deleteSupporter(Long supporterId, Long requesterId) {
+
+        User user =
+                userRepository
+                        .findById(requesterId)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.MEMBER_NOT_FOUND));
+
+        Supporter supporter =
+                supporterRepository
+                        .findById(supporterId)
+                        .orElseThrow(
+                                () ->
+                                        new BusinessLogicException(
+                                                ExceptionCode.SUPPORTER_NOT_FOUND));
+
+        if (!user.isAdmin() && !supporter.getUser().getId().equals(user.getId())) {
+            return new RsData<>("403", "삭제 권한이 없습니다.", null);
+        }
+
+        supporterRepository.delete(supporter);
+
+        User targetUser = supporter.getUser();
+        targetUser.getRoles().remove(Role.SUPPORTER);
+        userRepository.save(targetUser);
+
+        return new RsData<>("200", "서포터 정보가 삭제되었습니다.", null);
     }
 }

@@ -141,4 +141,18 @@ public class SupporterController {
         List<Map<String, Object>> licenses = supporterService.confirmCertAuth(request);
         return new RsData<>("200", "자격증 조회가 성공했습니다.", licenses);
     }
+
+    @Operation(summary = "서포터 정보 삭제", description = "관리자 권한을 가졌거나 본인인 경우 서포터 정보를 삭제할 수 있습니다.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "200", description = "삭제 성공"),
+                @ApiResponse(responseCode = "403", description = "삭제 권한 없음"),
+                @ApiResponse(responseCode = "404", description = "서포터 정보를 찾을 수 없음")
+            })
+    @DeleteMapping("/{id}")
+    public RsData<Void> deleteSupporter(
+            @PathVariable Long id, @CurrentUser SecurityUser securityUser) {
+
+        return supporterService.deleteSupporter(id, securityUser.getId());
+    }
 }
