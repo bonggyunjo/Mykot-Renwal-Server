@@ -469,10 +469,10 @@ public class PostService {
 
     /** 특정 게시글을 삭제합니다. */
     @Transactional
-    public ResponseEntity<Void> deletePost(Long postId, Long userId, String userRole) {
+    public ResponseEntity<Void> deletePost(Long postId, User user) {
         Post post = findById(postId);
 
-        if (isOwner(post, userId) || "ADMIN".equals(userRole) || "ROLE_ADMIN".equals(userRole)) {
+        if (isOwner(post, user.getId()) || user.isAdmin()) {
             fileStorageService.deleteImages(post.getImagePaths());
             fileStorageService.deleteVideos(post.getVideoPaths());
 
