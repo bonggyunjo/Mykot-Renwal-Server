@@ -175,7 +175,6 @@ public class PaymentController {
     @ResponseBody
     public ResponseEntity<?> getMyPaymentHistory(@AuthenticationPrincipal SecurityUser user) {
         Long buyerId = user.getId();
-        log.info("인증된 유저의 결제 내역 조회 - buyerId: {}", buyerId);
         List<PaymentHistoryDto> history = paymentService.getMyPaymentHistory(buyerId);
         return ResponseEntity.ok(Map.of("data", history));
     }
@@ -196,5 +195,46 @@ public class PaymentController {
         List<SettlementListDto> result =
                 paymentService.getMonthlySettlement(userPrincipal.getId(), yearMonth);
         return ResponseEntity.ok(Map.of("data", result));
+    }
+
+    @lombok.Data
+    public static class PayPalSuccessRequest {
+        private String paypalOrderId;
+        private String paypalTid;
+        private Long amount;
+        private Long buyerId;
+        private Long mateId;
+        private Integer hours;
+        private Integer peopleCount;
+    }
+    @PostMapping("/paypal-success")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> processPayPalSuccess(@RequestBody PayPalSuccessRequest request) {
+        log.info("PayPal 결제 데이터 백엔드 수신 완료 - 주문 ID: {}, 금액: {}", request.getPaypalOrderId(), request.getAmount());
+
+        try {
+            paymentService.processPayPalPaymentSuccess(
+                    request.getPaypalOrderId(),
+                    request.getPaypalTid(),
+                    request.getAmount(),
+                    request.getBuyerId(),
+                    request.getMateId(),
+                    request.getHours(),
+                    request.getPeopleCount()
+            );
+
+            Map<String, String> response = new HashMap<>();
+            response.put("result", "SUCCESS");
+            response.put("message", "PayPal 결제 정보가 성공적으로 반영되었습니다.");
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            log.error("PayPal 결제 처리 중 백엔드 서버 에러 발생: {}", e.getMessage());
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("result", "FAIL");
+            errorResponse.put("message", e.getMessage());
+
+            return ResponseEntity.status(500).body(errorResponse);
+        }
     }
 }

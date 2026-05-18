@@ -539,4 +539,118 @@ public class PaymentService {
                         })
                 .collect(Collectors.toList());
     }
+
+    @Transactional
+    public void processPayPalPaymentSuccess(
+            String paypalOrderId,
+            String paypalTid,
+            Long krwAmount,
+            Long buyerId,
+            Long mateId,
+            Integer hours,
+            Integer peopleCount) {
+
+        User buyer = userRepository.findById(buyerId)
+                .orElseThrow(() -> new RuntimeException("구매자 정보를 찾을 수 없습니다."));
+
+        Supporter supporter = supporterRepository.findById(mateId)
+                .orElseThrow(() -> new RuntimeException("메이트 정보를 찾을 수 없습니다."));
+
+        Payment payment = Payment.builder()
+                .tid(paypalTid)
+                .amount(krwAmount)
+                .payMethod("PAYPAL")
+                .status(Payment.PaymentStatus.PAID)
+                .settlementStatus(Payment.SettlementStatus.NOT_STARTED)
+                .buyer(buyer)
+                .mate(supporter)
+                .hours(hours)
+                .peopleCount(peopleCount)
+                .build();
+
+        paymentRepository.save(payment);
+
+        Reservation reservation = Reservation.builder()
+                .payment(payment)
+                .supporter(supporter)
+                .user(buyer)
+                .status(Reservation.ReservationStatus.PENDING)
+                .build();
+
+        reservationRepository.save(reservation);
+    }
+
+    @Value("${paypal.client}")
+    private String clientId;
+
+    @Value("${paypal.secret}")
+    private String secret;
+
+    public boolean requestPayPalRefund(Payment payment) {
+        try {
+            URL tokenUrl = new URL("https://api-m.sandbox.paypal.com/v1/oauth2/token");
+            HttpURLConnection tokenConn = (HttpURLConnection) tokenUrl.openConnection();
+            tokenConn.setRequestMethod("POST");
+
+            String authString = clientId + ":" + secret;
+            String base64Auth = Base64.getEncoder().encodeToString(authString.getBytes(StandardCharsets.UTF_8));
+            tokenConn.setRequestProperty("Authorization", "Basic " + base64Auth);
+            tokenConn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            tokenConn.setDoOutput(true);
+
+            try (java.io.OutputStream os = tokenConn.getOutputStream()) {
+                os.write("grant_type=client_credentials".getBytes(StandardCharsets.UTF_8));
+            }
+
+            if (tokenConn.getResponseCode() != 200) {
+                log.error("페이팔 인증 토큰 발급 실패 | 응답 코드: {}", tokenConn.getResponseCode());
+                return false;
+            }
+
+            String tokenResponse;
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(tokenConn.getInputStream(), StandardCharsets.UTF_8))) {
+                tokenResponse = br.lines().collect(Collectors.joining());
+            }
+
+            Map<String, Object> tokenMap = objectMapper.readValue(tokenResponse, new TypeReference<Map<String, Object>>() {
+            });
+            String accessToken = (String) tokenMap.get("access_token");
+
+            String captureId = payment.getTid();
+            String refundApiUrl = "https://api-m.sandbox.paypal.com/v2/payments/captures/" + captureId + "/refund";
+
+            URL refundUrl = new URL(refundApiUrl);
+            HttpURLConnection refundConn = (HttpURLConnection) refundUrl.openConnection();
+            refundConn.setRequestMethod("POST");
+            refundConn.setRequestProperty("Content-Type", "application/json");
+
+            refundConn.setRequestProperty("Authorization", "Bearer " + accessToken);
+            refundConn.setDoOutput(true);
+
+            String jsonInputString = "{}";
+            try (java.io.OutputStream os = refundConn.getOutputStream()) {
+                byte[] input = jsonInputString.getBytes(StandardCharsets.UTF_8);
+                os.write(input, 0, input.length);
+            }
+
+            int responseCode = refundConn.getResponseCode();
+            if (responseCode == 201) {
+                payment.setStatus(Payment.PaymentStatus.CANCELLED);
+                log.info("페이팔 전체 환불 성공 | Capture ID: {}", captureId);
+                return true;
+            } else {
+                try (BufferedReader errorBr = new BufferedReader(new InputStreamReader(refundConn.getErrorStream(), StandardCharsets.UTF_8))) {
+                    String errorResponse = errorBr.lines().collect(Collectors.joining());
+                    log.error("페이팔 환불 실패 상세 사유 | 응답 코드: {} | 에러 내용: {}", responseCode, errorResponse);
+                } catch (Exception ex) {
+                    log.error("페이팔 환불 실패 | 응답 코드: {}", responseCode);
+                }
+                return  false;
+            }
+
+        } catch (Exception e) {
+            log.error("페이팔 환불 처리 중 예외 발생: {}", e.getMessage());
+            return false;
+        }
+    }
 }

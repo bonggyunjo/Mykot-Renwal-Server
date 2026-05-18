@@ -76,12 +76,17 @@ public class ReservationService {
 
         try {
             Payment payment = reservation.getPayment();
-            boolean refundSuccess = paymentService.requestInicisRefund(payment);
+            boolean refundSuccess = false;
+            if ("PAYPAL".equals(payment.getPayMethod())) {
+                refundSuccess = paymentService.requestPayPalRefund(payment);
+            } else {
+                refundSuccess = paymentService.requestInicisRefund(payment);
+            }
             if (refundSuccess) {
                 reservation.setStatus(Reservation.ReservationStatus.CANCELLED);
                 log.info("환불 성공으로 인한 예약 취소 완료: {}", reservationId);
             } else {
-                throw new RuntimeException("이니시스 환불 승인이 거절되었습니다.");
+                throw new RuntimeException(payment.getPayMethod() + " 환불 승인이 거절되었습니다.");
             }
 
         } catch (Exception e) {
