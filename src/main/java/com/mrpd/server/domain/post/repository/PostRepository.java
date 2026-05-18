@@ -97,4 +97,6 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             "SELECT new com.mrpd.server.domain.post.dto.response.CreatePostResponse$SitemapDto(p.id, p.modifiedAt) "
                     + "FROM Post p")
     List<CreatePostResponse.SitemapDto> findSitemapData();
+
+    void deleteByMateId(@Param("mateId") Long mateId);
 }
