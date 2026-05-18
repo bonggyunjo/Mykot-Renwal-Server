@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
+import com.mrpd.server.domain.payment.repository.ReservationRepository;
+import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.search.entity.IntegratedSearch;
 import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
@@ -57,6 +59,8 @@ public class SupporterService {
     private final RouteRepository routeRepository;
     private final LicenseMasterRepository licenseMasterRepository;
     private final IntegratedSearchRepository integratedSearchRepository;
+    private final ReservationRepository reservationRepository; 
+    private final PostRepository postRepository;
 
     @Transactional
     public void apply(
@@ -836,37 +840,43 @@ public class SupporterService {
             throw new BusinessLogicException(ExceptionCode.INTERNAL_SERVER_ERROR);
         }
     }
-
     @Transactional
     public RsData<Void> deleteSupporter(Long supporterId, Long requesterId) {
 
-        User user =
-                userRepository
-                        .findById(requesterId)
-                        .orElseThrow(
-                                () -> new BusinessLogicException(ExceptionCode.MEMBER_NOT_FOUND));
+        User user = userRepository.findById(requesterId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.MEMBER_NOT_FOUND));
 
-        Supporter supporter =
-                supporterRepository
-                        .findById(supporterId)
-                        .orElseThrow(
-                                () ->
-                                        new BusinessLogicException(
-                                                ExceptionCode.SUPPORTER_NOT_FOUND));
+        Supporter supporter = supporterRepository.findById(supporterId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.SUPPORTER_NOT_FOUND));
 
         if (!user.isAdmin() && !supporter.getUser().getId().equals(user.getId())) {
             return new RsData<>("403", "삭제 권한이 없습니다.", null);
         }
 
-        supporterRepository.delete(supporter);
+        integratedSearchRepository.deleteByDomainTypeAndDomainId("SUPPORTER", supporter.getId());
+
+        reservationRepository.deleteBySupporterId(supporter.getId());
+
+        postRepository.deleteByMateId(supporter.getId());
+
+        if (supporter.getProfileImageUrl() != null) {
+            fileStorageService.deleteProfileImage(supporter.getProfileImageUrl());
+        }
+
 
         User targetUser = supporter.getUser();
+        
+        targetUser.setSupporter(null); 
+        
         targetUser.getRoles().remove(Role.SUPPORTER);
+        
         userRepository.save(targetUser);
+
+        supporterRepository.delete(supporter);
 
         return new RsData<>("200", "서포터 정보가 삭제되었습니다.", null);
     }
-
+    
     @Transactional(readOnly = true)
     public List<SupporterResponse.SitemapDto> getSitemapMateList() {
         return supporterRepository.findSitemapDataByStatus(Status.APPROVED);
