@@ -3,7 +3,6 @@ package com.mrpd.server.domain.payment.repository;
 import com.mrpd.server.domain.payment.entity.Reservation;
 import java.util.*;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
