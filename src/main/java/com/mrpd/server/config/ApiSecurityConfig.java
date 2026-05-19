@@ -146,7 +146,8 @@ public class ApiSecurityConfig {
                                         .hasAnyRole("USER", "ADMIN")
                                         .requestMatchers(HttpMethod.POST, "/api/*/friends/**")
                                         .hasAnyRole("USER", "ADMIN")
-                                        .requestMatchers(HttpMethod.DELETE, "/api/v1/friends/*/admin")
+                                        .requestMatchers(
+                                                HttpMethod.DELETE, "/api/v1/friends/*/admin")
                                         .hasRole("ADMIN")
 
                                         // 게시글 댓글
