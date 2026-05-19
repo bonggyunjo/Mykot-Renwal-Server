@@ -903,24 +903,30 @@ public class PostService {
         return postRepository.findSitemapData();
     }
 
-    /**
-     * 관리자에 의한 커뮤니티 게시글 삭제 및 사유 반환 로직
-     */
-    @Transactional
-    public void deletePostByAdmin(Long postId, String reason) {
-        
-        Post post = postRepository.findById(postId)
-        .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POST_NOT_FOUND));
-        
-        postRepository.delete(post);
-        
-        Notification notification = Notification.builder()
-            .receiver(post.getUser())
-            .targetDomain("COMMUNITY")
-            .targetTitle(post.getContent())
-            .message(reason)
-            .build();
+@Transactional
+public void deletePostByAdmin(Long postId, String reason) {
+    Post post = postRepository.findById(postId)
+            .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POST_NOT_FOUND));
+    
+    User author = post.getUser();
+    
+    postRepository.delete(post);
+    
+    postRepository.flush(); 
 
-    notificationRepository.save(notification);
+    try {
+        Notification notification = Notification.builder()
+                .receiver(author)
+                .targetDomain("COMMUNITY")
+                .targetTitle(post.getContent())
+                .message(reason)
+                .build();
+        
+        notificationRepository.save(notification);
+        System.out.println("알림 저장 성공: " + notification.getMessage());
+    } catch (Exception e) {
+        System.err.println("알림 저장 중 에러 발생: " + e.getMessage());
+        e.printStackTrace();
+    }
 }
 }
