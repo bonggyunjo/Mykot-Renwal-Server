@@ -4,9 +4,7 @@ import com.mrpd.server.domain.admin.dto.request.AdminDeleteRequest;
 import com.mrpd.server.domain.friends.service.ApiDataService;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.global.rsdata.RsData;
-
 import jakarta.validation.Valid;
-
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -33,13 +31,11 @@ public class AdminDataController {
         return ResponseEntity.ok(" 데이터 수집이 완료되었습니다.");
     }
 
-
     @PatchMapping("/posts/{postId}/delete")
     public RsData<Void> deletePostByAdmin(
-        @PathVariable Long postId,
-        @RequestBody @Valid AdminDeleteRequest request) {
-            postService.deletePostByAdmin(postId, request.getReason());
-            
-            return new RsData<>("200", "게시글이 성공적으로 삭제되었습니다.", null);
-        }
+            @PathVariable Long postId, @RequestBody @Valid AdminDeleteRequest request) {
+        postService.deletePostByAdmin(postId, request.getReason());
+
+        return new RsData<>("200", "게시글이 성공적으로 삭제되었습니다.", null);
+    }
 }

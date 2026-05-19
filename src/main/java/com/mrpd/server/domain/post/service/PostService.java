@@ -903,19 +903,17 @@ public class PostService {
         return postRepository.findSitemapData();
     }
 
-@Transactional
+    @Transactional
     public void deletePostByAdmin(Long postId, String reason) {
-        Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POST_NOT_FOUND));
-        
+        Post post =
+                postRepository
+                        .findById(postId)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.POST_NOT_FOUND));
+
         User author = post.getUser();
 
-        notificationService.sendNotification(
-            author, 
-            DomainType.COMMUNITY,
-            "게시글 삭제 알림", 
-            reason
-        );
+        notificationService.sendNotification(author, DomainType.COMMUNITY, "게시글 삭제 알림", reason);
 
         postRepository.delete(post);
         postRepository.flush();

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
+import com.mrpd.server.domain.notification.service.NotificationService;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.search.entity.IntegratedSearch;
 import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
@@ -20,6 +21,7 @@ import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
+import com.mrpd.server.global.notification.DomainType;
 import com.mrpd.server.global.rsdata.RsData;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -57,6 +59,7 @@ public class SupporterService {
     private final RouteRepository routeRepository;
     private final LicenseMasterRepository licenseMasterRepository;
     private final IntegratedSearchRepository integratedSearchRepository;
+    private final NotificationService notificationService;
 
     @Transactional
     public void apply(
@@ -870,5 +873,26 @@ public class SupporterService {
     @Transactional(readOnly = true)
     public List<SupporterResponse.SitemapDto> getSitemapMateList() {
         return supporterRepository.findSitemapDataByStatus(Status.APPROVED);
+    }
+
+    @Transactional
+    public void deleteSupporterByAdmin(Long supporterId, String reason) {
+        Supporter supporter =
+                supporterRepository
+                        .findById(supporterId)
+                        .orElseThrow(
+                                () ->
+                                        new BusinessLogicException(
+                                                ExceptionCode.SUPPORTER_NOT_FOUND));
+
+        User author = supporter.getUser();
+
+        if (author != null) {
+            notificationService.sendNotification(
+                    author, DomainType.MATE, "메이트(Supporter) 삭제 알림", reason);
+        }
+
+        supporterRepository.delete(supporter);
+        supporterRepository.flush();
     }
 }

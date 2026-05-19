@@ -107,6 +107,8 @@ public class ApiSecurityConfig {
                                         .authenticated()
                                         .requestMatchers("/api/*/admin/supporters/**")
                                         .hasRole("ADMIN")
+                                        .requestMatchers(HttpMethod.DELETE, "/api/v1/supporters/*/admin")
+                                        .hasRole("ADMIN")
                                         .requestMatchers(HttpMethod.GET, "/api/*/supporters/**")
                                         .permitAll()
 
@@ -188,14 +190,17 @@ public class ApiSecurityConfig {
                                         .requestMatchers(HttpMethod.POST, "/api/*/post/*/bookmark")
                                         .hasAnyRole("USER", "ADMIN")
 
-
                                         // 알림 (일반 유저 및 관리자 모두 접근 가능)
-                                        .requestMatchers("/api/*/notifications/**").authenticated()
+                                        .requestMatchers("/api/*/notifications/**")
+                                        .authenticated()
 
                                         // 관리자 기능 (ADMIN 권한 필수)
-                                        .requestMatchers("/api/v1/admin/data/posts/*/delete").hasRole("ADMIN")
-                                        .requestMatchers("/api/v1/admin/data/fetch").hasRole("ADMIN")
-                                        .requestMatchers("/api/*/admin/**").hasRole("ADMIN")
+                                        .requestMatchers("/api/v1/admin/data/posts/*/delete")
+                                        .hasRole("ADMIN")
+                                        .requestMatchers("/api/v1/admin/data/fetch")
+                                        .hasRole("ADMIN")
+                                        .requestMatchers("/api/*/admin/**")
+                                        .hasRole("ADMIN")
 
                                         // 유저 관리
                                         .requestMatchers("/api/*/auth/apple/**")
@@ -265,7 +270,8 @@ public class ApiSecurityConfig {
                                         .hasAnyRole("USER", "ADMIN")
                                         .requestMatchers(HttpMethod.PUT, "/api/*/routes/**")
                                         .hasAnyRole("USER", "ADMIN")
-                                        .requestMatchers(HttpMethod.DELETE, "/api/v1/routes/*/admin")
+                                        .requestMatchers(
+                                                HttpMethod.DELETE, "/api/v1/routes/*/admin")
                                         .hasRole("ADMIN")
                                         .requestMatchers(HttpMethod.DELETE, "/api/*/routes/**")
                                         .authenticated()
@@ -287,13 +293,12 @@ public class ApiSecurityConfig {
                                         .authenticated()
                                         .requestMatchers(HttpMethod.PATCH, "/api/*/reservations/**")
                                         .authenticated()
-
-
                                         .requestMatchers("/api/*/admin/**")
                                         .hasRole("ADMIN")
                                         .requestMatchers("/api/*/admin/data/**")
                                         .hasRole("ADMIN")
-                                        .anyRequest().authenticated())
+                                        .anyRequest()
+                                        .authenticated())
                 .csrf(csrf -> csrf.disable())
                 .httpBasic(httpBasic -> httpBasic.disable())
                 .cors(cors -> cors.configurationSource(configurationSource()))

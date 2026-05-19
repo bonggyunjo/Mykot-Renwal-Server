@@ -1,6 +1,5 @@
 package com.mrpd.server.domain.localroute.service;
 
-import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.dto.request.CreateRouteRequest;
 import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
@@ -16,6 +15,7 @@ import com.mrpd.server.domain.search.entity.IntegratedSearch;
 import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
+import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
@@ -549,20 +549,18 @@ public class RouteService {
         return routeRepository.findSitemapData();
     }
 
-@Transactional
+    @Transactional
     public void deleteRouteByAdmin(Long routeId, String reason) {
-        Route route = routeRepository.findById(routeId)
-                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.ROUTE_NOT_FOUND));
-        
+        Route route =
+                routeRepository
+                        .findById(routeId)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.ROUTE_NOT_FOUND));
+
         User author = route.getUser();
 
         if (author != null) {
-            notificationService.sendNotification(
-                author, 
-                DomainType.ROUTE,
-                "경로 삭제 알림", 
-                reason
-            );
+            notificationService.sendNotification(author, DomainType.ROUTE, "경로 삭제 알림", reason);
         }
 
         routeRepository.delete(route);

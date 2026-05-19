@@ -55,7 +55,7 @@ public enum ExceptionCode {
     DUPLICATE_LOGIN(401, "다른 브라우저에서 로그인하여 로그아웃됩니다."),
     SUPPORTER_NOT_FOUND(401, "서포터를 찾을 수 없습니다."),
     MEMBER_NOT_FOUND(401, "유저를 찾을 수 없습니다."),
-    ROUTE_NOT_FOUND(401,"루트를 찾을 수 없습니다.");
+    ROUTE_NOT_FOUND(401, "루트를 찾을 수 없습니다.");
 
     @Getter private int status;
 

@@ -4,14 +4,12 @@ import com.mrpd.server.domain.notification.entity.Notification;
 import com.mrpd.server.domain.notification.repository.NotificationRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.rsdata.RsData;
-import com.mrpd.server.global.security.SecurityUser;
 import com.mrpd.server.global.security.CurrentUser;
-
-import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
-
+import com.mrpd.server.global.security.SecurityUser;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/notifications")
@@ -23,12 +21,12 @@ public class NotificationController {
     @GetMapping
     public RsData<List<NotificationDto>> getMyNotifications(@CurrentUser SecurityUser user) {
         User receiver = User.builder().id(user.getId()).build();
-        List<Notification> notifications = notificationRepository.findAllByReceiverOrderByCreatedAtDesc(receiver);
-        
-        List<NotificationDto> dtos = notifications.stream()
-                .map(NotificationDto::new)
-                .collect(Collectors.toList());
-                
+        List<Notification> notifications =
+                notificationRepository.findAllByReceiverOrderByCreatedAtDesc(receiver);
+
+        List<NotificationDto> dtos =
+                notifications.stream().map(NotificationDto::new).collect(Collectors.toList());
+
         return new RsData<>("200", "알림 목록을 성공적으로 불러왔습니다.", dtos);
     }
 
@@ -41,12 +39,14 @@ public class NotificationController {
 
     @PatchMapping("/{notificationId}/read")
     public RsData<Void> readNotification(@PathVariable Long notificationId) {
-        Notification notification = notificationRepository.findById(notificationId)
-                .orElseThrow(() -> new IllegalArgumentException("알림을 찾을 수 없습니다."));
-        
+        Notification notification =
+                notificationRepository
+                        .findById(notificationId)
+                        .orElseThrow(() -> new IllegalArgumentException("알림을 찾을 수 없습니다."));
+
         notification.read();
         notificationRepository.save(notification);
-        
+
         return new RsData<>("200", "읽음 처리되었습니다.", null);
     }
 
