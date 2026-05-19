@@ -293,14 +293,12 @@ public class BenefitPartnerController {
             @RequestParam("reason") String reason,
             @CurrentUser SecurityUser user) {
 
-        // 1. 관리자 권한 체크 (SecurityUser의 권한 확인 방식에 따라 조정 가능)
         if (user == null
                 || !user.getAuthorities().stream()
                         .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
             return new RsData<>("403", "관리자 권한이 필요합니다.", null);
         }
 
-        // 2. 서비스 호출 (앞서 구현한 서비스 메서드)
         benefitPartnerService.deleteBenefitPartnerByAdmin(partnerId, reason);
 
         return new RsData<>("200", "관리자에 의해 매장이 삭제되었습니다.");
