@@ -163,19 +163,21 @@ public class SupporterController {
     }
 
     @Operation(summary = "관리자 서포터 정보 강제 삭제", description = "관리자가 삭제 사유를 입력하여 서포터 정보를 강제로 삭제합니다.")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "삭제 성공"),
-            @ApiResponse(responseCode = "403", description = "권한 없음"),
-            @ApiResponse(responseCode = "404", description = "서포터 정보를 찾을 수 없음")
-    })
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "200", description = "삭제 성공"),
+                @ApiResponse(responseCode = "403", description = "권한 없음"),
+                @ApiResponse(responseCode = "404", description = "서포터 정보를 찾을 수 없음")
+            })
     @DeleteMapping("/{id}/admin")
     public RsData<Void> deleteSupporterByAdmin(
             @PathVariable Long id,
             @RequestParam("reason") String reason,
             @CurrentUser SecurityUser user) {
 
-        if (user == null || !user.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+        if (user == null
+                || !user.getAuthorities().stream()
+                        .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
             return new RsData<>("403", "관리자 권한이 필요합니다.", null);
         }
 

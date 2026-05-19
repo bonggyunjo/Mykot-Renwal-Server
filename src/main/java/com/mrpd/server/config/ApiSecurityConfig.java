@@ -107,7 +107,8 @@ public class ApiSecurityConfig {
                                         .authenticated()
                                         .requestMatchers("/api/*/admin/supporters/**")
                                         .hasRole("ADMIN")
-                                        .requestMatchers(HttpMethod.DELETE, "/api/v1/supporters/*/admin")
+                                        .requestMatchers(
+                                                HttpMethod.DELETE, "/api/v1/supporters/*/admin")
                                         .hasRole("ADMIN")
                                         .requestMatchers(HttpMethod.GET, "/api/*/supporters/**")
                                         .permitAll()
@@ -145,6 +146,8 @@ public class ApiSecurityConfig {
                                         .hasAnyRole("USER", "ADMIN")
                                         .requestMatchers(HttpMethod.POST, "/api/*/friends/**")
                                         .hasAnyRole("USER", "ADMIN")
+                                        .requestMatchers(HttpMethod.DELETE, "/api/v1/friends/*/admin")
+                                        .hasRole("ADMIN")
 
                                         // 게시글 댓글
                                         .requestMatchers(HttpMethod.PUT, "/api/*/post/*/comment")

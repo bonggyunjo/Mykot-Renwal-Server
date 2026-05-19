@@ -277,4 +277,32 @@ public class BenefitPartnerController {
         return new RsData<>(
                 "200", "프렌즈 사이트맵 데이터 조회 성공", benefitPartnerService.getSitemapFriendsList());
     }
+
+    @Operation(summary = "관리자 매장 강제 삭제", description = "관리자가 사유를 입력하여 매장을 강제로 삭제합니다.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "200", description = "삭제 성공"),
+                @ApiResponse(responseCode = "403", description = "관리자 권한 없음"),
+                @ApiResponse(responseCode = "404", description = "매장 정보를 찾을 수 없음")
+            })
+    @DeleteMapping("/{partnerId}/admin")
+    public RsData<Void> deletePartnerByAdmin(
+            @Parameter(description = "삭제할 매장 ID", required = true, example = "1")
+                    @PathVariable("partnerId")
+                    Long partnerId,
+            @RequestParam("reason") String reason,
+            @CurrentUser SecurityUser user) {
+
+        // 1. 관리자 권한 체크 (SecurityUser의 권한 확인 방식에 따라 조정 가능)
+        if (user == null
+                || !user.getAuthorities().stream()
+                        .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+            return new RsData<>("403", "관리자 권한이 필요합니다.", null);
+        }
+
+        // 2. 서비스 호출 (앞서 구현한 서비스 메서드)
+        benefitPartnerService.deleteBenefitPartnerByAdmin(partnerId, reason);
+
+        return new RsData<>("200", "관리자에 의해 매장이 삭제되었습니다.");
+    }
 }
