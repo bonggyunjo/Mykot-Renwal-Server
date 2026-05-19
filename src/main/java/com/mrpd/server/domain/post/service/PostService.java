@@ -1,13 +1,12 @@
 package com.mrpd.server.domain.post.service;
 
-import com.mrpd.server.domain.notification.entity.Notification;
 import com.mrpd.server.domain.bookmark.repository.BookMarkRepository;
 import com.mrpd.server.domain.friends.entity.BenefitPartner;
 import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
-import com.mrpd.server.domain.notification.repository.NotificationRepository;
+import com.mrpd.server.domain.notification.service.NotificationService;
 import com.mrpd.server.domain.post.dto.request.CreatePostRequest;
 import com.mrpd.server.domain.post.dto.response.BestItemResponse;
 import com.mrpd.server.domain.post.dto.response.CreatePostResponse;
@@ -59,7 +58,7 @@ public class PostService {
     private final SupporterRepository supporterRepository;
     private final RouteRepository routeRepository;
     private final IntegratedSearchRepository integratedSearchRepository;
-    private final NotificationRepository notificationRepository;
+    private final NotificationService notificationService;
 
     private static final List<String> PROFANITY_WORDS =
             Arrays.asList(
@@ -904,29 +903,20 @@ public class PostService {
     }
 
 @Transactional
-public void deletePostByAdmin(Long postId, String reason) {
-    Post post = postRepository.findById(postId)
-            .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POST_NOT_FOUND));
-    
-    User author = post.getUser();
-    
-    postRepository.delete(post);
-    
-    postRepository.flush(); 
-
-    try {
-        Notification notification = Notification.builder()
-                .receiver(author)
-                .targetDomain("COMMUNITY")
-                .targetTitle(post.getContent())
-                .message(reason)
-                .build();
+    public void deletePostByAdmin(Long postId, String reason) {
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POST_NOT_FOUND));
         
-        notificationRepository.save(notification);
-        System.out.println("알림 저장 성공: " + notification.getMessage());
-    } catch (Exception e) {
-        System.err.println("알림 저장 중 에러 발생: " + e.getMessage());
-        e.printStackTrace();
+        User author = post.getUser();
+
+        notificationService.sendNotification(
+            author, 
+            "COMMUNITY", 
+            "게시글 삭제 알림", 
+            reason
+        );
+
+        postRepository.delete(post);
+        postRepository.flush();
     }
-}
 }
