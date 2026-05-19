@@ -27,6 +27,7 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
+import com.mrpd.server.global.notification.DomainType;
 import com.mrpd.server.global.rsdata.RsData;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -911,7 +912,7 @@ public class PostService {
 
         notificationService.sendNotification(
             author, 
-            "COMMUNITY", 
+            DomainType.COMMUNITY,
             "게시글 삭제 알림", 
             reason
         );
