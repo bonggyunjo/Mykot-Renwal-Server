@@ -15,4 +15,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     @Query("SELECT r FROM Reservation r JOIN FETCH r.payment WHERE r.payment.id IN :paymentIds")
     List<Reservation> findAllByPaymentIdIn(@Param("paymentIds") List<Long> paymentIds);
+
+    void deleteBySupporterId(@Param("supporterId") Long supporterId);
 }

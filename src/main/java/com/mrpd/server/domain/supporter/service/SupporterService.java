@@ -5,6 +5,8 @@ import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
 import com.mrpd.server.domain.notification.service.NotificationService;
+import com.mrpd.server.domain.payment.repository.ReservationRepository;
+import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.search.entity.IntegratedSearch;
 import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
@@ -60,6 +62,8 @@ public class SupporterService {
     private final LicenseMasterRepository licenseMasterRepository;
     private final IntegratedSearchRepository integratedSearchRepository;
     private final NotificationService notificationService;
+    private final ReservationRepository reservationRepository;
+    private final PostRepository postRepository;
 
     @Transactional
     public void apply(
@@ -866,11 +870,25 @@ public class SupporterService {
             return new RsData<>("403", "삭제 권한이 없습니다.", null);
         }
 
-        supporterRepository.delete(supporter);
+        integratedSearchRepository.deleteByDomainTypeAndDomainId("SUPPORTER", supporter.getId());
+
+        reservationRepository.deleteBySupporterId(supporter.getId());
+
+        postRepository.deleteByMateId(supporter.getId());
+
+        if (supporter.getProfileImageUrl() != null) {
+            fileStorageService.deleteProfileImage(supporter.getProfileImageUrl());
+        }
 
         User targetUser = supporter.getUser();
+
+        targetUser.setSupporter(null);
+
         targetUser.getRoles().remove(Role.SUPPORTER);
+
         userRepository.save(targetUser);
+
+        supporterRepository.delete(supporter);
 
         return new RsData<>("200", "서포터 정보가 삭제되었습니다.", null);
     }
