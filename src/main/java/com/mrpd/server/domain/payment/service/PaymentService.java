@@ -653,4 +653,25 @@ public class PaymentService {
             return false;
         }
     }
+
+    public Map<String, String> getMobilePaymentRequestParams(String price, User buyer, Long mateId, Integer hours) {
+        String timestamp = new SimpleDateFormat("yyyyMMddHHmmss").format(new Date());
+        String orderNumber = "wpay_" + timestamp;
+
+        Map<String, String> params = new HashMap<>();
+        params.put("P_MID", "INIpayTest");
+        params.put("P_OID", orderNumber);
+        params.put("P_AMT", price);
+        params.put("P_GOODS", "MYKOT");
+        params.put("P_UNAME", buyer.getName());
+        String cleanPhone = buyer.getPhone() != null ? buyer.getPhone().replaceAll("[^0-9]", "") : "";
+        params.put("P_MOBILE", cleanPhone);
+        params.put("P_EMAIL", buyer.getEmail());
+
+        params.put("P_NEXT_URL", backUrl + "/api/v1/payment/return-mobile");
+        String notationData = "buyerId=" + buyer.getId() + "&mateId=" + mateId + "&hours=" + hours;
+        params.put("P_NOTI", notationData);
+
+        return params;
+    }
 }

@@ -45,7 +45,8 @@ public class PaymentController {
             @RequestParam("peopleCount") Integer peopleCount,
             @RequestParam(value = "optionNames", required = false) List<String> optionNames,
             @RequestParam("mateId") Long mateId,
-            @RequestParam("buyerId") Long buyerId) {
+            @RequestParam("buyerId") Long buyerId,
+            HttpServletRequest request) {
 
         Supporter supporter =
                 supporterRepository
@@ -66,16 +67,76 @@ public class PaymentController {
             throw new RuntimeException("결제 금액이 불일치합니다.");
         }
 
-        String baseUrl = paymentService.getBackUrl();
+        String userAgent = request.getHeader("User-Agent");
+        boolean isMobileOrApp = userAgent != null && (userAgent.contains("Mobile") || userAgent.contains("Capacitor"));
+
+        String targetEndpoint = isMobileOrApp ? "request-mobile" : "request";
+
         String paymentUrl =
                 String.format(
-                        "%s/api/v1/payment/request?amount=%s&hours=%s&peopleCount=%s&mateId=%s&buyerId=%s",
-                        backUrl, serverCalculatedAmount, hours, peopleCount, mateId, buyerId);
+                        "%s/api/v1/payment/%s?amount=%s&hours=%s&peopleCount=%s&mateId=%s&buyerId=%s",
+                        backUrl, targetEndpoint, serverCalculatedAmount, hours, peopleCount, mateId, buyerId);
 
         Map<String, String> response = new HashMap<>();
         response.put("paymentUrl", paymentUrl);
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/request-mobile")
+    public String checkoutMobile(
+            @RequestParam("amount") String amount,
+            @RequestParam("hours") Integer hours,
+            @RequestParam("mateId") Long mateId,
+            @RequestParam("buyerId") Long buyerId,
+            Model model) throws Exception {
+
+        User user = userRepository.findById(buyerId)
+                .orElseThrow(() -> new RuntimeException("해당 ID의 사용자를 찾을 수 없습니다: " + buyerId));
+
+        Map<String, String> mobileParams = paymentService.getMobilePaymentRequestParams(amount, user, mateId, hours);
+
+        model.addAttribute("params", mobileParams);
+        model.addAttribute("P_INI_PAYMENT", "CARD");
+
+        return "payment/checkout_mobile";
+    }
+
+    @PostMapping("/return-mobile")
+    public String mobilePaymentReturn(HttpServletRequest request, Model model) throws Exception {
+        String pStatus = request.getParameter("P_STATUS");
+        String pRmesg = request.getParameter("P_RMESG1");
+        String pNoti = request.getParameter("P_NOTI");
+
+        if ("00".equals(pStatus)) {
+            Map<String, String> dataMap = new HashMap<>();
+            if (pNoti != null && !pNoti.isEmpty()) {
+                String[] pairs = pNoti.split("&");
+                for (String pair : pairs) {
+                    String[] keyValue = pair.split("=");
+                    if (keyValue.length == 2) {
+                        dataMap.put(keyValue[0], keyValue[1]);
+                    }
+                }
+            }
+            Long buyerId = Long.parseLong(dataMap.getOrDefault("buyerId", "0"));
+            Long mateId = Long.parseLong(dataMap.getOrDefault("mateId", "0"));
+            Integer hours = Integer.parseInt(dataMap.getOrDefault("hours", "1"));
+            Integer peopleCount = Integer.parseInt(dataMap.getOrDefault("peopleCount", "1"));
+            Map<String, String> resultMap = new HashMap<>();
+            resultMap.put("resultCode", "0000");
+            resultMap.put("tid", request.getParameter("P_TID"));
+            resultMap.put("TotPrice", request.getParameter("P_AMT"));
+            resultMap.put("payMethod", request.getParameter("P_TYPE"));
+
+            paymentService.processPaymentSuccess(resultMap, buyerId, mateId, hours, peopleCount);
+            return "redirect:mykot://payment/success";
+
+        } else {
+            log.warn("모바일 결제 인증 실패 | 사유: {}", pRmesg);
+            model.addAttribute("message", pRmesg);
+            return "payment/error";
+        }
     }
 
     @GetMapping("/request")
