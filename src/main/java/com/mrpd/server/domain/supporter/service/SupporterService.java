@@ -195,6 +195,11 @@ public class SupporterService {
         }
 
         supporterRepository.save(supporter);
+
+        notificationService.sendNotificationToAdmins(
+                DomainType.MATE,
+                "새로운 로컬 메이트 신청",
+                supporter.getName() + "님이 새로운 로컬 메이트 신청을 접수했습니다.");
     }
 
     public SupporterResponse getMyApplication(Long userId) {
