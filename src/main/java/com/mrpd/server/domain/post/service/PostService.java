@@ -6,6 +6,7 @@ import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
+import com.mrpd.server.domain.notification.service.NotificationService;
 import com.mrpd.server.domain.post.dto.request.CreatePostRequest;
 import com.mrpd.server.domain.post.dto.response.BestItemResponse;
 import com.mrpd.server.domain.post.dto.response.CreatePostResponse;
@@ -26,6 +27,7 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
+import com.mrpd.server.global.notification.DomainType;
 import com.mrpd.server.global.rsdata.RsData;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -57,6 +59,7 @@ public class PostService {
     private final SupporterRepository supporterRepository;
     private final RouteRepository routeRepository;
     private final IntegratedSearchRepository integratedSearchRepository;
+    private final NotificationService notificationService;
 
     private static final List<String> PROFANITY_WORDS =
             Arrays.asList(
@@ -898,5 +901,21 @@ public class PostService {
     @Transactional(readOnly = true)
     public List<CreatePostResponse.SitemapDto> getSitemapPostList() {
         return postRepository.findSitemapData();
+    }
+
+    @Transactional
+    public void deletePostByAdmin(Long postId, String reason) {
+        Post post =
+                postRepository
+                        .findById(postId)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.POST_NOT_FOUND));
+
+        User author = post.getUser();
+
+        notificationService.sendNotification(author, DomainType.COMMUNITY, "게시글 삭제 알림", reason);
+
+        postRepository.delete(post);
+        postRepository.flush();
     }
 }

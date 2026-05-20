@@ -7,6 +7,7 @@ import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.*;
 import com.mrpd.server.domain.localroute.repository.RouteLikeRepository;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
+import com.mrpd.server.domain.notification.service.NotificationService;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.post.service.PostService;
@@ -14,7 +15,11 @@ import com.mrpd.server.domain.search.entity.IntegratedSearch;
 import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
+import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
+import com.mrpd.server.global.exeption.BusinessLogicException;
+import com.mrpd.server.global.exeption.ExceptionCode;
+import com.mrpd.server.global.notification.DomainType;
 import com.mrpd.server.global.rsdata.RsData;
 import java.time.LocalTime;
 import java.util.*;
@@ -38,6 +43,7 @@ public class RouteService {
     private final SupporterRepository supporterRepository;
     private final PostRepository postRepository;
     private final IntegratedSearchRepository integratedSearchRepository;
+    private final NotificationService notificationService;
 
     @Transactional
     public RsData<?> create(
@@ -541,5 +547,23 @@ public class RouteService {
     @Transactional(readOnly = true)
     public List<RouteListResponse.SitemapDto> getSitemapRouteList() {
         return routeRepository.findSitemapData();
+    }
+
+    @Transactional
+    public void deleteRouteByAdmin(Long routeId, String reason) {
+        Route route =
+                routeRepository
+                        .findById(routeId)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.ROUTE_NOT_FOUND));
+
+        User author = route.getUser();
+
+        if (author != null) {
+            notificationService.sendNotification(author, DomainType.ROUTE, "경로 삭제 알림", reason);
+        }
+
+        routeRepository.delete(route);
+        routeRepository.flush();
     }
 }

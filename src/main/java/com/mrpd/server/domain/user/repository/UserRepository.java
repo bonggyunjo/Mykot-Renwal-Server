@@ -47,4 +47,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByWebRefreshToken(String webRefreshToken);
 
     Optional<User> findByAppRefreshToken(String appRefreshToken);
+
+    List<User> findByRoles(Role role);
 }

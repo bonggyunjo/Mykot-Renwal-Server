@@ -13,6 +13,7 @@ import com.mrpd.server.domain.friends.repository.BenefitPartnerRepository;
 import com.mrpd.server.domain.friends.repository.FriendsEditInformationRepository;
 import com.mrpd.server.domain.friends.repository.FriendsImageRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
+import com.mrpd.server.domain.notification.service.NotificationService;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.post.service.PostService;
@@ -23,6 +24,7 @@ import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
+import com.mrpd.server.global.notification.DomainType;
 import com.mrpd.server.global.rsdata.RsData;
 import jakarta.persistence.EntityNotFoundException;
 import java.util.ArrayList;
@@ -57,6 +59,7 @@ public class BenefitPartnerService {
     private final FriendsEditInformationRepository friendsEditInformationRepository;
     private final PostRepository postRepository;
     private final IntegratedSearchRepository integratedSearchRepository;
+    private final NotificationService notificationService;
 
     /**
      * 새로운 베네핏 파트너 정보를 생성합니다. 현재 로그인한 사용자가 베네핏 파트너를 등록합니다.
@@ -181,6 +184,9 @@ public class BenefitPartnerService {
                         .collect(Collectors.toList());
 
         response.setLicenseImages(licenseResponses);
+
+        notificationService.sendNotificationToAdmins(
+                DomainType.STORE, "새로운 매장 등록 신청", saved.getBusinessName() + " 매장의 등록 신청이 접수되었습니다.");
 
         return new RsData<>("201", "마이콧 프렌즈 정보가 등록되었습니다.", response);
     }
@@ -1254,5 +1260,24 @@ public class BenefitPartnerService {
     @Transactional(readOnly = true)
     public List<BenefitPartnerDetailResponse.SitemapDto> getSitemapFriendsList() {
         return benefitPartnerRepository.findSitemapData();
+    }
+
+    @Transactional
+    public void deleteBenefitPartnerByAdmin(Long id, String reason) {
+        BenefitPartner partner =
+                benefitPartnerRepository
+                        .findById(id)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.STORE_NOT_FOUND));
+
+        User author = partner.getUser();
+
+        if (author != null) {
+            notificationService.sendNotification(author, DomainType.STORE, "매장(파트너) 삭제 알림", reason);
+        }
+
+        // 4. 삭제
+        benefitPartnerRepository.delete(partner);
+        benefitPartnerRepository.flush();
     }
 }
