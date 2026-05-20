@@ -170,4 +170,28 @@ public class RouteController {
     public RsData<List<RouteListResponse.SitemapDto>> getRoutesForSitemap() {
         return new RsData<>("200", "루트 사이트맵 데이터 조회 성공", routeService.getSitemapRouteList());
     }
+
+    @Operation(summary = "관리자 로컬 루트 강제 삭제", description = "관리자가 사유를 입력하여 루트를 강제로 삭제합니다.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "200", description = "삭제 성공"),
+                @ApiResponse(responseCode = "403", description = "권한 없음"),
+                @ApiResponse(responseCode = "404", description = "해당 루트를 찾을 수 없음")
+            })
+    @DeleteMapping("/{id}/admin")
+    public RsData<?> deleteRouteByAdmin(
+            @Parameter(description = "삭제할 루트의 ID") @PathVariable("id") Long id,
+            @RequestParam("reason") String reason,
+            @CurrentUser SecurityUser user) {
+
+        if (user == null
+                || !user.getAuthorities().stream()
+                        .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+            return new RsData<>("403", "관리자 권한이 필요합니다.", null);
+        }
+
+        routeService.deleteRouteByAdmin(id, reason);
+
+        return new RsData<>("200", "관리자에 의해 루트가 삭제되었습니다.", null);
+    }
 }
