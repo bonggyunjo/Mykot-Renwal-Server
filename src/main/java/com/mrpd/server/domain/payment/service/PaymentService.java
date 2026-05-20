@@ -659,7 +659,7 @@ public class PaymentService {
         String orderNumber = "wpay_" + timestamp;
 
         Map<String, String> params = new HashMap<>();
-        params.put("P_MID", "INIpayTest");
+        params.put("P_MID", mid);
         params.put("P_OID", orderNumber);
         params.put("P_AMT", price);
         params.put("P_GOODS", "MYKOT");
