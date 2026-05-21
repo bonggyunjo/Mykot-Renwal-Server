@@ -4,7 +4,6 @@ import com.mrpd.server.global.Status;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import lombok.*;
 
@@ -146,8 +145,7 @@ public class SupporterResponse {
     @Builder
     public static class RouteDto {
         private Long id;
-        @Translate
-        private String title;
+        @Translate private String title;
     }
 
     @Schema(description = "자격증 및 어학시험 목록")
@@ -219,8 +217,7 @@ public class SupporterResponse {
     @Setter
     @Builder
     public static class AdditionalOptionDto {
-        @Translate
-        private String name;
+        @Translate private String name;
         private Long price;
     }
 

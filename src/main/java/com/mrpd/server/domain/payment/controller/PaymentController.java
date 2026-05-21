@@ -68,14 +68,22 @@ public class PaymentController {
         }
 
         String userAgent = request.getHeader("User-Agent");
-        boolean isMobileOrApp = userAgent != null && (userAgent.contains("Mobile") || userAgent.contains("Capacitor"));
+        boolean isMobileOrApp =
+                userAgent != null
+                        && (userAgent.contains("Mobile") || userAgent.contains("Capacitor"));
 
         String targetEndpoint = isMobileOrApp ? "request-mobile" : "request";
 
         String paymentUrl =
                 String.format(
                         "%s/api/v1/payment/%s?amount=%s&hours=%s&peopleCount=%s&mateId=%s&buyerId=%s",
-                        backUrl, targetEndpoint, serverCalculatedAmount, hours, peopleCount, mateId, buyerId);
+                        backUrl,
+                        targetEndpoint,
+                        serverCalculatedAmount,
+                        hours,
+                        peopleCount,
+                        mateId,
+                        buyerId);
 
         Map<String, String> response = new HashMap<>();
         response.put("paymentUrl", paymentUrl);
@@ -89,12 +97,17 @@ public class PaymentController {
             @RequestParam("hours") Integer hours,
             @RequestParam("mateId") Long mateId,
             @RequestParam("buyerId") Long buyerId,
-            Model model) throws Exception {
+            Model model)
+            throws Exception {
 
-        User user = userRepository.findById(buyerId)
-                .orElseThrow(() -> new RuntimeException("해당 ID의 사용자를 찾을 수 없습니다: " + buyerId));
+        User user =
+                userRepository
+                        .findById(buyerId)
+                        .orElseThrow(
+                                () -> new RuntimeException("해당 ID의 사용자를 찾을 수 없습니다: " + buyerId));
 
-        Map<String, String> mobileParams = paymentService.getMobilePaymentRequestParams(amount, user, mateId, hours);
+        Map<String, String> mobileParams =
+                paymentService.getMobilePaymentRequestParams(amount, user, mateId, hours);
 
         model.addAttribute("params", mobileParams);
         model.addAttribute("P_INI_PAYMENT", "CARD");
@@ -268,10 +281,15 @@ public class PaymentController {
         private Integer hours;
         private Integer peopleCount;
     }
+
     @PostMapping("/paypal-success")
     @ResponseBody
-    public ResponseEntity<Map<String, String>> processPayPalSuccess(@RequestBody PayPalSuccessRequest request) {
-        log.info("PayPal 결제 데이터 백엔드 수신 완료 - 주문 ID: {}, 금액: {}", request.getPaypalOrderId(), request.getAmount());
+    public ResponseEntity<Map<String, String>> processPayPalSuccess(
+            @RequestBody PayPalSuccessRequest request) {
+        log.info(
+                "PayPal 결제 데이터 백엔드 수신 완료 - 주문 ID: {}, 금액: {}",
+                request.getPaypalOrderId(),
+                request.getAmount());
 
         try {
             paymentService.processPayPalPaymentSuccess(
@@ -281,8 +299,7 @@ public class PaymentController {
                     request.getBuyerId(),
                     request.getMateId(),
                     request.getHours(),
-                    request.getPeopleCount()
-            );
+                    request.getPeopleCount());
 
             Map<String, String> response = new HashMap<>();
             response.put("result", "SUCCESS");
