@@ -26,4 +26,6 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
             "SELECT new com.mrpd.server.domain.localroute.dto.response.RouteListResponse$SitemapDto(r.id, r.modifiedAt) "
                     + "FROM Route r")
     List<RouteListResponse.SitemapDto> findSitemapData();
+
+    long countByUserId(Long userId);
 }

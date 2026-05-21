@@ -524,12 +524,14 @@ public class UserService {
         long postCount = postRepository.countByUserId(userId);
         long commentCount = postCommentRepository.countByUserId(userId);
         long likeCount = postLikeRepository.countByUserIdAndIsActiveTrue(userId);
+        long routeCount = routeRepository.countByUserId(userId);
 
         UserStatsResponse response =
                 UserStatsResponse.builder()
                         .postCount(postCount)
                         .commentCount(commentCount)
                         .likeCount(likeCount)
+                        .routeCount(routeCount)
                         .build();
 
         return new RsData<>("200", "나의 활동 통계를 조회했습니다.", response);

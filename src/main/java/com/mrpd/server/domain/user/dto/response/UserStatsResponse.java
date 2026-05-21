@@ -23,4 +23,7 @@ public class UserStatsResponse {
 
     @Schema(description = "사용자가 받은(또는 누른) 총 좋아요 수", example = "128")
     private long likeCount;
+
+    @Schema(description = "사용자가 작성한 총 루트  수", example = "10")
+    private long routeCount;
 }

@@ -586,9 +586,16 @@ public class PaymentService {
     @Value("${paypal.secret}")
     private String secret;
 
+    @Value("${paypal.mode}")
+    private String paypalMode;
+
     public boolean requestPayPalRefund(Payment payment) {
         try {
-            URL tokenUrl = new URL("https://api-m.sandbox.paypal.com/v1/oauth2/token");
+            String baseDomain = "live".equalsIgnoreCase(paypalMode)
+                    ? "https://api-m.paypal.com"
+                    : "https://api-m.sandbox.paypal.com";
+
+            URL tokenUrl = new URL(baseDomain + "/v1/oauth2/token");
             HttpURLConnection tokenConn = (HttpURLConnection) tokenUrl.openConnection();
             tokenConn.setRequestMethod("POST");
 
@@ -617,7 +624,7 @@ public class PaymentService {
             String accessToken = (String) tokenMap.get("access_token");
 
             String captureId = payment.getTid();
-            String refundApiUrl = "https://api-m.sandbox.paypal.com/v2/payments/captures/" + captureId + "/refund";
+            String refundApiUrl = baseDomain + "/v2/payments/captures/" + captureId + "/refund";
 
             URL refundUrl = new URL(refundApiUrl);
             HttpURLConnection refundConn = (HttpURLConnection) refundUrl.openConnection();
