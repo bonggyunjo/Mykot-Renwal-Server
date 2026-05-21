@@ -115,5 +115,5 @@ codef:
 
 paypal:
   mode: live
-  client-id:  ${PAYPAL_CLIENT:}
+  client:  ${PAYPAL_CLIENT:}
   secret:  ${PAYPAL_SECRET:}
