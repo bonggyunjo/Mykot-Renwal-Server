@@ -550,32 +550,38 @@ public class PaymentService {
             Integer hours,
             Integer peopleCount) {
 
-        User buyer = userRepository.findById(buyerId)
-                .orElseThrow(() -> new RuntimeException("구매자 정보를 찾을 수 없습니다."));
+        User buyer =
+                userRepository
+                        .findById(buyerId)
+                        .orElseThrow(() -> new RuntimeException("구매자 정보를 찾을 수 없습니다."));
 
-        Supporter supporter = supporterRepository.findById(mateId)
-                .orElseThrow(() -> new RuntimeException("메이트 정보를 찾을 수 없습니다."));
+        Supporter supporter =
+                supporterRepository
+                        .findById(mateId)
+                        .orElseThrow(() -> new RuntimeException("메이트 정보를 찾을 수 없습니다."));
 
-        Payment payment = Payment.builder()
-                .tid(paypalTid)
-                .amount(krwAmount)
-                .payMethod("PAYPAL")
-                .status(Payment.PaymentStatus.PAID)
-                .settlementStatus(Payment.SettlementStatus.NOT_STARTED)
-                .buyer(buyer)
-                .mate(supporter)
-                .hours(hours)
-                .peopleCount(peopleCount)
-                .build();
+        Payment payment =
+                Payment.builder()
+                        .tid(paypalTid)
+                        .amount(krwAmount)
+                        .payMethod("PAYPAL")
+                        .status(Payment.PaymentStatus.PAID)
+                        .settlementStatus(Payment.SettlementStatus.NOT_STARTED)
+                        .buyer(buyer)
+                        .mate(supporter)
+                        .hours(hours)
+                        .peopleCount(peopleCount)
+                        .build();
 
         paymentRepository.save(payment);
 
-        Reservation reservation = Reservation.builder()
-                .payment(payment)
-                .supporter(supporter)
-                .user(buyer)
-                .status(Reservation.ReservationStatus.PENDING)
-                .build();
+        Reservation reservation =
+                Reservation.builder()
+                        .payment(payment)
+                        .supporter(supporter)
+                        .user(buyer)
+                        .status(Reservation.ReservationStatus.PENDING)
+                        .build();
 
         reservationRepository.save(reservation);
     }
@@ -591,16 +597,18 @@ public class PaymentService {
 
     public boolean requestPayPalRefund(Payment payment) {
         try {
-            String baseDomain = "live".equalsIgnoreCase(paypalMode)
-                    ? "https://api-m.paypal.com"
-                    : "https://api-m.sandbox.paypal.com";
+            String baseDomain =
+                    "live".equalsIgnoreCase(paypalMode)
+                            ? "https://api-m.paypal.com"
+                            : "https://api-m.sandbox.paypal.com";
 
             URL tokenUrl = new URL(baseDomain + "/v1/oauth2/token");
             HttpURLConnection tokenConn = (HttpURLConnection) tokenUrl.openConnection();
             tokenConn.setRequestMethod("POST");
 
             String authString = clientId + ":" + secret;
-            String base64Auth = Base64.getEncoder().encodeToString(authString.getBytes(StandardCharsets.UTF_8));
+            String base64Auth =
+                    Base64.getEncoder().encodeToString(authString.getBytes(StandardCharsets.UTF_8));
             tokenConn.setRequestProperty("Authorization", "Basic " + base64Auth);
             tokenConn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
             tokenConn.setDoOutput(true);
@@ -615,12 +623,16 @@ public class PaymentService {
             }
 
             String tokenResponse;
-            try (BufferedReader br = new BufferedReader(new InputStreamReader(tokenConn.getInputStream(), StandardCharsets.UTF_8))) {
+            try (BufferedReader br =
+                    new BufferedReader(
+                            new InputStreamReader(
+                                    tokenConn.getInputStream(), StandardCharsets.UTF_8))) {
                 tokenResponse = br.lines().collect(Collectors.joining());
             }
 
-            Map<String, Object> tokenMap = objectMapper.readValue(tokenResponse, new TypeReference<Map<String, Object>>() {
-            });
+            Map<String, Object> tokenMap =
+                    objectMapper.readValue(
+                            tokenResponse, new TypeReference<Map<String, Object>>() {});
             String accessToken = (String) tokenMap.get("access_token");
 
             String captureId = payment.getTid();
@@ -646,13 +658,17 @@ public class PaymentService {
                 log.info("페이팔 전체 환불 성공 | Capture ID: {}", captureId);
                 return true;
             } else {
-                try (BufferedReader errorBr = new BufferedReader(new InputStreamReader(refundConn.getErrorStream(), StandardCharsets.UTF_8))) {
+                try (BufferedReader errorBr =
+                        new BufferedReader(
+                                new InputStreamReader(
+                                        refundConn.getErrorStream(), StandardCharsets.UTF_8))) {
                     String errorResponse = errorBr.lines().collect(Collectors.joining());
-                    log.error("페이팔 환불 실패 상세 사유 | 응답 코드: {} | 에러 내용: {}", responseCode, errorResponse);
+                    log.error(
+                            "페이팔 환불 실패 상세 사유 | 응답 코드: {} | 에러 내용: {}", responseCode, errorResponse);
                 } catch (Exception ex) {
                     log.error("페이팔 환불 실패 | 응답 코드: {}", responseCode);
                 }
-                return  false;
+                return false;
             }
 
         } catch (Exception e) {
@@ -661,7 +677,8 @@ public class PaymentService {
         }
     }
 
-    public Map<String, String> getMobilePaymentRequestParams(String price, User buyer, Long mateId, Integer hours) {
+    public Map<String, String> getMobilePaymentRequestParams(
+            String price, User buyer, Long mateId, Integer hours) {
         String timestamp = new SimpleDateFormat("yyyyMMddHHmmss").format(new Date());
         String orderNumber = "wpay_" + timestamp;
 
@@ -671,7 +688,8 @@ public class PaymentService {
         params.put("P_AMT", price);
         params.put("P_GOODS", "MYKOT");
         params.put("P_UNAME", buyer.getName());
-        String cleanPhone = buyer.getPhone() != null ? buyer.getPhone().replaceAll("[^0-9]", "") : "";
+        String cleanPhone =
+                buyer.getPhone() != null ? buyer.getPhone().replaceAll("[^0-9]", "") : "";
         params.put("P_MOBILE", cleanPhone);
         params.put("P_EMAIL", buyer.getEmail());
 
