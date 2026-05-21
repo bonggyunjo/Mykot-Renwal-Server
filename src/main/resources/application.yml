@@ -112,3 +112,8 @@ inicis:
 codef:
   client_id:  ${CLIENT_ID:}
   client_secret:  ${CLIENT_SECRET:}
+
+paypal:
+  mode: live
+  client:  ${PAYPAL_CLIENT:}
+  secret:  ${PAYPAL_SECRET:}

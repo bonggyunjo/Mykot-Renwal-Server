@@ -41,7 +41,10 @@ public class RouteItem {
         WALK,
         CAR,
         PUBLIC_TRANSPORTATION,
-        BICYCLE
+        BICYCLE,
+        BUS,
+        SUBWAY,
+        TAXI
     }
 
     private String transportMemo;

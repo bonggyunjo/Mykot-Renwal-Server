@@ -145,7 +145,7 @@ public class SupporterResponse {
     @Builder
     public static class RouteDto {
         private Long id;
-        private String title;
+        @Translate private String title;
     }
 
     @Schema(description = "자격증 및 어학시험 목록")
@@ -163,6 +163,7 @@ public class SupporterResponse {
         @Schema(description = "명칭")
         private String name;
 
+        @Translate
         @Schema(description = "점수/급수")
         private String score;
 
@@ -216,7 +217,7 @@ public class SupporterResponse {
     @Setter
     @Builder
     public static class AdditionalOptionDto {
-        private String name;
+        @Translate private String name;
         private Long price;
     }
 
