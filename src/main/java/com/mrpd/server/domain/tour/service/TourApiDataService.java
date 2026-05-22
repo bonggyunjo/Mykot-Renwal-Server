@@ -136,7 +136,7 @@ public class TourApiDataService {
 
     @Transactional
     public void fetchAndSaveTourPlaces() {
-        List<String> targetTypes = List.of("12", "25");
+        List<String> targetTypes = List.of("12");
         for (String typeId : targetTypes) {
             processTypeCollection(typeId);
         }
