@@ -10,6 +10,7 @@ import com.mrpd.server.domain.translation.service.TranslationService;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -134,18 +135,23 @@ public class TourApiDataService {
     private final String INTRO_URL = "http://apis.data.go.kr/B551011/KorService2/detailIntro2";
 
     @Transactional
-    @SuppressWarnings("unchecked")
     public void fetchAndSaveTourPlaces() {
         List<String> targetTypes = List.of("12", "25");
         for (String typeId : targetTypes) {
-            int pageNo = 1;
-            boolean hasMore = true;
+            processTypeCollection(typeId);
+        }
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void processTypeCollection(String typeId) {
+        int pageNo = 1;
+        while (true) {
             try {
                 URI uri =
                         UriComponentsBuilder.fromUriString(LIST_URL)
                                 .queryParam("serviceKey", serviceKey.trim())
                                 .queryParam("numOfRows", 100)
-                                .queryParam("pageNo", 1)
+                                .queryParam("pageNo", pageNo)
                                 .queryParam("MobileOS", "ETC")
                                 .queryParam("MobileApp", "MyKotApp")
                                 .queryParam("lDongRegnCd", "26")
@@ -159,31 +165,62 @@ public class TourApiDataService {
                 Map<String, Object> response = restTemplate.getForObject(uri, Map.class);
                 List<Map<String, Object>> items = extractItems(response);
 
+                if (items == null || items.isEmpty()) break;
+
                 for (Map<String, Object> item : items) {
                     saveIndividualPlace(item, typeId);
+                    Thread.sleep(500);
                 }
-                log.info("부산 지역 관광지 데이터 수집 완료");
+
+                log.info("typeId: {} 페이지: {} 수집 완료", typeId, pageNo);
+                pageNo++;
             } catch (Exception e) {
-                log.error("{} 타입 수집 중 오류 발생", typeId, e);
-                hasMore = false;
+                log.error("{} 타입 페이지 {} 수집 중 오류: {}", typeId, pageNo, e.getMessage());
+                throw new RuntimeException("수집 실패", e);
             }
         }
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void saveIndividualPlace(Map<String, Object> item, String typeId) {
+        String contentId = String.valueOf(item.get("contentid"));
+        String newModifiedTime = String.valueOf(item.get("modifiedtime"));
+
+        Optional<TourPlace> existingPlaceOpt = tourPlaceRepository.findByContentId(contentId);
+
+        if (existingPlaceOpt.isPresent()) {
+            TourPlace existingPlace = existingPlaceOpt.get();
+
+            if (newModifiedTime != null
+                    && !newModifiedTime.equals(existingPlace.getModifiedTime())) {
+                log.info("데이터 변경 감지: {}", contentId);
+                try {
+                    Map<String, Object> commonInfo = fetchCommonInfo(contentId);
+                    Map<String, Object> introInfo = fetchIntroInfo(contentId, typeId);
+                    String cleanOverview = stripHtml(String.valueOf(commonInfo.get("overview")));
+
+                    existingPlace.update(
+                            String.valueOf(item.get("title")),
+                            String.valueOf(item.get("addr1")),
+                            newModifiedTime,
+                            cleanOverview,
+                            String.valueOf(introInfo.get("parking")),
+                            String.valueOf(introInfo.get("restdate")));
+                    Thread.sleep(300);
+                } catch (Exception e) {
+                    log.warn("데이터 갱신 실패 (contentId: {}): {}", contentId, e.getMessage());
+                }
+            }
+            return;
+        }
+
         try {
-            String contentId = String.valueOf(item.get("contentid"));
-
-            if (tourPlaceRepository.existsByContentId(contentId)) return;
-
             String firstImage =
                     (item.get("firstimage") != null) ? String.valueOf(item.get("firstimage")) : "";
             if (firstImage.trim().isEmpty()) return;
 
             Map<String, Object> commonInfo = fetchCommonInfo(contentId);
             Map<String, Object> introInfo = fetchIntroInfo(contentId, typeId);
-
             String cleanOverview = stripHtml(String.valueOf(commonInfo.get("overview")));
 
             TourPlace place =
@@ -197,15 +234,17 @@ public class TourApiDataService {
                             .mapy(String.valueOf(item.get("mapy")))
                             .tel(String.valueOf(item.get("tel")))
                             .firstImage(firstImage)
-                            .modifiedTime(String.valueOf(item.get("modifiedtime")))
+                            .modifiedTime(newModifiedTime)
                             .overview(cleanOverview)
                             .parking(String.valueOf(introInfo.get("parking")))
                             .restDate(String.valueOf(introInfo.get("restdate")))
                             .build();
 
             tourPlaceRepository.save(place);
+            Thread.sleep(300);
+
         } catch (Exception e) {
-            log.warn("아이템 저장 실패 (contentId: {}): {}", item.get("contentid"), e.getMessage());
+            log.warn("아이템 저장 실패 (contentId: {}): {}", contentId, e.getMessage());
         }
     }
 
