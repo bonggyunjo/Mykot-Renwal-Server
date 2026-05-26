@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.localroute.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;
 import com.mrpd.server.global.annotation.Translate;
@@ -30,6 +31,9 @@ public class CreateRouteRequest {
     private List<String> tagNames;
 
     private Route.RegistrationType registrationType;
+
+    @JsonProperty("isDraft")
+    private boolean isDraft;
 
     @Getter
     @Setter

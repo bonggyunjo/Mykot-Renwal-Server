@@ -22,7 +22,9 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
@@ -31,6 +33,7 @@ import org.springframework.web.multipart.MultipartHttpServletRequest;
 @RestController
 @RequestMapping("/api/v1/routes")
 @RequiredArgsConstructor
+@Slf4j
 public class RouteController {
     private final RouteService routeService;
     private final PostService postService;
@@ -64,6 +67,12 @@ public class RouteController {
             }
         }
         return routeService.create(request, coverImage, itemImages, user.getId());
+    }
+
+    @GetMapping("/my-drafts")
+    public ResponseEntity<?> getMyDrafts(@CurrentUser SecurityUser user) {
+        RsData<List<RouteListResponse>> result = routeService.getMyDraftRoutes(user.getId());
+        return ResponseEntity.ok(result);
     }
 
     @Operation(summary = "로컬 루트 상세 조회", description = "ID를 통해 특정 로컬 루트의 모든 상세 정보와 태그를 조회합니다.")

@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.localroute.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;
@@ -60,6 +61,11 @@ public class RouteListResponse {
     @Schema(description = "현재 사용자 좋아요 여부")
     private Boolean isLiked;
 
+    @Schema(description = "최종 수정일", example = "2026-05-22T13:39:00")
+    private LocalDateTime modifiedAt;
+
+    private boolean isDraft;
+
     public static RouteListResponse from(
             Route route,
             FileStorageService fileStorageService,
@@ -76,6 +82,8 @@ public class RouteListResponse {
                 .estimatedBudget(route.getEstimatedBudget())
                 .authorName(route.getUser().getNickname())
                 .userProfileUrl(userProfileUrl)
+                .modifiedAt(route.getModifiedAt())
+                .isDraft(route.isDraft())
                 .placeNames(
                         route.getRouteItems().stream()
                                 .map(RouteItem::getPlaceName)
