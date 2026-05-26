@@ -2,9 +2,8 @@ package com.mrpd.server.domain.localroute.repository;
 
 import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.Route;
-import java.util.List;
-
 import io.lettuce.core.dynamic.annotation.Param;
+import java.util.List;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -16,9 +15,10 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
     @EntityGraph(attributePaths = {"user", "routeTags"})
     List<Route> findByIsDraftFalse();
 
-    @Query("SELECT DISTINCT r FROM Route r " +
-            "JOIN r.routeTags t " +
-            "WHERE t.theme = :theme AND r.isDraft = false")
+    @Query(
+            "SELECT DISTINCT r FROM Route r "
+                    + "JOIN r.routeTags t "
+                    + "WHERE t.theme = :theme AND r.isDraft = false")
     List<Route> findByRouteTagsThemeAndIsDraftFalse(@Param("theme") Route.RouteTheme theme);
 
     List<Route> findByUserIdOrderByIdDesc(Long userId);

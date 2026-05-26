@@ -1,6 +1,5 @@
 package com.mrpd.server.domain.localroute.dto.response;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;

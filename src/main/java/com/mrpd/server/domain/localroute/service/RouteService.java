@@ -116,9 +116,13 @@ public class RouteService {
                             .detailAddr(itemReq.getDetailAddr())
                             .latitude(itemReq.getLatitude())
                             .longitude(itemReq.getLongitude())
-                            .sequence(itemReq.getSequence() != null ? itemReq.getSequence() : (i + 1))
+                            .sequence(
+                                    itemReq.getSequence() != null ? itemReq.getSequence() : (i + 1))
                             .visitTime(parsedVisitTime)
-                            .transportMethod(itemReq.getTransportMethod() != null ? itemReq.getTransportMethod() : RouteItem.TransportMethod.WALK)
+                            .transportMethod(
+                                    itemReq.getTransportMethod() != null
+                                            ? itemReq.getTransportMethod()
+                                            : RouteItem.TransportMethod.WALK)
                             .transportMemo(itemReq.getTransportMemo())
                             .content(itemReq.getContent())
                             .tip(itemReq.getTip())
@@ -126,7 +130,10 @@ public class RouteService {
                             .spendingTime(itemReq.getSpendingTime())
                             .expense(itemReq.getExpense() != null ? itemReq.getExpense() : 0)
                             .durationToNext(itemReq.getDurationToNext())
-                            .transportExpense(itemReq.getTransportExpense() != null ? itemReq.getTransportExpense() : 0)
+                            .transportExpense(
+                                    itemReq.getTransportExpense() != null
+                                            ? itemReq.getTransportExpense()
+                                            : 0)
                             .build();
             List<RouteItemImage> routeItemImages = new ArrayList<>();
             List<MultipartFile> filesForThisItem = imageGroup.get(i);
@@ -293,7 +300,7 @@ public class RouteService {
                 request.getRegistrationType() != null
                         ? request.getRegistrationType()
                         : route.getRegistrationType(),
-                        request.isDraft() );
+                request.isDraft());
 
         if (coverImage != null && !coverImage.isEmpty()) {
             String newPath = fileStorageService.saveRouteCover(coverImage);
@@ -364,7 +371,10 @@ public class RouteService {
                     for (String fullUrl : itemReq.getKeepImageUrls()) {
                         String purePath = extractPathFromUrl(fullUrl);
                         newImageList.add(
-                                RouteItemImage.builder().imagePath(purePath).routeItem(item).build());
+                                RouteItemImage.builder()
+                                        .imagePath(purePath)
+                                        .routeItem(item)
+                                        .build());
                     }
                 }
 
@@ -609,11 +619,14 @@ public class RouteService {
     public RsData<List<RouteListResponse>> getMyDraftRoutes(Long userId) {
         List<Route> drafts = routeRepository.findByUserIdAndIsDraftOrderByIdDesc(userId, true);
 
-        List<RouteListResponse> responses = drafts.stream()
-                .map(route -> {
-                    return RouteListResponse.from(route, fileStorageService, 0.0, 0L, 0L, false, null);
-                })
-                .collect(Collectors.toList());
+        List<RouteListResponse> responses =
+                drafts.stream()
+                        .map(
+                                route -> {
+                                    return RouteListResponse.from(
+                                            route, fileStorageService, 0.0, 0L, 0L, false, null);
+                                })
+                        .collect(Collectors.toList());
 
         return new RsData<>("200", "임시 저장 목록 조회 성공", responses);
     }
