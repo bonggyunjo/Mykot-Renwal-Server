@@ -8,6 +8,8 @@ import com.mrpd.server.domain.postcomment.dto.response.MyCommentResponse;
 import com.mrpd.server.domain.postcomment.dto.response.PostCommentSummaryResponse;
 import com.mrpd.server.domain.postcomment.entity.PostComment;
 import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
+import com.mrpd.server.domain.user.entity.User;
+import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
@@ -35,6 +37,7 @@ public class PostCommentService {
     private final PostRepository postRepository;
     private final UserService userService;
     private final FileStorageService fileStorageService;
+    private final UserRepository userRepository;
 
     /**
      * 새로운 댓글을 생성합니다.
@@ -112,13 +115,19 @@ public class PostCommentService {
      */
     @Transactional
     public ResponseEntity<Void> deleteComment(Long postCommentId, Long userId) {
-
         PostComment postComment = findCommentById(postCommentId);
 
-        if (isOwner(postComment, userId)) {
+        User requester =
+                userRepository
+                        .findById(userId)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
+        boolean isOwner = isOwner(postComment, userId);
+        boolean isAdmin = requester.isAdmin();
+
+        if (isOwner || isAdmin) {
             postCommentRepository.delete(postComment);
-
             return ResponseEntity.noContent().build();
         } else {
             throw new BusinessLogicException(ExceptionCode.NOT_OWNER);
