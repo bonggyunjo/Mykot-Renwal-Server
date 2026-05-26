@@ -28,6 +28,13 @@ public class TourPlace {
     private String addr2;
     private String zipcode;
 
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
+    }
+
     private String mapx;
     private String mapy;
 
@@ -38,8 +45,6 @@ public class TourPlace {
     private String overview;
 
     private String tel;
-
-    private LocalDateTime createdAt;
 
     private String modifiedTime;
 
@@ -56,4 +61,19 @@ public class TourPlace {
 
     private String bookingPlace;
     private String useTimeFestival;
+
+    public void update(
+            String title,
+            String addr1,
+            String modifiedTime,
+            String overview,
+            String parking,
+            String restDate) {
+        this.title = title;
+        this.addr1 = addr1;
+        this.modifiedTime = modifiedTime;
+        this.overview = overview;
+        this.parking = parking;
+        this.restDate = restDate;
+    }
 }

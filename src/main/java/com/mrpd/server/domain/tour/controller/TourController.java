@@ -39,27 +39,32 @@ public class TourController {
     private final TourPlaceRepository tourPlaceRepository;
     private final TourInfoOfficeRepository tourInfoOfficeRepository;
 
-    @Operation(summary = "관광 데이터 수집", description = "타입(PHOTO/PLACE)에 따라 데이터를 수집합니다.")
+    @Operation(summary = "관광 데이터 수집", description = "타입(PHOTO/PLACE/INFO)에 따라 데이터를 수집합니다.")
     @PostMapping("/fetch")
     public ResponseEntity<String> fetchTourData(@RequestBody Map<String, String> body) {
         String adminKey = body.get("adminKey");
         String type = body.get("type");
 
-        apiDataService.validateAdminKey(adminKey);
+        try {
+            apiDataService.validateAdminKey(adminKey);
 
-        if ("PHOTO".equals(type)) {
-            tourApiDataService.fetchAndSaveBusanPhotos();
-            return ResponseEntity.ok("부산 관광사진 데이터 수집이 완료되었습니다.");
-        } else if ("PLACE".equals(type)) {
-            tourApiDataService.fetchAndSaveTourPlaces();
-            tourApiDataService.fetchFestivalsForCurrentYear();
-            return ResponseEntity.ok("관광지/축제/코스 데이터 수집이 완료되었습니다.");
-        } else if ("INFO".equals(type)) {
-            tourApiDataService.fetchAndSaveInfoOffices();
-            return ResponseEntity.ok("안내소 데이터 수집이 완료되었습니다.");
+            if ("PHOTO".equals(type)) {
+                tourApiDataService.fetchAndSaveBusanPhotos();
+                return ResponseEntity.ok("사진 데이터 수집 완료");
+            } else if ("PLACE".equals(type)) {
+                tourApiDataService.fetchAndSaveTourPlaces();
+                tourApiDataService.fetchFestivalsForCurrentYear();
+                return ResponseEntity.ok("관광지/축제 데이터 수집 완료");
+            } else if ("INFO".equals(type)) {
+                tourApiDataService.fetchAndSaveInfoOffices();
+                return ResponseEntity.ok("안내소 데이터 수집 완료");
+            }
+
+            return ResponseEntity.badRequest().body("올바르지 않은 수집 타입입니다.");
+
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("수집 중 오류 발생: " + e.getMessage());
         }
-
-        return ResponseEntity.badRequest().body("올바르지 않은 수집 타입입니다.");
     }
 
     @Operation(summary = "관광공사 사진 조회", description = "등록된 관광공사 사진 목록을 조회합니다.")
