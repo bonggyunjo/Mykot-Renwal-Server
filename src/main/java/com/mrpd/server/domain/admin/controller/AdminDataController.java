@@ -21,8 +21,7 @@ public class AdminDataController {
     public ResponseEntity<String> fetchFoodData(@RequestBody Map<String, String> body) {
         String adminKey = body.get("adminKey");
         apiDataService.validateAdminKey(adminKey);
-        apiDataService.fetchAndSaveBusanFoodData();
-        apiDataService.fetchAndSaveBusanFoodTourApi();
+
         apiDataService.fetchAndSaveShoppingData();
         apiDataService.fetchAndSaveBusanShoppingTourApi();
         apiDataService.fetchAndSaveBusanBeautyData();
