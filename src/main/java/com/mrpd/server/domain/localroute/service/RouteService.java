@@ -206,16 +206,10 @@ public class RouteService {
 
     @Transactional(readOnly = true)
     public RsData<List<RouteListResponse>> getList(Route.RouteTheme theme, Long currentUserId) {
-        log.info("[디버깅] getList 호출됨 - 전달된 테마: {}, 현재 사용자 ID: {}", theme, currentUserId);
         List<Route> routes =
                 (theme != null)
                         ? routeRepository.findByRouteTagsThemeAndIsDraftFalse(theme)
                         : routeRepository.findByIsDraftFalse();
-
-        log.info("[디버깅] 레포지토리 조회 완료 - 조회된 Route 엔티티 개수: {}건", routes.size());
-        if (!routes.isEmpty()) {
-            routes.forEach(r -> log.info("[디버깅] 조회된 Route 정보 -> ID: {}, 제목: {}, 이즈드래프트: {}", r.getId(), r.getTitle(), r.isDraft()));
-        }
 
         List<RouteListResponse> response =
                 routes.stream()
@@ -259,7 +253,6 @@ public class RouteService {
                                                 Comparator.comparing(RouteListResponse::getId)
                                                         .reversed()))
                         .collect(Collectors.toList());
-        log.info("[디버깅] DTO 변환 및 정렬 완료 - 최종 응답 데이터 개수: {}건", response.size());
         return new RsData<>("200", "코스 목록을 조회했습니다.", response);
     }
 
