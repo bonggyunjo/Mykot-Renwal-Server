@@ -52,6 +52,10 @@ public class RouteService {
             List<MultipartFile> itemImages,
             Long userId) {
 
+        if (request.getTitle() == null || request.getTitle().trim().isEmpty()) {
+            return new RsData<>("400", "코스 제목은 필수 입력 항목입니다.", null);
+        }
+
         String coverPath =
                 (coverImage != null) ? fileStorageService.saveRouteCover(coverImage) : null;
 
@@ -69,6 +73,7 @@ public class RouteService {
                         .estimatedBudget(request.getEstimatedBudget())
                         .introduction(request.getIntroduction())
                         .registrationType(regType)
+                        .isDraft(request.isDraft())
                         .build();
 
         Map<Integer, List<MultipartFile>> imageGroup = new HashMap<>();
@@ -88,6 +93,20 @@ public class RouteService {
         List<RouteItem> items = new ArrayList<>();
         for (int i = 0; i < request.getItems().size(); i++) {
             CreateRouteRequest.ItemRequest itemReq = request.getItems().get(i);
+            String placeName = itemReq.getPlaceName();
+            if (request.isDraft() && (placeName == null || placeName.trim().isEmpty())) {
+                placeName = "임시 지정 장소";
+            } else if (!request.isDraft() && (placeName == null || placeName.trim().isEmpty())) {
+                return new RsData<>("400", (i + 1) + "번째 장소의 이름이 누락되었습니다.", null);
+            }
+            LocalTime parsedVisitTime = null;
+            if (itemReq.getVisitTime() != null && !itemReq.getVisitTime().trim().isEmpty()) {
+                try {
+                    parsedVisitTime = LocalTime.parse(itemReq.getVisitTime());
+                } catch (Exception e) {
+                    log.warn("visitTime 파싱 실패: {}", itemReq.getVisitTime());
+                }
+            }
             RouteItem item =
                     RouteItem.builder()
                             .route(route)
@@ -97,20 +116,24 @@ public class RouteService {
                             .detailAddr(itemReq.getDetailAddr())
                             .latitude(itemReq.getLatitude())
                             .longitude(itemReq.getLongitude())
-                            .sequence(itemReq.getSequence())
-                            .visitTime(
-                                    itemReq.getVisitTime() != null
-                                            ? LocalTime.parse(itemReq.getVisitTime())
-                                            : null)
-                            .transportMethod(itemReq.getTransportMethod())
+                            .sequence(
+                                    itemReq.getSequence() != null ? itemReq.getSequence() : (i + 1))
+                            .visitTime(parsedVisitTime)
+                            .transportMethod(
+                                    itemReq.getTransportMethod() != null
+                                            ? itemReq.getTransportMethod()
+                                            : RouteItem.TransportMethod.WALK)
                             .transportMemo(itemReq.getTransportMemo())
                             .content(itemReq.getContent())
                             .tip(itemReq.getTip())
                             .linkUrl(itemReq.getLinkUrl())
                             .spendingTime(itemReq.getSpendingTime())
-                            .expense(itemReq.getExpense())
+                            .expense(itemReq.getExpense() != null ? itemReq.getExpense() : 0)
                             .durationToNext(itemReq.getDurationToNext())
-                            .transportExpense(itemReq.getTransportExpense())
+                            .transportExpense(
+                                    itemReq.getTransportExpense() != null
+                                            ? itemReq.getTransportExpense()
+                                            : 0)
                             .build();
             List<RouteItemImage> routeItemImages = new ArrayList<>();
             List<MultipartFile> filesForThisItem = imageGroup.get(i);
@@ -188,11 +211,12 @@ public class RouteService {
         return new RsData<>("200", "코스 상세 정보를 조회했습니다.", response);
     }
 
+    @Transactional(readOnly = true)
     public RsData<List<RouteListResponse>> getList(Route.RouteTheme theme, Long currentUserId) {
         List<Route> routes =
                 (theme != null)
-                        ? routeRepository.findByRouteTagsTheme(theme)
-                        : routeRepository.findAll();
+                        ? routeRepository.findByRouteTagsThemeAndIsDraftFalse(theme)
+                        : routeRepository.findByIsDraftFalse();
 
         List<RouteListResponse> response =
                 routes.stream()
@@ -236,7 +260,6 @@ public class RouteService {
                                                 Comparator.comparing(RouteListResponse::getId)
                                                         .reversed()))
                         .collect(Collectors.toList());
-
         return new RsData<>("200", "코스 목록을 조회했습니다.", response);
     }
 
@@ -255,6 +278,19 @@ public class RouteService {
             return new RsData<>("403", "수정 권한이 없습니다.", null);
         }
 
+        if (request.getTitle() == null || request.getTitle().trim().isEmpty()) {
+            return new RsData<>("400", "코스 제목은 필수 입력 항목입니다.", null);
+        }
+
+        if (!request.isDraft()) {
+            if (request.getIntroduction() == null || request.getIntroduction().trim().isEmpty()) {
+                return new RsData<>("400", "코스 소개글을 입력해주세요.", null);
+            }
+            if (request.getItems() == null || request.getItems().isEmpty()) {
+                return new RsData<>("400", "최소 하나 이상의 일정을 등록해야 합니다.", null);
+            }
+        }
+
         route.updateInfo(
                 request.getTitle(),
                 request.getDuration(),
@@ -263,7 +299,8 @@ public class RouteService {
                 request.getIntroduction(),
                 request.getRegistrationType() != null
                         ? request.getRegistrationType()
-                        : route.getRegistrationType());
+                        : route.getRegistrationType(),
+                request.isDraft());
 
         if (coverImage != null && !coverImage.isEmpty()) {
             String newPath = fileStorageService.saveRouteCover(coverImage);
@@ -309,46 +346,56 @@ public class RouteService {
 
         List<RouteItem> updatedItems = new ArrayList<>();
 
-        for (int i = 0; i < request.getItems().size(); i++) {
-            CreateRouteRequest.ItemRequest itemReq = request.getItems().get(i);
+        if (request.getItems() != null) {
+            for (int i = 0; i < request.getItems().size(); i++) {
+                CreateRouteRequest.ItemRequest itemReq = request.getItems().get(i);
 
-            RouteItem item;
-
-            if (itemReq.getId() != null && existingItemMap.containsKey(itemReq.getId())) {
-                item = existingItemMap.get(itemReq.getId());
-                item.update(itemReq);
-            } else {
-                item = RouteItem.builder().route(route).build();
-                item.update(itemReq);
-            }
-
-            List<RouteItemImage> newImageList = new ArrayList<>();
-
-            if (itemReq.getKeepImageUrls() != null) {
-                for (String fullUrl : itemReq.getKeepImageUrls()) {
-                    String purePath = extractPathFromUrl(fullUrl);
-                    newImageList.add(
-                            RouteItemImage.builder().imagePath(purePath).routeItem(item).build());
+                String placeName = itemReq.getPlaceName();
+                if (request.isDraft() && (placeName == null || placeName.trim().isEmpty())) {
+                    placeName = "임시 지정 장소";
                 }
-            }
+                itemReq.setPlaceName(placeName);
 
-            String lookupKey =
-                    itemReq.getId() != null ? String.valueOf(itemReq.getId()) : "temp_" + i;
-            List<MultipartFile> newFilesForThisItem = filesByItemId.get(lookupKey);
-            if (newFilesForThisItem != null) {
-                for (MultipartFile file : newFilesForThisItem) {
-                    String path = fileStorageService.saveRouteItemImage(file);
-                    newImageList.add(
-                            RouteItemImage.builder().imagePath(path).routeItem(item).build());
+                RouteItem item;
+                if (itemReq.getId() != null && existingItemMap.containsKey(itemReq.getId())) {
+                    item = existingItemMap.get(itemReq.getId());
+                    item.update(itemReq);
+                } else {
+                    item = RouteItem.builder().route(route).build();
+                    item.update(itemReq);
                 }
-            }
 
-            if (item.getImages() == null) {
-                item.setImages(new ArrayList<>());
+                List<RouteItemImage> newImageList = new ArrayList<>();
+
+                if (itemReq.getKeepImageUrls() != null) {
+                    for (String fullUrl : itemReq.getKeepImageUrls()) {
+                        String purePath = extractPathFromUrl(fullUrl);
+                        newImageList.add(
+                                RouteItemImage.builder()
+                                        .imagePath(purePath)
+                                        .routeItem(item)
+                                        .build());
+                    }
+                }
+
+                String lookupKey =
+                        itemReq.getId() != null ? String.valueOf(itemReq.getId()) : "temp_" + i;
+                List<MultipartFile> newFilesForThisItem = filesByItemId.get(lookupKey);
+                if (newFilesForThisItem != null) {
+                    for (MultipartFile file : newFilesForThisItem) {
+                        String path = fileStorageService.saveRouteItemImage(file);
+                        newImageList.add(
+                                RouteItemImage.builder().imagePath(path).routeItem(item).build());
+                    }
+                }
+
+                if (item.getImages() == null) {
+                    item.setImages(new ArrayList<>());
+                }
+                item.getImages().clear();
+                item.getImages().addAll(newImageList);
+                updatedItems.add(item);
             }
-            item.getImages().clear();
-            item.getImages().addAll(newImageList);
-            updatedItems.add(item);
         }
         route.getRouteItems().clear();
         route.getRouteItems().addAll(updatedItems);
@@ -360,7 +407,8 @@ public class RouteService {
                             integratedSearchRepository.save(search);
                         },
                         () -> integratedSearchRepository.save(IntegratedSearch.from(route)));
-        return new RsData<>("200", "로컬 루트가 수정되었습니다.", route.getId());
+        String msg = request.isDraft() ? "코스가 임시 저장 상태로 수정되었습니다." : "로컬 루트가 수정되었습니다.";
+        return new RsData<>("200", msg, route.getId());
     }
 
     private String extractPathFromUrl(String url) {
@@ -453,7 +501,7 @@ public class RouteService {
     }
 
     public RsData<List<RouteListResponse>> getRecommendedRoutes(Long currentUserId) {
-        List<Route> routes = routeRepository.findAll();
+        List<Route> routes = routeRepository.findByIsDraftFalse();
 
         return new RsData<>(
                 "200",
@@ -565,5 +613,21 @@ public class RouteService {
 
         routeRepository.delete(route);
         routeRepository.flush();
+    }
+
+    @Transactional(readOnly = true)
+    public RsData<List<RouteListResponse>> getMyDraftRoutes(Long userId) {
+        List<Route> drafts = routeRepository.findByUserIdAndIsDraftOrderByIdDesc(userId, true);
+
+        List<RouteListResponse> responses =
+                drafts.stream()
+                        .map(
+                                route -> {
+                                    return RouteListResponse.from(
+                                            route, fileStorageService, 0.0, 0L, 0L, false, null);
+                                })
+                        .collect(Collectors.toList());
+
+        return new RsData<>("200", "임시 저장 목록 조회 성공", responses);
     }
 }

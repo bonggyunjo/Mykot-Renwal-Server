@@ -123,13 +123,15 @@ public class Route extends BaseEntity {
             Transportation transportation,
             Integer estimatedBudget,
             String introduction,
-            RegistrationType registrationType) {
+            RegistrationType registrationType,
+            boolean isDraft) {
         this.title = title;
         this.duration = duration;
         this.transportation = transportation;
         this.estimatedBudget = estimatedBudget;
         this.introduction = introduction;
         this.registrationType = registrationType;
+        this.isDraft = isDraft;
     }
 
     @OneToMany(mappedBy = "route", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -168,4 +170,8 @@ public class Route extends BaseEntity {
 
         private final String description;
     }
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean isDraft = false;
 }
