@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.localroute.service;
 
+import com.mrpd.server.domain.bookmark.repository.BookMarkRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.dto.request.CreateRouteRequest;
 import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
@@ -44,6 +45,7 @@ public class RouteService {
     private final PostRepository postRepository;
     private final IntegratedSearchRepository integratedSearchRepository;
     private final NotificationService notificationService;
+    private final BookMarkRepository bookMarkRepository;
 
     @Transactional
     public RsData<?> create(
@@ -197,6 +199,10 @@ public class RouteService {
                         && routeLikeRepository.existsByRouteIdAndUserIdAndIsActiveTrue(
                                 id, currentUserId);
 
+        boolean isBookmarked =
+                currentUserId != null
+                        && bookMarkRepository.existsByRouteIdAndUserIdAndIsActiveTrue(id, currentUserId);
+
         RouteDetailResponse response =
                 RouteDetailResponse.from(
                         route,
@@ -205,6 +211,7 @@ public class RouteService {
                         revCount,
                         likeCount,
                         isLiked,
+                        isBookmarked,
                         profileUrl,
                         supporterId);
 

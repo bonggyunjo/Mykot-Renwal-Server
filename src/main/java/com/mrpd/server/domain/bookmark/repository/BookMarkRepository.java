@@ -34,4 +34,6 @@ public interface BookMarkRepository extends JpaRepository<BookMark, Long> {
 
     @Query("SELECT b FROM BookMark b WHERE b.user.id = :userId AND b.isActive = true AND b.route IS NOT NULL")
     Page<BookMark> findActiveRoutesByUserId(@Param("userId") Long userId, Pageable pageable);
+
+    boolean existsByRouteIdAndUserIdAndIsActiveTrue(Long routeId, Long userId);
 }

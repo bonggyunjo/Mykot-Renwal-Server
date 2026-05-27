@@ -35,6 +35,8 @@ public class RouteDetailResponse {
     private Long likeCount;
     private Boolean isLiked;
 
+    private Boolean isBookmarked;
+
     private Long supporterId;
 
     private Route.RegistrationType registrationType;
@@ -46,6 +48,7 @@ public class RouteDetailResponse {
             Long reviewCount,
             Long likeCount,
             Boolean isLiked,
+            Boolean isBookmarked,
             String userProfileUrl,
             Long supporterId) {
         return RouteDetailResponse.builder()
@@ -75,6 +78,7 @@ public class RouteDetailResponse {
                 .reviewCount(reviewCount)
                 .likeCount(likeCount)
                 .isLiked(isLiked)
+                .isBookmarked(isBookmarked)
                 .supporterId(supporterId)
                 .registrationType(route.getRegistrationType())
                 .build();
