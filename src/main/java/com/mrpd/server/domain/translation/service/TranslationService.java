@@ -7,7 +7,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.text.StringEscapeUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
@@ -84,9 +83,12 @@ public class TranslationService {
         }
 
         Map<String, String> cleanResultMap = new HashMap<>();
-        resultMap.forEach((source, translated) -> {
-            cleanResultMap.put(source, org.apache.commons.text.StringEscapeUtils.unescapeHtml4(translated));
-        });
+        resultMap.forEach(
+                (source, translated) -> {
+                    cleanResultMap.put(
+                            source,
+                            org.apache.commons.text.StringEscapeUtils.unescapeHtml4(translated));
+                });
 
         return cleanResultMap;
     }
