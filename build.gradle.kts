@@ -109,6 +109,8 @@ dependencies {
     implementation("com.google.firebase:firebase-admin:9.2.0")
 
     implementation(files("src/main/INIpaySample_v1.3.jar"))
+
+    implementation("org.apache.commons:commons-text:1.10.0")
 }
 
 tasks.test {

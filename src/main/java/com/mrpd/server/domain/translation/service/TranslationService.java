@@ -82,7 +82,15 @@ public class TranslationService {
             repository.saveAll(newCaches);
         }
 
-        return resultMap;
+        Map<String, String> cleanResultMap = new HashMap<>();
+        resultMap.forEach(
+                (source, translated) -> {
+                    cleanResultMap.put(
+                            source,
+                            org.apache.commons.text.StringEscapeUtils.unescapeHtml4(translated));
+                });
+
+        return cleanResultMap;
     }
 
     /** Google Translate API 실제 호출부 (예외 처리 강화) */
