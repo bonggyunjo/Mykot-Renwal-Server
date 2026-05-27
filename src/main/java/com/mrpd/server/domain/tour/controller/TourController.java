@@ -154,6 +154,7 @@ public class TourController {
     @GetMapping("/foods")
     public RsData<PagedModel<TourFoodResponse>> getFoods(
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String gugun,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "16") int size) {
 
@@ -166,6 +167,9 @@ public class TourController {
                             .findByMainTitleContainingOrItemcntntsContaining(
                                     keyword, keyword, pageable)
                             .map(TourFoodResponse::new);
+        } else if (gugun != null && !gugun.trim().isEmpty() && !gugun.equals("undefined")) {
+            foodPage =
+                    tourFoodRepository.findFoodsByGugun(gugun, pageable).map(TourFoodResponse::new);
         } else {
             foodPage = tourFoodRepository.findAll(pageable).map(TourFoodResponse::new);
         }

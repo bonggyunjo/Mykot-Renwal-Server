@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.tour.service;
 
+import com.mrpd.server.domain.tour.dto.response.TourFoodResponse;
 import com.mrpd.server.domain.tour.entity.TourFood;
 import com.mrpd.server.domain.tour.entity.TourInfoOffice;
 import com.mrpd.server.domain.tour.entity.TourPhoto;
@@ -18,6 +19,8 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -563,5 +566,11 @@ public class TourApiDataService {
         } catch (Exception e) {
             log.error("관광안내소 데이터 수집 중 오류 발생", e);
         }
+    }
+
+    @Transactional(readOnly = true)
+    public Page<TourFoodResponse> getFoods(String gugun, Pageable pageable) {
+        Page<TourFood> foodPage = tourFoodRepository.findFoodsByGugun(gugun, pageable);
+        return foodPage.map(TourFoodResponse::new);
     }
 }

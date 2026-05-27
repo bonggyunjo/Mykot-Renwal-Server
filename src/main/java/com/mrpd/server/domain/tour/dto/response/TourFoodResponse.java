@@ -13,6 +13,9 @@ public class TourFoodResponse {
     private String rprsMenu;
     private String useTime;
 
+    private String lat;
+    private String lng;
+
     public TourFoodResponse(TourFood food) {
         this.id = food.getId();
         this.title = food.getMainTitle();
@@ -21,5 +24,7 @@ public class TourFoodResponse {
         this.overview = food.getMainBhf();
         this.rprsMenu = food.getRprsMenu();
         this.useTime = food.getUsageDayWeekAndTime();
+        this.lat = food.getLat();
+        this.lng = food.getLng();
     }
 }
