@@ -1,12 +1,16 @@
 package com.mrpd.server.domain.tour.service;
 
+import com.mrpd.server.domain.tour.entity.TourFood;
 import com.mrpd.server.domain.tour.entity.TourInfoOffice;
 import com.mrpd.server.domain.tour.entity.TourPhoto;
 import com.mrpd.server.domain.tour.entity.TourPlace;
+import com.mrpd.server.domain.tour.repository.TourFoodRepository;
 import com.mrpd.server.domain.tour.repository.TourInfoOfficeRepository;
 import com.mrpd.server.domain.tour.repository.TourPhotoRepository;
 import com.mrpd.server.domain.tour.repository.TourPlaceRepository;
 import com.mrpd.server.domain.translation.service.TranslationService;
+import com.mrpd.server.global.exeption.BusinessLogicException;
+import com.mrpd.server.global.exeption.ExceptionCode;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +34,16 @@ public class TourApiDataService {
     private final RestTemplate restTemplate;
     private final TourPlaceRepository tourPlaceRepository;
     private final TranslationService translationService;
+    private final TourFoodRepository tourFoodRepository;
+
+    @Value("${public-api.busan-food.service-key}")
+    private String foodServiceKey;
+
+    @Value("${public-api.busan-food.url}")
+    private String foodApiUrl;
+
+    @Value("${api.service-key}")
+    private String serviceKey;
 
     @Transactional
     public void fetchTourDataByType(String type) {
@@ -37,6 +51,8 @@ public class TourApiDataService {
             fetchAndSaveBusanPhotos();
         } else if (type.equals("PLACE")) {
             fetchAndSaveTourPlaces();
+        } else if (type.equals("FOOD")) {
+            fetchAndSaveBusanFoods();
         }
     }
 
@@ -48,8 +64,95 @@ public class TourApiDataService {
                 .trim();
     }
 
-    @Value("${api.service-key}")
-    private String serviceKey;
+    @Transactional
+    public void fetchAndSaveBusanFoods() {
+        log.info("「2026 부산의 맛」 데이터 수집 시도...");
+
+        // 1. 엔드포인트 설정 (브라우저에서 확인된 정확한 주소)
+        String baseUrl = "http://apis.data.go.kr/6260000/FoodService/getFoodKr";
+
+        URI uri =
+                UriComponentsBuilder.fromHttpUrl(baseUrl)
+                        .queryParam("serviceKey", foodServiceKey)
+                        .queryParam("pageNo", 1)
+                        .queryParam("numOfRows", 100)
+                        .build(true)
+                        .toUri();
+
+        try {
+            // 2. XML 응답을 String으로 받음
+            String xmlBody = restTemplate.getForObject(uri, String.class);
+
+            // 3. XML 파싱 (XmlMapper 사용)
+            com.fasterxml.jackson.dataformat.xml.XmlMapper xmlMapper =
+                    new com.fasterxml.jackson.dataformat.xml.XmlMapper();
+            // XML 구조는 <response> 태그가 최상위임
+            Map<String, Object> responseMap = xmlMapper.readValue(xmlBody, Map.class);
+
+            // 4. 구조 분석: <response> -> <body> -> <items> -> <item>
+            // 브라우저 XML 구조:
+            // <response><header>...</header><body><items><item>...</item></items></body></response>
+            Map<String, Object> body = (Map<String, Object>) responseMap.get("body");
+            Map<String, Object> itemsMap = (Map<String, Object>) body.get("items");
+
+            // 데이터가 0건일 경우 방어
+            if (itemsMap == null || itemsMap.get("item") == null) {
+                log.info("수집할 데이터가 없습니다.");
+                return;
+            }
+
+            Object itemsObj = itemsMap.get("item");
+            List<Map<String, Object>> items =
+                    (itemsObj instanceof List)
+                            ? (List<Map<String, Object>>) itemsObj
+                            : List.of((Map<String, Object>) itemsObj);
+
+            log.info("데이터 적재 시작, 건수: {}", items.size());
+            tourFoodRepository.deleteAllInBatch();
+
+            for (Map<String, Object> item : items) {
+                // XML에서는 태그명이 대문자로 들어옴
+                TourFood food =
+                        TourFood.builder()
+                                .ucSeq(
+                                        item.get("UC_SEQ") != null
+                                                ? Long.valueOf(String.valueOf(item.get("UC_SEQ")))
+                                                : null)
+                                .mainTitle(String.valueOf(item.get("MAIN_TITLE")))
+                                .gunguName(
+                                        item.get("GUGUN_NM") != null
+                                                ? String.valueOf(item.get("GUGUN_NM"))
+                                                : "")
+                                .mainImgNormal(
+                                        item.get("MAIN_IMG_NORMAL") != null
+                                                ? String.valueOf(item.get("MAIN_IMG_NORMAL"))
+                                                : "")
+                                .lng(item.get("LNG") != null ? String.valueOf(item.get("LNG")) : "")
+                                .lat(item.get("LAT") != null ? String.valueOf(item.get("LAT")) : "")
+                                .mainBhf(stripHtml(String.valueOf(item.get("MAIN_BHF"))))
+                                .rprsMenu(
+                                        item.get("RPRS_MENU") != null
+                                                ? String.valueOf(item.get("RPRS_MENU"))
+                                                : "")
+                                .itemcntnts(
+                                        item.get("ITEMCNTNTS") != null
+                                                ? String.valueOf(item.get("ITEMCNTNTS"))
+                                                : "")
+                                .usageDayWeekAndTime(
+                                        item.get("USAGE_DAY_WEEK_AND_TIME") != null
+                                                ? String.valueOf(
+                                                        item.get("USAGE_DAY_WEEK_AND_TIME"))
+                                                : "")
+                                .build();
+                tourFoodRepository.save(food);
+            }
+            log.info("데이터 적재 완료!");
+
+        } catch (Exception e) {
+            log.error("XML 파싱 또는 API 호출 에러: ", e);
+            throw new BusinessLogicException(ExceptionCode.API_EXECUTION_FAILED);
+        }
+    }
 
     private final String SEARCH_URL =
             "http://apis.data.go.kr/B551011/PhotoGalleryService1/gallerySearchList1";
@@ -133,6 +236,14 @@ public class TourApiDataService {
     private final String LIST_URL = "http://apis.data.go.kr/B551011/KorService2/areaBasedList2";
     private final String COMMON_URL = "http://apis.data.go.kr/B551011/KorService2/detailCommon2";
     private final String INTRO_URL = "http://apis.data.go.kr/B551011/KorService2/detailIntro2";
+
+    @Transactional
+    public void fetchTourPlaces() {
+        List<String> targetTypes = List.of("12");
+        for (String typeId : targetTypes) {
+            processTypeCollection(typeId);
+        }
+    }
 
     @Transactional
     public void fetchAndSaveTourPlaces() {

@@ -56,7 +56,8 @@ public enum ExceptionCode {
     SUPPORTER_NOT_FOUND(401, "서포터를 찾을 수 없습니다."),
     MEMBER_NOT_FOUND(401, "유저를 찾을 수 없습니다."),
     ROUTE_NOT_FOUND(401, "루트를 찾을 수 없습니다."),
-    STORE_NOT_FOUND(401, "매장을 찾을 수 없습니다.");
+    STORE_NOT_FOUND(401, "매장을 찾을 수 없습니다."),
+    API_EXECUTION_FAILED(502, "외부 API 서버로부터 올바른 응답을 받지 못했습니다.");
 
     @Getter private int status;
 
