@@ -193,7 +193,8 @@ public class ApiSecurityConfig {
                                         // 북마크
                                         .requestMatchers(HttpMethod.POST, "/api/*/post/*/bookmark")
                                         .hasAnyRole("USER", "ADMIN")
-                                        .requestMatchers(HttpMethod.POST, "/api/*/routes/*/bookmark")
+                                        .requestMatchers(
+                                                HttpMethod.POST, "/api/*/routes/*/bookmark")
                                         .hasAnyRole("USER", "ADMIN")
 
                                         // 알림 (일반 유저 및 관리자 모두 접근 가능)

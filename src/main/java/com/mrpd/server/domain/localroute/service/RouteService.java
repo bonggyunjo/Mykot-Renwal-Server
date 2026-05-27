@@ -201,7 +201,8 @@ public class RouteService {
 
         boolean isBookmarked =
                 currentUserId != null
-                        && bookMarkRepository.existsByRouteIdAndUserIdAndIsActiveTrue(id, currentUserId);
+                        && bookMarkRepository.existsByRouteIdAndUserIdAndIsActiveTrue(
+                                id, currentUserId);
 
         RouteDetailResponse response =
                 RouteDetailResponse.from(

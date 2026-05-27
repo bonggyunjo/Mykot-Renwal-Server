@@ -4,7 +4,6 @@ import com.mrpd.server.domain.bookmark.dto.response.MyBookmarkResponse;
 import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.domain.bookmark.repository.BookMarkRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
-import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.repository.RouteLikeRepository;
@@ -17,7 +16,6 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import jakarta.transaction.Transactional;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -147,11 +145,8 @@ public class BookMarkService {
                 return new RsData<>("200", "북마크를 다시 추가했습니다.");
             }
         } else {
-            BookMark newBookMark = BookMark.builder()
-                    .user(user)
-                    .route(route)
-                    .isActive(true)
-                    .build();
+            BookMark newBookMark =
+                    BookMark.builder().user(user).route(route).isActive(true).build();
             bookMarkRepository.save(newBookMark);
             return new RsData<>("200", "북마크를 추가했습니다.");
         }
@@ -161,31 +156,44 @@ public class BookMarkService {
     public RsData<?> getMyRouteBookmarks(Long userId, Pageable pageable) {
         Page<BookMark> bookmarkPage = bookMarkRepository.findActiveRoutesByUserId(userId, pageable);
 
-        List<RouteListResponse> routeListResponses = bookmarkPage.getContent().stream()
-                .map(bookmark -> {
-                    Route route = bookmark.getRoute();
+        List<RouteListResponse> routeListResponses =
+                bookmarkPage.getContent().stream()
+                        .map(
+                                bookmark -> {
+                                    Route route = bookmark.getRoute();
 
-                    Double avg = postService.getRouteAverageRating(route.getId());
-                    Long count = postService.getRouteReviewCount(route.getId());
+                                    Double avg = postService.getRouteAverageRating(route.getId());
+                                    Long count = postService.getRouteReviewCount(route.getId());
 
-                    long likeCount = routeLikeRepository.countByRouteIdAndIsActiveTrue(route.getId());
-                    boolean isLiked = routeLikeRepository.existsByRouteIdAndUserIdAndIsActiveTrue(route.getId(), userId);
+                                    long likeCount =
+                                            routeLikeRepository.countByRouteIdAndIsActiveTrue(
+                                                    route.getId());
+                                    boolean isLiked =
+                                            routeLikeRepository
+                                                    .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                            route.getId(), userId);
 
-                    String userProfileUrl = supporterRepository.findByUserId(route.getUser().getId())
-                            .map(supporter -> fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl()))
-                            .orElse(null);
+                                    String userProfileUrl =
+                                            supporterRepository
+                                                    .findByUserId(route.getUser().getId())
+                                                    .map(
+                                                            supporter ->
+                                                                    fileStorageService
+                                                                            .getProfileImageUrl(
+                                                                                    supporter
+                                                                                            .getProfileImageUrl()))
+                                                    .orElse(null);
 
-                    return RouteListResponse.from(
-                            route,
-                            fileStorageService,
-                            avg,
-                            count,
-                            likeCount,
-                            isLiked,
-                            userProfileUrl
-                    );
-                })
-                .collect(Collectors.toList());
+                                    return RouteListResponse.from(
+                                            route,
+                                            fileStorageService,
+                                            avg,
+                                            count,
+                                            likeCount,
+                                            isLiked,
+                                            userProfileUrl);
+                                })
+                        .collect(Collectors.toList());
 
         Map<String, Object> response = new HashMap<>();
         response.put("routes", routeListResponses);

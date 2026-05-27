@@ -17,8 +17,7 @@ public class RouteDetailResponse {
     private Long authorId;
     @Translate private String title;
     private String coverImagePath;
-    @Translate
-    private String duration;
+    @Translate private String duration;
     @Translate private String transportation;
     private Integer estimatedBudget;
     @Translate private String introduction;

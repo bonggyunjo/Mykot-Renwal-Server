@@ -22,19 +22,18 @@ public class RouteBookMarkController {
 
     private final BookMarkService bookMarkService;
 
-    @Operation(
-            summary = "여행 경로 북마크 토글",
-            description = "특정 여행 경로에 대한 북마크를 추가하거나 취소합니다.")
+    @Operation(summary = "여행 경로 북마크 토글", description = "특정 여행 경로에 대한 북마크를 추가하거나 취소합니다.")
     @ApiResponses(
             value = {
-                    @ApiResponse(responseCode = "200", description = "북마크 토글 성공"),
-                    @ApiResponse(responseCode = "404", description = "여행 경로를 찾을 수 없음"),
-                    @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자")
+                @ApiResponse(responseCode = "200", description = "북마크 토글 성공"),
+                @ApiResponse(responseCode = "404", description = "여행 경로를 찾을 수 없음"),
+                @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자")
             })
     @PostMapping("/{routeId}/bookmark")
     public RsData<?> createRouteBookMark(
             @Parameter(description = "여행 경로 ID", required = true, example = "1")
-            @PathVariable("routeId") Long routeId,
+                    @PathVariable("routeId")
+                    Long routeId,
             @CurrentUser SecurityUser securityUser) {
 
         return bookMarkService.toggleRouteBookMark(routeId, securityUser.getId());
