@@ -630,4 +630,10 @@ public class RouteService {
 
         return new RsData<>("200", "임시 저장 목록 조회 성공", responses);
     }
+
+    public Route findById(Long routeId) {
+        return routeRepository
+                .findById(routeId)
+                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.POST_NOT_FOUND));
+    }
 }

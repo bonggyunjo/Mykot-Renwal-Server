@@ -17,6 +17,7 @@ public class RouteDetailResponse {
     private Long authorId;
     @Translate private String title;
     private String coverImagePath;
+    @Translate
     private String duration;
     @Translate private String transportation;
     private Integer estimatedBudget;
@@ -90,14 +91,14 @@ public class RouteDetailResponse {
         private Double latitude;
         private Double longitude;
         private Integer sequence;
-        private String visitTime;
-        @Translate private String transportMethod;
+        @Translate private String visitTime;
+        private String transportMethod;
         @Translate private String transportMemo;
         @Translate private String content;
         @Translate private String tip;
         private List<String> itemImages;
         private String linkUrl;
-        private String spendingTime;
+        @Translate private String spendingTime;
         private Integer expense;
         private String durationToNext;
         private Integer transportExpense;

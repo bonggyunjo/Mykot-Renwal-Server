@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.bookmark.repository;
 
 import com.mrpd.server.domain.bookmark.entity.BookMark;
+import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.user.entity.User;
 import java.util.Optional;
@@ -28,4 +29,9 @@ public interface BookMarkRepository extends JpaRepository<BookMark, Long> {
             "SELECT b FROM BookMark b JOIN FETCH b.post p JOIN FETCH p.user "
                     + "WHERE b.user.id = :userId AND b.isActive = true ORDER BY b.id DESC")
     Page<BookMark> findActiveByUserId(@Param("userId") Long userId, Pageable pageable);
+
+    Optional<BookMark> findByRouteAndUser(Route route, User user);
+
+    @Query("SELECT b FROM BookMark b WHERE b.user.id = :userId AND b.isActive = true AND b.route IS NOT NULL")
+    Page<BookMark> findActiveRoutesByUserId(@Param("userId") Long userId, Pageable pageable);
 }
