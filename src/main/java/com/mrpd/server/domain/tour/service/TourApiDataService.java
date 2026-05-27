@@ -68,7 +68,6 @@ public class TourApiDataService {
     public void fetchAndSaveBusanFoods() {
         log.info("「2026 부산의 맛」 데이터 수집 시도...");
 
-        // 1. 엔드포인트 설정 (브라우저에서 확인된 정확한 주소)
         String baseUrl = "http://apis.data.go.kr/6260000/FoodService/getFoodKr";
 
         URI uri =
@@ -80,22 +79,15 @@ public class TourApiDataService {
                         .toUri();
 
         try {
-            // 2. XML 응답을 String으로 받음
             String xmlBody = restTemplate.getForObject(uri, String.class);
 
-            // 3. XML 파싱 (XmlMapper 사용)
             com.fasterxml.jackson.dataformat.xml.XmlMapper xmlMapper =
                     new com.fasterxml.jackson.dataformat.xml.XmlMapper();
-            // XML 구조는 <response> 태그가 최상위임
             Map<String, Object> responseMap = xmlMapper.readValue(xmlBody, Map.class);
 
-            // 4. 구조 분석: <response> -> <body> -> <items> -> <item>
-            // 브라우저 XML 구조:
-            // <response><header>...</header><body><items><item>...</item></items></body></response>
             Map<String, Object> body = (Map<String, Object>) responseMap.get("body");
             Map<String, Object> itemsMap = (Map<String, Object>) body.get("items");
 
-            // 데이터가 0건일 경우 방어
             if (itemsMap == null || itemsMap.get("item") == null) {
                 log.info("수집할 데이터가 없습니다.");
                 return;
@@ -111,7 +103,7 @@ public class TourApiDataService {
             tourFoodRepository.deleteAllInBatch();
 
             for (Map<String, Object> item : items) {
-                // XML에서는 태그명이 대문자로 들어옴
+
                 TourFood food =
                         TourFood.builder()
                                 .ucSeq(
