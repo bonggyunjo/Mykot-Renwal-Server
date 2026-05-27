@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.bookmark.entity;
 
+import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.entity.BaseEntity;
@@ -30,6 +31,10 @@ public class BookMark extends BaseEntity {
     @ManyToOne
     @JoinColumn(name = "post_id")
     private Post post;
+
+    @ManyToOne
+    @JoinColumn(name = "route_id", nullable = true)
+    private Route route;
 
     /** 북마크를 등록한 사용자 */
     @ManyToOne
