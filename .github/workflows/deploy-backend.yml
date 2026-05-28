@@ -17,6 +17,12 @@ jobs:
 
       - run: chmod +x gradlew
 
+      - name: Make application-secret.yml
+        run: |
+          mkdir -p src/main/resources
+          echo "${{ secrets.APPLICATION_SECRET }}" > src/main/resources/application-secret.yml
+      # ==========================================
+
       - run: ./gradlew clean build -x test --no-daemon
 
       - uses: easingthemes/ssh-deploy@main
