@@ -36,7 +36,6 @@ public class TourApiDataService {
     private final TourPhotoRepository repository;
     private final RestTemplate restTemplate;
     private final TourPlaceRepository tourPlaceRepository;
-    private final TranslationService translationService;
     private final TourFoodRepository tourFoodRepository;
 
     @Value("${public-api.busan-food.service-key}")
