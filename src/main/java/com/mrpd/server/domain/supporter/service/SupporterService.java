@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.supporter.service;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.mrpd.server.domain.bookmark.repository.BookMarkRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
@@ -64,6 +65,7 @@ public class SupporterService {
     private final NotificationService notificationService;
     private final ReservationRepository reservationRepository;
     private final PostRepository postRepository;
+    private final BookMarkRepository bookMarkRepository;
 
     @Transactional
     public void apply(
@@ -385,7 +387,7 @@ public class SupporterService {
                 .collect(Collectors.toList());
     }
 
-    public SupporterResponse getApprovedMateDetail(Long id) {
+    public SupporterResponse getApprovedMateDetail(Long id, Long userId) {
         Supporter supporter =
                 supporterRepository
                         .findById(id)
@@ -425,6 +427,15 @@ public class SupporterService {
 
             response.setRoutes(routeDtos);
         }
+
+        long likeCount = bookMarkRepository.countBySupporterIdAndIsActiveTrue(id);
+        response.setLikeCount(likeCount);
+
+        boolean isLiked = false;
+        if (userId != null) {
+            isLiked = bookMarkRepository.existsBySupporterIdAndUserIdAndIsActiveTrue(id, userId);
+        }
+        response.setLiked(isLiked);
 
         return response;
     }
