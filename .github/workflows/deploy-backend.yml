@@ -27,7 +27,7 @@ jobs:
       - name: Build with Gradle
         env:
           SPRING_PROFILES_ACTIVE: secret
-        run: ./gradlew clean build -x test --no-daemon
+        run: ./gradlew clean build -x test -x generateOpenApiDocs --no-daemon
 
       - uses: easingthemes/ssh-deploy@main
         with:
