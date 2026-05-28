@@ -84,6 +84,7 @@ public class BenefitPartnerService {
         benefitPartner.setBusinessNumber(request.getBusinessNumber());
         benefitPartner.setLatitude(request.getLatitude());
         benefitPartner.setLongitude(request.getLongitude());
+        benefitPartner.setRoadAddressKr(request.getRoadAddress());
 
         if (mainImage != null && !mainImage.isEmpty()) {
             String mainPhotoPath =
@@ -246,6 +247,7 @@ public class BenefitPartnerService {
 
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(benefitPartner);
         response.setOfficial(benefitPartner.isOfficial());
+        response.setRoadAddressKr(benefitPartner.getRoadAddressKr());
 
         if (benefitPartner.getUser() != null) {
             response.setUserId(benefitPartner.getUser().getId());
@@ -519,6 +521,7 @@ public class BenefitPartnerService {
         benefitPartner.setBusinessNumber(request.getBusinessNumber());
         benefitPartner.setLatitude(request.getLatitude());
         benefitPartner.setLongitude(request.getLongitude());
+        benefitPartner.setRoadAddressKr(request.getRoadAddress());
 
         BenefitPartner saved = benefitPartnerRepository.save(benefitPartner);
         BenefitPartnerDetailResponse response = benefitPartnerMapper.toDetailDto(saved);
@@ -662,6 +665,10 @@ public class BenefitPartnerService {
                                                 ExceptionCode.BENEFIT_PARTNER_NOT_FOUND));
 
         benefitPartnerMapper.updateEntity(request, benefitPartner);
+
+        if (request.getRoadAddress() != null) {
+            benefitPartner.setRoadAddressKr(request.getRoadAddress());
+        }
 
         if (request.getBusinessHours() != null) {
             benefitPartner.getBusinessHourList().clear();

@@ -228,4 +228,10 @@ public class SupporterResponse {
         private Long id;
         private LocalDateTime createdAt;
     }
+
+    @Schema(description = "현재 로그인한 사용자의 좋아요 여부", example = "true")
+    private Boolean liked;
+
+    @Schema(description = "메이트가 받은 총 좋아요 개수", example = "14")
+    private Long likeCount;
 }

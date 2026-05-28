@@ -159,4 +159,7 @@ public class BenefitPartner extends BaseEntity {
 
     @Column(name = "is_promoted")
     private boolean isPromoted = false;
+
+    @Column(name = "road_address_kr")
+    private String roadAddressKr;
 }

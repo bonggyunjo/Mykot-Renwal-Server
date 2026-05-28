@@ -3,6 +3,7 @@ package com.mrpd.server.domain.bookmark.repository;
 import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.post.entity.Post;
+import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.user.entity.User;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -37,4 +38,14 @@ public interface BookMarkRepository extends JpaRepository<BookMark, Long> {
     Page<BookMark> findActiveRoutesByUserId(@Param("userId") Long userId, Pageable pageable);
 
     boolean existsByRouteIdAndUserIdAndIsActiveTrue(Long routeId, Long userId);
+
+    Optional<BookMark> findBySupporterAndUser(Supporter supporter, User user);
+
+    long countBySupporterIdAndIsActiveTrue(Long supporterId);
+
+    boolean existsBySupporterIdAndUserIdAndIsActiveTrue(Long supporterId, Long userId);
+
+    @Query(
+            "SELECT b FROM BookMark b WHERE b.user.id = :userId AND b.supporter IS NOT NULL ORDER BY b.id DESC")
+    Page<BookMark> findActiveSupportersByUserId(@Param("userId") Long userId, Pageable pageable);
 }

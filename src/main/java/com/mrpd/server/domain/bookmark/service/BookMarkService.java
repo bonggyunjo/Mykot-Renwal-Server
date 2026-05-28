@@ -11,17 +11,20 @@ import com.mrpd.server.domain.localroute.service.RouteService;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.service.PostService;
+import com.mrpd.server.domain.supporter.dto.SupporterResponse;
+import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
+import com.mrpd.server.domain.supporter.service.SupporterService;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
+import com.mrpd.server.global.exeption.BusinessLogicException;
+import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
 import jakarta.transaction.Transactional;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -34,6 +37,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class BookMarkService {
 
     private final BookMarkRepository bookMarkRepository;
@@ -43,6 +47,7 @@ public class BookMarkService {
     private final RouteService routeService;
     private final RouteLikeRepository routeLikeRepository;
     private final SupporterRepository supporterRepository;
+    private final SupporterService supporterService;
 
     /**
      * 게시글 북마크 토글 메서드
@@ -201,5 +206,75 @@ public class BookMarkService {
         response.put("totalElements", bookmarkPage.getTotalElements());
 
         return new RsData<>("200", "여행 경로 북마크 목록 조회 성공", response);
+    }
+
+    @Transactional
+    public RsData<?> toggleMateBookMark(Long mateId, Long userId) {
+        User user = userService.findById(userId);
+        Supporter mate =
+                supporterRepository
+                        .findById(mateId)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+
+        Optional<BookMark> existingBookMark = bookMarkRepository.findBySupporterAndUser(mate, user);
+
+        boolean isLiked;
+        if (existingBookMark.isPresent()) {
+            BookMark bookMark = existingBookMark.get();
+            if (bookMark.getIsActive()) {
+                bookMark.cancelBookMark();
+                isLiked = false;
+            } else {
+                bookMark.reactivateBookMark();
+                isLiked = true;
+            }
+        } else {
+            BookMark newBookMark =
+                    BookMark.builder().user(user).supporter(mate).isActive(true).build();
+            bookMarkRepository.save(newBookMark);
+            isLiked = true;
+        }
+
+        long likeCount = bookMarkRepository.countBySupporterIdAndIsActiveTrue(mateId);
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("isLiked", isLiked);
+        data.put("likeCount", likeCount);
+
+        return new RsData<>("200", "좋아요 처리 성공", data);
+    }
+
+    @Transactional
+    public RsData<Map<String, Object>> getMyLikedMates(Long userId, Pageable pageable) {
+
+        Page<BookMark> bookmarkPage =
+                bookMarkRepository.findActiveSupportersByUserId(userId, pageable);
+        List<SupporterResponse> mateDtos = new ArrayList<>();
+
+        for (BookMark bookmark : bookmarkPage.getContent()) {
+            try {
+                if (bookmark.getIsActive() == null || !bookmark.getIsActive()) {
+                    continue;
+                }
+
+                Long supporterId = bookmark.getSupporter().getId();
+                SupporterResponse response =
+                        supporterService.getApprovedMateDetail(supporterId, userId);
+
+                if (response != null) {
+                    mateDtos.add(response);
+                }
+            } catch (Exception e) {
+                log.error("북마크 루프 정제 중 예외 발생: {}", e.getMessage(), e);
+            }
+        }
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("mates", mateDtos);
+        response.put("totalPages", bookmarkPage.getTotalPages());
+        response.put("totalElements", bookmarkPage.getTotalElements());
+
+        return new RsData<>("200", "좋아요한 메이트 목록 조회 성공", response);
     }
 }
