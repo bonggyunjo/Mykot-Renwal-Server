@@ -9,7 +9,6 @@ import com.mrpd.server.domain.tour.repository.TourFoodRepository;
 import com.mrpd.server.domain.tour.repository.TourInfoOfficeRepository;
 import com.mrpd.server.domain.tour.repository.TourPhotoRepository;
 import com.mrpd.server.domain.tour.repository.TourPlaceRepository;
-import com.mrpd.server.domain.translation.service.TranslationService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import java.net.URI;

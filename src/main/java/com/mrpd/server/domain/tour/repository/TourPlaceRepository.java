@@ -23,6 +23,10 @@ public interface TourPlaceRepository extends JpaRepository<TourPlace, Long> {
 
     Optional<TourPlace> findByContentId(String contentId);
 
-    @Query("SELECT t FROM TourPlace t WHERE t.contentTypeId = :contentTypeId AND (:gugun IS NULL OR t.addr1 LIKE %:gugun%)")
-    Page<TourPlace> findPlacesByGugun(@Param("contentTypeId") String contentTypeId, @Param("gugun") String gugun, Pageable pageable);
+    @Query(
+            "SELECT t FROM TourPlace t WHERE t.contentTypeId = :contentTypeId AND (:gugun IS NULL OR t.addr1 LIKE %:gugun%)")
+    Page<TourPlace> findPlacesByGugun(
+            @Param("contentTypeId") String contentTypeId,
+            @Param("gugun") String gugun,
+            Pageable pageable);
 }
