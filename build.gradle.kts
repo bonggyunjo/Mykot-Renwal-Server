@@ -110,6 +110,9 @@ dependencies {
 
     implementation(files("src/main/INIpaySample_v1.3.jar"))
 
+    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.15.2")
+    implementation("org.apache.httpcomponents.client5:httpclient5:5.4")
+
     implementation("org.apache.commons:commons-text:1.10.0")
 }
 
