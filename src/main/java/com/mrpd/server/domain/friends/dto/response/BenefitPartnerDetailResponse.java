@@ -15,7 +15,7 @@ import lombok.*;
  * @author MRPD Team
  * @version 1.0.0
  */
-@Translate
+
 @Schema(description = "혜택 파트너 상세 정보 응답")
 @Data
 @Builder
@@ -23,6 +23,7 @@ import lombok.*;
 @AllArgsConstructor
 public class BenefitPartnerDetailResponse {
     private Long id;
+    @Translate
     private String businessName;
     private String businessNumber;
     private List<LicenseImageResponse> licenseImages;
@@ -34,7 +35,9 @@ public class BenefitPartnerDetailResponse {
         private String imagePath;
     }
 
+    @Translate
     private String storeTagline;
+    @Translate
     private String storeIntroduction;
     private PartnerCategory category; // Enum 응답
 
@@ -49,18 +52,24 @@ public class BenefitPartnerDetailResponse {
         private boolean isClosed;
     }
 
+    @Translate
     private String offDays;
     private String breakTime;
     private String contactNumber;
 
-    // 주소 정보
     private String zipCode;
+    @Translate
     private String roadAddress;
+    @Translate
     private String detailAddress;
 
+    @Translate
     private String subwayInfo;
+    @Translate
     private String busInfo;
+    @Translate
     private String parkingInfo;
+    @Translate
     private String benefit;
     private String photo;
     private List<FriendsImageResponse> images;
@@ -99,6 +108,7 @@ public class BenefitPartnerDetailResponse {
     }
 
     private LocalDateTime createdAt;
+    @Translate
     private String rejectionReason;
 
     @Schema(description = "공식 데이터 여부")
@@ -107,6 +117,7 @@ public class BenefitPartnerDetailResponse {
 
     private String officialBusinessHours;
 
+    @Translate
     private List<KeywordStatResponse> keywordStats;
 
     @Data
@@ -127,4 +138,6 @@ public class BenefitPartnerDetailResponse {
         private Long id;
         private LocalDateTime modifiedAt;
     }
+
+    private String roadAddressKr;
 }

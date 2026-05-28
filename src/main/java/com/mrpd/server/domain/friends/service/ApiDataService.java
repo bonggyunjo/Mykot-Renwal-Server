@@ -415,6 +415,11 @@ public class ApiDataService {
                         String externalId = "BS-SHOP-" + Math.abs(storeName.hashCode());
                         if (repository.existsByExternalId(externalId)) continue;
 
+                        String roadAddr = (item.get("ADDR1") != null) ? String.valueOf(item.get("ADDR1")).trim() : "";
+                        if (roadAddr.isEmpty() || "null".equalsIgnoreCase(roadAddr)) {
+                            continue;
+                        }
+
                         String tel = String.valueOf(item.get("CNTCT_TEL"));
                         String businessHours = String.valueOf(item.get("USAGE_DAY_WEEK_AND_TIME"));
 
@@ -432,7 +437,7 @@ public class ApiDataService {
                         BenefitPartner partner =
                                 BenefitPartner.builder()
                                         .businessName(storeName)
-                                        .roadAddress(String.valueOf(item.get("ADDR1")))
+                                        .roadAddress(roadAddr)
                                         .latitude(lat)
                                         .longitude(lng)
                                         .businessNumber("OFFICIAL-FOOD-" + externalId)
@@ -558,6 +563,10 @@ public class ApiDataService {
                         for (Map<String, Object> item : items) {
                             String externalId = String.valueOf(item.get("contentid"));
                             if (repository.existsByExternalId(externalId)) continue;
+                            String roadAddr = (item.get("addr1") != null) ? String.valueOf(item.get("addr1")).trim() : "";
+                            if (roadAddr.isEmpty() || "null".equalsIgnoreCase(roadAddr)) {
+                                continue;
+                            }
                             Map<String, Object> intro = fetchDetailIntro(externalId, "38");
 
                             Double lat = null;
@@ -587,7 +596,7 @@ public class ApiDataService {
                             BenefitPartner partner =
                                     BenefitPartner.builder()
                                             .businessName(String.valueOf(item.get("title")))
-                                            .roadAddress(String.valueOf(item.get("addr1")))
+                                            .roadAddress(roadAddr)
                                             .businessNumber("OFFICIAL-SHOP-" + externalId)
                                             .contactNumber(
                                                     String.valueOf(
@@ -787,6 +796,11 @@ public class ApiDataService {
                     String externalId = String.valueOf(item.get(idKey));
                     if (repository.existsByExternalId(externalId)) continue;
 
+                    String roadAddr = (item.get(addrKey) != null) ? String.valueOf(item.get(addrKey)).trim() : "";
+                    if (roadAddr.isEmpty() || "null".equalsIgnoreCase(roadAddr)) {
+                        continue;
+                    }
+
                     Double lat = null;
                     Double lng = null;
 
@@ -825,7 +839,7 @@ public class ApiDataService {
                     BenefitPartner partner =
                             BenefitPartner.builder()
                                     .businessName(String.valueOf(item.get("title")))
-                                    .roadAddress(String.valueOf(item.get(addrKey)))
+                                    .roadAddress(roadAddr)
                                     .businessNumber(idPrefix + externalId)
                                     .contactNumber(tel)
                                     .zipCode(
@@ -993,6 +1007,11 @@ public class ApiDataService {
                             String contentId = String.valueOf(item.get("contentid"));
                             if (repository.existsByExternalId(contentId)) continue;
 
+                            String roadAddr = (item.get("addr1") != null) ? String.valueOf(item.get("addr1")).trim() : "";
+                            if (roadAddr.isEmpty() || "null".equalsIgnoreCase(roadAddr)) {
+                                continue;
+                            }
+
                             Double lat = null;
                             Double lng = null;
 
@@ -1022,7 +1041,7 @@ public class ApiDataService {
                             BenefitPartner partner =
                                     BenefitPartner.builder()
                                             .businessName(String.valueOf(item.get("title")))
-                                            .roadAddress(String.valueOf(item.get("addr1")))
+                                            .roadAddress(roadAddr)
                                             .businessNumber("OFFICIAL-STAY-" + contentId)
                                             .contactNumber(
                                                     String.valueOf(
