@@ -74,26 +74,21 @@ public class TourController {
     }
 
     @Operation(summary = "관광공사 사진 조회", description = "등록된 관광공사 사진 목록을 조회합니다.")
-    @ApiResponses(
-            value = {
-                @ApiResponse(
-                        responseCode = "200",
-                        description = "조회 성공",
-                        content = @Content(schema = @Schema(implementation = RsData.class))),
-                @ApiResponse(responseCode = "404", description = "목록을 조회할 수 없음")
-            })
     @GetMapping("/photos")
     public RsData<PagedModel<TourPhotoResponse>> getPhotos(
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String gugun,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
         Page<TourPhotoResponse> eventPage;
+        
         if (keyword != null && !keyword.trim().isEmpty() && !keyword.equals("undefined")) {
-            eventPage =
-                    tourEventRepository
+            eventPage = tourEventRepository
                             .findByTitleContainingOrAddr1Containing(keyword, keyword, pageable)
                             .map(TourPhotoResponse::from);
+        } else if (gugun != null && !gugun.trim().isEmpty() && !gugun.equals("undefined")) {
+            eventPage = tourEventRepository.findPhotosByGugun(gugun, pageable).map(TourPhotoResponse::from);
         } else {
             eventPage = tourEventRepository.findAll(pageable).map(TourPhotoResponse::from);
         }
@@ -106,14 +101,13 @@ public class TourController {
             @RequestParam(name = "type", defaultValue = "12") String contentTypeId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String gugun,
             @RequestParam(name = "keyword", required = false) String keyword) {
 
-        String currentDate =
-                java.time.LocalDate.now()
+        String currentDate = java.time.LocalDate.now()
                         .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"));
 
-        Sort sort =
-                contentTypeId.equals("15")
+        Sort sort = contentTypeId.equals("15")
                         ? Sort.by(Sort.Direction.ASC, "eventStartDate")
                         : Sort.by(Sort.Direction.ASC, "id");
 
@@ -121,22 +115,19 @@ public class TourController {
         Page<TourPlaceResponse> places;
 
         if (keyword != null && !keyword.trim().isEmpty() && !keyword.equals("undefined")) {
-            places =
-                    tourPlaceRepository
+            places = tourPlaceRepository
                             .findByContentTypeIdAndTitleContainingOrContentTypeIdAndAddr1Containing(
                                     contentTypeId, keyword, contentTypeId, keyword, pageable)
                             .map(TourPlaceResponse::from);
+        } else if (gugun != null && !gugun.trim().isEmpty() && !gugun.equals("undefined") && contentTypeId.equals("12")) {
+            places = tourPlaceRepository.findPlacesByGugun(contentTypeId, gugun, pageable).map(TourPlaceResponse::from);
         } else if (contentTypeId.equals("15")) {
-            places =
-                    tourPlaceRepository
+            places = tourPlaceRepository
                             .findByContentTypeIdAndEventEndDateGreaterThanEqual(
                                     contentTypeId, currentDate, pageable)
                             .map(TourPlaceResponse::from);
         } else {
-            places =
-                    tourPlaceRepository
-                            .findByContentTypeId(contentTypeId, pageable)
-                            .map(TourPlaceResponse::from);
+            places = tourPlaceRepository.findByContentTypeId(contentTypeId, pageable).map(TourPlaceResponse::from);
         }
 
         return new RsData<>("200", "조회 성공", new PagedModel<>(places));
@@ -177,13 +168,23 @@ public class TourController {
         return new RsData<>("200", "조회 성공", new PagedModel<>(foodPage));
     }
 
-    @Operation(summary = "관광안내소 전체 조회", description = "등록된 전체 관광안내소 리스트를 반환합니다.")
+    @Operation(summary = "관광안내소 전체 조회", description = "등록된 전체 관광안내소 리스트를 반환합니다. (구군 필터 지원)")
     @GetMapping("/info")
-    public ResponseEntity<List<TourInfoOfficeResponse>> getAllOffices() {
-        List<TourInfoOfficeResponse> offices =
-                tourInfoOfficeRepository.findAll().stream()
-                        .map(TourInfoOfficeResponse::from)
-                        .collect(Collectors.toList());
+    public ResponseEntity<List<TourInfoOfficeResponse>> getAllOffices(
+            @RequestParam(required = false) String gugun
+    ) {
+        List<TourInfoOfficeResponse> offices;
+        
+        if (gugun != null && !gugun.trim().isEmpty() && !gugun.equals("undefined")) {
+            offices = tourInfoOfficeRepository.findInfoOfficesByGugun(gugun, PageRequest.of(0, 100))
+                    .stream()
+                    .map(TourInfoOfficeResponse::from)
+                    .collect(Collectors.toList());
+        } else {
+            offices = tourInfoOfficeRepository.findAll().stream()
+                    .map(TourInfoOfficeResponse::from)
+                    .collect(Collectors.toList());
+        }
 
         return ResponseEntity.ok(offices);
     }
