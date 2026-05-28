@@ -20,6 +20,7 @@ public class SupporterSchedule {
     @JoinColumn(name = "supporter_id")
     private Supporter supporter;
 
+    @Column(name = "day_of_week")
     private String day;
 
     private LocalTime startTime;

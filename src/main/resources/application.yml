@@ -117,3 +117,8 @@ paypal:
   mode: live
   client:  ${PAYPAL_CLIENT:}
   secret:  ${PAYPAL_SECRET:}
+
+public-api:
+  busan-food:
+    service-key: ${BUSAN_FOOD_KEY:fallback_key_for_build}
+    url: "http://apis.data.go.kr/6260000/FoodService/getFoodKr"
