@@ -9,13 +9,11 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @Tag(name = "여행 친구 북마크", description = "여행 친구 북마크 관리 API")
 @RestController
@@ -28,15 +26,15 @@ public class SupporterBookMarkController {
     @Operation(summary = "여행 친구 북마크 토글", description = "특정 여행친구에 대한 북마크를 추가하거나 취소합니다.")
     @ApiResponses(
             value = {
-                    @ApiResponse(responseCode = "200", description = "북마크 토글 성공"),
-                    @ApiResponse(responseCode = "404", description = "여행 친구 찾을 수 없음"),
-                    @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자")
+                @ApiResponse(responseCode = "200", description = "북마크 토글 성공"),
+                @ApiResponse(responseCode = "404", description = "여행 친구 찾을 수 없음"),
+                @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자")
             })
     @PostMapping("/{mateId}/bookmark")
     public RsData<?> createRouteBookMark(
             @Parameter(description = "여행 친구 ID", required = true, example = "1")
-            @PathVariable("mateId")
-            Long mateId,
+                    @PathVariable("mateId")
+                    Long mateId,
             @CurrentUser SecurityUser securityUser) {
 
         return bookMarkService.toggleMateBookMark(mateId, securityUser.getId());

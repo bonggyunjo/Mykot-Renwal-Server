@@ -21,7 +21,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -86,7 +85,8 @@ public class SupporterController {
 
     @Operation(summary = "로컬 메이트 상세 조회", description = "특정 메이트의 상세 프로필을 조회합니다.")
     @GetMapping("/{id}")
-    public RsData<SupporterResponse> getMateDetail(@PathVariable Long id, @CurrentUser SecurityUser user) {
+    public RsData<SupporterResponse> getMateDetail(
+            @PathVariable Long id, @CurrentUser SecurityUser user) {
         SupporterResponse response = supporterService.getApprovedMateDetail(id, user.getId());
         return new RsData<>("200", "메이트 상세 정보 조회 성공", response);
     }

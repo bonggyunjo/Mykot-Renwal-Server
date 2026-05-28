@@ -1,6 +1,5 @@
 package com.mrpd.server.domain.supporter.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;

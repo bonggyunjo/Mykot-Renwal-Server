@@ -415,7 +415,10 @@ public class ApiDataService {
                         String externalId = "BS-SHOP-" + Math.abs(storeName.hashCode());
                         if (repository.existsByExternalId(externalId)) continue;
 
-                        String roadAddr = (item.get("ADDR1") != null) ? String.valueOf(item.get("ADDR1")).trim() : "";
+                        String roadAddr =
+                                (item.get("ADDR1") != null)
+                                        ? String.valueOf(item.get("ADDR1")).trim()
+                                        : "";
                         if (roadAddr.isEmpty() || "null".equalsIgnoreCase(roadAddr)) {
                             continue;
                         }
@@ -563,7 +566,10 @@ public class ApiDataService {
                         for (Map<String, Object> item : items) {
                             String externalId = String.valueOf(item.get("contentid"));
                             if (repository.existsByExternalId(externalId)) continue;
-                            String roadAddr = (item.get("addr1") != null) ? String.valueOf(item.get("addr1")).trim() : "";
+                            String roadAddr =
+                                    (item.get("addr1") != null)
+                                            ? String.valueOf(item.get("addr1")).trim()
+                                            : "";
                             if (roadAddr.isEmpty() || "null".equalsIgnoreCase(roadAddr)) {
                                 continue;
                             }
@@ -796,7 +802,10 @@ public class ApiDataService {
                     String externalId = String.valueOf(item.get(idKey));
                     if (repository.existsByExternalId(externalId)) continue;
 
-                    String roadAddr = (item.get(addrKey) != null) ? String.valueOf(item.get(addrKey)).trim() : "";
+                    String roadAddr =
+                            (item.get(addrKey) != null)
+                                    ? String.valueOf(item.get(addrKey)).trim()
+                                    : "";
                     if (roadAddr.isEmpty() || "null".equalsIgnoreCase(roadAddr)) {
                         continue;
                     }
@@ -1007,7 +1016,10 @@ public class ApiDataService {
                             String contentId = String.valueOf(item.get("contentid"));
                             if (repository.existsByExternalId(contentId)) continue;
 
-                            String roadAddr = (item.get("addr1") != null) ? String.valueOf(item.get("addr1")).trim() : "";
+                            String roadAddr =
+                                    (item.get("addr1") != null)
+                                            ? String.valueOf(item.get("addr1")).trim()
+                                            : "";
                             if (roadAddr.isEmpty() || "null".equalsIgnoreCase(roadAddr)) {
                                 continue;
                             }

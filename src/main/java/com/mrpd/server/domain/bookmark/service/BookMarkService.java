@@ -21,7 +21,6 @@ import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
 import jakarta.transaction.Transactional;
-
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -212,8 +211,11 @@ public class BookMarkService {
     @Transactional
     public RsData<?> toggleMateBookMark(Long mateId, Long userId) {
         User user = userService.findById(userId);
-        Supporter mate = supporterRepository.findById(mateId)
-                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+        Supporter mate =
+                supporterRepository
+                        .findById(mateId)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
         Optional<BookMark> existingBookMark = bookMarkRepository.findBySupporterAndUser(mate, user);
 
@@ -228,7 +230,8 @@ public class BookMarkService {
                 isLiked = true;
             }
         } else {
-            BookMark newBookMark = BookMark.builder().user(user).supporter(mate).isActive(true).build();
+            BookMark newBookMark =
+                    BookMark.builder().user(user).supporter(mate).isActive(true).build();
             bookMarkRepository.save(newBookMark);
             isLiked = true;
         }
@@ -245,7 +248,8 @@ public class BookMarkService {
     @Transactional
     public RsData<Map<String, Object>> getMyLikedMates(Long userId, Pageable pageable) {
 
-        Page<BookMark> bookmarkPage = bookMarkRepository.findActiveSupportersByUserId(userId, pageable);
+        Page<BookMark> bookmarkPage =
+                bookMarkRepository.findActiveSupportersByUserId(userId, pageable);
         List<SupporterResponse> mateDtos = new ArrayList<>();
 
         for (BookMark bookmark : bookmarkPage.getContent()) {
@@ -255,7 +259,8 @@ public class BookMarkService {
                 }
 
                 Long supporterId = bookmark.getSupporter().getId();
-                SupporterResponse response = supporterService.getApprovedMateDetail(supporterId, userId);
+                SupporterResponse response =
+                        supporterService.getApprovedMateDetail(supporterId, userId);
 
                 if (response != null) {
                     mateDtos.add(response);
