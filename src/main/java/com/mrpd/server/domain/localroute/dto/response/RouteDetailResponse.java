@@ -17,7 +17,7 @@ public class RouteDetailResponse {
     private Long authorId;
     @Translate private String title;
     private String coverImagePath;
-    private String duration;
+    @Translate private String duration;
     @Translate private String transportation;
     private Integer estimatedBudget;
     @Translate private String introduction;
@@ -34,6 +34,8 @@ public class RouteDetailResponse {
     private Long likeCount;
     private Boolean isLiked;
 
+    private Boolean isBookmarked;
+
     private Long supporterId;
 
     private Route.RegistrationType registrationType;
@@ -45,6 +47,7 @@ public class RouteDetailResponse {
             Long reviewCount,
             Long likeCount,
             Boolean isLiked,
+            Boolean isBookmarked,
             String userProfileUrl,
             Long supporterId) {
         return RouteDetailResponse.builder()
@@ -74,6 +77,7 @@ public class RouteDetailResponse {
                 .reviewCount(reviewCount)
                 .likeCount(likeCount)
                 .isLiked(isLiked)
+                .isBookmarked(isBookmarked)
                 .supporterId(supporterId)
                 .registrationType(route.getRegistrationType())
                 .build();
@@ -90,14 +94,14 @@ public class RouteDetailResponse {
         private Double latitude;
         private Double longitude;
         private Integer sequence;
-        private String visitTime;
-        @Translate private String transportMethod;
+        @Translate private String visitTime;
+        private String transportMethod;
         @Translate private String transportMemo;
         @Translate private String content;
         @Translate private String tip;
         private List<String> itemImages;
         private String linkUrl;
-        private String spendingTime;
+        @Translate private String spendingTime;
         private Integer expense;
         private String durationToNext;
         private Integer transportExpense;

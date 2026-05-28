@@ -4,14 +4,21 @@ import com.mrpd.server.domain.bookmark.dto.response.MyBookmarkResponse;
 import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.domain.bookmark.repository.BookMarkRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
+import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
+import com.mrpd.server.domain.localroute.entity.Route;
+import com.mrpd.server.domain.localroute.repository.RouteLikeRepository;
+import com.mrpd.server.domain.localroute.service.RouteService;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.service.PostService;
+import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import jakarta.transaction.Transactional;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +40,9 @@ public class BookMarkService {
     private final PostService postService;
     private final UserService userService;
     private final FileStorageService fileStorageService;
+    private final RouteService routeService;
+    private final RouteLikeRepository routeLikeRepository;
+    private final SupporterRepository supporterRepository;
 
     /**
      * 게시글 북마크 토글 메서드
@@ -107,5 +117,89 @@ public class BookMarkService {
                         .build();
 
         return new RsData<>("200", "북마크 목록 조회 성공", response);
+    }
+
+    /**
+     * 여행 경로(Route) 북마크 토글 메서드
+     *
+     * @param routeId 북마크할 여행 경로의 ID
+     * @param userId 북마크를 수행할 사용자의 ID
+     * @return 북마크 토글 결과 응답 (RsData)
+     */
+    @Transactional
+    public RsData<?> toggleRouteBookMark(Long routeId, Long userId) {
+
+        User user = userService.findById(userId);
+
+        Route route = routeService.findById(routeId);
+
+        Optional<BookMark> existingBookMark = bookMarkRepository.findByRouteAndUser(route, user);
+
+        if (existingBookMark.isPresent()) {
+            BookMark bookMark = existingBookMark.get();
+            if (bookMark.getIsActive()) {
+                bookMark.cancelBookMark();
+                return new RsData<>("200", "북마크를 취소했습니다.");
+            } else {
+                bookMark.reactivateBookMark();
+                return new RsData<>("200", "북마크를 다시 추가했습니다.");
+            }
+        } else {
+            BookMark newBookMark =
+                    BookMark.builder().user(user).route(route).isActive(true).build();
+            bookMarkRepository.save(newBookMark);
+            return new RsData<>("200", "북마크를 추가했습니다.");
+        }
+    }
+
+    @Transactional
+    public RsData<?> getMyRouteBookmarks(Long userId, Pageable pageable) {
+        Page<BookMark> bookmarkPage = bookMarkRepository.findActiveRoutesByUserId(userId, pageable);
+
+        List<RouteListResponse> routeListResponses =
+                bookmarkPage.getContent().stream()
+                        .map(
+                                bookmark -> {
+                                    Route route = bookmark.getRoute();
+
+                                    Double avg = postService.getRouteAverageRating(route.getId());
+                                    Long count = postService.getRouteReviewCount(route.getId());
+
+                                    long likeCount =
+                                            routeLikeRepository.countByRouteIdAndIsActiveTrue(
+                                                    route.getId());
+                                    boolean isLiked =
+                                            routeLikeRepository
+                                                    .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                            route.getId(), userId);
+
+                                    String userProfileUrl =
+                                            supporterRepository
+                                                    .findByUserId(route.getUser().getId())
+                                                    .map(
+                                                            supporter ->
+                                                                    fileStorageService
+                                                                            .getProfileImageUrl(
+                                                                                    supporter
+                                                                                            .getProfileImageUrl()))
+                                                    .orElse(null);
+
+                                    return RouteListResponse.from(
+                                            route,
+                                            fileStorageService,
+                                            avg,
+                                            count,
+                                            likeCount,
+                                            isLiked,
+                                            userProfileUrl);
+                                })
+                        .collect(Collectors.toList());
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("routes", routeListResponses);
+        response.put("totalPages", bookmarkPage.getTotalPages());
+        response.put("totalElements", bookmarkPage.getTotalElements());
+
+        return new RsData<>("200", "여행 경로 북마크 목록 조회 성공", response);
     }
 }
