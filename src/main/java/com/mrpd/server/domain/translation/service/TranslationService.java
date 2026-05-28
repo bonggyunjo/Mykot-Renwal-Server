@@ -85,9 +85,7 @@ public class TranslationService {
         Map<String, String> cleanResultMap = new HashMap<>();
         resultMap.forEach(
                 (source, translated) -> {
-                    cleanResultMap.put(
-                            source,
-                            org.apache.commons.text.StringEscapeUtils.unescapeHtml4(translated));
+                    cleanResultMap.put(source, unescapeBasicHtml(translated));
                 });
 
         return cleanResultMap;
@@ -170,5 +168,17 @@ public class TranslationService {
                 .filter(Objects::nonNull)
                 .filter(t -> !t.isBlank())
                 .collect(Collectors.toSet());
+    }
+
+    private String unescapeBasicHtml(String text) {
+        if (text == null || text.isEmpty()) {
+            return text;
+        }
+        return text.replace("&quot;", "\"")
+                .replace("&#39;", "'")
+                .replace("&amp;", "&")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&#x2F;", "/");
     }
 }
