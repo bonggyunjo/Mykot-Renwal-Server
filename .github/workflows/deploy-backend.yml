@@ -23,9 +23,11 @@ jobs:
         run: |
           mkdir -p src/main/resources
           echo "$SECRET_CONTENT" > src/main/resources/application-secret.yml
-      # ==========================================
 
-      - run: ./gradlew clean build -x test --no-daemon
+      - name: Build with Gradle
+        env:
+          SPRING_PROFILES_ACTIVE: secret
+        run: ./gradlew clean build -x test --no-daemon
 
       - uses: easingthemes/ssh-deploy@main
         with:
