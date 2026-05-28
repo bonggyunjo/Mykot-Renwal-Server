@@ -284,6 +284,10 @@ public class ApiSecurityConfig {
                                         .hasRole("ADMIN")
                                         .requestMatchers(HttpMethod.DELETE, "/api/*/routes/**")
                                         .authenticated()
+
+                                        // 관광 정보
+                                        .requestMatchers(HttpMethod.GET, "/api/*/tour/foods")
+                                        .permitAll()
                                         .requestMatchers(HttpMethod.GET, "/api/*/tour/**")
                                         .permitAll()
                                         .requestMatchers(HttpMethod.POST, "/api/*/tour/**")

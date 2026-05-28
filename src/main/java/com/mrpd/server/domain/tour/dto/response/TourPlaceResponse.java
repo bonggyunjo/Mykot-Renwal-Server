@@ -28,6 +28,9 @@ public class TourPlaceResponse {
     private String mapy;
     private String firstImage;
 
+    private String lat;
+    private String lng;
+
     @Translate private String overview;
 
     private String tel;
@@ -61,6 +64,8 @@ public class TourPlaceResponse {
                 .zipcode(tourPlace.getZipcode())
                 .mapx(tourPlace.getMapx())
                 .mapy(tourPlace.getMapy())
+                .lat(tourPlace.getMapy())
+                .lng(tourPlace.getMapx())
                 .firstImage(tourPlace.getFirstImage())
                 .overview(tourPlace.getOverview())
                 .tel(tourPlace.getTel())
