@@ -53,4 +53,8 @@ public interface BookMarkRepository extends JpaRepository<BookMark, Long> {
     @Modifying(clearAutomatically = true)
     @Query("delete from BookMark b where b.supporter.id = :supporterId")
     void deleteBySupporterId(@Param("supporterId") Long supporterId);
+
+    @Modifying(clearAutomatically = true)
+    @Query("delete from BookMark b where b.route.id = :routeId")
+    void deleteByRouteId(@Param("routeId") Long routeId);
 }
