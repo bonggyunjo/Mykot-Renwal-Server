@@ -528,9 +528,12 @@ public class RouteService {
                                                             .existsByRouteIdAndUserIdAndIsActiveTrue(
                                                                     route.getId(), currentUserId);
 
+                                    var supporterOpt =
+                                            supporterRepository.findByUserId(
+                                                    route.getUser().getId());
+
                                     String userProfileUrl =
-                                            supporterRepository
-                                                    .findByUserId(route.getUser().getId())
+                                            supporterOpt
                                                     .map(
                                                             supporter ->
                                                                     fileStorageService
@@ -539,14 +542,24 @@ public class RouteService {
                                                                                             .getProfileImageUrl()))
                                                     .orElse(null);
 
-                                    return RouteListResponse.from(
-                                            route,
-                                            fileStorageService,
-                                            avg,
-                                            count,
-                                            likeCount,
-                                            isLiked,
-                                            userProfileUrl);
+                                    RouteListResponse response =
+                                            RouteListResponse.from(
+                                                    route,
+                                                    fileStorageService,
+                                                    avg,
+                                                    count,
+                                                    likeCount,
+                                                    isLiked,
+                                                    userProfileUrl);
+
+                                    String authorName =
+                                            supporterOpt
+                                                    .map(Supporter::getName)
+                                                    .orElse(route.getUser().getNickname());
+
+                                    response.setAuthorName(authorName);
+
+                                    return response;
                                 })
                         .sorted(
                                 Comparator.comparing(RouteListResponse::getLikeCount)
