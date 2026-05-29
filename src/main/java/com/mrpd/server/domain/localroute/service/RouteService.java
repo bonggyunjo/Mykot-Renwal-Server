@@ -451,6 +451,8 @@ public class RouteService {
         } catch (Exception e) {
             log.error("파일 삭제 중 오류 발생: {}", e.getMessage());
         }
+        bookMarkRepository.deleteByRouteId(id);
+        routeLikeRepository.deleteByRouteId(id);
         routeRepository.delete(route);
         integratedSearchRepository.deleteByDomainTypeAndDomainId("ROUTE", id);
         return new RsData<>("200", "로컬 루트와 관련 파일이 모두 삭제되었습니다.", null);
@@ -632,6 +634,8 @@ public class RouteService {
             notificationService.sendNotification(author, DomainType.ROUTE, "경로 삭제 알림", reason);
         }
 
+        bookMarkRepository.deleteByRouteId(routeId);
+        routeLikeRepository.deleteByRouteId(routeId);
         routeRepository.delete(route);
         routeRepository.flush();
     }

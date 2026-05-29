@@ -7,6 +7,7 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -31,4 +32,8 @@ public interface PostLikeRepository extends JpaRepository<PostLike, Long> {
     @Query(
             "SELECT l.post FROM PostLike l WHERE l.user.id = :userId AND l.isActive = true ORDER BY l.createdAt DESC")
     Page<Post> findAllPostByUserId(@Param("userId") Long userId, Pageable pageable);
+
+    @Modifying(clearAutomatically = true)
+    @Query("update PostLike pl set pl.user = null where pl.user.id = :userId")
+    void anonymizeUserLikes(@Param("userId") Long userId);
 }

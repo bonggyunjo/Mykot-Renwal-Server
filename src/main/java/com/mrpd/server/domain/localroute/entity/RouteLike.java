@@ -22,7 +22,7 @@ public class RouteLike extends BaseEntity {
     private Route route;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = true)
     private User user;
 
     @Builder.Default private boolean isActive = true;

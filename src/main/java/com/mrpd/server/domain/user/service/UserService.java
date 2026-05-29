@@ -1,15 +1,11 @@
 package com.mrpd.server.domain.user.service;
 
 import com.mrpd.server.domain.image.service.FileStorageService;
-import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
 import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
-import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
-import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
-import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.dto.request.*;
 import com.mrpd.server.domain.user.dto.response.*;
 import com.mrpd.server.domain.user.entity.Role;
@@ -56,9 +52,8 @@ public class UserService {
     private final PostCommentRepository postCommentRepository;
     private final PostLikeRepository postLikeRepository;
     private final WithdrawalLogRepository withdrawalLogRepository;
-    private final SupporterRepository supporterRepository;
     private final RouteRepository routeRepository;
-    private final IntegratedSearchRepository integratedSearchRepository;
+    private final UserCleanupService userCleanupService;
 
     public boolean isAccountIdAvailable(String accountId) {
         return !userRepository.existsByAccountId(accountId);
@@ -401,7 +396,7 @@ public class UserService {
     public RsData<?> deleteUserByAdmin(Long userId) {
         User user = findById(userId);
 
-        cleanupUserData(userId);
+        userCleanupService.cleanupUserData(userId);
 
         WithdrawalLog log =
                 WithdrawalLog.builder()
@@ -420,8 +415,6 @@ public class UserService {
             fileStorageService.deleteProfileImage(user.getProfile());
             user.setProfile(null);
         }
-        user.getPostLike().clear();
-        user.getBookMark().clear();
 
         user.withdraw();
 
@@ -492,7 +485,7 @@ public class UserService {
             }
         }
 
-        cleanupUserData(userId);
+        userCleanupService.cleanupUserData(userId);
 
         WithdrawalLog log =
                 WithdrawalLog.builder()
@@ -512,8 +505,6 @@ public class UserService {
             user.setProfile(null);
         }
 
-        user.getPostLike().clear();
-        user.getBookMark().clear();
         user.withdraw();
     }
 
@@ -578,85 +569,6 @@ public class UserService {
                                             .roles(new HashSet<>(Set.of(Role.GUEST)))
                                             .build());
                         });
-    }
-
-    private void cleanupUserData(Long userId) {
-        User user =
-                userRepository
-                        .findById(userId)
-                        .orElseThrow(
-                                () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
-
-        supporterRepository
-                .findByUserId(userId)
-                .ifPresent(
-                        supporter -> {
-                            integratedSearchRepository.deleteByDomainTypeAndDomainId(
-                                    "SUPPORTER", supporter.getId());
-                            if (supporter.getProfileImageUrl() != null) {
-                                fileStorageService.deleteProfileImage(
-                                        supporter.getProfileImageUrl());
-                            }
-                            if (supporter.getAttachments() != null) {
-                                supporter
-                                        .getAttachments()
-                                        .forEach(
-                                                attachment ->
-                                                        fileStorageService.deleteExpertDocument(
-                                                                attachment.getFileUrl()));
-                            }
-
-                            List<Post> privateMatePosts =
-                                    postRepository.findAllByMateIdAndIsSharedFalse(
-                                            supporter.getId());
-                            deletePostsWithFiles(privateMatePosts);
-
-                            postRepository.anonymizeMateReviews(supporter.getId());
-
-                            supporterRepository.deleteAttachmentsByUserId(userId);
-                            supporterRepository.deleteLanguagesByUserId(userId);
-                            supporterRepository.deleteCategoryMapsByUserId(userId);
-                            supporterRepository.deleteByUserIdDirectly(userId);
-                        });
-
-        if (user.getRoles().contains(Role.SUPPORTER)) {
-            user.getRoles().remove(Role.SUPPORTER);
-        }
-
-        List<Route> userRoutes = routeRepository.findAllByUserId(userId);
-        for (Route route : userRoutes) {
-            integratedSearchRepository.deleteByDomainTypeAndDomainId("ROUTE", route.getId());
-            List<String> allPaths = route.getAllImagePaths();
-            for (String path : allPaths) {
-                List<Post> privateRoutePosts =
-                        postRepository.findAllByRouteIdAndIsSharedFalse(route.getId());
-                deletePostsWithFiles(privateRoutePosts);
-                postRepository.anonymizeRouteReviews(route.getId());
-                try {
-                    fileStorageService.deleteImage(path);
-                } catch (Exception e) {
-                    log.error("루트 이미지 삭제 중 오류 발생: path={}, message={}", path, e.getMessage());
-                }
-            }
-
-            routeRepository.delete(route);
-        }
-    }
-
-    private void deletePostsWithFiles(List<Post> posts) {
-        if (posts == null || posts.isEmpty()) return;
-
-        for (Post post : posts) {
-            integratedSearchRepository.deleteByDomainTypeAndDomainId("POST", post.getId());
-            if (post.getImagePaths() != null && !post.getImagePaths().isEmpty()) {
-                fileStorageService.deleteImages(post.getImagePaths());
-            }
-
-            if (post.getVideoPaths() != null && !post.getVideoPaths().isEmpty()) {
-                fileStorageService.deleteVideos(post.getVideoPaths());
-            }
-            postRepository.delete(post);
-        }
     }
 
     /**

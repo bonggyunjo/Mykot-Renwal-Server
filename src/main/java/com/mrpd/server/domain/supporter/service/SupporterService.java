@@ -927,6 +927,7 @@ public class SupporterService {
                     author, DomainType.MATE, "메이트(Supporter) 삭제 알림", reason);
         }
 
+        bookMarkRepository.deleteBySupporterId(supporterId);
         supporterRepository.delete(supporter);
         supporterRepository.flush();
     }
