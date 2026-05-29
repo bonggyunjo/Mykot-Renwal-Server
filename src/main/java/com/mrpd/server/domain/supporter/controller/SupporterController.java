@@ -87,7 +87,8 @@ public class SupporterController {
     @GetMapping("/{id}")
     public RsData<SupporterResponse> getMateDetail(
             @PathVariable Long id, @CurrentUser SecurityUser user) {
-        SupporterResponse response = supporterService.getApprovedMateDetail(id, user.getId());
+        Long currentUserId = (user != null) ? user.getId() : null;
+        SupporterResponse response = supporterService.getApprovedMateDetail(id, currentUserId);
         return new RsData<>("200", "메이트 상세 정보 조회 성공", response);
     }
 
