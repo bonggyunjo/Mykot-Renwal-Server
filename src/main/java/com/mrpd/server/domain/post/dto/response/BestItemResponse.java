@@ -12,8 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class BestItemResponse {
     private Long id;
-    @Translate
-    private String name;
+    @Translate private String name;
     private Double averageRating;
     private Long reviewCount;
     private String type;
