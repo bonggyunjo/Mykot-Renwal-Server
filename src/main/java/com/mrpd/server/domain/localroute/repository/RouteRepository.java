@@ -22,6 +22,7 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
     List<Route> findByRouteTagsThemeAndIsDraftFalse(@Param("theme") Route.RouteTheme theme);
 
     List<Route> findByUserIdOrderByIdDesc(Long userId);
+
     List<Route> findByUserIdAndIsDraftFalseOrderByIdDesc(Long userId);
 
     List<Route> findAllByUserId(Long userId);
