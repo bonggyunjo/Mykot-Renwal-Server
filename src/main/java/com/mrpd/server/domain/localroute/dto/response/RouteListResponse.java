@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 @Builder
@@ -38,6 +39,7 @@ public class RouteListResponse {
     @Schema(description = "요약 태그 리스트")
     private List<String> tags;
 
+    @Setter
     @Schema(description = "작성자 닉네임")
     private String authorName;
 
@@ -79,7 +81,7 @@ public class RouteListResponse {
                 .coverImagePath(fileStorageService.getRouteImageUrl(route.getCoverImagePath()))
                 .duration(route.getDuration())
                 .estimatedBudget(route.getEstimatedBudget())
-                .authorName(route.getUser().getNickname())
+                .authorName(null)
                 .userProfileUrl(userProfileUrl)
                 .modifiedAt(route.getModifiedAt())
                 .isDraft(route.isDraft())
