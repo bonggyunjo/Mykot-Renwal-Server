@@ -18,4 +18,8 @@ public interface RouteLikeRepository extends JpaRepository<RouteLike, Long> {
     @Modifying(clearAutomatically = true)
     @Query("delete from RouteLike rl where rl.route.id = :routeId")
     void deleteByRouteId(@Param("routeId") Long routeId);
+
+    @Modifying(clearAutomatically = true)
+    @Query("update RouteLike rl set rl.user = null where rl.user.id = :userId")
+    void anonymizeUserLikes(@Param("userId") Long userId);
 }

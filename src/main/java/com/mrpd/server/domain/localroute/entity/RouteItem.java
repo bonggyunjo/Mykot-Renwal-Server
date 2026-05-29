@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import java.time.LocalTime;
 import java.util.List;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
 @Getter
@@ -52,6 +53,7 @@ public class RouteItem {
     @Column(columnDefinition = "TEXT")
     private String content;
 
+    @BatchSize(size = 100)
     @OneToMany(mappedBy = "routeItem", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RouteItemImage> images;
 
@@ -84,4 +86,5 @@ public class RouteItem {
         this.durationToNext = itemReq.getDurationToNext();
         this.transportExpense = itemReq.getTransportExpense();
     }
+
 }

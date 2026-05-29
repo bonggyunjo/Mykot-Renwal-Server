@@ -35,4 +35,10 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
     long countByUserId(Long userId);
 
     List<Route> findByUserIdAndIsDraftOrderByIdDesc(Long userId, boolean isDraft);
+
+    @Query("select distinct r from Route r left join fetch r.routeItems where r.user.id = :userId")
+    List<Route> findAllByUserIdWithRouteItems(@Param("userId") Long userId);
+
+    @Query("select rii.imagePath from RouteItemImage rii where rii.routeItem.route.user.id = :userId")
+    List<String> findImagePathsByUserId(@Param("userId") Long userId);
 }

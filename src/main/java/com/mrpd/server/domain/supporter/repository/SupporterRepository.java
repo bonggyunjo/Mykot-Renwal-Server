@@ -87,4 +87,7 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
             "SELECT new com.mrpd.server.domain.supporter.dto.SupporterResponse$SitemapDto(s.id, s.modifiedAt) "
                     + "FROM Supporter s WHERE s.status = :status")
     List<SupporterResponse.SitemapDto> findSitemapDataByStatus(@Param("status") Status status);
+
+    @Query("select s from Supporter s left join fetch s.attachments where s.user.id = :userId")
+    Optional<Supporter> findByUserIdWithAttachments(@Param("userId") Long userId);
 }
