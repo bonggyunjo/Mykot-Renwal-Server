@@ -20,7 +20,7 @@ import org.springframework.web.client.RestTemplate;
 public class TranslationService {
 
     private final TranslationCacheRepository repository;
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate;
 
     @Value("${google.api.key}")
     private String apiKey;
