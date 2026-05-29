@@ -86,5 +86,4 @@ public class RouteItem {
         this.durationToNext = itemReq.getDurationToNext();
         this.transportExpense = itemReq.getTransportExpense();
     }
-
 }

@@ -15,11 +15,11 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -38,30 +38,43 @@ public class UserCleanupService {
 
     @Transactional
     public void cleanupUserData(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+        User user =
+                userRepository
+                        .findById(userId)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
         bookMarkRepository.deleteByUserId(userId);
 
-        supporterRepository.findByUserIdWithAttachments(userId).ifPresent(supporter -> {
-            bookMarkRepository.deleteBySupporterId(supporter.getId());
-            integratedSearchRepository.deleteByDomainTypeAndDomainId("SUPPORTER", supporter.getId());
-            if (supporter.getProfileImageUrl() != null) {
-                fileStorageService.deleteProfileImage(supporter.getProfileImageUrl());
-            }
-            if (supporter.getAttachments() != null) {
-                supporter.getAttachments().forEach(attachment ->
-                        fileStorageService.deleteExpertDocument(attachment.getFileUrl())
-                );
-            }
-            List<Post> privateMatePosts = postRepository.findAllByMateIdAndIsSharedFalse(supporter.getId());
-            deletePostsWithFiles(privateMatePosts);
-            postRepository.anonymizeMateReviews(supporter.getId());
-            supporterRepository.deleteAttachmentsByUserId(userId);
-            supporterRepository.deleteLanguagesByUserId(userId);
-            supporterRepository.deleteCategoryMapsByUserId(userId);
-            supporterRepository.deleteByUserIdDirectly(userId);
-        });
+        supporterRepository
+                .findByUserIdWithAttachments(userId)
+                .ifPresent(
+                        supporter -> {
+                            bookMarkRepository.deleteBySupporterId(supporter.getId());
+                            integratedSearchRepository.deleteByDomainTypeAndDomainId(
+                                    "SUPPORTER", supporter.getId());
+                            if (supporter.getProfileImageUrl() != null) {
+                                fileStorageService.deleteProfileImage(
+                                        supporter.getProfileImageUrl());
+                            }
+                            if (supporter.getAttachments() != null) {
+                                supporter
+                                        .getAttachments()
+                                        .forEach(
+                                                attachment ->
+                                                        fileStorageService.deleteExpertDocument(
+                                                                attachment.getFileUrl()));
+                            }
+                            List<Post> privateMatePosts =
+                                    postRepository.findAllByMateIdAndIsSharedFalse(
+                                            supporter.getId());
+                            deletePostsWithFiles(privateMatePosts);
+                            postRepository.anonymizeMateReviews(supporter.getId());
+                            supporterRepository.deleteAttachmentsByUserId(userId);
+                            supporterRepository.deleteLanguagesByUserId(userId);
+                            supporterRepository.deleteCategoryMapsByUserId(userId);
+                            supporterRepository.deleteByUserIdDirectly(userId);
+                        });
 
         if (user.getRoles().contains(Role.SUPPORTER)) {
             user.getRoles().remove(Role.SUPPORTER);
@@ -88,7 +101,8 @@ public class UserCleanupService {
             bookMarkRepository.deleteByRouteId(route.getId());
             routeLikeRepository.deleteByRouteId(route.getId());
 
-            List<Post> privateRoutePosts = postRepository.findAllByRouteIdAndIsSharedFalse(route.getId());
+            List<Post> privateRoutePosts =
+                    postRepository.findAllByRouteIdAndIsSharedFalse(route.getId());
             deletePostsWithFiles(privateRoutePosts);
             postRepository.anonymizeRouteReviews(route.getId());
             routeRepository.delete(route);
