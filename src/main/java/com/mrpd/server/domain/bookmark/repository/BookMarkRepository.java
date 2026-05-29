@@ -9,6 +9,7 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -48,4 +49,8 @@ public interface BookMarkRepository extends JpaRepository<BookMark, Long> {
     @Query(
             "SELECT b FROM BookMark b WHERE b.user.id = :userId AND b.supporter IS NOT NULL ORDER BY b.id DESC")
     Page<BookMark> findActiveSupportersByUserId(@Param("userId") Long userId, Pageable pageable);
+
+    @Modifying(clearAutomatically = true)
+    @Query("delete from BookMark b where b.supporter.id = :supporterId")
+    void deleteBySupporterId(@Param("supporterId") Long supporterId);
 }
