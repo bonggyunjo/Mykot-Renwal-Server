@@ -397,7 +397,7 @@ public class SupporterService {
                                                 ExceptionCode.SUPPORTER_APPLICATION_NOT_FOUND));
 
         List<Route> myRoutes =
-                routeRepository.findByUserIdOrderByIdDesc(supporter.getUser().getId());
+                routeRepository.findByUserIdAndIsDraftFalseOrderByIdDesc(supporter.getUser().getId());
 
         if (supporter.getStatus() != Status.APPROVED) {
             throw new BusinessLogicException(ExceptionCode.SUPPORTER_NOT_APPROVED);
