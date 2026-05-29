@@ -528,7 +528,9 @@ public class RouteService {
                                                             .existsByRouteIdAndUserIdAndIsActiveTrue(
                                                                     route.getId(), currentUserId);
 
-                                    var supporterOpt = supporterRepository.findByUserId(route.getUser().getId());
+                                    var supporterOpt =
+                                            supporterRepository.findByUserId(
+                                                    route.getUser().getId());
 
                                     String userProfileUrl =
                                             supporterOpt
@@ -540,18 +542,20 @@ public class RouteService {
                                                                                             .getProfileImageUrl()))
                                                     .orElse(null);
 
-                                    RouteListResponse response = RouteListResponse.from(
-                                            route,
-                                            fileStorageService,
-                                            avg,
-                                            count,
-                                            likeCount,
-                                            isLiked,
-                                            userProfileUrl);
+                                    RouteListResponse response =
+                                            RouteListResponse.from(
+                                                    route,
+                                                    fileStorageService,
+                                                    avg,
+                                                    count,
+                                                    likeCount,
+                                                    isLiked,
+                                                    userProfileUrl);
 
-                                    String authorName = supporterOpt
-                                            .map(Supporter::getName)
-                                            .orElse(route.getUser().getNickname());
+                                    String authorName =
+                                            supporterOpt
+                                                    .map(Supporter::getName)
+                                                    .orElse(route.getUser().getNickname());
 
                                     response.setAuthorName(authorName);
 
