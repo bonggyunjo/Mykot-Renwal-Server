@@ -23,6 +23,8 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
 
     List<Route> findByUserIdOrderByIdDesc(Long userId);
 
+    List<Route> findByUserIdAndIsDraftFalseOrderByIdDesc(Long userId);
+
     List<Route> findAllByUserId(Long userId);
 
     @Query(
