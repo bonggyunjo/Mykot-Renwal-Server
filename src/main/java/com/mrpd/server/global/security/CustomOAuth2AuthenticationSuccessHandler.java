@@ -47,16 +47,10 @@ public class CustomOAuth2AuthenticationSuccessHandler
         SecurityUser securityUser = (SecurityUser) authentication.getPrincipal();
 
         String targetUrl;
-        String callbackString;
-        if (request.getParameter("isNative") == "1") {
-            callbackString = "/login-callback";
-        } else {
-            callbackString = "/login-callback";
-        }
         if (securityUser.getAttributes().get("error") != null) { // 예외 상황 시
             targetUrl =
                     UriComponentsBuilder.fromUriString(frontUrl)
-                            .path(callbackString)
+                            .path("/login-callback")
                             .queryParam("error", "EMAIL_ALREADY_EXISTS")
                             .build()
                             .toUriString();
@@ -83,7 +77,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
             String realNickname = properties != null ? (String) properties.get("nickname") : "";
             targetUrl =
                     UriComponentsBuilder.fromUriString(frontUrl)
-                            .path(callbackString)
+                            .path("/login-callback")
                             .queryParam("accessToken", accessToken)
                             .queryParam("provider", provider)
                             .queryParam("isNewUser", isNewUser)
