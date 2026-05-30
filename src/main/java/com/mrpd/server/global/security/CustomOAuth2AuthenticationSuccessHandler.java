@@ -47,10 +47,11 @@ public class CustomOAuth2AuthenticationSuccessHandler
         SecurityUser securityUser = (SecurityUser) authentication.getPrincipal();
 
         String targetUrl;
+
         if (securityUser.getAttributes().get("error") != null) { // 예외 상황 시
             targetUrl =
                     UriComponentsBuilder.fromUriString(frontUrl)
-                            .path("/login-callback")
+                            .path("mykot://login-callback")
                             .queryParam("error", "EMAIL_ALREADY_EXISTS")
                             .build()
                             .toUriString();
@@ -77,7 +78,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
             String realNickname = properties != null ? (String) properties.get("nickname") : "";
             targetUrl =
                     UriComponentsBuilder.fromUriString(frontUrl)
-                            .path("/login-callback")
+                            .path("mykot://login-callback")
                             .queryParam("accessToken", accessToken)
                             .queryParam("provider", provider)
                             .queryParam("isNewUser", isNewUser)
