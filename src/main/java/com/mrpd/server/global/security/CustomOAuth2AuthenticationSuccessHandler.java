@@ -48,13 +48,10 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
         String targetUrl;
         String callbackString;
-        if (request.getParameter("isNative") == "1")
-        {
-                callbackString = "/login-callback";
-        }
-        else
-        {
-                callbackString = "/login-callback";
+        if (request.getParameter("isNative") == "1") {
+            callbackString = "/login-callback";
+        } else {
+            callbackString = "/login-callback";
         }
         if (securityUser.getAttributes().get("error") != null) { // 예외 상황 시
             targetUrl =
