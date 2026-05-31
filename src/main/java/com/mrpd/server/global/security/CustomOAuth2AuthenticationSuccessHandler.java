@@ -7,6 +7,7 @@ import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.jwt.JwtProvider;
 import com.mrpd.server.global.jwt.TokenService;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -38,15 +39,19 @@ public class CustomOAuth2AuthenticationSuccessHandler
         SecurityUser securityUser = (SecurityUser) authentication.getPrincipal();
 
         boolean isApp = false;
-        String userAgent = request.getHeader("User-Agent");
-        if (userAgent != null && userAgent.contains("MykotApp")) {
-            isApp = true;
+        if (request.getCookies() != null) {
+            for (Cookie cookie : request.getCookies()) {
+                if ("isApp".equals(cookie.getName()) && "true".equals(cookie.getValue())) {
+                    isApp = true;
+                    break;
+                }
+            }
         }
 
         String targetBaseUrl = isApp ? "mykot://login-callback" : frontUrl + "/login-callback";
         String targetUrl;
 
-        if (securityUser.getAttributes().get("error") != null) { // 예외 상황 시
+        if (securityUser.getAttributes().get("error") != null) {
             targetUrl =
                     UriComponentsBuilder.fromUriString(targetBaseUrl)
                             .queryParam("error", "EMAIL_ALREADY_EXISTS")
