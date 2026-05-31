@@ -7,9 +7,9 @@ import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.jwt.JwtProvider;
 import com.mrpd.server.global.jwt.TokenService;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.Cookie;
 import java.io.IOException;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -61,14 +61,17 @@ public class CustomOAuth2AuthenticationSuccessHandler
         String targetUrl;
 
         if (securityUser.getAttributes().get("error") != null) { // 예외 상황 시
-            targetUrl = UriComponentsBuilder.fromUriString(targetBaseUrl)
+            targetUrl =
+                    UriComponentsBuilder.fromUriString(targetBaseUrl)
                             .queryParam("error", "EMAIL_ALREADY_EXISTS")
                             .build()
                             .toUriString();
         } else {
-            User user = userRepository
+            User user =
+                    userRepository
                             .findById(securityUser.getId())
-                            .orElseThrow(() -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+                            .orElseThrow(
+                                    () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
             String accessToken = tokenService.makeAuthCookies(user, response, true);
             userRepository.save(user);
@@ -79,10 +82,12 @@ public class CustomOAuth2AuthenticationSuccessHandler
             if (user.getRoles() != null && user.getRoles().contains(Role.GUEST)) {
                 isNewUser = true;
             }
-            Map<String, Object> properties = (Map<String, Object>) securityUser.getAttributes().get("properties");
+            Map<String, Object> properties =
+                    (Map<String, Object>) securityUser.getAttributes().get("properties");
             String realNickname = properties != null ? (String) properties.get("nickname") : "";
-            
-            targetUrl = UriComponentsBuilder.fromUriString(targetBaseUrl)
+
+            targetUrl =
+                    UriComponentsBuilder.fromUriString(targetBaseUrl)
                             .queryParam("accessToken", accessToken)
                             .queryParam("provider", provider)
                             .queryParam("isNewUser", isNewUser)
