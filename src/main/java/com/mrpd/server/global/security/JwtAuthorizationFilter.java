@@ -213,9 +213,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 || uri.contains("/users/check-email")
                 || uri.contains("/users/refresh")
                 || uri.startsWith("/api/v1/auth/")
-                // 👇 추가된 부분: 소셜 로그인 초기화 경로 무사 통과 허용 👇
-                || uri.contains("/api/auth/social-init")
-                // 👆 여기까지 👆
+                || uri.contains("/api/v1/auth/social-init")
                 || uri.contains("/password")
                 || uri.contains("/google-reviews")
                 || uri.contains("/translation")

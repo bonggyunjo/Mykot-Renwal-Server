@@ -59,7 +59,7 @@ public class ApiSecurityConfig {
                 .authorizeHttpRequests(
                         authorizeRequests ->
                                 authorizeRequests
-                                        .requestMatchers("/api/auth/social-init")
+                                        .requestMatchers("/api/v1/auth/social-init")
                                         .permitAll()
                                         .requestMatchers(
                                                 "/v3/api-docs/**",

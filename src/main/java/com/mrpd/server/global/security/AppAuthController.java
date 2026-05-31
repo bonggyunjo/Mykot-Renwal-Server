@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class AppAuthController {
 
-    @GetMapping("/api/auth/social-init")
+    @GetMapping("/api/v1/auth/social-init")
     public void socialLoginInit(
             @RequestParam String provider,
             @RequestParam(defaultValue = "false") boolean isApp,
