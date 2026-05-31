@@ -18,6 +18,7 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -30,6 +31,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     private final AuthService authService;
     private final TokenService tokenService;
     private final UserRepository userRepository;
+    private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
     @Override
     @SneakyThrows
@@ -211,6 +213,9 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 || uri.contains("/users/check-email")
                 || uri.contains("/users/refresh")
                 || uri.startsWith("/api/v1/auth/")
+                // 👇 추가된 부분: 소셜 로그인 초기화 경로 무사 통과 허용 👇
+                || uri.contains("/api/auth/social-init")
+                // 👆 여기까지 👆
                 || uri.contains("/password")
                 || uri.contains("/google-reviews")
                 || uri.contains("/translation")
