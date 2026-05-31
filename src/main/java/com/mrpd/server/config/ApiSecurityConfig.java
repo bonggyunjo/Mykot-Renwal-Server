@@ -59,6 +59,8 @@ public class ApiSecurityConfig {
                 .authorizeHttpRequests(
                         authorizeRequests ->
                                 authorizeRequests
+                                        .requestMatchers("/api/auth/social-init")
+                                        .permitAll()
                                         .requestMatchers(
                                                 "/v3/api-docs/**",
                                                 "/swagger-ui/**",
@@ -217,6 +219,7 @@ public class ApiSecurityConfig {
                                         .permitAll()
                                         .requestMatchers(HttpMethod.POST, "/api/*/users/signup")
                                         .permitAll()
+
                                         .requestMatchers(HttpMethod.POST, "/api/*/users/login")
                                         .permitAll()
                                         .requestMatchers(HttpMethod.POST, "/api/*/users/logout")
