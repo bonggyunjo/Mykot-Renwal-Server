@@ -50,7 +50,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
         SecurityUser securityUser = (SecurityUser) authentication.getPrincipal();
 
         boolean isApp = false;
-        
+
         if (request.getCookies() != null) {
             for (Cookie cookie : request.getCookies()) {
                 if ("isApp".equals(cookie.getName()) && "true".equals(cookie.getValue())) {
@@ -60,7 +60,8 @@ public class CustomOAuth2AuthenticationSuccessHandler
             }
         }
 
-        String targetBaseUrl = isApp ? "mykot://login-callback" : frontUrl + "/login-callback";
+        //String targetBaseUrl = isApp ? "mykot://login-callback" : frontUrl + "/login-callback";
+        String targetBaseUrl = frontUrl + "/login-callback";
         String targetUrl;
 
         log.info("targetBaseUrl: " + targetBaseUrl);
