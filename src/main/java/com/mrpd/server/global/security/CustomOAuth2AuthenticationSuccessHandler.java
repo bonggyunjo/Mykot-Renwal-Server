@@ -50,7 +50,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
         SecurityUser securityUser = (SecurityUser) authentication.getPrincipal();
 
         boolean isApp = false;
-        
+
         if (request.getCookies() != null) {
             for (Cookie cookie : request.getCookies()) {
                 if ("isApp".equals(cookie.getName()) && "true".equals(cookie.getValue())) {
