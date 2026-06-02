@@ -79,10 +79,11 @@ public class RouteListResponse {
             Boolean isLiked,
             String userProfileUrl) {
 
-        List<String> transformedImages = route.getHoverImagePaths().stream()
-                .map(fileStorageService::getRouteImageUrl)
-                .limit(4)
-                .toList();
+        List<String> transformedImages =
+                route.getHoverImagePaths().stream()
+                        .map(fileStorageService::getRouteImageUrl)
+                        .limit(4)
+                        .toList();
 
         return RouteListResponse.builder()
                 .id(route.getId())
