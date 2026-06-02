@@ -27,4 +27,10 @@ public class PostCommentSummaryResponse {
 
     @Schema(description = "작성자 프로필 이미지 URL", example = "https://api.mykot.com/profiles/user5.jpg")
     private String authorProfile;
+
+    @Schema(description = "서포터즈 가입 여부(isMate)", example = "true")
+    private boolean isMate;
+
+    @Schema(description = "서포터즈 고유 식별자(ID)", example = "10")
+    private Long mateId;
 }
