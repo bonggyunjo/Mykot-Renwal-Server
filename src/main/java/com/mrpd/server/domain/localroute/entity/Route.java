@@ -159,6 +159,60 @@ public class Route extends BaseEntity {
         return paths;
     }
 
+    public List<String> getHoverImagePaths() {
+        List<String> paths = new ArrayList<>();
+        List<String> itemImages = new ArrayList<>();
+
+        if (this.coverImagePath != null) {
+            paths.add(this.coverImagePath);
+        }
+
+        if (this.routeItems != null) {
+            for (RouteItem item : this.routeItems) {
+                if (item.getImages() != null && !item.getImages().isEmpty()) {
+                    String firstImg = item.getImages().get(0).getImagePath();
+                    if (!itemImages.contains(firstImg)) {
+                        itemImages.add(firstImg);
+                    }
+                }
+            }
+        }
+
+        if (itemImages.size() < 4 && this.routeItems != null) {
+            for (RouteItem item : this.routeItems) {
+                if (item.getImages() != null && item.getImages().size() > 1) {
+                    for (int i = 1; i < item.getImages().size(); i++) {
+                        String subImg = item.getImages().get(i).getImagePath();
+                        if (!itemImages.contains(subImg)) {
+                            itemImages.add(subImg);
+                        }
+                        if (itemImages.size() >= 4) {
+                            break;
+                        }
+                    }
+                }
+                if (itemImages.size() >= 4) {
+                    break;
+                }
+            }
+        }
+
+        if (itemImages.size() >= 4) {
+            return itemImages.subList(0, 4);
+        }
+
+        if (this.coverImagePath != null) {
+            paths.add(this.coverImagePath);
+        }
+        for (String img : itemImages) {
+            if (!paths.contains(img)) {
+                paths.add(img);
+            }
+        }
+
+        return paths;
+    }
+
     @Enumerated(EnumType.STRING)
     private RegistrationType registrationType;
 
