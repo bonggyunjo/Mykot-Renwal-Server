@@ -90,4 +90,6 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
 
     @Query("select s from Supporter s left join fetch s.attachments where s.user.id = :userId")
     Optional<Supporter> findByUserIdWithAttachments(@Param("userId") Long userId);
+
+    boolean existsByUserIdAndStatus(Long userId, Status status);
 }

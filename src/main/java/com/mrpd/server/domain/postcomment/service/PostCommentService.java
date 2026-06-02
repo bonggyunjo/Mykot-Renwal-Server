@@ -8,13 +8,17 @@ import com.mrpd.server.domain.postcomment.dto.response.MyCommentResponse;
 import com.mrpd.server.domain.postcomment.dto.response.PostCommentSummaryResponse;
 import com.mrpd.server.domain.postcomment.entity.PostComment;
 import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
+import com.mrpd.server.domain.supporter.entity.Supporter;
+import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.domain.user.service.UserService;
+import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -38,6 +42,7 @@ public class PostCommentService {
     private final UserService userService;
     private final FileStorageService fileStorageService;
     private final UserRepository userRepository;
+    private final SupporterRepository supporterRepository;
 
     /**
      * 새로운 댓글을 생성합니다.
@@ -60,6 +65,10 @@ public class PostCommentService {
                                 .user(userService.findById(userId))
                                 .build());
 
+        Optional<Supporter> supporterOpt = supporterRepository.findByUserId(userId);
+        boolean isMate = supporterRepository.existsByUserIdAndStatus(userId, Status.APPROVED);
+        Long mateId = isMate ? supporterOpt.get().getId() : null;
+
         PostCommentSummaryResponse response =
                 PostCommentSummaryResponse.builder()
                         .id(saved.getId())
@@ -67,6 +76,8 @@ public class PostCommentService {
                         .comment(saved.getComment())
                         .author(saved.getUser().getNickname())
                         .authorProfile(saved.getUser().getProfile())
+                        .isMate(isMate)
+                        .mateId(mateId)
                         .build();
 
         return new RsData<>("201", "새로운 댓글이 생성되었습니다.", response);
@@ -151,15 +162,25 @@ public class PostCommentService {
                 postComments.stream()
                         .map(
                                 postComment -> {
+                                    Long commentUserId = postComment.getUser().getId();
                                     String profilePath = postComment.getUser().getProfile();
                                     String fullProfileUrl =
                                             fileStorageService.getProfileImageUrl(profilePath);
+                                    Optional<Supporter> supporterOpt =
+                                            supporterRepository.findByUserId(commentUserId);
+                                    boolean isMate =
+                                            supporterRepository.existsByUserIdAndStatus(
+                                                    commentUserId, Status.APPROVED);
+                                    Long mateId = isMate ? supporterOpt.get().getId() : null;
+
                                     return PostCommentSummaryResponse.builder()
                                             .comment(postComment.getComment())
                                             .id(postComment.getId())
                                             .author(postComment.getUser().getNickname())
                                             .createdAt(postComment.getCreatedAt())
                                             .authorProfile(fullProfileUrl)
+                                            .isMate(isMate)
+                                            .mateId(mateId)
                                             .build();
                                 })
                         .toList();
