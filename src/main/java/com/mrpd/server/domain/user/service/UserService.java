@@ -417,6 +417,7 @@ public class UserService {
         }
 
         user.withdraw();
+        userRepository.save(user);
 
         return new RsData<>("200", "사용자 정보가 삭제되었습니다.", null);
     }
@@ -506,6 +507,7 @@ public class UserService {
         }
 
         user.withdraw();
+        userRepository.save(user);
     }
 
     /** 내 활동 통계 조회 */

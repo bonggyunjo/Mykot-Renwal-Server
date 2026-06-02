@@ -28,6 +28,9 @@ public class RouteListResponse {
     @Schema(description = "대표 이미지 URL")
     private String coverImagePath;
 
+    @Schema(description = "코스 내부 이미지 URL 리스트 (최대 4장)")
+    private List<String> imagePaths;
+
     @Translate
     @Schema(description = "소요 시간")
     private String duration;
@@ -75,10 +78,18 @@ public class RouteListResponse {
             Long likeCount,
             Boolean isLiked,
             String userProfileUrl) {
+
+        List<String> transformedImages =
+                route.getHoverImagePaths().stream()
+                        .map(fileStorageService::getRouteImageUrl)
+                        .limit(4)
+                        .toList();
+
         return RouteListResponse.builder()
                 .id(route.getId())
                 .title(route.getTitle())
                 .coverImagePath(fileStorageService.getRouteImageUrl(route.getCoverImagePath()))
+                .imagePaths(transformedImages)
                 .duration(route.getDuration())
                 .estimatedBudget(route.getEstimatedBudget())
                 .authorName(null)
