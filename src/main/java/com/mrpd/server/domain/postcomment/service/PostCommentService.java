@@ -19,7 +19,6 @@ import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
 import java.util.List;
 import java.util.Optional;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -167,8 +166,11 @@ public class PostCommentService {
                                     String profilePath = postComment.getUser().getProfile();
                                     String fullProfileUrl =
                                             fileStorageService.getProfileImageUrl(profilePath);
-                                    Optional<Supporter> supporterOpt = supporterRepository.findByUserId(commentUserId);
-                                    boolean isMate = supporterRepository.existsByUserIdAndStatus(commentUserId, Status.APPROVED);
+                                    Optional<Supporter> supporterOpt =
+                                            supporterRepository.findByUserId(commentUserId);
+                                    boolean isMate =
+                                            supporterRepository.existsByUserIdAndStatus(
+                                                    commentUserId, Status.APPROVED);
                                     Long mateId = isMate ? supporterOpt.get().getId() : null;
 
                                     return PostCommentSummaryResponse.builder()
