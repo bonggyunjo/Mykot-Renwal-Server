@@ -923,8 +923,7 @@ public class SupporterService {
         User author = supporter.getUser();
 
         if (author != null) {
-            notificationService.sendNotification(
-                    author, DomainType.MATE, "여행친구 삭제 알림", reason);
+            notificationService.sendNotification(author, DomainType.MATE, "여행친구 삭제 알림", reason);
         }
 
         bookMarkRepository.deleteBySupporterId(supporterId);
