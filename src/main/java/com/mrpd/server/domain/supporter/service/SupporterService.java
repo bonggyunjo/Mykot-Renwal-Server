@@ -924,7 +924,7 @@ public class SupporterService {
 
         if (author != null) {
             notificationService.sendNotification(
-                    author, DomainType.MATE, "메이트(Supporter) 삭제 알림", reason);
+                    author, DomainType.MATE, "여행친구 삭제 알림", reason);
         }
 
         bookMarkRepository.deleteBySupporterId(supporterId);
