@@ -14,6 +14,7 @@ import com.mrpd.server.domain.user.entity.WithdrawalLog;
 import com.mrpd.server.domain.user.mapper.UserMapper;
 import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.domain.user.repository.WithdrawalLogRepository;
+import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.verification.service.VerificationService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
@@ -51,6 +52,7 @@ public class UserService {
     private final VerificationService verificationService;
     private final PostRepository postRepository;
     private final PostCommentRepository postCommentRepository;
+    private final SupporterRepository supporterRepository;
     private final PostLikeRepository postLikeRepository;
     private final WithdrawalLogRepository withdrawalLogRepository;
     private final RouteRepository routeRepository;
@@ -58,6 +60,7 @@ public class UserService {
     private final EntityManager entityManager;
 
     public boolean isAccountIdAvailable(String accountId) {
+
         return !userRepository.existsByAccountId(accountId);
     }
 
@@ -492,6 +495,9 @@ public class UserService {
                 throw new BusinessLogicException(ExceptionCode.PASSWORD_MISMATCH);
             }
         }
+
+        supporterRepository.findByUserId(userId)
+            .ifPresent(supporter -> supporterRepository.delete(supporter));
 
         userCleanupService.cleanupUserData(userId);
 
