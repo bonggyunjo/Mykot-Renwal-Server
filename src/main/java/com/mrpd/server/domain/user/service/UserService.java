@@ -20,7 +20,6 @@ import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.jwt.TokenService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.util.Ut;
-
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -495,7 +494,7 @@ public class UserService {
         }
 
         userCleanupService.cleanupUserData(userId);
-        
+
         userRepository.flush();
         entityManager.clear();
 
