@@ -86,8 +86,8 @@ public class TokenService {
         ResponseCookie cookie =
                 ResponseCookie.from(name, value)
                         .path("/")
-                        //.sameSite("Lax")
-                        //.secure(isSecure)
+                        // .sameSite("Lax")
+                        // .secure(isSecure)
                         .sameSite("None")
                         .secure(true)
                         .httpOnly(true)
@@ -105,8 +105,8 @@ public class TokenService {
         ResponseCookie cookie =
                 ResponseCookie.from(name, "")
                         .path("/")
-                        //.sameSite("Lax")
-                        //.secure(isSecure)
+                        // .sameSite("Lax")
+                        // .secure(isSecure)
                         .sameSite("None")
                         .secure(true)
                         .httpOnly(true)
