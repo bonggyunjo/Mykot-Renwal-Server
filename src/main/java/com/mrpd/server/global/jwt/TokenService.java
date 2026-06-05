@@ -65,7 +65,6 @@ public class TokenService {
         setCookie(response, "refreshToken", refreshToken, refreshTokenMaxAge);
         setCookie(response, "isAuthenticated", "true", refreshTokenMaxAge);
 
-
         response.setHeader("Authorization", "Bearer " + accessToken);
         response.setHeader("Refresh-Token", refreshToken);
 
