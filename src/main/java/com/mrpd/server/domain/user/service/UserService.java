@@ -20,6 +20,8 @@ import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.jwt.TokenService;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.util.Ut;
+
+import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -54,6 +56,7 @@ public class UserService {
     private final WithdrawalLogRepository withdrawalLogRepository;
     private final RouteRepository routeRepository;
     private final UserCleanupService userCleanupService;
+    private final EntityManager entityManager;
 
     public boolean isAccountIdAvailable(String accountId) {
         return !userRepository.existsByAccountId(accountId);
@@ -398,11 +401,16 @@ public class UserService {
 
         userCleanupService.cleanupUserData(userId);
 
+        userRepository.flush();
+        entityManager.clear();
+
+        User cleanUser = findById(userId);
+
         WithdrawalLog log =
                 WithdrawalLog.builder()
-                        .userId(user.getId())
+                        .userId(cleanUser.getId())
                         .userRole(
-                                user.getRoles().stream()
+                                cleanUser.getRoles().stream()
                                         .map(Enum::name)
                                         .collect(Collectors.joining(",")))
                         .reasonType(User.WithdrawalReasonType.OTHER)
@@ -411,9 +419,9 @@ public class UserService {
                         .build();
         withdrawalLogRepository.save(log);
 
-        if (user.getProfile() != null && !user.getProfile().isEmpty()) {
-            fileStorageService.deleteProfileImage(user.getProfile());
-            user.setProfile(null);
+        if (cleanUser.getProfile() != null && !cleanUser.getProfile().isEmpty()) {
+            fileStorageService.deleteProfileImage(cleanUser.getProfile());
+            cleanUser.setProfile(null);
         }
 
         user.withdraw();
@@ -487,12 +495,21 @@ public class UserService {
         }
 
         userCleanupService.cleanupUserData(userId);
+        
+        userRepository.flush();
+        entityManager.clear();
+
+        User cleanUser =
+                userRepository
+                        .findById(userId)
+                        .orElseThrow(
+                                () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
         WithdrawalLog log =
                 WithdrawalLog.builder()
-                        .userId(user.getId())
+                        .userId(cleanUser.getId())
                         .userRole(
-                                user.getRoles().stream()
+                                cleanUser.getRoles().stream()
                                         .map(Enum::name)
                                         .collect(Collectors.joining(",")))
                         .reasonType(request.getReasonType())
@@ -501,9 +518,9 @@ public class UserService {
                         .build();
         withdrawalLogRepository.save(log);
 
-        if (user.getProfile() != null && !user.getProfile().isEmpty()) {
-            fileStorageService.deleteProfileImage(user.getProfile());
-            user.setProfile(null);
+        if (cleanUser.getProfile() != null && !cleanUser.getProfile().isEmpty()) {
+            fileStorageService.deleteProfileImage(cleanUser.getProfile());
+            cleanUser.setProfile(null);
         }
 
         user.withdraw();

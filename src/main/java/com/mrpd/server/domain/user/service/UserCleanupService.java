@@ -69,11 +69,7 @@ public class UserCleanupService {
                                     postRepository.findAllByMateIdAndIsSharedFalse(
                                             supporter.getId());
                             deletePostsWithFiles(privateMatePosts);
-                            postRepository.anonymizeMateReviews(supporter.getId());
-                            supporterRepository.deleteAttachmentsByUserId(userId);
-                            supporterRepository.deleteLanguagesByUserId(userId);
-                            supporterRepository.deleteCategoryMapsByUserId(userId);
-                            supporterRepository.deleteByUserIdDirectly(userId);
+                            supporterRepository.delete(supporter);
                         });
 
         if (user.getRoles().contains(Role.SUPPORTER)) {
