@@ -3,9 +3,11 @@ package com.mrpd.server.domain.user.service;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
 import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
+import com.mrpd.server.domain.payment.repository.ReservationRepository;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
+import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.dto.request.*;
 import com.mrpd.server.domain.user.dto.response.*;
@@ -55,6 +57,8 @@ public class UserService {
     private final SupporterRepository supporterRepository;
     private final PostLikeRepository postLikeRepository;
     private final WithdrawalLogRepository withdrawalLogRepository;
+    private final IntegratedSearchRepository integratedSearchRepository;
+    private final ReservationRepository reservationRepository;
     private final RouteRepository routeRepository;
     private final UserCleanupService userCleanupService;
     private final EntityManager entityManager;
@@ -401,6 +405,28 @@ public class UserService {
     public RsData<?> deleteUserByAdmin(Long userId) {
         User user = findById(userId);
 
+        supporterRepository
+                .findByUserId(userId)
+                .ifPresent(
+                        supporter -> {
+                            integratedSearchRepository.deleteByDomainTypeAndDomainId(
+                                    "SUPPORTER", supporter.getId());
+                            reservationRepository.deleteBySupporterId(supporter.getId());
+                            postRepository.deleteByMateId(supporter.getId());
+
+                            if (supporter.getProfileImageUrl() != null
+                                    && !supporter.getProfileImageUrl().isEmpty()) {
+                                fileStorageService.deleteProfileImage(
+                                        supporter.getProfileImageUrl());
+                            }
+
+                            user.setSupporter(null);
+                            user.getRoles().remove(Role.SUPPORTER);
+
+                            supporterRepository.delete(supporter);
+                            supporterRepository.flush();
+                        });
+
         userCleanupService.cleanupUserData(userId);
 
         userRepository.flush();
@@ -426,8 +452,8 @@ public class UserService {
             cleanUser.setProfile(null);
         }
 
-        user.withdraw();
-        userRepository.save(user);
+        cleanUser.withdraw();
+        userRepository.save(cleanUser);
 
         return new RsData<>("200", "사용자 정보가 삭제되었습니다.", null);
     }
@@ -500,8 +526,22 @@ public class UserService {
                 .findByUserId(userId)
                 .ifPresent(
                         supporter -> {
+                            integratedSearchRepository.deleteByDomainTypeAndDomainId(
+                                    "SUPPORTER", supporter.getId());
+                            reservationRepository.deleteBySupporterId(supporter.getId());
+                            postRepository.deleteByMateId(supporter.getId());
+
+                            if (supporter.getProfileImageUrl() != null
+                                    && !supporter.getProfileImageUrl().isEmpty()) {
+                                fileStorageService.deleteProfileImage(
+                                        supporter.getProfileImageUrl());
+                            }
+
+                            user.setSupporter(null);
+                            user.getRoles().remove(Role.SUPPORTER);
+
                             supporterRepository.delete(supporter);
-                            supporterRepository.flush(); // 즉시 DB에 삭제 쿼리 전송
+                            supporterRepository.flush();
                         });
 
         userCleanupService.cleanupUserData(userId);
@@ -533,8 +573,8 @@ public class UserService {
             cleanUser.setProfile(null);
         }
 
-        user.withdraw();
-        userRepository.save(user);
+        cleanUser.withdraw();
+        userRepository.save(cleanUser);
     }
 
     /** 내 활동 통계 조회 */
