@@ -61,6 +61,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
         }
 
         // String targetBaseUrl = isApp ? "mykot://login-callback" : frontUrl + "/login-callback";
+        String platform = isApp ? "app" : "web";
         String targetBaseUrl = frontUrl + "/login-callback";
         String targetUrl;
 
@@ -79,7 +80,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
                             .orElseThrow(
                                     () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
-            String accessToken = tokenService.makeAuthCookies(user, response, true);
+            String accessToken = tokenService.makeAuthCookies(user, response, true, platform);
             userRepository.save(user);
 
             String refreshToken = "";

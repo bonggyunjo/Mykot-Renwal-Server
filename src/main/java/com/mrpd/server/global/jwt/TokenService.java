@@ -37,24 +37,29 @@ public class TokenService {
     @Value("${custom.cookie.secure}")
     private boolean isSecure;
 
+    // 🌟 1. 기존 메서드: 일반 로그인용 (헤더에서 플랫폼을 자동 추출해서 아래 새 메서드를 호출)
     public String makeAuthCookies(User user, HttpServletResponse response, boolean isKeepLogin) {
+        String platform = getPlatformFromRequest();
+        return makeAuthCookies(user, response, isKeepLogin, platform);
+    }
+
+    // 🌟 2. 새 메서드: 소셜 로그인용 (외부에서 명시적으로 플랫폼 문자열을 주입받음)
+    public String makeAuthCookies(
+            User user, HttpServletResponse response, boolean isKeepLogin, String platform) {
         String accessToken = jwtProvider.genAccessToken(user);
 
-        // 🌟 1. 요청 헤더에서 플랫폼 정보 가져오기 (기본값: web)
-        String platform = getPlatformFromRequest();
-
-        // 🌟 2. 플랫폼에 맞는 Refresh Token 가져오기
+        // 주입받은 플랫폼("app" 또는 "web")에 맞는 Refresh Token 가져오기
         String refreshToken = user.getRefreshTokenByPlatform(platform);
 
-        // 🌟 3. 토큰이 없거나 만료 임박 시 새로 발급 후 플랫폼별 필드에 저장
+        // 토큰이 없거나 만료 임박 시 새로 발급 후 플랫폼별 필드에 저장
         if (refreshToken == null
                 || jwtProvider.getRemainingSeconds(refreshToken) < 60 * 60 * 24 * 7) {
             refreshToken = jwtProvider.genRefreshToken(user);
-            user.setRefreshTokenByPlatform(platform, refreshToken); // 새로 만든 엔티티 메서드 사용
+            user.setRefreshTokenByPlatform(platform, refreshToken);
             userRepository.save(user);
         }
 
-        // 이하 쿠키 및 헤더 세팅 로직 동일
+        // 이하 클라이언트에게 쿠키와 헤더를 구워주는 로직은 플랫폼에 상관없이 "refreshToken"으로 동일하게 처리
         setCookie(response, "accessToken", accessToken, 3600);
         int refreshTokenMaxAge = isKeepLogin ? 60 * 60 * 24 * 30 : -1;
         setCookie(response, "refreshToken", refreshToken, refreshTokenMaxAge);
@@ -65,7 +70,7 @@ public class TokenService {
         return accessToken;
     }
 
-    // 🌟 플랫폼 확인용 헬퍼 메서드 추가
+    // 🌟 플랫폼 확인용 헬퍼 메서드 유지
     private String getPlatformFromRequest() {
         String platform = httpServletRequest.getHeader("X-Client-Platform");
         return StringUtils.hasText(platform) ? platform.toLowerCase() : "web";
