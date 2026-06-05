@@ -85,11 +85,7 @@ public class TokenService {
      */
     public void setCookie(HttpServletResponse response, String name, String value, int maxAge) {
         ResponseCookie cookie =
-                ResponseCookie.from(name, value)
-                        .path("/")
-                        .sameSite("None")
-                        .maxAge(maxAge)
-                        .build();
+                ResponseCookie.from(name, value).path("/").sameSite("None").maxAge(maxAge).build();
         response.addHeader("Set-Cookie", cookie.toString());
     }
 
@@ -100,11 +96,7 @@ public class TokenService {
 
     private void deleteCookie(HttpServletResponse response, String name) {
         ResponseCookie cookie =
-                ResponseCookie.from(name, "")
-                        .path("/")
-                        .sameSite("None")
-                        .maxAge(0)
-                        .build();
+                ResponseCookie.from(name, "").path("/").sameSite("None").maxAge(0).build();
         response.addHeader("Set-Cookie", cookie.toString());
     }
 
