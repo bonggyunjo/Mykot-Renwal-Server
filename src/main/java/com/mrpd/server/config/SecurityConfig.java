@@ -52,14 +52,13 @@ public class SecurityConfig {
                                                 authorizationEndpoint ->
                                                         authorizationEndpoint
                                                                 .authorizationRequestResolver(
-                                                                        customAuthorizationRequestResolver))
-                )
-                .rememberMe(remember -> remember
-                        .key("mykot-remember-me-key")
-                        .userDetailsService(customUserDetailsService)
-                        .tokenValiditySeconds(60 * 60 * 24 * 1095)
-                        .alwaysRemember(true)
-                );
+                                                                        customAuthorizationRequestResolver)))
+                .rememberMe(
+                        remember ->
+                                remember.key("mykot-remember-me-key")
+                                        .userDetailsService(customUserDetailsService)
+                                        .tokenValiditySeconds(60 * 60 * 24 * 1095)
+                                        .alwaysRemember(true));
         return security.build();
     }
 
@@ -75,5 +74,3 @@ public class SecurityConfig {
         return new Sha256PasswordEncoder();
     }
 }
-
-
