@@ -74,5 +74,3 @@ public class SecurityConfig {
         return new Sha256PasswordEncoder();
     }
 }
-
-
