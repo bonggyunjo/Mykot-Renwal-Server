@@ -63,6 +63,8 @@ public class TokenService {
         setCookie(response, "accessToken", accessToken, 3600);
         int refreshTokenMaxAge = isKeepLogin ? 60 * 60 * 24 * 1095 : -1;
         setCookie(response, "refreshToken", refreshToken, refreshTokenMaxAge);
+        setCookie(response, "isAuthenticated", "true", refreshTokenMaxAge);
+
 
         response.setHeader("Authorization", "Bearer " + accessToken);
         response.setHeader("Refresh-Token", refreshToken);
