@@ -88,6 +88,7 @@ public class TokenService {
                 ResponseCookie.from(name, value)
                         .path("/")
                         .secure(true)
+                        .domain("localhost")
                         .httpOnly(false)
                         .sameSite("None")
                         .maxAge(maxAge)
