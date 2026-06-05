@@ -88,8 +88,6 @@ public class TokenService {
                 ResponseCookie.from(name, value)
                         .path("/")
                         .sameSite("None")
-                        .secure(true)
-                        .httpOnly(true)
                         .maxAge(maxAge)
                         .build();
         response.addHeader("Set-Cookie", cookie.toString());
@@ -105,8 +103,6 @@ public class TokenService {
                 ResponseCookie.from(name, "")
                         .path("/")
                         .sameSite("None")
-                        .secure(true)
-                        .httpOnly(true)
                         .maxAge(0)
                         .build();
         response.addHeader("Set-Cookie", cookie.toString());

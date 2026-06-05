@@ -22,7 +22,6 @@ public class AppAuthController {
                 ResponseCookie.from("isApp", String.valueOf(isApp))
                         .path("/")
                         .maxAge(300)
-                        .secure(true)
                         .sameSite("None")
                         .build();
 
