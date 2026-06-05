@@ -501,7 +501,7 @@ public class UserService {
                 .ifPresent(
                         supporter -> {
                             supporterRepository.delete(supporter);
-                            supporterRepository.flush();
+                            supporterRepository.flush(); // 즉시 DB에 삭제 쿼리 전송
                         });
 
         userCleanupService.cleanupUserData(userId);
