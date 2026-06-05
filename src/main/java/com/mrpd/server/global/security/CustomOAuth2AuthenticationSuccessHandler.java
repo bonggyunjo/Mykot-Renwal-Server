@@ -63,7 +63,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
         // String targetBaseUrl = isApp ? "/login-callback" : frontUrl + "/login-callback";
         // String targetBaseUrl = isApp ? "http://localhost/login-callback" : frontUrl +
         // "/login-callback";
-        String targetBaseUrl = "http://localhost/login-callback";
+        String targetBaseUrl = "mykot://login-callback";
         // String targetBaseUrl = frontUrl + "/login-callback";
         String targetUrl;
 
