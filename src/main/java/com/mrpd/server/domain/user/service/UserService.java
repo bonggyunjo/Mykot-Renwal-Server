@@ -6,6 +6,7 @@ import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
+import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.dto.request.*;
 import com.mrpd.server.domain.user.dto.response.*;
 import com.mrpd.server.domain.user.entity.Role;
@@ -14,7 +15,6 @@ import com.mrpd.server.domain.user.entity.WithdrawalLog;
 import com.mrpd.server.domain.user.mapper.UserMapper;
 import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.domain.user.repository.WithdrawalLogRepository;
-import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.verification.service.VerificationService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
@@ -496,8 +496,9 @@ public class UserService {
             }
         }
 
-        supporterRepository.findByUserId(userId)
-            .ifPresent(supporter -> supporterRepository.delete(supporter));
+        supporterRepository
+                .findByUserId(userId)
+                .ifPresent(supporter -> supporterRepository.delete(supporter));
 
         userCleanupService.cleanupUserData(userId);
 
