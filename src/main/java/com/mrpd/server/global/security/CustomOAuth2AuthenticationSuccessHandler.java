@@ -61,7 +61,6 @@ public class CustomOAuth2AuthenticationSuccessHandler
         }
 
         // String targetBaseUrl = isApp ? "mykot://login-callback" : frontUrl + "/login-callback";
-        String platform = isApp ? "app" : "web";
         String targetBaseUrl = frontUrl + "/login-callback";
         String targetUrl;
 
@@ -80,19 +79,8 @@ public class CustomOAuth2AuthenticationSuccessHandler
                             .orElseThrow(
                                     () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
-            String accessToken = tokenService.makeAuthCookies(user, response, true, platform);
+            String accessToken = tokenService.makeAuthCookies(user, response, true);
             userRepository.save(user);
-
-            String refreshToken = "";
-            if (response.getHeaders("Set-Cookie") != null) {
-                for (String header : response.getHeaders("Set-Cookie")) {
-                    if (header.trim().startsWith("refreshToken=")) {
-                        String cookieValue = header.split(";")[0].trim();
-                        refreshToken = cookieValue.substring("refreshToken=".length());
-                        break;
-                    }
-                }
-            }
 
             String provider = securityUser.getProvider();
             boolean isNewUser = false;
@@ -107,7 +95,6 @@ public class CustomOAuth2AuthenticationSuccessHandler
             targetUrl =
                     UriComponentsBuilder.fromUriString(targetBaseUrl)
                             .queryParam("accessToken", accessToken)
-                            .queryParam("refreshToken", refreshToken)
                             .queryParam("provider", provider)
                             .queryParam("isNewUser", isNewUser)
                             .queryParam("name", user.getName())
