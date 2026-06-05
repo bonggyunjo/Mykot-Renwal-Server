@@ -496,9 +496,10 @@ public class UserService {
             }
         }
 
-        supporterRepository
-                .findByUserId(userId)
-                .ifPresent(supporter -> supporterRepository.delete(supporter));
+        supporterRepository.findByUserId(userId).ifPresent(supporter -> {
+        supporterRepository.delete(supporter);
+        supporterRepository.flush(); // 즉시 DB에 삭제 쿼리 전송
+    });
 
         userCleanupService.cleanupUserData(userId);
 
