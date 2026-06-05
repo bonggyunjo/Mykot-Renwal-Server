@@ -3,11 +3,12 @@ package com.mrpd.server.domain.user.service;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
 import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
+import com.mrpd.server.domain.payment.repository.ReservationRepository;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
-import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
+import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.dto.request.*;
 import com.mrpd.server.domain.user.dto.response.*;
 import com.mrpd.server.domain.user.entity.Role;
@@ -16,7 +17,6 @@ import com.mrpd.server.domain.user.entity.WithdrawalLog;
 import com.mrpd.server.domain.user.mapper.UserMapper;
 import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.domain.user.repository.WithdrawalLogRepository;
-import com.mrpd.server.domain.payment.repository.ReservationRepository;
 import com.mrpd.server.domain.verification.service.VerificationService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
@@ -405,22 +405,27 @@ public class UserService {
     public RsData<?> deleteUserByAdmin(Long userId) {
         User user = findById(userId);
 
-        supporterRepository.findByUserId(userId).ifPresent(supporter -> {
+        supporterRepository
+                .findByUserId(userId)
+                .ifPresent(
+                        supporter -> {
+                            integratedSearchRepository.deleteByDomainTypeAndDomainId(
+                                    "SUPPORTER", supporter.getId());
+                            reservationRepository.deleteBySupporterId(supporter.getId());
+                            postRepository.deleteByMateId(supporter.getId());
 
-            integratedSearchRepository.deleteByDomainTypeAndDomainId("SUPPORTER", supporter.getId());
-            reservationRepository.deleteBySupporterId(supporter.getId());
-            postRepository.deleteByMateId(supporter.getId());
+                            if (supporter.getProfileImageUrl() != null
+                                    && !supporter.getProfileImageUrl().isEmpty()) {
+                                fileStorageService.deleteProfileImage(
+                                        supporter.getProfileImageUrl());
+                            }
 
-            if (supporter.getProfileImageUrl() != null && !supporter.getProfileImageUrl().isEmpty()) {
-                fileStorageService.deleteProfileImage(supporter.getProfileImageUrl());
-            }
+                            user.setSupporter(null);
+                            user.getRoles().remove(Role.SUPPORTER);
 
-            user.setSupporter(null);
-            user.getRoles().remove(Role.SUPPORTER);
-
-            supporterRepository.delete(supporter);
-            supporterRepository.flush();
-        });
+                            supporterRepository.delete(supporter);
+                            supporterRepository.flush();
+                        });
 
         userCleanupService.cleanupUserData(userId);
 
@@ -501,7 +506,7 @@ public class UserService {
     }
 
     /** 사용자가 직접 탈퇴 처리 */
-@Transactional
+    @Transactional
     public void deleteUserByUser(Long userId, UserWithdrawRequest request) {
         User user =
                 userRepository
@@ -517,21 +522,27 @@ public class UserService {
             }
         }
 
-        supporterRepository.findByUserId(userId).ifPresent(supporter -> {
-            integratedSearchRepository.deleteByDomainTypeAndDomainId("SUPPORTER", supporter.getId());
-            reservationRepository.deleteBySupporterId(supporter.getId());
-            postRepository.deleteByMateId(supporter.getId());
-            
-            if (supporter.getProfileImageUrl() != null && !supporter.getProfileImageUrl().isEmpty()) {
-                fileStorageService.deleteProfileImage(supporter.getProfileImageUrl());
-            }
+        supporterRepository
+                .findByUserId(userId)
+                .ifPresent(
+                        supporter -> {
+                            integratedSearchRepository.deleteByDomainTypeAndDomainId(
+                                    "SUPPORTER", supporter.getId());
+                            reservationRepository.deleteBySupporterId(supporter.getId());
+                            postRepository.deleteByMateId(supporter.getId());
 
-            user.setSupporter(null);
-            user.getRoles().remove(Role.SUPPORTER);
+                            if (supporter.getProfileImageUrl() != null
+                                    && !supporter.getProfileImageUrl().isEmpty()) {
+                                fileStorageService.deleteProfileImage(
+                                        supporter.getProfileImageUrl());
+                            }
 
-            supporterRepository.delete(supporter);
-            supporterRepository.flush();
-        });
+                            user.setSupporter(null);
+                            user.getRoles().remove(Role.SUPPORTER);
+
+                            supporterRepository.delete(supporter);
+                            supporterRepository.flush();
+                        });
 
         userCleanupService.cleanupUserData(userId);
 
