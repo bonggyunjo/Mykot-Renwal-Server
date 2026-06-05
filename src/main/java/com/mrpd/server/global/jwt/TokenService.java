@@ -61,7 +61,7 @@ public class TokenService {
 
         // 이하 클라이언트에게 쿠키와 헤더를 구워주는 로직은 플랫폼에 상관없이 "refreshToken"으로 동일하게 처리
         setCookie(response, "accessToken", accessToken, 3600);
-        int refreshTokenMaxAge = isKeepLogin ? 60 * 60 * 24 * 30 : -1;
+        int refreshTokenMaxAge = isKeepLogin ? 60 * 60 * 24 * 1095 : -1;
         setCookie(response, "refreshToken", refreshToken, refreshTokenMaxAge);
 
         response.setHeader("Authorization", "Bearer " + accessToken);

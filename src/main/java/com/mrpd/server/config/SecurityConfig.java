@@ -23,7 +23,6 @@ public class SecurityConfig {
     private final CustomAuthorizationRequestResolver customAuthorizationRequestResolver;
     private final CustomOAuth2UserService customOAuth2UserService;
     private final OAuth2AuthenticationFailureHandler oAuth2AuthenticationFailureHandler;
-    private final CustomUserDetailsService customUserDetailsService;
 
     /**
      * Spring Security 필터 체인을 설정합니다.
@@ -52,13 +51,7 @@ public class SecurityConfig {
                                                 authorizationEndpoint ->
                                                         authorizationEndpoint
                                                                 .authorizationRequestResolver(
-                                                                        customAuthorizationRequestResolver)))
-                .rememberMe(
-                        remember ->
-                                remember.key("mykot-remember-me-key")
-                                        .userDetailsService(customUserDetailsService)
-                                        .tokenValiditySeconds(60 * 60 * 24 * 1095)
-                                        .alwaysRemember(true));
+                                                                        customAuthorizationRequestResolver)));
         return security.build();
     }
 
