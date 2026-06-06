@@ -10,8 +10,6 @@ import com.mrpd.server.global.jwt.TokenService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -51,13 +49,9 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
         SecurityUser securityUser = (SecurityUser) authentication.getPrincipal();
 
-        /*String targetBaseUrl =
-        request.getHeader("user-agent").toLowerCase().contains("mykotapp")
-                ? "mykot://login-callback"
-                : frontUrl + "/login-callback";*/
         String targetBaseUrl =
                 request.getHeader("user-agent").toLowerCase().contains("mykotapp")
-                        ? frontUrl + "/auth/mobile/success"
+                        ? "mykot://login-callback"
                         : frontUrl + "/login-callback";
         String targetUrl;
 
@@ -94,18 +88,12 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
             targetUrl =
                     UriComponentsBuilder.fromUriString(targetBaseUrl)
-                            .queryParam(
-                                    "accessToken",
-                                    URLEncoder.encode(accessToken, StandardCharsets.UTF_8))
+                            .queryParam("accessToken", accessToken)
                             .queryParam("provider", provider)
                             .queryParam("isNewUser", isNewUser)
-                            .queryParam(
-                                    "name",
-                                    URLEncoder.encode(user.getName(), StandardCharsets.UTF_8))
+                            .queryParam("name", user.getName())
                             .queryParam("phone", user.getPhone())
-                            .queryParam(
-                                    "nickname",
-                                    URLEncoder.encode(realNickname, StandardCharsets.UTF_8))
+                            .queryParam("nickname", realNickname)
                             .encode()
                             .build()
                             .toUriString();
