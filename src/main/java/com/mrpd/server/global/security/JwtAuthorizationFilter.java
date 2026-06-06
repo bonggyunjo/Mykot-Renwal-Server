@@ -99,7 +99,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                                             .orElse(null);
 
                     if (user == null) {
-                        log.info("\n 111111111111111111111 \n");
+                        log.info("\n 111111111111111111111 {}\n", request.getRequestURI());
                         // if (isPublic) {
                         //    log.info("\n 여기로 들어감 \n");
                         //    filterChain.doFilter(request, response);
@@ -123,7 +123,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
                     response.setHeader("Authorization", "Bearer " + targetToken);
                     response.setHeader("Refresh-Token", user.getRefreshTokenByPlatform(platform));
-                    log.info("\n 2222222222222222222222 \n");
+                    log.info("\n 2222222222222222222222 {}\n", request.getRequestURI());
 
                     log.info(
                             "사용자 {}의 세션이 필터에서 자동으로 연장되었습니다. (플랫폼: {})",
@@ -134,7 +134,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext()
                             .setAuthentication(securityUser.getAuthentication());
                     response.setStatus(HttpServletResponse.SC_OK);
-                    log.info("\n 3333333333333333333333333333 \n");
+                    log.info("\n 3333333333333333333333333333 {}\n", request.getRequestURI());
                 } catch (Exception e) {
                     log.warn("토큰 연장 실패: {}", e.getMessage());
                     targetToken = "";
@@ -142,31 +142,31 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             }
         }
 
-        log.info("\n 4444444444444444444444444 \n");
+        log.info("\n 4444444444444444444444444 {}\n", request.getRequestURI());
         if (StringUtils.hasText(targetToken)
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
-            log.info("\n 555555555555555 \n");
+            log.info("\n 555555555555555 {}\n", request.getRequestURI());
             if (authService.validationToken(targetToken)) {
                 try {
-                    log.info("\n 66666666666666666 \n");
+                    log.info("\n 66666666666666666 {}\n", request.getRequestURI());
                     SecurityUser securityUser = authService.getUserFromAccessToken(targetToken);
 
                     if ("web".equals(platform)) {
-                        log.info("\n 777777777777777777 \n");
+                        log.info("\n 777777777777777777 {}\n", request.getRequestURI());
                         User user =
                                 userRepository
                                         .findByAccountId(securityUser.getUsername())
                                         .orElse(null);
 
                         if (user != null) {
-                            log.info("\n 88888888888888888888 \n");
+                            log.info("\n 88888888888888888888 {}\n", request.getRequestURI());
                             String dbWebToken = user.getWebRefreshToken();
                             if (StringUtils.hasText(dbWebToken)
                                     && !dbWebToken.equals(clientRefreshToken)) {
                                 log.warn("중복 로그인 즉시 감지 - 튕겨냄: {}", user.getAccountId());
 
                                 if (isPublic) {
-                                    log.info("\n 99999999999999999 \n");
+                                    log.info("\n 99999999999999999 {}\n", request.getRequestURI());
                                     filterChain.doFilter(request, response);
                                     return;
                                 }
@@ -182,10 +182,11 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                             }
                         }
                     }
-                    log.info("\n 000000000000000000000000 \n");
+                    log.info("\n 000000000000000000000000 {}\n", request.getRequestURI());
 
                     SecurityContextHolder.getContext()
                             .setAuthentication(securityUser.getAuthentication());
+                    log.info("\n ......................... {}\n", request.getRequestURI());
                 } catch (Exception e) {
                     log.error("인증 처리 중 오류: {}", e.getMessage());
                 }
