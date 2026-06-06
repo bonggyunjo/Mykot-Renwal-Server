@@ -135,7 +135,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 try {
                     SecurityUser securityUser = authService.getUserFromAccessToken(targetToken);
 
-                    if ("web".equals(platform)) {
+                    if ("web9".equals(platform)) {
                         User user =
                                 userRepository
                                         .findByAccountId(securityUser.getUsername())
@@ -171,15 +171,15 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 }
             }
         }
-
+/*
         if (SecurityContextHolder.getContext().getAuthentication() == null && !isPublic) {
             _sendErrorResponse(
                     response,
                     HttpServletResponse.SC_UNAUTHORIZED,
                     "F-1",
                     "Invalid or expired session.");
-            // return;
-        }
+            return;
+        }*/
 
         filterChain.doFilter(request, response);
     }
