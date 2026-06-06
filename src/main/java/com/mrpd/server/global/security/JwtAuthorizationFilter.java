@@ -104,11 +104,11 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
                     if (user == null) {
                         log.info("\n 5555555555555555555555 \n");
-                        if (isPublic) {
-                            log.info("\n 666666666666666 \n");
-                            filterChain.doFilter(request, response);
-                            return;
-                        }
+                        //if (isPublic) {
+                        //    log.info("\n 666666666666666 \n");
+                        //    filterChain.doFilter(request, response);
+                        //    return;
+                        //}
 
                         if ("web".equals(platform)) {
                             tokenService.clearAuthCookies(response);
