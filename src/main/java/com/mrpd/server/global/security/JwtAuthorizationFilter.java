@@ -49,7 +49,6 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
             return;
         }
-        log.info("\n 1111111111111111111 \n");
 
         String requestURI = request.getRequestURI();
 
@@ -71,7 +70,6 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                                         || requestURI.startsWith("/api/v1/supporters")
                                         || requestURI.startsWith("/api/v1/search"))
                         || requestURI.startsWith("/api/v1/popups");
-        log.info("\n 222222222222222222222 \n");
 
         boolean isPublic = isPublicUri(requestURI) || isResourceAccess;
 
@@ -89,7 +87,6 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 || !authService.validationToken(accessToken)
                 || authService.isTokenExpiringSoon(accessToken)) {
 
-            log.info("\n 33333333333333333333 \n");
             if (StringUtils.hasText(clientRefreshToken)) {
                 try {
                     User user =
@@ -100,12 +97,11 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                                     : userRepository
                                             .findByWebRefreshToken(clientRefreshToken)
                                             .orElse(null);
-                    log.info("\n 444444444444444444444444 \n");
 
                     if (user == null) {
-                        log.info("\n 5555555555555555555555 \n");
+                        log.info("\n 111111111111111111111 \n");
                         // if (isPublic) {
-                        //    log.info("\n 666666666666666 \n");
+                        //    log.info("\n 여기로 들어감 \n");
                         //    filterChain.doFilter(request, response);
                         //    return;
                         // }
@@ -123,14 +119,11 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                         throw new BusinessLogicException(ExceptionCode.INVALID_TOKEN);
                     }
 
-                    log.info("\n 777777777777777777 \n");
                     targetToken = tokenService.makeAuthCookies(user, response, true);
-                    log.info("\n 88888888888 \n");
 
                     response.setHeader("Authorization", "Bearer " + targetToken);
-                    log.info("\n 9999999999999999999999 \n");
                     response.setHeader("Refresh-Token", user.getRefreshTokenByPlatform(platform));
-                    log.info("\n 000000000000000000 \n");
+                    log.info("\n 2222222222222222222222 \n");
 
                     log.info(
                             "사용자 {}의 세션이 필터에서 자동으로 연장되었습니다. (플랫폼: {})",
@@ -141,7 +134,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext()
                             .setAuthentication(securityUser.getAuthentication());
                     response.setStatus(HttpServletResponse.SC_OK);
-                    log.info("=================================여기\n");
+                    log.info("\n 3333333333333333333333333333 \n");
                 } catch (Exception e) {
                     log.warn("토큰 연장 실패: {}", e.getMessage());
                     targetToken = "";
@@ -149,25 +142,31 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             }
         }
 
+        log.info("\n 4444444444444444444444444 \n");
         if (StringUtils.hasText(targetToken)
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
+            log.info("\n 555555555555555 \n");
             if (authService.validationToken(targetToken)) {
                 try {
+                    log.info("\n 66666666666666666 \n");
                     SecurityUser securityUser = authService.getUserFromAccessToken(targetToken);
 
-                    if ("web9".equals(platform)) {
+                    if ("web".equals(platform)) {
+                        log.info("\n 777777777777777777 \n");
                         User user =
                                 userRepository
                                         .findByAccountId(securityUser.getUsername())
                                         .orElse(null);
 
                         if (user != null) {
+                            log.info("\n 88888888888888888888 \n");
                             String dbWebToken = user.getWebRefreshToken();
                             if (StringUtils.hasText(dbWebToken)
                                     && !dbWebToken.equals(clientRefreshToken)) {
                                 log.warn("중복 로그인 즉시 감지 - 튕겨냄: {}", user.getAccountId());
 
                                 if (isPublic) {
+                                    log.info("\n 99999999999999999 \n");
                                     filterChain.doFilter(request, response);
                                     return;
                                 }
@@ -183,6 +182,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                             }
                         }
                     }
+                    log.info("\n 000000000000000000000000 \n");
 
                     SecurityContextHolder.getContext()
                             .setAuthentication(securityUser.getAuthentication());
