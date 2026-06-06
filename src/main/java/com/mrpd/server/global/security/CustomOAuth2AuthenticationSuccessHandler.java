@@ -98,9 +98,9 @@ public class CustomOAuth2AuthenticationSuccessHandler
                             .build()
                             .toUriString();
         }
-if (request.getHeader("user-agent").toLowerCase().contains("mykotapp")) {
-    targetUrl = targetUrl+"#Intent;scheme=mykot;package=com.kocome.app;end";
-}
+        if (request.getHeader("user-agent").toLowerCase().contains("mykotapp")) {
+            targetUrl = targetUrl + "#Intent;scheme=mykot;package=com.kocome.app;end";
+        }
         log.info("targetUrl: " + targetUrl);
         getRedirectStrategy().sendRedirect(request, response, targetUrl);
     }
