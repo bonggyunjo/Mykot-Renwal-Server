@@ -10,6 +10,8 @@ import com.mrpd.server.global.jwt.TokenService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -88,12 +90,12 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
             targetUrl =
                     UriComponentsBuilder.fromUriString(targetBaseUrl)
-                            .queryParam("accessToken", accessToken)
+                            .queryParam("accessToken", URLEncoder.encode(accessToken, StandardCharsets.UTF_8))
                             .queryParam("provider", provider)
                             .queryParam("isNewUser", isNewUser)
-                            .queryParam("name", user.getName())
+                            .queryParam("name", URLEncoder.encode(user.getName(),StandardCharsets.UTF_8))
                             .queryParam("phone", user.getPhone())
-                            .queryParam("nickname", realNickname)
+                            .queryParam("nickname", URLEncoder.encode(realNickname,StandardCharsets.UTF_8))
                             .encode()
                             .build()
                             .toUriString();
