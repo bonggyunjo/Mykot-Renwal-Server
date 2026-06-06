@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import org.springframework.web.util.UriComponentsBuilder;
 
 @Component
@@ -29,6 +30,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
     private final UserRepository userRepository;
     private final TokenService tokenService;
     private final JwtProvider jwtProvider;
+    private final HttpServletRequest httpServletRequest;
 
     @Value("${custom.site.frontUrl}")
     private String frontUrl;
@@ -62,7 +64,10 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
         // String targetBaseUrl = isApp ? "mykot://login-callback" : frontUrl + "/login-callback";
         // String targetBaseUrl = frontUrl + "/login-callback";
-        String targetBaseUrl = "mykot://login-callback";
+        String platform = httpServletRequest.getHeader("X-Client-Platform");
+        platform = StringUtils.hasText(platform) ? platform.toLowerCase() : "web";
+
+        String targetBaseUrl = (platform=="web")?frontUrl + "/login-callback": "mykot://login-callback";
         String targetUrl;
 
         log.info("targetBaseUrl: " + targetBaseUrl);
