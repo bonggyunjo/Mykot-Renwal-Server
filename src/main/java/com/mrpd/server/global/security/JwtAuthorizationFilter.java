@@ -97,7 +97,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             if (StringUtils.hasText(clientRefreshToken)) {
                 try {
                     User user =
-                            userRepository.findByAppRefreshToken(clientRefreshToken).orElse(null);
+                            userRepository.findByWebRefreshToken(clientRefreshToken).orElse(null);
                     /*         "app".equals(platform)
                     ? userRepository
                             .findByAppRefreshToken(clientRefreshToken)
