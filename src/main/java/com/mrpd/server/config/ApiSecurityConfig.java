@@ -363,7 +363,6 @@ public class ApiSecurityConfig {
                         "mykot://login-callback",
                         "https://exostosed-rex-semicommercially.ngrok-free.dev"));
 
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedOriginPatterns(List.of("*"));
 
         // 모든 헤더 허용

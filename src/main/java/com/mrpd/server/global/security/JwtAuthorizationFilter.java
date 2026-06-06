@@ -16,6 +16,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -36,6 +37,9 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) {
 
+        log.info("=================================여기\n");
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        log.info("[Before 어쩌구] method={}, uri={}, auth={}, authorities={}",request.getMethod(), request.getRequestURI(),auth==null?null:auth.getClass().getSimpleName(), auth==null?null:auth.getAuthorities());
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             filterChain.doFilter(request, response);
             return;
@@ -122,6 +126,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext()
                             .setAuthentication(securityUser.getAuthentication());
                     response.setStatus(HttpServletResponse.SC_OK);
+                    log.info("=================================여기\n");
                 } catch (Exception e) {
                     log.warn("토큰 연장 실패: {}", e.getMessage());
                     targetToken = "";
