@@ -104,7 +104,7 @@ public class UserController {
     @ApiResponse(responseCode = "200", description = "조회 성공")
     public RsData<UserDetailResponse> getMe(
             @Parameter(hidden = true) @CurrentUser SecurityUser user) {
-        log.info("\n\nuserId : "+ user.getId()+"\n");
+        log.info("\n\nuserId : " + user.getId() + "\n");
         return userService.getUserDetail(user.getId());
     }
 
