@@ -49,10 +49,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
         SecurityUser securityUser = (SecurityUser) authentication.getPrincipal();
 
-        String targetBaseUrl =
-                "?1".equals(request.getHeader("sec-ch-ua-mobile"))
-                        ? "mykot://login-callback"
-                        : frontUrl + "/login-callback";
+        String targetBaseUrl = request.getHeader("user-agent").toLowerCase().contains("mykotapp") ? "mykot://login-callback" : frontUrl + "/login-callback";
         String targetUrl;
 
         log.info("targetBaseUrl: " + targetBaseUrl);
