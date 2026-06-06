@@ -50,20 +50,6 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
         SecurityUser securityUser = (SecurityUser) authentication.getPrincipal();
 
-        boolean isApp = false;
-
-        if (request.getCookies() != null) {
-            for (Cookie cookie : request.getCookies()) {
-                if ("isApp".equals(cookie.getName()) && "true".equals(cookie.getValue())) {
-                    isApp = true;
-                    break;
-                }
-            }
-        }
-
-        // String targetBaseUrl = isApp ? "mykot://login-callback" : frontUrl + "/login-callback";
-        // String targetBaseUrl = frontUrl + "/login-callback";
-
         String targetBaseUrl =
                 "?1".equals(request.getHeader("sec-ch-ua-mobile"))
                         ? "mykot://login-callback"
@@ -104,7 +90,6 @@ public class CustomOAuth2AuthenticationSuccessHandler
             targetUrl =
                     UriComponentsBuilder.fromUriString(targetBaseUrl)
                             .queryParam("accessToken", accessToken)
-                            .queryParam("refreshToken", refreshToken)
                             .queryParam("provider", provider)
                             .queryParam("isNewUser", isNewUser)
                             .queryParam("name", user.getName())
