@@ -106,7 +106,7 @@ public class TokenService {
 
     // 🌟 플랫폼 확인용 헬퍼 메서드 유지
     private String getPlatformFromRequest() {
-        String platform = httpServletRequest.getHeader("X-Client-Platform");
+        String platform = "?1".equals(httpServletRequest.getHeader("sec-ch-ua-mobile"))?"app":"web";
         return StringUtils.hasText(platform) ? platform.toLowerCase() : "web";
     }
 
