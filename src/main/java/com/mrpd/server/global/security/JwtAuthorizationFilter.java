@@ -171,7 +171,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 }
             }
         }
-/*
+        /*
         if (SecurityContextHolder.getContext().getAuthentication() == null && !isPublic) {
             _sendErrorResponse(
                     response,
