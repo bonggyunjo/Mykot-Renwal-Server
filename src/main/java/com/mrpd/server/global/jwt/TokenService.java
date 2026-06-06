@@ -70,10 +70,11 @@ public class TokenService {
 
         return accessToken;
     }
+
     public String[] makeAuthCookiesArray(
             User user, HttpServletResponse response, boolean isKeepLogin) {
         String platform = getPlatformFromRequest();
-        return  makeAuthCookiesArray(user, response, isKeepLogin, platform);
+        return makeAuthCookiesArray(user, response, isKeepLogin, platform);
     }
 
     public String[] makeAuthCookiesArray(
