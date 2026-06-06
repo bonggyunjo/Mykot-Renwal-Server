@@ -64,7 +64,10 @@ public class CustomOAuth2AuthenticationSuccessHandler
         // String targetBaseUrl = isApp ? "mykot://login-callback" : frontUrl + "/login-callback";
         // String targetBaseUrl = frontUrl + "/login-callback";
 
-        String targetBaseUrl = "?1".equals(request.getHeader("sec-ch-ua-mobile"))?"mykot://login-callback": frontUrl + "/login-callback";
+        String targetBaseUrl =
+                "?1".equals(request.getHeader("sec-ch-ua-mobile"))
+                        ? "mykot://login-callback"
+                        : frontUrl + "/login-callback";
         String targetUrl;
 
         log.info("targetBaseUrl: " + targetBaseUrl);
