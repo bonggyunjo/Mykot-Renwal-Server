@@ -90,12 +90,18 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
             targetUrl =
                     UriComponentsBuilder.fromUriString(targetBaseUrl)
-                            .queryParam("accessToken", URLEncoder.encode(accessToken, StandardCharsets.UTF_8))
+                            .queryParam(
+                                    "accessToken",
+                                    URLEncoder.encode(accessToken, StandardCharsets.UTF_8))
                             .queryParam("provider", provider)
                             .queryParam("isNewUser", isNewUser)
-                            .queryParam("name", URLEncoder.encode(user.getName(),StandardCharsets.UTF_8))
+                            .queryParam(
+                                    "name",
+                                    URLEncoder.encode(user.getName(), StandardCharsets.UTF_8))
                             .queryParam("phone", user.getPhone())
-                            .queryParam("nickname", URLEncoder.encode(realNickname,StandardCharsets.UTF_8))
+                            .queryParam(
+                                    "nickname",
+                                    URLEncoder.encode(realNickname, StandardCharsets.UTF_8))
                             .encode()
                             .build()
                             .toUriString();
