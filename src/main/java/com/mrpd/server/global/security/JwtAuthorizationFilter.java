@@ -178,7 +178,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                     HttpServletResponse.SC_UNAUTHORIZED,
                     "F-1",
                     "Invalid or expired session.");
-            //return;
+            // return;
         }
 
         filterChain.doFilter(request, response);
