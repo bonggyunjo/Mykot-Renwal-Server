@@ -51,7 +51,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
         String targetBaseUrl =
                 request.getHeader("user-agent").toLowerCase().contains("mykotapp")
-                        ? "intent://login-callback"
+                        ? "mykot://login-callback"
                         : frontUrl + "/login-callback";
         String targetUrl;
 
@@ -98,9 +98,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
                             .build()
                             .toUriString();
         }
-        if (request.getHeader("user-agent").toLowerCase().contains("mykotapp")) {
-            targetUrl = targetUrl + "#Intent;scheme=mykot;package=com.kocome.app;end";
-        }
+
         log.info("targetUrl: " + targetUrl);
         getRedirectStrategy().sendRedirect(request, response, targetUrl);
         log.info("Done\n");
