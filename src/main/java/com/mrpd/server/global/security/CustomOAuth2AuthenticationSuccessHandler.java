@@ -103,5 +103,6 @@ public class CustomOAuth2AuthenticationSuccessHandler
         }
         log.info("targetUrl: " + targetUrl);
         getRedirectStrategy().sendRedirect(request, response, targetUrl);
+        log.info("Done\n");
     }
 }
