@@ -51,7 +51,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
         String targetBaseUrl =
                 request.getHeader("user-agent").toLowerCase().contains("mykotapp")
-                        ? "https://localhost/login-callback"
+                        ? "localhost/login-callback"
                         : frontUrl + "/login-callback";
         String targetUrl;
 
