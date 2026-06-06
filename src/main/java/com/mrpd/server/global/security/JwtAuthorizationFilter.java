@@ -106,7 +106,9 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                                             .orElse(null);
 
                     log.info("\n clientRefreshToken : {}\n", clientRefreshToken);
-                    log.info("\n userRepository.findByAppRefreshToken(clientRefreshToken) {}\n", userRepository.findByAppRefreshToken(clientRefreshToken));
+                    log.info(
+                            "\n userRepository.findByAppRefreshToken(clientRefreshToken) {}\n",
+                            userRepository.findByAppRefreshToken(clientRefreshToken));
                     if (user == null) {
                         log.info("\n 111111111111111111111 {}\n", request.getRequestURI());
                         // if (isPublic) {
