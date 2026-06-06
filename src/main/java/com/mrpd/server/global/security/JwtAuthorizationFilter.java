@@ -87,8 +87,12 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         if (accessToken.isBlank()
                 || !authService.validationToken(accessToken)
                 || authService.isTokenExpiringSoon(accessToken)) {
-            log.info("\n authService.validationToken(accessToken) {}\n", authService.validationToken(accessToken));
-            log.info("\n authService.isTokenExpiringSoon(accessToken)) {}\n", authService.isTokenExpiringSoon(accessToken));
+            log.info(
+                    "\n authService.validationToken(accessToken) {}\n",
+                    authService.validationToken(accessToken));
+            log.info(
+                    "\n authService.isTokenExpiringSoon(accessToken)) {}\n",
+                    authService.isTokenExpiringSoon(accessToken));
 
             if (StringUtils.hasText(clientRefreshToken)) {
                 try {
