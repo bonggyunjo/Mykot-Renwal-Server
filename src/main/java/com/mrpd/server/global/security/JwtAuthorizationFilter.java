@@ -39,7 +39,12 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         log.info("=================================여기\n");
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        log.info("[Before 어쩌구] method={}, uri={}, auth={}, authorities={}",request.getMethod(), request.getRequestURI(),auth==null?null:auth.getClass().getSimpleName(), auth==null?null:auth.getAuthorities());
+        log.info(
+                "[Before 어쩌구] method={}, uri={}, auth={}, authorities={}",
+                request.getMethod(),
+                request.getRequestURI(),
+                auth == null ? null : auth.getClass().getSimpleName(),
+                auth == null ? null : auth.getAuthorities());
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             filterChain.doFilter(request, response);
             return;
