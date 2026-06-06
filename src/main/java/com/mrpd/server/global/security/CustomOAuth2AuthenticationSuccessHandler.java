@@ -49,10 +49,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
         SecurityUser securityUser = (SecurityUser) authentication.getPrincipal();
 
-        String targetBaseUrl =
-                request.getHeader("user-agent").toLowerCase().contains("mykotapp")
-                        ? "http://localhost/login-callback"
-                        : frontUrl + "/login-callback";
+        String targetBaseUrl = request.getHeader("user-agent").toLowerCase().contains("mykotapp") ? "mykot://login-callback" : frontUrl + "/login-callback";
         String targetUrl;
 
         log.info("targetBaseUrl: " + targetBaseUrl);
