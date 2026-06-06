@@ -148,7 +148,9 @@ public class UserService {
         }
 
         String platform =
-                httpServletRequest.getHeader("user-agent").toLowerCase().contains("mykotapp") ? "app" : "web";
+                httpServletRequest.getHeader("user-agent").toLowerCase().contains("mykotapp")
+                        ? "app"
+                        : "web";
         if (!StringUtils.hasText(platform)) platform = "web";
         user.setRefreshTokenByPlatform(platform, null);
 
@@ -181,7 +183,8 @@ public class UserService {
     /** 사용자 로그아웃을 처리합니다. (플랫폼별 컬럼 null 처리 추가) */
     @Transactional
     public RsData<?> logout(HttpServletRequest request, HttpServletResponse response) {
-        String headerPlatform = request.getHeader("user-agent").toLowerCase().contains("mykotapp") ? "app" : "web";
+        String headerPlatform =
+                request.getHeader("user-agent").toLowerCase().contains("mykotapp") ? "app" : "web";
         final String platform = StringUtils.hasText(headerPlatform) ? headerPlatform : "web";
 
         String refreshToken = getCookieValue(request, "refreshToken");

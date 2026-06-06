@@ -74,7 +74,8 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         boolean isPublic = isPublicUri(requestURI) || isResourceAccess;
 
-        String platform = request.getHeader("user-agent").toLowerCase().contains("mykotapp") ? "app" : "web";
+        String platform =
+                request.getHeader("user-agent").toLowerCase().contains("mykotapp") ? "app" : "web";
         if (!StringUtils.hasText(platform)) platform = "web";
 
         String clientRefreshToken = request.getHeader("Refresh-Token");

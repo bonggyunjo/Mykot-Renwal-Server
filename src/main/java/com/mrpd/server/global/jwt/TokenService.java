@@ -107,7 +107,9 @@ public class TokenService {
     // 🌟 플랫폼 확인용 헬퍼 메서드 유지
     private String getPlatformFromRequest() {
         String platform =
-                httpServletRequest.getHeader("user-agent").toLowerCase().contains("mykotapp") ? "app" : "web";
+                httpServletRequest.getHeader("user-agent").toLowerCase().contains("mykotapp")
+                        ? "app"
+                        : "web";
         return StringUtils.hasText(platform) ? platform.toLowerCase() : "web";
     }
 
