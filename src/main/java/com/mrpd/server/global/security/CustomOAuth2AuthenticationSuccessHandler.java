@@ -80,7 +80,10 @@ public class CustomOAuth2AuthenticationSuccessHandler
                             .orElseThrow(
                                     () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
-            String accessToken = tokenService.makeAuthCookies(user, response, true);
+            //String accessToken = tokenService.makeAuthCookies(user, response, true);
+            String[] Tokens = tokenService.makeAuthCookiesArray(user, response, true);
+            String accessToken = Tokens[0];
+            String refreshToken = Tokens[1];
             userRepository.save(user);
 
             String provider = securityUser.getProvider();
@@ -96,6 +99,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
             targetUrl =
                     UriComponentsBuilder.fromUriString(targetBaseUrl)
                             .queryParam("accessToken", accessToken)
+                            .queryParam("refreshToken", refreshToken)
                             .queryParam("provider", provider)
                             .queryParam("isNewUser", isNewUser)
                             .queryParam("name", user.getName())

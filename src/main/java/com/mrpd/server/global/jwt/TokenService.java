@@ -70,6 +70,38 @@ public class TokenService {
 
         return accessToken;
     }
+    public String[] makeAuthCookiesArray(
+            User user, HttpServletResponse response, boolean isKeepLogin) {
+        String platform = getPlatformFromRequest();
+        return  makeAuthCookiesArray(user, response, isKeepLogin, platform);
+    }
+
+    public String[] makeAuthCookiesArray(
+            User user, HttpServletResponse response, boolean isKeepLogin, String platform) {
+        String accessToken = jwtProvider.genAccessToken(user);
+
+        // 주입받은 플랫폼("app" 또는 "web")에 맞는 Refresh Token 가져오기
+        String refreshToken = user.getRefreshTokenByPlatform(platform);
+
+        // 토큰이 없거나 만료 임박 시 새로 발급 후 플랫폼별 필드에 저장
+        if (refreshToken == null
+                || jwtProvider.getRemainingSeconds(refreshToken) < 60 * 60 * 24 * 7) {
+            refreshToken = jwtProvider.genRefreshToken(user);
+            user.setRefreshTokenByPlatform(platform, refreshToken);
+            userRepository.save(user);
+        }
+
+        // 이하 클라이언트에게 쿠키와 헤더를 구워주는 로직은 플랫폼에 상관없이 "refreshToken"으로 동일하게 처리
+        setCookie(response, "accessToken", accessToken, 3600);
+        int refreshTokenMaxAge = isKeepLogin ? 60 * 60 * 24 * 1095 : -1;
+        setCookie(response, "refreshToken", refreshToken, refreshTokenMaxAge);
+        setCookie(response, "isAuthenticated", "true", refreshTokenMaxAge);
+
+        response.setHeader("Authorization", "Bearer " + accessToken);
+        response.setHeader("Refresh-Token", refreshToken);
+
+        return new String[] {accessToken, refreshToken};
+    }
 
     // 🌟 플랫폼 확인용 헬퍼 메서드 유지
     private String getPlatformFromRequest() {
