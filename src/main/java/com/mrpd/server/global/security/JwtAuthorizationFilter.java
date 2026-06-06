@@ -59,6 +59,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         String method = request.getMethod();
         String accessToken = _getAccessToken(request);
+        log.info("\n accessToken : {}\n", accessToken);
 
         boolean isResourceAccess =
                 method.equals("GET")
@@ -207,6 +208,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
     private String _getAccessToken(HttpServletRequest request) {
         String bearerToken = request.getHeader("Authorization");
+        log.info("\n_getAccessToken : {} : {}\n", request.getRequestURI(), bearerToken);
         if (bearerToken != null && bearerToken.startsWith("Bearer ")) {
             return bearerToken.substring(7);
         }
@@ -242,11 +244,14 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
     private String _getCookie(HttpServletRequest request, String name) {
         Cookie[] cookies = request.getCookies();
+        log.info("\n_getAccessToken : {} : ", request.getRequestURI());
         if (cookies == null) return "";
-        return Arrays.stream(cookies)
+        String ret = Arrays.stream(cookies)
                 .filter(cookie -> cookie.getName().equals(name))
                 .findFirst()
                 .map(Cookie::getValue)
                 .orElse("");
+        log.info("{} ", request.getRequestURI());
+        return ret;
     }
 }
