@@ -67,7 +67,8 @@ public class CustomOAuth2AuthenticationSuccessHandler
         String platform = httpServletRequest.getHeader("X-Client-Platform");
         platform = StringUtils.hasText(platform) ? platform.toLowerCase() : "web";
 
-        String targetBaseUrl = (platform=="web")?frontUrl + "/login-callback": "mykot://login-callback";
+        String targetBaseUrl =
+                (platform == "web") ? frontUrl + "/login-callback" : "mykot://login-callback";
         String targetUrl;
 
         log.info("targetBaseUrl: " + targetBaseUrl);
