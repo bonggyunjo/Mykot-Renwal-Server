@@ -246,11 +246,12 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         Cookie[] cookies = request.getCookies();
         log.info("\n_getAccessToken : {} : ", request.getRequestURI());
         if (cookies == null) return "";
-        String ret = Arrays.stream(cookies)
-                .filter(cookie -> cookie.getName().equals(name))
-                .findFirst()
-                .map(Cookie::getValue)
-                .orElse("");
+        String ret =
+                Arrays.stream(cookies)
+                        .filter(cookie -> cookie.getName().equals(name))
+                        .findFirst()
+                        .map(Cookie::getValue)
+                        .orElse("");
         log.info("{} ", request.getRequestURI());
         return ret;
     }
