@@ -51,7 +51,6 @@ public class AuthService {
      * @throws BusinessLogicException 유효하지 않은 토큰일 경우 발생
      */
     public RsData<String> refreshAccessToken(String platform, String refreshToken) {
-        log.info("Refresh Token: " + refreshToken + ", Platform: " + platform);
 
         User user;
         if ("app".equals(platform)) {
