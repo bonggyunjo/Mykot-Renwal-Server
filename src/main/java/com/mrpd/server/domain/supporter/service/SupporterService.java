@@ -926,6 +926,8 @@ public class SupporterService {
             notificationService.sendNotification(author, DomainType.MATE, "여행친구 삭제 알림", reason);
         }
 
+        integratedSearchRepository.deleteByDomainTypeAndDomainId("SUPPORTER", supporter.getId());
+
         bookMarkRepository.deleteBySupporterId(supporterId);
         supporterRepository.delete(supporter);
         supporterRepository.flush();
