@@ -178,6 +178,11 @@ public class BookMarkService {
                                                     .existsByRouteIdAndUserIdAndIsActiveTrue(
                                                             route.getId(), userId);
 
+                                    boolean isBookmarked =
+                                            bookMarkRepository
+                                                    .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                            route.getId(), userId);
+
                                     String userProfileUrl =
                                             supporterRepository
                                                     .findByUserId(route.getUser().getId())
@@ -196,6 +201,7 @@ public class BookMarkService {
                                             count,
                                             likeCount,
                                             isLiked,
+                                            isBookmarked,
                                             userProfileUrl);
                                 })
                         .collect(Collectors.toList());
