@@ -245,15 +245,20 @@ public class SupporterService {
 
         return supporters.stream()
                 .distinct()
-                .map(supporter -> {
-                    SupporterResponse response = this.convertToResponseWithFullUrls(supporter);
-                    boolean isLiked = false;
-                    if (userId != null && supporter.getId() != null) {
-                        isLiked = bookMarkRepository.existsBySupporterIdAndUserIdAndIsActiveTrue(supporter.getId(), userId);
-                    }
-                    response.setLiked(isLiked);
-                    return response;
-                })
+                .map(
+                        supporter -> {
+                            SupporterResponse response =
+                                    this.convertToResponseWithFullUrls(supporter);
+                            boolean isLiked = false;
+                            if (userId != null && supporter.getId() != null) {
+                                isLiked =
+                                        bookMarkRepository
+                                                .existsBySupporterIdAndUserIdAndIsActiveTrue(
+                                                        supporter.getId(), userId);
+                            }
+                            response.setLiked(isLiked);
+                            return response;
+                        })
                 .collect(Collectors.toList());
     }
 

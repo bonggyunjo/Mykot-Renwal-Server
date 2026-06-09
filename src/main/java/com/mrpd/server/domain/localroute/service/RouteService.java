@@ -244,9 +244,8 @@ public class RouteService {
                                     boolean isBookmarked =
                                             currentUserId != null
                                                     && bookMarkRepository
-                                                    .existsByRouteIdAndUserIdAndIsActiveTrue(
-                                                            route.getId(), currentUserId);
-
+                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                                    route.getId(), currentUserId);
 
                                     String userProfileUrl =
                                             supporterRepository
@@ -541,8 +540,8 @@ public class RouteService {
                                     boolean isBookmarked =
                                             currentUserId != null
                                                     && bookMarkRepository
-                                                    .existsByRouteIdAndUserIdAndIsActiveTrue(
-                                                            route.getId(), currentUserId);
+                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                                    route.getId(), currentUserId);
 
                                     var supporterOpt =
                                             supporterRepository.findByUserId(
@@ -608,8 +607,8 @@ public class RouteService {
                                     boolean isBookmarked =
                                             userId != null
                                                     && bookMarkRepository
-                                                    .existsByRouteIdAndUserIdAndIsActiveTrue(
-                                                            route.getId(), userId);
+                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                                    route.getId(), userId);
 
                                     String userProfileUrl =
                                             supporterRepository
@@ -671,7 +670,14 @@ public class RouteService {
                         .map(
                                 route -> {
                                     return RouteListResponse.from(
-                                            route, fileStorageService, 0.0, 0L, 0L, false, false,null);
+                                            route,
+                                            fileStorageService,
+                                            0.0,
+                                            0L,
+                                            0L,
+                                            false,
+                                            false,
+                                            null);
                                 })
                         .collect(Collectors.toList());
 

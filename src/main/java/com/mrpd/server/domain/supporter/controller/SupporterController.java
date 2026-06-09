@@ -72,7 +72,8 @@ public class SupporterController {
                     String duration) {
         Long currentUserId = (user != null) ? user.getId() : null;
         List<SupporterResponse> mates =
-                supporterService.getAllApplications(Status.APPROVED, search, duration,currentUserId);
+                supporterService.getAllApplications(
+                        Status.APPROVED, search, duration, currentUserId);
 
         return new RsData<>("200", "로컬 메이트 목록 조회 성공", mates);
     }
