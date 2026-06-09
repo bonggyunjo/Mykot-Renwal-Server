@@ -6,6 +6,7 @@ import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.AppleService;
 import com.mrpd.server.global.jwt.TokenService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
@@ -52,9 +53,14 @@ public class AppleController {
             @RequestParam("id_token") String idToken,
             @RequestParam(value = "code", required = false) String code,
             @RequestParam(value = "user", required = false) String userJson,
-            HttpServletResponse response)
+            HttpServletResponse response,
+            HttpServletRequest request)
             throws IOException {
 
+        String baseUrl =
+                request.getHeader("user-agent").toLowerCase().contains("mykotapp")
+                        ? "mykot:/"
+                        : frontUrl;
         try {
             String fullName = null;
             if (userJson != null) {
@@ -72,8 +78,7 @@ public class AppleController {
             }
 
             String targetUrl =
-                    UriComponentsBuilder.fromUriString(frontUrl)
-                            .path("/login-callback")
+                    UriComponentsBuilder.fromUriString(baseUrl + "/login-callback")
                             .queryParam("accessToken", accessToken)
                             .queryParam("provider", "APPLE")
                             .queryParam("isNewUser", isNewUser)
@@ -85,8 +90,7 @@ public class AppleController {
             response.sendRedirect(targetUrl);
         } catch (com.mrpd.server.global.exeption.BusinessLogicException e) {
             String errorUrl =
-                    UriComponentsBuilder.fromUriString(frontUrl)
-                            .path("/login-callback")
+                    UriComponentsBuilder.fromUriString(baseUrl + "/login-callback")
                             .queryParam("error", "EMAIL_ALREADY_EXISTS")
                             .build()
                             .toUriString();
@@ -95,7 +99,7 @@ public class AppleController {
             response.setHeader("Location", errorUrl);
             response.sendRedirect(errorUrl);
         } catch (Exception e) {
-            response.sendRedirect(frontUrl + "/login");
+            response.sendRedirect(baseUrl + "/login");
         }
     }
 
