@@ -70,6 +70,8 @@ public class RouteListResponse {
 
     private boolean isDraft;
 
+    private Boolean isBookmarked;
+
     public static RouteListResponse from(
             Route route,
             FileStorageService fileStorageService,
@@ -77,6 +79,7 @@ public class RouteListResponse {
             Long reviewCount,
             Long likeCount,
             Boolean isLiked,
+            Boolean isBookmarked,
             String userProfileUrl) {
 
         List<String> transformedImages =
@@ -113,6 +116,7 @@ public class RouteListResponse {
                 .reviewCount(reviewCount)
                 .likeCount(likeCount)
                 .isLiked(isLiked)
+                .isBookmarked(isBookmarked)
                 .build();
     }
 

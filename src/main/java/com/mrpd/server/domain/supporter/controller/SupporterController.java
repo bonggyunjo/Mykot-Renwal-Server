@@ -63,14 +63,17 @@ public class SupporterController {
             @Parameter(description = "검색어 (이름, 학교, 직업 등)", example = "서울")
                     @RequestParam(value = "search", required = false)
                     String search,
+            @CurrentUser SecurityUser user,
             @Parameter(
                             description =
                                     "가이드 가능 기간 (TWO_THREE_DAYS, FOUR_FIVE_DAYS, SIX_DAYS_PLUS)",
                             example = "TWO_THREE_DAYS")
                     @RequestParam(value = "duration", required = false)
                     String duration) {
+        Long currentUserId = (user != null) ? user.getId() : null;
         List<SupporterResponse> mates =
-                supporterService.getAllApplications(Status.APPROVED, search, duration);
+                supporterService.getAllApplications(
+                        Status.APPROVED, search, duration, currentUserId);
 
         return new RsData<>("200", "로컬 메이트 목록 조회 성공", mates);
     }

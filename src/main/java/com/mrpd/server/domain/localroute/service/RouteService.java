@@ -241,6 +241,12 @@ public class RouteService {
                                                             .existsByRouteIdAndUserIdAndIsActiveTrue(
                                                                     route.getId(), currentUserId);
 
+                                    boolean isBookmarked =
+                                            currentUserId != null
+                                                    && bookMarkRepository
+                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                                    route.getId(), currentUserId);
+
                                     String userProfileUrl =
                                             supporterRepository
                                                     .findByUserId(route.getUser().getId())
@@ -259,6 +265,7 @@ public class RouteService {
                                             count,
                                             likeCount,
                                             isLiked,
+                                            isBookmarked,
                                             userProfileUrl);
                                 })
                         .sorted(
@@ -530,6 +537,12 @@ public class RouteService {
                                                             .existsByRouteIdAndUserIdAndIsActiveTrue(
                                                                     route.getId(), currentUserId);
 
+                                    boolean isBookmarked =
+                                            currentUserId != null
+                                                    && bookMarkRepository
+                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                                    route.getId(), currentUserId);
+
                                     var supporterOpt =
                                             supporterRepository.findByUserId(
                                                     route.getUser().getId());
@@ -552,6 +565,7 @@ public class RouteService {
                                                     count,
                                                     likeCount,
                                                     isLiked,
+                                                    isBookmarked,
                                                     userProfileUrl);
 
                                     String authorName =
@@ -590,6 +604,12 @@ public class RouteService {
                                                     .existsByRouteIdAndUserIdAndIsActiveTrue(
                                                             route.getId(), userId);
 
+                                    boolean isBookmarked =
+                                            userId != null
+                                                    && bookMarkRepository
+                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                                    route.getId(), userId);
+
                                     String userProfileUrl =
                                             supporterRepository
                                                     .findByUserId(route.getUser().getId())
@@ -608,6 +628,7 @@ public class RouteService {
                                             count,
                                             likeCount,
                                             isLiked,
+                                            isBookmarked,
                                             userProfileUrl);
                                 })
                         .collect(Collectors.toList());
@@ -649,7 +670,14 @@ public class RouteService {
                         .map(
                                 route -> {
                                     return RouteListResponse.from(
-                                            route, fileStorageService, 0.0, 0L, 0L, false, null);
+                                            route,
+                                            fileStorageService,
+                                            0.0,
+                                            0L,
+                                            0L,
+                                            false,
+                                            false,
+                                            null);
                                 })
                         .collect(Collectors.toList());
 
