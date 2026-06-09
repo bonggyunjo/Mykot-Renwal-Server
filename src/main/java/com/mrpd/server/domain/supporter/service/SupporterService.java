@@ -221,11 +221,11 @@ public class SupporterService {
     }
 
     public List<SupporterResponse> getAllApplications(Status status) {
-        return getAllApplications(status, null, null);
+        return getAllApplications(status, null, null, null);
     }
 
     public List<SupporterResponse> getAllApplications(
-            Status status, String search, String duration) {
+            Status status, String search, String duration, Long userId) {
         List<Supporter> supporters;
 
         GuidingDuration durationEnum =
@@ -245,7 +245,15 @@ public class SupporterService {
 
         return supporters.stream()
                 .distinct()
-                .map(this::convertToResponseWithFullUrls)
+                .map(supporter -> {
+                    SupporterResponse response = this.convertToResponseWithFullUrls(supporter);
+                    boolean isLiked = false;
+                    if (userId != null && supporter.getId() != null) {
+                        isLiked = bookMarkRepository.existsBySupporterIdAndUserIdAndIsActiveTrue(supporter.getId(), userId);
+                    }
+                    response.setLiked(isLiked);
+                    return response;
+                })
                 .collect(Collectors.toList());
     }
 
@@ -267,6 +275,9 @@ public class SupporterService {
         SupporterResponse response = supporterMapper.toResponse(supporter);
         response.setAverageRating(postService.getMateAverageRating(supporter.getId()));
         response.setReviewCount(postService.getMateReviewCount(supporter.getId()));
+
+        long likeCount = bookMarkRepository.countBySupporterIdAndIsActiveTrue(supporter.getId());
+        response.setLikeCount(likeCount);
 
         if (supporter.getSchedules() != null && !supporter.getSchedules().isEmpty()) {
             List<SupporterResponse.ScheduleResponse> scheduleResponses =
