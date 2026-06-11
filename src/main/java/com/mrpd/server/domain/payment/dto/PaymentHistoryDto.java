@@ -1,6 +1,6 @@
 package com.mrpd.server.domain.payment.dto;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -14,7 +14,7 @@ public class PaymentHistoryDto {
     private Long amount;
     private Integer hours;
     private String rateType;
-    private LocalDateTime createdAt;
+    private Instant createdAt;
     private Long reservationId;
     private String reservationStatus;
 }

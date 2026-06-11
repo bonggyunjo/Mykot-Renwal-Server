@@ -2,7 +2,7 @@ package com.mrpd.server.domain.user.repository;
 
 import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -39,10 +39,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
     long countByRolesContaining(Role role);
 
     // 사용자 가입자 수(일간,월간,연간 및 7일 가입자 추이)
-    long countByCreatedAtBetween(LocalDateTime start, LocalDateTime end);
+    long countByCreatedAtBetween(Instant start, Instant end);
 
     // 사용자 가입 일자에 대한 상세 정보 확인
-    List<User> findByCreatedAtBetweenOrderByCreatedAtDesc(LocalDateTime start, LocalDateTime end);
+    List<User> findByCreatedAtBetweenOrderByCreatedAtDesc(Instant start, Instant end);
 
     Optional<User> findByWebRefreshToken(String webRefreshToken);
 

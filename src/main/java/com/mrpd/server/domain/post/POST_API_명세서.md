@@ -87,7 +87,7 @@
 | id | Long | 게시글 ID |
 | title | String | 게시글 제목 |
 | content | String | 게시글 내용 |
-| createdAt | LocalDateTime | 생성 일시 |
+| createdAt | Instant | 생성 일시 |
 | imageUrls | List<String> | 이미지 파일 URL 목록 |
 | videoUrls | List<String> | 동영상 파일 URL 목록 |
 

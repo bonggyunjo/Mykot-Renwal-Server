@@ -2,7 +2,7 @@ package com.mrpd.server.domain.search.dto;
 
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,5 +34,5 @@ public class SearchResponse {
     private String imageUrl;
 
     @Schema(description = "생성 일시", example = "YYYY-MM-DD")
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 }

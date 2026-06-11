@@ -1,7 +1,7 @@
 package com.mrpd.server.domain.translation.entity;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.*;
 
 @Entity
@@ -24,7 +24,7 @@ public class TranslationCache {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String translatedText;
 
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private Instant createdAt = Instant.now();
 
     @Builder
     public TranslationCache(String sourceText, String targetLang, String translatedText) {

@@ -5,7 +5,7 @@ import com.mrpd.server.domain.expert.entity.Visibility;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import lombok.Builder;
 import lombok.Data;
@@ -66,8 +66,8 @@ public class ExpertDetailResponse {
     private Specialty specialty;
 
     @Schema(description = "생성 일시", example = "2024-01-01T00:00:00")
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @Schema(description = "수정 일시", example = "2024-01-02T12:00:00")
-    private LocalDateTime modifiedAt;
+    private Instant modifiedAt;
 }

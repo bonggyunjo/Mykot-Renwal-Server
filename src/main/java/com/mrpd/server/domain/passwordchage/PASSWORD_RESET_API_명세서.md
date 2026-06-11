@@ -73,7 +73,7 @@
 | 필드 | 타입 | 설명 |
 |------|------|------|
 | token | String | 비밀번호 재설정 토큰 |
-| expiresAt | LocalDateTime | 토큰 만료 시간 |
+| expiresAt | Instant | 토큰 만료 시간 |
 
 **에러 응답**:
 

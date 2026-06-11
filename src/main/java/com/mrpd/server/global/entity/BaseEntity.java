@@ -1,7 +1,7 @@
 package com.mrpd.server.global.entity;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.springframework.data.annotation.CreatedDate;
@@ -31,10 +31,10 @@ public class BaseEntity {
     /** 생성일시 (자동 관리, 수정 불가) */
     @CreatedDate
     @Column(name = "created_at", updatable = false)
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     /** 수정일시 (자동 관리) */
     @Column(name = "modified_at")
     @LastModifiedDate
-    private LocalDateTime modifiedAt;
+    private Instant modifiedAt;
 }

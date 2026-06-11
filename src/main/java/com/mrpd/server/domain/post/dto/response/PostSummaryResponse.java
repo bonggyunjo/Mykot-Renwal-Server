@@ -5,7 +5,7 @@ import com.mrpd.server.domain.post.entity.PostCategory;
 import com.mrpd.server.domain.postcomment.dto.response.PostCommentSummaryResponse;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
@@ -30,7 +30,7 @@ public class PostSummaryResponse {
     private String authorProfile;
 
     @Schema(description = "게시글 생성 일시", example = "2026-01-19T17:00:00")
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @Translate
     @Schema(description = "게시글 내용", example = "오늘 다녀왔는데 분위기도 좋고 서비스도 친절해서 너무 좋았어요.")

@@ -5,7 +5,7 @@ import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
@@ -66,7 +66,7 @@ public class RouteListResponse {
     private Boolean isLiked;
 
     @Schema(description = "최종 수정일", example = "2026-05-22T13:39:00")
-    private LocalDateTime modifiedAt;
+    private Instant modifiedAt;
 
     private boolean isDraft;
 
@@ -124,6 +124,6 @@ public class RouteListResponse {
     @AllArgsConstructor
     public static class SitemapDto {
         private Long id;
-        private LocalDateTime modifiedAt;
+        private Instant modifiedAt;
     }
 }

@@ -2,7 +2,7 @@ package com.mrpd.server.domain.loginhistory.repository;
 
 import com.mrpd.server.domain.loginhistory.entity.LoginHistory;
 import com.mrpd.server.domain.loginhistory.entity.LoginStatus;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -45,7 +45,7 @@ public interface LoginHistoryRepository extends JpaRepository<LoginHistory, Long
             "SELECT COUNT(DISTINCT lh.user.id) FROM LoginHistory lh "
                     + "WHERE lh.loginStatus = 'SUCCESS' AND lh.loggedAt BETWEEN :start AND :end")
     long countDistinctUserByLoggedAtBetween(
-            @Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
+            @Param("start") Instant start, @Param("end") Instant end);
 
     /** 전체 유저의 평균 체류 시간 계산 */
     @Query("SELECT AVG(lh.stayDuration) FROM LoginHistory lh WHERE lh.stayDuration IS NOT NULL")

@@ -29,8 +29,9 @@ import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.notification.DomainType;
 import com.mrpd.server.global.rsdata.RsData;
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -789,7 +790,11 @@ public class PostService {
     /** 이달의 베스트 조회 (매장/루트/메이트 통합 로직) */
     @Transactional(readOnly = true)
     public RsData<List<BestItemResponse>> getMonthlyBest(String type) {
-        LocalDateTime startOfMonth = LocalDate.now().withDayOfMonth(1).atStartOfDay();
+        Instant startOfMonth =
+                LocalDate.now(ZoneOffset.UTC)
+                        .withDayOfMonth(1)
+                        .atStartOfDay()
+                        .toInstant(ZoneOffset.UTC);
 
         List<Post> monthlyReviews =
                 postRepository.findAllByCategoryAndCreatedAtAfter(
