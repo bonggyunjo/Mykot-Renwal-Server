@@ -16,7 +16,6 @@ import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.domain.user.repository.WithdrawalLogRepository;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.rsdata.RsData;
-
 import java.io.FileOutputStream;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -30,7 +29,7 @@ import org.springframework.stereotype.Service;
 /** 관리자 통계 서비스 다양한 통계 정보를 제공합니다. */
 @Service
 @RequiredArgsConstructor
-public class AdminStatisticsService{
+public class AdminStatisticsService {
 
     private final UserRepository userRepository;
     private final ExpertRepository expertRepository;
@@ -45,37 +44,57 @@ public class AdminStatisticsService{
         Instant now = Instant.now();
         LocalDate today = LocalDate.now();
 
-        try{
-        FileOutputStream fileOutputStream = new FileOutputStream("fileoutputstream.txt");
+        try {
+            FileOutputStream fileOutputStream = new FileOutputStream("fileoutputstream.txt");
 
-        fileOutputStream.write("=======================================\n".getBytes());
-        fileOutputStream.write(Instant.now().toString().getBytes());
-        fileOutputStream.write("\n000\n".getBytes());
-        fileOutputStream.write(LocalDate.now().atStartOfDay().toInstant(ZoneOffset.UTC).toString().getBytes());
-        fileOutputStream.write("\n111\n".getBytes());
-        fileOutputStream.write(LocalDate.now().atStartOfDay().toInstant(ZoneOffset.of("+09:00")).toString().getBytes());
-        fileOutputStream.write("\n2222\n".getBytes());
-        fileOutputStream.write(LocalDate.now(ZoneOffset.UTC).atStartOfDay().toInstant(ZoneOffset.of("+09:00")).toString().getBytes());
-        fileOutputStream.write("\n333\n".getBytes());
-        fileOutputStream.write(LocalDate.now(ZoneOffset.UTC).atStartOfDay().toInstant(ZoneOffset.UTC).toString().getBytes());
-        fileOutputStream.write("=======================================\n".getBytes());
-        fileOutputStream.close();
+            fileOutputStream.write("=======================================\n".getBytes());
+            fileOutputStream.write(Instant.now().toString().getBytes());
+            fileOutputStream.write("\n000\n".getBytes());
+            fileOutputStream.write(
+                    LocalDate.now().atStartOfDay().toInstant(ZoneOffset.UTC).toString().getBytes());
+            fileOutputStream.write("\n111\n".getBytes());
+            fileOutputStream.write(
+                    LocalDate.now()
+                            .atStartOfDay()
+                            .toInstant(ZoneOffset.of("+09:00"))
+                            .toString()
+                            .getBytes());
+            fileOutputStream.write("\n2222\n".getBytes());
+            fileOutputStream.write(
+                    LocalDate.now(ZoneOffset.UTC)
+                            .atStartOfDay()
+                            .toInstant(ZoneOffset.of("+09:00"))
+                            .toString()
+                            .getBytes());
+            fileOutputStream.write("\n333\n".getBytes());
+            fileOutputStream.write(
+                    LocalDate.now(ZoneOffset.UTC)
+                            .atStartOfDay()
+                            .toInstant(ZoneOffset.UTC)
+                            .toString()
+                            .getBytes());
+            fileOutputStream.write("=======================================\n".getBytes());
+            fileOutputStream.close();
+        } catch (Exception e) {
         }
-        catch(Exception e)
-        {
-        }
-        long todayCount = userRepository.countByCreatedAtBetween(today.atStartOfDay().toInstant(ZoneOffset.of("+09:00")), now);
+        long todayCount =
+                userRepository.countByCreatedAtBetween(
+                        today.atStartOfDay().toInstant(ZoneOffset.of("+09:00")), now);
         long monthCount =
-                userRepository.countByCreatedAtBetween(today.withDayOfMonth(1).atStartOfDay().toInstant(ZoneOffset.of("+09:00")), now);
+                userRepository.countByCreatedAtBetween(
+                        today.withDayOfMonth(1).atStartOfDay().toInstant(ZoneOffset.of("+09:00")),
+                        now);
         long yearCount =
-                userRepository.countByCreatedAtBetween(today.withDayOfYear(1).atStartOfDay().toInstant(ZoneOffset.of("+09:00")), now);
+                userRepository.countByCreatedAtBetween(
+                        today.withDayOfYear(1).atStartOfDay().toInstant(ZoneOffset.of("+09:00")),
+                        now);
 
         List<DailyJoinCountDto> weeklyTrend = new ArrayList<>();
         for (int i = 6; i >= 0; i--) {
             LocalDate targetDate = today.minusDays(i);
             long count =
                     userRepository.countByCreatedAtBetween(
-                            targetDate.atStartOfDay().toInstant(ZoneOffset.of("+09:00")), 
+                            targetDate.atStartOfDay().toInstant(ZoneOffset.of("+09:00")),
                             targetDate.atTime(LocalTime.MAX).toInstant(ZoneOffset.of("+09:00")));
             weeklyTrend.add(
                     new DailyJoinCountDto(
@@ -95,7 +114,7 @@ public class AdminStatisticsService{
 
             long count =
                     userRepository.countByCreatedAtBetween(
-                            start.atStartOfDay().toInstant(ZoneOffset.of("+09:00")), 
+                            start.atStartOfDay().toInstant(ZoneOffset.of("+09:00")),
                             end.atTime(LocalTime.MAX).toInstant(ZoneOffset.of("+09:00")));
             monthlyWeeklyTrend.add(new DailyJoinCountDto(i + "주", count));
 
@@ -109,7 +128,7 @@ public class AdminStatisticsService{
 
             long count =
                     userRepository.countByCreatedAtBetween(
-                            firstDay.atStartOfDay().toInstant(ZoneOffset.of("+09:00")), 
+                            firstDay.atStartOfDay().toInstant(ZoneOffset.of("+09:00")),
                             lastDay.atTime(LocalTime.MAX).toInstant(ZoneOffset.of("+09:00")));
             yearlyMonthlyTrend.add(new DailyJoinCountDto(i + "월", count));
         }
@@ -120,7 +139,8 @@ public class AdminStatisticsService{
 
         long mau =
                 loginHistoryRepository.countDistinctUserByLoggedAtBetween(
-                        today.withDayOfMonth(1).atStartOfDay().toInstant(ZoneOffset.of("+09:00")), now);
+                        today.withDayOfMonth(1).atStartOfDay().toInstant(ZoneOffset.of("+09:00")),
+                        now);
 
         Double avgStay = loginHistoryRepository.getAverageStayDuration();
 
@@ -151,7 +171,11 @@ public class AdminStatisticsService{
                                 log ->
                                         UserStatisticsResponse.OtherReasonDto.builder()
                                                 .content(log.getDetailReason())
-                                                .date(log.getCreatedAt().atZone(ZoneOffset.of("+09:00")).toLocalDate().toString())
+                                                .date(
+                                                        log.getCreatedAt()
+                                                                .atZone(ZoneOffset.of("+09:00"))
+                                                                .toLocalDate()
+                                                                .toString())
                                                 .userRole(log.getUserRole())
                                                 .build())
                         .toList();
@@ -256,7 +280,10 @@ public class AdminStatisticsService{
                 start = todayUTC.atStartOfDay().toInstant(ZoneOffset.of("+09:00"));
                 break;
             case "month":
-                start = todayUTC.withDayOfMonth(1).atStartOfDay().toInstant(ZoneOffset.of("+09:00"));
+                start =
+                        todayUTC.withDayOfMonth(1)
+                                .atStartOfDay()
+                                .toInstant(ZoneOffset.of("+09:00"));
                 break;
             case "year":
                 start = todayUTC.withDayOfYear(1).atStartOfDay().toInstant(ZoneOffset.of("+09:00"));
