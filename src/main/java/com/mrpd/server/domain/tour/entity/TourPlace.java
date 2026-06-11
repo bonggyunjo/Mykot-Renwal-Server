@@ -1,7 +1,7 @@
 package com.mrpd.server.domain.tour.entity;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.*;
 
 @Entity
@@ -28,11 +28,11 @@ public class TourPlace {
     private String addr2;
     private String zipcode;
 
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @PrePersist
     protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = Instant.now();
     }
 
     private String mapx;

@@ -2,7 +2,7 @@ package com.mrpd.server.domain.user.dto.response;
 
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,7 +24,7 @@ public class UserListResponse {
     private String email;
 
     @Schema(description = "가입 일시", example = "2026-01-19T14:00:00")
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @Schema(description = "닉네임", example = "마이콧매니아")
     private String nickName;

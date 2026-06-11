@@ -11,7 +11,7 @@ import com.mrpd.server.domain.verification.service.EmailService;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -58,8 +58,7 @@ public class PasswordResetService {
                         PasswordReset.builder()
                                 .user(user)
                                 .token(UUID.randomUUID().toString())
-                                .expiresAt(
-                                        LocalDateTime.now().plusMinutes(TOKEN_EXPIRATION_MINUTES))
+                                .expiresAt(Instant.now().plusSeconds(TOKEN_EXPIRATION_MINUTES * 60))
                                 .used(false)
                                 .build());
 
@@ -94,7 +93,7 @@ public class PasswordResetService {
                                         new BusinessLogicException(
                                                 ExceptionCode.PASSWORD_RESET_TOKEN_NOT_FOUND));
 
-        if (passwordReset.getExpiresAt().isBefore(LocalDateTime.now())) {
+        if (passwordReset.getExpiresAt().isBefore(Instant.now())) {
             passwordReset.setUsed(true);
             passwordResetRepository.save(passwordReset);
             throw new BusinessLogicException(ExceptionCode.PASSWORD_RESET_TOKEN_EXPIRED);
@@ -117,7 +116,7 @@ public class PasswordResetService {
         return base + RESET_PATH + "?token=" + token;
     }
 
-    private void sendResetEmail(User user, String resetLink, LocalDateTime expiresAt) {
+    private void sendResetEmail(User user, String resetLink, Instant expiresAt) {
         String subject = "[MyKot] 비밀번호 재설정 안내";
         String body =
                 String.format(

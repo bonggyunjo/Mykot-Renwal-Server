@@ -5,7 +5,7 @@ import com.mrpd.server.domain.friends.entity.PartnerCategory;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import lombok.*;
 
@@ -96,7 +96,7 @@ public class BenefitPartnerDetailResponse {
         private boolean mainService;
     }
 
-    private LocalDateTime createdAt;
+    private Instant createdAt;
     @Translate private String rejectionReason;
 
     @Schema(description = "공식 데이터 여부")
@@ -123,7 +123,7 @@ public class BenefitPartnerDetailResponse {
     @AllArgsConstructor
     public static class SitemapDto {
         private Long id;
-        private LocalDateTime modifiedAt;
+        private Instant modifiedAt;
     }
 
     private String roadAddressKr;

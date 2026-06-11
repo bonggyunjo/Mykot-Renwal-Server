@@ -8,7 +8,7 @@ import com.mrpd.server.domain.loginhistory.mapper.LoginHistoryMapper;
 import com.mrpd.server.domain.loginhistory.repository.LoginHistoryRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.rsdata.RsData;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -72,7 +72,7 @@ public class LoginHistoryService {
                             .userAgent(userAgent != null ? userAgent : "unknown")
                             .loginStatus(status)
                             .failReason(failReason)
-                            .loggedAt(LocalDateTime.now())
+                            .loggedAt(Instant.now())
                             .build();
 
             loginHistoryRepository.save(history);
@@ -149,7 +149,7 @@ public class LoginHistoryService {
                 .findFirstByUserIdAndLoginStatusOrderByLoggedAtDesc(userId, LoginStatus.SUCCESS)
                 .ifPresent(
                         history -> {
-                            LocalDateTime now = LocalDateTime.now();
+                            Instant now = Instant.now();
                             history.setLastActivityAt(now);
 
                             if (history.getLoggedAt() != null) {

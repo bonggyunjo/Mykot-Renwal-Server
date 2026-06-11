@@ -1,7 +1,7 @@
 package com.mrpd.server.domain.friends.entity;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,27 +16,27 @@ public class ApiSyncMaster {
     @Id private String category;
     private int lastSuccessPage;
     private String lastModifiedTime;
-    private LocalDateTime lastSyncUpdatedAt;
+    private Instant lastSyncUpdatedAt;
 
     public ApiSyncMaster(String category, int lastSuccessPage, String lastModifiedTime) {
         this.category = category;
         this.lastSuccessPage = lastSuccessPage;
         this.lastModifiedTime = lastModifiedTime;
-        this.lastSyncUpdatedAt = LocalDateTime.now();
+        this.lastSyncUpdatedAt = Instant.now();
     }
 
     public void updatePage(int pageNo) {
         this.lastSuccessPage = pageNo;
-        this.lastSyncUpdatedAt = LocalDateTime.now();
+        this.lastSyncUpdatedAt = Instant.now();
     }
 
     public void resetPage() {
         this.lastSuccessPage = 0;
-        this.lastSyncUpdatedAt = LocalDateTime.now();
+        this.lastSyncUpdatedAt = Instant.now();
     }
 
     public void updateModifiedTime(String modifiedTime) {
         this.lastModifiedTime = modifiedTime;
-        this.lastSyncUpdatedAt = LocalDateTime.now();
+        this.lastSyncUpdatedAt = Instant.now();
     }
 }

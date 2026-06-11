@@ -3,7 +3,7 @@ package com.mrpd.server.domain.post.dto.response;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -28,7 +28,7 @@ public class CreatePostResponse {
     private String content;
 
     @Schema(description = "게시글 생성 일시", example = "2026-01-19T17:00:00")
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @Schema(description = "업로드된 게시글 이미지 URL 목록")
     private List<String> imageUrls;
@@ -63,6 +63,6 @@ public class CreatePostResponse {
     @Builder
     public static class SitemapDto {
         private Long id;
-        private LocalDateTime modifiedAt;
+        private Instant modifiedAt;
     }
 }

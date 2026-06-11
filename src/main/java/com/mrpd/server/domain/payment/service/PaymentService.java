@@ -484,8 +484,13 @@ public class PaymentService {
                         .orElseThrow(() -> new RuntimeException("서포터 정보를 찾을 수 없습니다."));
 
         java.time.YearMonth targetMonth = java.time.YearMonth.parse(yearMonth);
-        java.time.LocalDateTime start = targetMonth.atDay(1).atStartOfDay();
-        java.time.LocalDateTime end = targetMonth.atEndOfMonth().atTime(23, 59, 59);
+        java.time.Instant start =
+                targetMonth.atDay(1).atStartOfDay().toInstant(java.time.ZoneOffset.UTC);
+        java.time.Instant end =
+                targetMonth
+                        .atEndOfMonth()
+                        .atTime(java.time.LocalTime.MAX)
+                        .toInstant(java.time.ZoneOffset.UTC);
 
         List<Payment> payments =
                 paymentRepository.findByMateIdAndCreatedAtBetweenWithBuyer(

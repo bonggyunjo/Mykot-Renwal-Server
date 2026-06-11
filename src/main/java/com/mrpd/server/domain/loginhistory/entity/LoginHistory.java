@@ -3,7 +3,7 @@ package com.mrpd.server.domain.loginhistory.entity;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -51,11 +51,11 @@ public class LoginHistory extends BaseEntity {
 
     /** 로그인 시도 시간 */
     @Column(name = "logged_at", nullable = false)
-    private LocalDateTime loggedAt;
+    private Instant loggedAt;
 
     /** 마지막 활동 시간 (체류 시간 계산용) */
     @Column(name = "last_activity_at")
-    private LocalDateTime lastActivityAt;
+    private Instant lastActivityAt;
 
     /** 총 체류 시간 (초 단위) */
     @Column(name = "stay_duration")

@@ -3,7 +3,7 @@ package com.mrpd.server.domain.friends.dto.response;
 import com.mrpd.server.domain.friends.entity.FriendsEditInformation;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.global.annotation.Translate;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import lombok.*;
 
@@ -20,7 +20,7 @@ public class FriendsEditInformationResponse {
     private String businessName;
     private String content;
     private List<String> imageUrls;
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     public static FriendsEditInformationResponse from(
             FriendsEditInformation entity, FileStorageService fileStorageService) {

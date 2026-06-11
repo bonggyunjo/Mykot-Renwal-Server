@@ -16,9 +16,12 @@ import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.domain.user.repository.WithdrawalLogRepository;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.rsdata.RsData;
+
+import java.io.FileOutputStream;
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +30,7 @@ import org.springframework.stereotype.Service;
 /** 관리자 통계 서비스 다양한 통계 정보를 제공합니다. */
 @Service
 @RequiredArgsConstructor
-public class AdminStatisticsService {
+public class AdminStatisticsService{
 
     private final UserRepository userRepository;
     private final ExpertRepository expertRepository;
@@ -39,21 +42,41 @@ public class AdminStatisticsService {
 
     /** 유저 통계를 조회합니다. (일간/월간/연간 가입자 및 활성 이용자 통계 포함) */
     public RsData<UserStatisticsResponse> getUserStatistics() {
-        LocalDateTime now = LocalDateTime.now();
+        Instant now = Instant.now();
         LocalDate today = LocalDate.now();
 
-        long todayCount = userRepository.countByCreatedAtBetween(today.atStartOfDay(), now);
+        try{
+        FileOutputStream fileOutputStream = new FileOutputStream("fileoutputstream.txt");
+
+        fileOutputStream.write("=======================================\n".getBytes());
+        fileOutputStream.write(Instant.now().toString().getBytes());
+        fileOutputStream.write("\n000\n".getBytes());
+        fileOutputStream.write(LocalDate.now().atStartOfDay().toInstant(ZoneOffset.UTC).toString().getBytes());
+        fileOutputStream.write("\n111\n".getBytes());
+        fileOutputStream.write(LocalDate.now().atStartOfDay().toInstant(ZoneOffset.of("+09:00")).toString().getBytes());
+        fileOutputStream.write("\n2222\n".getBytes());
+        fileOutputStream.write(LocalDate.now(ZoneOffset.UTC).atStartOfDay().toInstant(ZoneOffset.of("+09:00")).toString().getBytes());
+        fileOutputStream.write("\n333\n".getBytes());
+        fileOutputStream.write(LocalDate.now(ZoneOffset.UTC).atStartOfDay().toInstant(ZoneOffset.UTC).toString().getBytes());
+        fileOutputStream.write("=======================================\n".getBytes());
+        fileOutputStream.close();
+        }
+        catch(Exception e)
+        {
+        }
+        long todayCount = userRepository.countByCreatedAtBetween(today.atStartOfDay().toInstant(ZoneOffset.of("+09:00")), now);
         long monthCount =
-                userRepository.countByCreatedAtBetween(today.withDayOfMonth(1).atStartOfDay(), now);
+                userRepository.countByCreatedAtBetween(today.withDayOfMonth(1).atStartOfDay().toInstant(ZoneOffset.of("+09:00")), now);
         long yearCount =
-                userRepository.countByCreatedAtBetween(today.withDayOfYear(1).atStartOfDay(), now);
+                userRepository.countByCreatedAtBetween(today.withDayOfYear(1).atStartOfDay().toInstant(ZoneOffset.of("+09:00")), now);
 
         List<DailyJoinCountDto> weeklyTrend = new ArrayList<>();
         for (int i = 6; i >= 0; i--) {
             LocalDate targetDate = today.minusDays(i);
             long count =
                     userRepository.countByCreatedAtBetween(
-                            targetDate.atStartOfDay(), targetDate.atTime(LocalTime.MAX));
+                            targetDate.atStartOfDay().toInstant(ZoneOffset.of("+09:00")), 
+                            targetDate.atTime(LocalTime.MAX).toInstant(ZoneOffset.of("+09:00")));
             weeklyTrend.add(
                     new DailyJoinCountDto(
                             targetDate.getMonthValue() + "-" + targetDate.getDayOfMonth(), count));
@@ -72,7 +95,8 @@ public class AdminStatisticsService {
 
             long count =
                     userRepository.countByCreatedAtBetween(
-                            start.atStartOfDay(), end.atTime(LocalTime.MAX));
+                            start.atStartOfDay().toInstant(ZoneOffset.of("+09:00")), 
+                            end.atTime(LocalTime.MAX).toInstant(ZoneOffset.of("+09:00")));
             monthlyWeeklyTrend.add(new DailyJoinCountDto(i + "주", count));
 
             if (end.getDayOfMonth() == firstDayOfMonth.lengthOfMonth()) break;
@@ -85,17 +109,18 @@ public class AdminStatisticsService {
 
             long count =
                     userRepository.countByCreatedAtBetween(
-                            firstDay.atStartOfDay(), lastDay.atTime(LocalTime.MAX));
+                            firstDay.atStartOfDay().toInstant(ZoneOffset.of("+09:00")), 
+                            lastDay.atTime(LocalTime.MAX).toInstant(ZoneOffset.of("+09:00")));
             yearlyMonthlyTrend.add(new DailyJoinCountDto(i + "월", count));
         }
 
         long dau =
                 loginHistoryRepository.countDistinctUserByLoggedAtBetween(
-                        today.atStartOfDay(), now);
+                        today.atStartOfDay().toInstant(ZoneOffset.of("+09:00")), now);
 
         long mau =
                 loginHistoryRepository.countDistinctUserByLoggedAtBetween(
-                        today.withDayOfMonth(1).atStartOfDay(), now);
+                        today.withDayOfMonth(1).atStartOfDay().toInstant(ZoneOffset.of("+09:00")), now);
 
         Double avgStay = loginHistoryRepository.getAverageStayDuration();
 
@@ -126,7 +151,7 @@ public class AdminStatisticsService {
                                 log ->
                                         UserStatisticsResponse.OtherReasonDto.builder()
                                                 .content(log.getDetailReason())
-                                                .date(log.getCreatedAt().toLocalDate().toString())
+                                                .date(log.getCreatedAt().atZone(ZoneOffset.of("+09:00")).toLocalDate().toString())
                                                 .userRole(log.getUserRole())
                                                 .build())
                         .toList();
@@ -222,18 +247,19 @@ public class AdminStatisticsService {
     }
 
     public RsData<List<UserListResponse>> getJoinersByPeriod(String period) {
-        LocalDateTime now = LocalDateTime.now();
-        LocalDateTime start;
+        Instant now = Instant.now();
+        Instant start;
+        LocalDate todayUTC = LocalDate.now();
 
         switch (period.toLowerCase()) {
             case "today":
-                start = LocalDate.now().atStartOfDay();
+                start = todayUTC.atStartOfDay().toInstant(ZoneOffset.of("+09:00"));
                 break;
             case "month":
-                start = LocalDate.now().withDayOfMonth(1).atStartOfDay();
+                start = todayUTC.withDayOfMonth(1).atStartOfDay().toInstant(ZoneOffset.of("+09:00"));
                 break;
             case "year":
-                start = LocalDate.now().withDayOfYear(1).atStartOfDay();
+                start = todayUTC.withDayOfYear(1).atStartOfDay().toInstant(ZoneOffset.of("+09:00"));
                 break;
             default:
                 return new RsData<>("400", "잘못된 기간 설정입니다.", null);

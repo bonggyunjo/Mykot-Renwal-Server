@@ -2,7 +2,7 @@ package com.mrpd.server.domain.postcomment.dto.response;
 
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -23,7 +23,7 @@ public class PostCommentSummaryResponse {
     private String author;
 
     @Schema(description = "댓글 작성 일시", example = "2026-01-19T16:00:00")
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @Schema(description = "작성자 프로필 이미지 URL", example = "https://api.mykot.com/profiles/user5.jpg")
     private String authorProfile;

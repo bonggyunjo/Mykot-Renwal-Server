@@ -1,7 +1,7 @@
 package com.mrpd.server.domain.friends.dto.response;
 
 import com.mrpd.server.global.annotation.Translate;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -15,5 +15,5 @@ public class MyFriendsResponse {
     private String photo;
     private String status;
     private String rejectionReason;
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 }

@@ -8,7 +8,7 @@ import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.entity.PostCategory;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.*;
 
 @Entity
@@ -43,7 +43,7 @@ public class IntegratedSearch {
     @Column(columnDefinition = "TEXT")
     private String tags;
 
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     private String imageUrl;
 

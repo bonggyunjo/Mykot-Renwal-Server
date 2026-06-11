@@ -153,7 +153,7 @@
 | id | Long | 댓글 ID |
 | comment | String | 댓글 내용 |
 | author | String | 작성자 닉네임 |
-| createdAt | LocalDateTime | 생성 일시 |
+| createdAt | Instant | 생성 일시 |
 
 **에러 응답 (404 Not Found)**:
 

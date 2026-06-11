@@ -3,7 +3,7 @@ package com.mrpd.server.domain.supporter.dto;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import lombok.*;
 
@@ -84,7 +84,7 @@ public class SupporterResponse {
     private String adminComment;
 
     @Schema(description = "신청 일시")
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @Getter
     @Setter
@@ -226,7 +226,7 @@ public class SupporterResponse {
     @AllArgsConstructor
     public static class SitemapDto {
         private Long id;
-        private LocalDateTime createdAt;
+        private Instant createdAt;
     }
 
     @Schema(description = "현재 로그인한 사용자의 좋아요 여부", example = "true")

@@ -3,7 +3,7 @@ package com.mrpd.server.domain.passwordchage.entity;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -23,7 +23,7 @@ public class PasswordReset extends BaseEntity {
     private String token;
 
     @Column(name = "expires_at", nullable = false)
-    private LocalDateTime expiresAt;
+    private Instant expiresAt;
 
     @Column(nullable = false)
     private boolean used = false;

@@ -12,7 +12,7 @@ import com.mrpd.server.domain.postlike.entity.PostLike;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -71,7 +71,7 @@ public class User extends BaseEntity {
 
     /** 탈퇴 일시 (Soft Delete 용) */
     @Column(name = "deleted_at")
-    private LocalDateTime deletedAt;
+    private Instant deletedAt;
 
     /** 웹용 토큰 */
     @Column(columnDefinition = "TEXT")
@@ -176,9 +176,9 @@ public class User extends BaseEntity {
 
     // 회원 탈퇴 처리 메서드
     public void withdraw() {
-        String now = java.time.LocalDateTime.now().toString();
+        String now = java.time.Instant.now().toString();
 
-        this.deletedAt = java.time.LocalDateTime.now();
+        this.deletedAt = java.time.Instant.now();
 
         this.accountId = "del_" + this.getId() + "_" + now + "_" + this.accountId;
         this.email = "del_" + this.getId() + "_" + now + "_" + this.email;

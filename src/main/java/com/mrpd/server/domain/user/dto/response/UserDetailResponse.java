@@ -3,7 +3,7 @@ package com.mrpd.server.domain.user.dto.response;
 import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Set;
 import lombok.Builder;
 import lombok.Getter;
@@ -43,10 +43,10 @@ public class UserDetailResponse {
     private String ssoProvider;
 
     @Schema(description = "계정 생성 일시", example = "2026-01-19T14:00:00")
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @Schema(description = "마지막 정보 수정 일시", example = "2026-01-19T15:30:00")
-    private LocalDateTime modifiedAt;
+    private Instant modifiedAt;
 
     @Schema(description = "사용자 설정 언어 (ko, en, zh-CN 등)", example = "ko")
     private String language;

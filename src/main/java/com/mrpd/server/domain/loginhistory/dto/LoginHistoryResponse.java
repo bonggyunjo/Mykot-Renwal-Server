@@ -2,7 +2,7 @@ package com.mrpd.server.domain.loginhistory.dto;
 
 import com.mrpd.server.domain.loginhistory.entity.LoginStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -30,11 +30,11 @@ public class LoginHistoryResponse {
     private String failReason;
 
     @Schema(description = "로그인 시각")
-    private LocalDateTime loggedAt;
+    private Instant loggedAt;
 
     @Schema(description = "체류 시간 (초)", example = "3600")
     private Long stayDuration;
 
     @Schema(description = "마지막 활동 시각")
-    private LocalDateTime lastActivityAt;
+    private Instant lastActivityAt;
 }

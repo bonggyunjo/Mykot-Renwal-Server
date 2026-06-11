@@ -2,7 +2,7 @@ package com.mrpd.server.domain.postcomment.dto.response;
 
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -19,7 +19,7 @@ public class MyCommentResponse {
     private String comment;
 
     @Schema(description = "댓글 작성 일시", example = "2026-01-19T15:30:00")
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @Schema(description = "해당 댓글이 작성된 게시글 ID", example = "42")
     private Long postId;

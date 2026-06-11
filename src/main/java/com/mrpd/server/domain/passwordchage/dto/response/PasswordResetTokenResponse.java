@@ -1,7 +1,7 @@
 package com.mrpd.server.domain.passwordchage.dto.response;
 
 import com.mrpd.server.global.annotation.Translate;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -11,5 +11,5 @@ import lombok.Getter;
 public class PasswordResetTokenResponse {
 
     private final String token;
-    private final LocalDateTime expiresAt;
+    private final Instant expiresAt;
 }
