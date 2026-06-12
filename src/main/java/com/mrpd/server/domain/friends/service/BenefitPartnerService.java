@@ -192,9 +192,12 @@ public class BenefitPartnerService {
         response.setLicenseImages(licenseResponses);
         if (saved.getStatus() == Status.PENDING) {
             notificationService.sendNotificationToAdmins(
-                    DomainType.STORE, "새로운 매장 등록 신청", saved.getBusinessName() + " 매장의 등록 신청이 접수되었습니다.");
+                    DomainType.STORE,
+                    "새로운 매장 등록 신청",
+                    saved.getBusinessName() + " 매장의 등록 신청이 접수되었습니다.");
         }
-        String returnMsg = saved.getStatus() == Status.DRAFT ? "임시저장 되었습니다." : "마이콧 프렌즈 정보가 등록되었습니다.";
+        String returnMsg =
+                saved.getStatus() == Status.DRAFT ? "임시저장 되었습니다." : "마이콧 프렌즈 정보가 등록되었습니다.";
         return new RsData<>("201", returnMsg, response);
     }
 
