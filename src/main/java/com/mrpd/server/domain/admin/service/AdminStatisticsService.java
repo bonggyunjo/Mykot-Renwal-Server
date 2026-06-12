@@ -16,7 +16,6 @@ import com.mrpd.server.domain.user.repository.UserRepository;
 import com.mrpd.server.domain.user.repository.WithdrawalLogRepository;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.rsdata.RsData;
-import java.io.FileOutputStream;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
