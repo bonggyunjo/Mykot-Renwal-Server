@@ -79,6 +79,11 @@ public class BenefitPartnerService {
             Long userId) {
 
         BenefitPartner benefitPartner = benefitPartnerMapper.toEntity(request);
+        if (request.getStatus() != null) {
+            benefitPartner.setStatus(Status.valueOf(request.getStatus().toUpperCase()));
+        } else {
+            benefitPartner.setStatus(Status.PENDING);
+        }
         benefitPartner.updateSearchName();
         benefitPartner.setUser(userService.findById(userId));
         benefitPartner.setBusinessNumber(request.getBusinessNumber());
@@ -185,11 +190,15 @@ public class BenefitPartnerService {
                         .collect(Collectors.toList());
 
         response.setLicenseImages(licenseResponses);
-
-        notificationService.sendNotificationToAdmins(
-                DomainType.STORE, "새로운 매장 등록 신청", saved.getBusinessName() + " 매장의 등록 신청이 접수되었습니다.");
-
-        return new RsData<>("201", "마이콧 프렌즈 정보가 등록되었습니다.", response);
+        if (saved.getStatus() == Status.PENDING) {
+            notificationService.sendNotificationToAdmins(
+                    DomainType.STORE,
+                    "새로운 매장 등록 신청",
+                    saved.getBusinessName() + " 매장의 등록 신청이 접수되었습니다.");
+        }
+        String returnMsg =
+                saved.getStatus() == Status.DRAFT ? "임시저장 되었습니다." : "마이콧 프렌즈 정보가 등록되었습니다.";
+        return new RsData<>("201", returnMsg, response);
     }
 
     /**

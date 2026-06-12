@@ -37,7 +37,6 @@ public class CreateBenefitPartnerRequest {
     @NotNull(message = "업체 카테고리는 필수입니다.")
     private PartnerCategory category;
 
-    @NotNull(message = "영업시간 정보는 필수입니다.")
     @Size(min = 1, message = "최소 하나 이상의 영업시간 설정이 필요합니다.")
     @Valid
     private List<BusinessHourRequest> businessHours;
@@ -58,13 +57,10 @@ public class CreateBenefitPartnerRequest {
     private String offDays;
     private String breakTime;
 
-    @NotBlank(message = "연락처는 필수입니다.")
     private String contactNumber;
 
-    @NotBlank(message = "우편번호는 필수입니다.")
     private String zipCode;
 
-    @NotBlank(message = "기본 주소는 필수입니다.")
     private String roadAddress;
 
     private String detailAddress;
@@ -80,6 +76,8 @@ public class CreateBenefitPartnerRequest {
 
     private Double latitude;
     private Double longitude;
+
+    private String status;
 
     @Getter
     public static class MenuRequest {
