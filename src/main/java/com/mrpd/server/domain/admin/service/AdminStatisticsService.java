@@ -44,6 +44,7 @@ public class AdminStatisticsService {
         Instant now = Instant.now();
         LocalDate today = LocalDate.now();
 
+        /*
         try {
             FileOutputStream fileOutputStream = new FileOutputStream("fileoutputstream.txt");
 
@@ -77,6 +78,7 @@ public class AdminStatisticsService {
             fileOutputStream.close();
         } catch (Exception e) {
         }
+         */
         long todayCount =
                 userRepository.countByCreatedAtBetween(
                         today.atStartOfDay().toInstant(ZoneOffset.of("+09:00")), now);

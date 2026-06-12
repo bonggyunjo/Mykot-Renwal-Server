@@ -165,13 +165,13 @@ public class UserService {
             }
         }
 
+                        //.accessToken(accessToken)
+                        //.refreshToken(refreshToken)
         LoginResponse loginResponse =
                 LoginResponse.builder()
                         .id(user.getId())
                         .accountId(user.getAccountId())
                         .nickname(user.getNickname())
-                        .accessToken(accessToken)
-                        .refreshToken(refreshToken)
                         .build();
 
         log.info("로그인 성공 - AccountId: {}, IP: {}", request.getAccountId(), clientIp);
