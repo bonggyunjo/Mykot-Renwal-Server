@@ -47,7 +47,7 @@ public class BenefitPartner extends BaseEntity {
     @Column(name = "category", nullable = false)
     private PartnerCategory category;
 
-    @Column(name = "contactNumber", nullable = false)
+    @Column(name = "contactNumber")
     private String contactNumber;
 
     @OneToMany(mappedBy = "benefitPartner", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -62,10 +62,10 @@ public class BenefitPartner extends BaseEntity {
     private String offDays;
     private String breakTime;
 
-    @Column(name = "zip_code", nullable = false)
+    @Column(name = "zip_code")
     private String zipCode;
 
-    @Column(name = "road_address", nullable = false)
+    @Column(name = "road_address")
     private String roadAddress;
 
     @Column(name = "detail_address")
@@ -78,7 +78,7 @@ public class BenefitPartner extends BaseEntity {
     @Column(name = "benefit")
     private String benefit;
 
-    @Column(name = "photo", nullable = false)
+    @Column(name = "photo")
     private String photo;
 
     @OneToMany(mappedBy = "benefitPartner", cascade = CascadeType.ALL, orphanRemoval = true)
