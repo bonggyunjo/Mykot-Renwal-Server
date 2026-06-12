@@ -44,15 +44,10 @@ public class UserCleanupService {
                         .orElseThrow(
                                 () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
 
-        bookMarkRepository.deleteByUserId(userId);
-
         supporterRepository
                 .findByUserIdWithAttachments(userId)
                 .ifPresent(
                         supporter -> {
-                            bookMarkRepository.deleteBySupporterId(supporter.getId());
-                            integratedSearchRepository.deleteByDomainTypeAndDomainId(
-                                    "SUPPORTER", supporter.getId());
                             if (supporter.getProfileImageUrl() != null) {
                                 fileStorageService.deleteProfileImage(
                                         supporter.getProfileImageUrl());
@@ -69,6 +64,10 @@ public class UserCleanupService {
                                     postRepository.findAllByMateIdAndIsSharedFalse(
                                             supporter.getId());
                             deletePostsWithFiles(privateMatePosts);
+
+                            bookMarkRepository.deleteBySupporterId(supporter.getId());
+                            integratedSearchRepository.deleteByDomainTypeAndDomainId(
+                                    "SUPPORTER", supporter.getId());
                             supporterRepository.delete(supporter);
                         });
 
@@ -76,11 +75,7 @@ public class UserCleanupService {
             user.getRoles().remove(Role.SUPPORTER);
         }
 
-        routeLikeRepository.anonymizeUserLikes(userId);
-        postLikeRepository.anonymizeUserLikes(userId);
-
         List<String> allRouteImagePaths = routeRepository.findImagePathsByUserId(userId);
-
         if (allRouteImagePaths != null && !allRouteImagePaths.isEmpty()) {
             for (String path : allRouteImagePaths) {
                 try {
@@ -93,28 +88,36 @@ public class UserCleanupService {
 
         List<Route> userRoutes = routeRepository.findAllByUserIdWithRouteItems(userId);
         for (Route route : userRoutes) {
-            integratedSearchRepository.deleteByDomainTypeAndDomainId("ROUTE", route.getId());
-            bookMarkRepository.deleteByRouteId(route.getId());
-            routeLikeRepository.deleteByRouteId(route.getId());
-
             List<Post> privateRoutePosts =
                     postRepository.findAllByRouteIdAndIsSharedFalse(route.getId());
             deletePostsWithFiles(privateRoutePosts);
+
+            integratedSearchRepository.deleteByDomainTypeAndDomainId("ROUTE", route.getId());
+            bookMarkRepository.deleteByRouteId(route.getId());
+            routeLikeRepository.deleteByRouteId(route.getId());
             postRepository.anonymizeRouteReviews(route.getId());
             routeRepository.delete(route);
         }
+
+        bookMarkRepository.deleteByUserId(userId);
+        routeLikeRepository.anonymizeUserLikes(userId);
+        postLikeRepository.anonymizeUserLikes(userId);
     }
 
     private void deletePostsWithFiles(List<Post> posts) {
         if (posts == null || posts.isEmpty()) return;
+
         for (Post post : posts) {
-            integratedSearchRepository.deleteByDomainTypeAndDomainId("POST", post.getId());
             if (post.getImagePaths() != null && !post.getImagePaths().isEmpty()) {
                 fileStorageService.deleteImages(post.getImagePaths());
             }
             if (post.getVideoPaths() != null && !post.getVideoPaths().isEmpty()) {
                 fileStorageService.deleteVideos(post.getVideoPaths());
             }
+        }
+
+        for (Post post : posts) {
+            integratedSearchRepository.deleteByDomainTypeAndDomainId("POST", post.getId());
             postRepository.delete(post);
         }
     }
