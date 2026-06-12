@@ -18,7 +18,9 @@ public enum Status {
     /** 거절됨 - 승인 거절 */
     REJECTED("rejected"),
     /** 정지됨 - 일시 정지 상태 */
-    SUSPENDED("suspended");
+    SUSPENDED("suspended"),
+    /** 임시저장 - 작성 중 상태 */
+    DRAFT("draft");
 
     private final String value;
 
