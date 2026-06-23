@@ -59,4 +59,13 @@ public interface PostLikeRepository extends JpaRepository<PostLike, Long> {
                             ") AS total",
             nativeQuery = true)
     Page<CombinedLikeDto> findCombinedLikes(@Param("userId") Long userId, Pageable pageable);
+
+    @Query(value =
+            "SELECT " +
+                    "  (SELECT COUNT(*) FROM post_like WHERE user_id = :userId AND is_active = true) + " +
+                    "  (SELECT COUNT(*) FROM book_mark WHERE user_id = :userId AND supporter_id IS NOT NULL AND is_active = true) + " +
+                    "  (SELECT COUNT(*) FROM route_like WHERE user_id = :userId AND is_active = true) + " +
+                    "  (SELECT COUNT(*) FROM route_item_like WHERE user_id = :userId AND is_active = true)",
+            nativeQuery = true)
+    long countCombinedLikesByUserId(@Param("userId") Long userId);
 }
