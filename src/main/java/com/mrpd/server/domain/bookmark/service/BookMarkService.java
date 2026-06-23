@@ -1,5 +1,7 @@
 package com.mrpd.server.domain.bookmark.service;
 
+import com.mrpd.server.domain.bookmark.dto.response.CombinedBookMarkDto;
+import com.mrpd.server.domain.bookmark.dto.response.CombinedBookmarkItemResponse;
 import com.mrpd.server.domain.bookmark.dto.response.MyBookmarkResponse;
 import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.domain.bookmark.repository.BookMarkRepository;
@@ -282,5 +284,62 @@ public class BookMarkService {
         response.put("totalElements", bookmarkPage.getTotalElements());
 
         return new RsData<>("200", "좋아요한 메이트 목록 조회 성공", response);
+    }
+
+    @Transactional
+    public RsData<Map<String, Object>> getMyCombinedBookmarks(Long userId, Pageable pageable) {
+        Page<CombinedBookMarkDto> bookmarkPage = bookMarkRepository.findCombinedBookmarks(userId, pageable);
+        List<CombinedBookmarkItemResponse> combinedItems = new ArrayList<>();
+
+        for (CombinedBookMarkDto dto : bookmarkPage.getContent()) {
+            try {
+                CombinedBookmarkItemResponse.CombinedBookmarkItemResponseBuilder builder =
+                        CombinedBookmarkItemResponse.builder()
+                                .id(dto.getId())
+                                .itemType(dto.getItemType())
+                                .createdAt(dto.getCreatedAt());
+
+                if ("COMMUNITY".equals(dto.getItemType()) && dto.getPostId() != null) {
+                    Post post = postService.findById(dto.getPostId());
+                    builder.postDetail(PostSummaryResponse.builder()
+                            .id(post.getId())
+                            .content(post.getContent())
+                            .category(post.getCategory())
+                            .categoryName(post.getCategory() != null ? post.getCategory().getName() : "일반")
+                            .createdAt(post.getCreatedAt())
+                            .viewCount(post.getViewCount())
+                            .author(post.getUser().getNickname())
+                            .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
+                            .isBookmarked(true)
+                            .likeCount((long) post.getPostLikes().size())
+                            .build());
+
+                } else if ("ROUTE".equals(dto.getItemType()) && dto.getRouteId() != null) {
+                    Route route = routeService.findById(dto.getRouteId());
+                    Double avg = postService.getRouteAverageRating(route.getId());
+                    Long count = postService.getRouteReviewCount(route.getId());
+                    long likeCount = routeLikeRepository.countByRouteIdAndIsActiveTrue(route.getId());
+
+                    String userProfileUrl = supporterRepository.findByUserId(route.getUser().getId())
+                            .map(s -> fileStorageService.getProfileImageUrl(s.getProfileImageUrl()))
+                            .orElse(null);
+
+                    builder.routeDetail(RouteListResponse.from(
+                            route, fileStorageService, avg, count, likeCount, false, true, userProfileUrl));
+
+                }
+
+                combinedItems.add(builder.build());
+            } catch (Exception e) {
+                log.error("통합 북마크 아이템 변환 중 예외 발생: 아이템ID={}, 에러={}", dto.getId(), e.getMessage());
+            }
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("items", combinedItems);
+        result.put("totalPages", bookmarkPage.getTotalPages());
+        result.put("totalElements", bookmarkPage.getTotalElements());
+
+        return new RsData<>("200", "통합 북마크 목록 조회 성공", result);
     }
 }
