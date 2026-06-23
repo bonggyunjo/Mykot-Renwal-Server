@@ -74,7 +74,8 @@ public interface BookMarkRepository extends JpaRepository<BookMark, Long> {
                     "  post_id AS postId, " +
                     "  route_id AS routeId " +
                     "FROM book_mark " +
-                    "WHERE user_id = :userId AND is_active = true AND supporter_id IS NULL",
+                    "WHERE user_id = :userId AND is_active = true AND supporter_id IS NULL " +
+                    "ORDER BY created_at DESC",
             countQuery = "SELECT COUNT(*) FROM book_mark WHERE user_id = :userId AND is_active = true",
             nativeQuery = true)
     Page<CombinedBookMarkDto> findCombinedBookmarks(@Param("userId") Long userId, Pageable pageable);
