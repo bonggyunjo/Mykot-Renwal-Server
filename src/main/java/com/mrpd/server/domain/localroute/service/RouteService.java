@@ -6,6 +6,7 @@ import com.mrpd.server.domain.localroute.dto.request.CreateRouteRequest;
 import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.*;
+import com.mrpd.server.domain.localroute.repository.RouteItemLikeRepository;
 import com.mrpd.server.domain.localroute.repository.RouteLikeRepository;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
 import com.mrpd.server.domain.notification.service.NotificationService;
@@ -46,6 +47,7 @@ public class RouteService {
     private final IntegratedSearchRepository integratedSearchRepository;
     private final NotificationService notificationService;
     private final BookMarkRepository bookMarkRepository;
+    private final RouteItemLikeRepository routeItemLikeRepository;
 
     @Transactional
     public RsData<?> create(
@@ -214,7 +216,9 @@ public class RouteService {
                         isLiked,
                         isBookmarked,
                         profileUrl,
-                        supporterId);
+                        supporterId,
+                        routeItemLikeRepository,
+                        currentUserId);
 
         return new RsData<>("200", "코스 상세 정보를 조회했습니다.", response);
     }
@@ -458,6 +462,7 @@ public class RouteService {
         } catch (Exception e) {
             log.error("파일 삭제 중 오류 발생: {}", e.getMessage());
         }
+        routeItemLikeRepository.deleteByRouteId(id);
         bookMarkRepository.deleteByRouteId(id);
         routeLikeRepository.deleteByRouteId(id);
         routeRepository.delete(route);
@@ -516,6 +521,49 @@ public class RouteService {
                         "isLiked", isLiked,
                         "likeCount", likeCount));
     }
+
+    @Transactional
+    public RsData<Map<String, Object>> toggleItemLike(Long routeItemId, Long userId) {
+        Route route = routeRepository.findByRouteItemIdWithItems(routeItemId).orElse(null);
+        if (route == null) {
+            return new RsData<>("404", "해당 코스 아이템이 포함된 로컬 루트를 찾을 수 없습니다.", null);
+        }
+
+        RouteItem targetItem = route.getRouteItems().stream()
+                .filter(item -> item.getId().equals(routeItemId))
+                .findFirst()
+                .orElse(null);
+
+        if (targetItem == null) {
+            return new RsData<>("404", "해당 코스 아이템을 찾을 수 없습니다.", null);
+        }
+
+        RouteItemLike routeItemLike =
+                routeItemLikeRepository.findByRouteItemIdAndUserId(routeItemId, userId).orElse(null);
+
+        if (routeItemLike == null) {
+            routeItemLikeRepository.save(
+                    RouteItemLike.builder()
+                            .routeItem(targetItem)
+                            .user(userService.findById(userId))
+                            .isActive(true)
+                            .build());
+        } else {
+            routeItemLike.toggle();
+        }
+
+        long likeCount = routeItemLikeRepository.countByRouteItemIdAndIsActiveTrue(routeItemId);
+        boolean isLiked =
+                routeItemLikeRepository.existsByRouteItemIdAndUserIdAndIsActiveTrue(routeItemId, userId);
+
+        return new RsData<>(
+                "200",
+                "세부 장소 추천 상태가 변경되었습니다.",
+                Map.of(
+                        "isLiked", isLiked,
+                        "likeCount", likeCount));
+    }
+
 
     public RsData<List<RouteListResponse>> getRecommendedRoutes(Long currentUserId) {
         List<Route> routes = routeRepository.findByIsDraftFalse();

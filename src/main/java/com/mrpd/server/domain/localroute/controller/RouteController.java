@@ -161,6 +161,18 @@ public class RouteController {
         return routeService.toggleLike(id, user.getId());
     }
 
+    @Operation(summary = "로컬 루트 아이템 좋아요(추천) 토글")
+    @PostMapping("/{id}/item/like")
+    public RsData<Map<String, Object>> toggleItemLike(
+            @PathVariable("id") Long id, @CurrentUser SecurityUser user) {
+
+        if (user == null) {
+            return new RsData<>("401", "로그인이 필요합니다.", null);
+        }
+
+        return routeService.toggleItemLike(id, user.getId());
+    }
+
     @Operation(summary = "메인 홈 화면 좋아요 순 목록 (TOP 10)")
     @GetMapping("/recommend")
     public RsData<List<RouteListResponse>> getRecommendedRoutes(@CurrentUser SecurityUser user) {

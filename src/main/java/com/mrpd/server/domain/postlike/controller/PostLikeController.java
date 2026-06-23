@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.postlike.controller;
 
+import com.mrpd.server.domain.postlike.dto.response.CombinedLikePageResponse;
 import com.mrpd.server.domain.postlike.dto.response.PostLikeResponse;
 import com.mrpd.server.domain.postlike.service.PostLikeService;
 import com.mrpd.server.global.rsdata.RsData;
@@ -11,10 +12,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 게시글 좋아요(PostLike) 관련 API를 제공하는 컨트롤러 게시글에 대한 좋아요 추가/취소 기능을 제공합니다.
@@ -55,5 +53,15 @@ public class PostLikeController {
                     Long postId,
             @CurrentUser SecurityUser user) {
         return postLikeService.toggleLike(postId, user.getId());
+    }
+
+    @GetMapping("/combined")
+    public RsData<CombinedLikePageResponse> getCombinedLikes(
+            @RequestParam(value = "page", defaultValue = "1") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size,
+            @CurrentUser SecurityUser user
+    ) {
+
+        return postLikeService.getCombinedLikes(page, size, user.getId());
     }
 }

@@ -4,6 +4,8 @@ import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.Route;
 import io.lettuce.core.dynamic.annotation.Param;
 import java.util.List;
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -42,4 +44,7 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
     @Query(
             "select rii.imagePath from RouteItemImage rii where rii.routeItem.route.user.id = :userId")
     List<String> findImagePathsByUserId(@Param("userId") Long userId);
+
+    @Query("SELECT r FROM Route r JOIN FETCH r.routeItems ri WHERE ri.id = :routeItemId")
+    Optional<Route> findByRouteItemIdWithItems(@Param("routeItemId") Long routeItemId);
 }

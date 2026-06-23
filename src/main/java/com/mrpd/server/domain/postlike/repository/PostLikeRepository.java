@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.postlike.repository;
 
 import com.mrpd.server.domain.post.entity.Post;
+import com.mrpd.server.domain.postlike.dto.response.CombinedLikeDto;
 import com.mrpd.server.domain.postlike.entity.PostLike;
 import com.mrpd.server.domain.user.entity.User;
 import java.util.Optional;
@@ -36,4 +37,26 @@ public interface PostLikeRepository extends JpaRepository<PostLike, Long> {
     @Modifying(clearAutomatically = true)
     @Query("update PostLike pl set pl.user = null where pl.user.id = :userId")
     void anonymizeUserLikes(@Param("userId") Long userId);
+
+    @Query(value =
+            "SELECT  post_id AS id, 'COMMUNITY' AS itemType, created_at AS createdAt FROM post_like WHERE user_id = :userId AND is_active = true " +
+                    "UNION ALL " +
+                    "SELECT supporter_id AS id, 'MATE' AS itemType, created_at AS createdAt FROM book_mark WHERE user_id = :userId AND supporter_id IS NOT NULL AND is_active = true " +
+                    "UNION ALL " +
+                    "SELECT route_id AS id, 'ROUTE' AS itemType, created_at AS createdAt FROM route_like WHERE user_id = :userId AND is_active = true " +
+                    "UNION ALL " +
+                    "SELECT route_item_id AS id, 'ROUTE_ITEM' AS itemType, created_at AS createdAt FROM route_item_like WHERE user_id = :userId AND is_active = true " +
+                    "ORDER BY createdAt DESC",
+            countQuery =
+                    "SELECT COUNT(*) FROM (" +
+                            "  SELECT post_id FROM post_like WHERE user_id = :userId AND is_active = true " +
+                            "  UNION ALL " +
+                            "  SELECT supporter_id FROM book_mark WHERE user_id = :userId AND supporter_id IS NOT NULL AND is_active = true" +
+                            "  UNION ALL " +
+                            "  SELECT route_id FROM route_like WHERE user_id = :userId AND is_active = true" +
+                            "  UNION ALL " +
+                            "  SELECT route_item_id FROM route_item_like WHERE user_id = :userId AND is_active = true" +
+                            ") AS total",
+            nativeQuery = true)
+    Page<CombinedLikeDto> findCombinedLikes(@Param("userId") Long userId, Pageable pageable);
 }
