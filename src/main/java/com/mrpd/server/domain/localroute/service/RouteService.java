@@ -702,7 +702,9 @@ public class RouteService {
         if (author != null) {
             notificationService.sendNotification(author, DomainType.ROUTE, "경로 삭제 알림", reason);
         }
+        integratedSearchRepository.deleteByDomainTypeAndDomainId("ROUTE", routeId);
 
+        routeItemLikeRepository.deleteByRouteId(routeId);
         bookMarkRepository.deleteByRouteId(routeId);
         routeLikeRepository.deleteByRouteId(routeId);
         routeRepository.delete(route);
