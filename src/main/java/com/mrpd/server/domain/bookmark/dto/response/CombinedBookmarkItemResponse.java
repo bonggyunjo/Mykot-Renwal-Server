@@ -26,5 +26,4 @@ public class CombinedBookmarkItemResponse {
 
     @Schema(description = "여행 코스 세부 데이터")
     private Object routeDetail;
-
 }

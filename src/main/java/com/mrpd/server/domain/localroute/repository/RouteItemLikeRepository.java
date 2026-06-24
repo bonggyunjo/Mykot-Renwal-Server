@@ -1,12 +1,11 @@
 package com.mrpd.server.domain.localroute.repository;
 
 import com.mrpd.server.domain.localroute.entity.RouteItemLike;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
-import java.util.Optional;
 
 public interface RouteItemLikeRepository extends JpaRepository<RouteItemLike, Long> {
     Optional<RouteItemLike> findByRouteItemIdAndUserId(Long routeItemId, Long userId);

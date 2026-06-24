@@ -288,7 +288,8 @@ public class BookMarkService {
 
     @Transactional
     public RsData<Map<String, Object>> getMyCombinedBookmarks(Long userId, Pageable pageable) {
-        Page<CombinedBookMarkDto> bookmarkPage = bookMarkRepository.findCombinedBookmarks(userId, pageable);
+        Page<CombinedBookMarkDto> bookmarkPage =
+                bookMarkRepository.findCombinedBookmarks(userId, pageable);
         List<CombinedBookmarkItemResponse> combinedItems = new ArrayList<>();
 
         for (CombinedBookMarkDto dto : bookmarkPage.getContent()) {
@@ -301,32 +302,50 @@ public class BookMarkService {
 
                 if ("COMMUNITY".equals(dto.getItemType()) && dto.getPostId() != null) {
                     Post post = postService.findById(dto.getPostId());
-                    builder.postDetail(PostSummaryResponse.builder()
-                            .id(post.getId())
-                            .content(post.getContent())
-                            .category(post.getCategory())
-                            .categoryName(post.getCategory() != null ? post.getCategory().getName() : "일반")
-                            .createdAt(post.getCreatedAt())
-                            .viewCount(post.getViewCount())
-                            .author(post.getUser().getNickname())
-                            .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
-                            .isBookmarked(true)
-                            .likeCount((long) post.getPostLikes().size())
-                            .build());
+                    builder.postDetail(
+                            PostSummaryResponse.builder()
+                                    .id(post.getId())
+                                    .content(post.getContent())
+                                    .category(post.getCategory())
+                                    .categoryName(
+                                            post.getCategory() != null
+                                                    ? post.getCategory().getName()
+                                                    : "일반")
+                                    .createdAt(post.getCreatedAt())
+                                    .viewCount(post.getViewCount())
+                                    .author(post.getUser().getNickname())
+                                    .imageUrls(
+                                            fileStorageService.getImageUrls(post.getImagePaths()))
+                                    .isBookmarked(true)
+                                    .likeCount((long) post.getPostLikes().size())
+                                    .build());
 
                 } else if ("ROUTE".equals(dto.getItemType()) && dto.getRouteId() != null) {
                     Route route = routeService.findById(dto.getRouteId());
                     Double avg = postService.getRouteAverageRating(route.getId());
                     Long count = postService.getRouteReviewCount(route.getId());
-                    long likeCount = routeLikeRepository.countByRouteIdAndIsActiveTrue(route.getId());
+                    long likeCount =
+                            routeLikeRepository.countByRouteIdAndIsActiveTrue(route.getId());
 
-                    String userProfileUrl = supporterRepository.findByUserId(route.getUser().getId())
-                            .map(s -> fileStorageService.getProfileImageUrl(s.getProfileImageUrl()))
-                            .orElse(null);
+                    String userProfileUrl =
+                            supporterRepository
+                                    .findByUserId(route.getUser().getId())
+                                    .map(
+                                            s ->
+                                                    fileStorageService.getProfileImageUrl(
+                                                            s.getProfileImageUrl()))
+                                    .orElse(null);
 
-                    builder.routeDetail(RouteListResponse.from(
-                            route, fileStorageService, avg, count, likeCount, false, true, userProfileUrl));
-
+                    builder.routeDetail(
+                            RouteListResponse.from(
+                                    route,
+                                    fileStorageService,
+                                    avg,
+                                    count,
+                                    likeCount,
+                                    false,
+                                    true,
+                                    userProfileUrl));
                 }
 
                 combinedItems.add(builder.build());

@@ -52,7 +52,7 @@ public class RouteDetailResponse {
             String userProfileUrl,
             Long supporterId,
             RouteItemLikeRepository routeItemLikeRepository,
-            Long currentUserId ) {
+            Long currentUserId) {
         return RouteDetailResponse.builder()
                 .id(route.getId())
                 .authorId(route.getUser().getId())
@@ -64,13 +64,25 @@ public class RouteDetailResponse {
                 .introduction(route.getIntroduction())
                 .items(
                         route.getRouteItems().stream()
-                                .map(item -> {
-                                    long itemLikeCount = routeItemLikeRepository.countByRouteItemIdAndIsActiveTrue(item.getId());
-                                    boolean isItemLiked = currentUserId != null
-                                            && routeItemLikeRepository.existsByRouteItemIdAndUserIdAndIsActiveTrue(item.getId(), currentUserId);
+                                .map(
+                                        item -> {
+                                            long itemLikeCount =
+                                                    routeItemLikeRepository
+                                                            .countByRouteItemIdAndIsActiveTrue(
+                                                                    item.getId());
+                                            boolean isItemLiked =
+                                                    currentUserId != null
+                                                            && routeItemLikeRepository
+                                                                    .existsByRouteItemIdAndUserIdAndIsActiveTrue(
+                                                                            item.getId(),
+                                                                            currentUserId);
 
-                                    return RouteItemResponse.from(item, fileStorageService, itemLikeCount, isItemLiked);
-                                })
+                                            return RouteItemResponse.from(
+                                                    item,
+                                                    fileStorageService,
+                                                    itemLikeCount,
+                                                    isItemLiked);
+                                        })
                                 .collect(Collectors.toList()))
                 .tags(
                         route.getRouteTags().stream()
@@ -118,9 +130,10 @@ public class RouteDetailResponse {
         private boolean isLiked;
 
         public static RouteItemResponse from(
-                RouteItem item, FileStorageService fileStorageService,
+                RouteItem item,
+                FileStorageService fileStorageService,
                 long likeCount,
-                boolean isLiked ) {
+                boolean isLiked) {
             List<String> imageUrls = new ArrayList<>();
             if (item.getImages() != null) {
                 imageUrls =

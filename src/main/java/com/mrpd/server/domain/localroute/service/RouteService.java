@@ -529,17 +529,20 @@ public class RouteService {
             return new RsData<>("404", "해당 코스 아이템이 포함된 로컬 루트를 찾을 수 없습니다.", null);
         }
 
-        RouteItem targetItem = route.getRouteItems().stream()
-                .filter(item -> item.getId().equals(routeItemId))
-                .findFirst()
-                .orElse(null);
+        RouteItem targetItem =
+                route.getRouteItems().stream()
+                        .filter(item -> item.getId().equals(routeItemId))
+                        .findFirst()
+                        .orElse(null);
 
         if (targetItem == null) {
             return new RsData<>("404", "해당 코스 아이템을 찾을 수 없습니다.", null);
         }
 
         RouteItemLike routeItemLike =
-                routeItemLikeRepository.findByRouteItemIdAndUserId(routeItemId, userId).orElse(null);
+                routeItemLikeRepository
+                        .findByRouteItemIdAndUserId(routeItemId, userId)
+                        .orElse(null);
 
         if (routeItemLike == null) {
             routeItemLikeRepository.save(
@@ -554,7 +557,8 @@ public class RouteService {
 
         long likeCount = routeItemLikeRepository.countByRouteItemIdAndIsActiveTrue(routeItemId);
         boolean isLiked =
-                routeItemLikeRepository.existsByRouteItemIdAndUserIdAndIsActiveTrue(routeItemId, userId);
+                routeItemLikeRepository.existsByRouteItemIdAndUserIdAndIsActiveTrue(
+                        routeItemId, userId);
 
         return new RsData<>(
                 "200",
@@ -563,7 +567,6 @@ public class RouteService {
                         "isLiked", isLiked,
                         "likeCount", likeCount));
     }
-
 
     public RsData<List<RouteListResponse>> getRecommendedRoutes(Long currentUserId) {
         List<Route> routes = routeRepository.findByIsDraftFalse();

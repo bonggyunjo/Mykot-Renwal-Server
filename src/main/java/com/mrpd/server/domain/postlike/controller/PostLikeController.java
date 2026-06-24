@@ -59,8 +59,7 @@ public class PostLikeController {
     public RsData<CombinedLikePageResponse> getCombinedLikes(
             @RequestParam(value = "page", defaultValue = "1") int page,
             @RequestParam(value = "size", defaultValue = "10") int size,
-            @CurrentUser SecurityUser user
-    ) {
+            @CurrentUser SecurityUser user) {
 
         return postLikeService.getCombinedLikes(page, size, user.getId());
     }
