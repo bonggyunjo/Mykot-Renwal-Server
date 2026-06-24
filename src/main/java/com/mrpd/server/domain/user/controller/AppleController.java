@@ -8,7 +8,6 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.AppleService;
 import com.mrpd.server.global.jwt.TokenService;
 import com.mrpd.server.global.util.Ut;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -75,7 +74,7 @@ public class AppleController {
 
             String clientIp = Ut.http.getClientIp(request);
             String userAgent = request.getHeader("User-Agent");
-            
+
             loginHistoryService.recordSuccess(user, clientIp, userAgent);
 
             String accessToken = tokenService.makeAuthCookies(user, response, true);
