@@ -3,6 +3,7 @@ package com.mrpd.server.domain.localroute.dto.response;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;
+import com.mrpd.server.domain.localroute.repository.RouteItemLikeRepository;
 import com.mrpd.server.global.annotation.Translate;
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +50,9 @@ public class RouteDetailResponse {
             Boolean isLiked,
             Boolean isBookmarked,
             String userProfileUrl,
-            Long supporterId) {
+            Long supporterId,
+            RouteItemLikeRepository routeItemLikeRepository,
+            Long currentUserId) {
         return RouteDetailResponse.builder()
                 .id(route.getId())
                 .authorId(route.getUser().getId())
@@ -61,7 +64,25 @@ public class RouteDetailResponse {
                 .introduction(route.getIntroduction())
                 .items(
                         route.getRouteItems().stream()
-                                .map(item -> RouteItemResponse.from(item, fileStorageService))
+                                .map(
+                                        item -> {
+                                            long itemLikeCount =
+                                                    routeItemLikeRepository
+                                                            .countByRouteItemIdAndIsActiveTrue(
+                                                                    item.getId());
+                                            boolean isItemLiked =
+                                                    currentUserId != null
+                                                            && routeItemLikeRepository
+                                                                    .existsByRouteItemIdAndUserIdAndIsActiveTrue(
+                                                                            item.getId(),
+                                                                            currentUserId);
+
+                                            return RouteItemResponse.from(
+                                                    item,
+                                                    fileStorageService,
+                                                    itemLikeCount,
+                                                    isItemLiked);
+                                        })
                                 .collect(Collectors.toList()))
                 .tags(
                         route.getRouteTags().stream()
@@ -105,9 +126,14 @@ public class RouteDetailResponse {
         private Integer expense;
         private String durationToNext;
         private Integer transportExpense;
+        private long likeCount;
+        private boolean isLiked;
 
         public static RouteItemResponse from(
-                RouteItem item, FileStorageService fileStorageService) {
+                RouteItem item,
+                FileStorageService fileStorageService,
+                long likeCount,
+                boolean isLiked) {
             List<String> imageUrls = new ArrayList<>();
             if (item.getImages() != null) {
                 imageUrls =
@@ -135,6 +161,8 @@ public class RouteDetailResponse {
                     .expense(item.getExpense())
                     .durationToNext(item.getDurationToNext())
                     .transportExpense(item.getTransportExpense())
+                    .likeCount(likeCount)
+                    .isLiked(isLiked)
                     .build();
         }
     }

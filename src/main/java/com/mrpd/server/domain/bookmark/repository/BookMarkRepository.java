@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.bookmark.repository;
 
+import com.mrpd.server.domain.bookmark.dto.response.CombinedBookMarkDto;
 import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.post.entity.Post;
@@ -61,4 +62,24 @@ public interface BookMarkRepository extends JpaRepository<BookMark, Long> {
     @Modifying(clearAutomatically = true)
     @Query("delete from BookMark b where b.user.id = :userId")
     void deleteByUserId(@Param("userId") Long userId);
+
+    @Query(
+            value =
+                    "SELECT "
+                            + "  id AS id, "
+                            + "  CASE "
+                            + "    WHEN post_id IS NOT NULL THEN 'COMMUNITY' "
+                            + "    WHEN route_id IS NOT NULL THEN 'ROUTE' "
+                            + "  END AS itemType, "
+                            + "  created_at AS createdAt, "
+                            + "  post_id AS postId, "
+                            + "  route_id AS routeId "
+                            + "FROM book_mark "
+                            + "WHERE user_id = :userId AND is_active = true AND supporter_id IS NULL "
+                            + "ORDER BY created_at DESC",
+            countQuery =
+                    "SELECT COUNT(*) FROM book_mark WHERE user_id = :userId AND is_active = true",
+            nativeQuery = true)
+    Page<CombinedBookMarkDto> findCombinedBookmarks(
+            @Param("userId") Long userId, Pageable pageable);
 }

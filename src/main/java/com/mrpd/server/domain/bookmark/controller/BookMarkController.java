@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -66,5 +67,15 @@ public class BookMarkController {
 
         Pageable pageable = PageRequest.of(page - 1, size);
         return bookMarkService.getMyBookmarks(securityUser.getId(), pageable);
+    }
+
+    @GetMapping("/me/combined-bookmarks")
+    public RsData<Map<String, Object>> getMyCombinedBookmarks(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @CurrentUser SecurityUser securityUser) {
+
+        Pageable pageable = PageRequest.of(page - 1, size);
+        return bookMarkService.getMyCombinedBookmarks(securityUser.getId(), pageable);
     }
 }

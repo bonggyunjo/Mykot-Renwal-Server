@@ -3,6 +3,7 @@ package com.mrpd.server.domain.user.service;
 import com.mrpd.server.domain.bookmark.repository.BookMarkRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
+import com.mrpd.server.domain.localroute.repository.RouteItemLikeRepository;
 import com.mrpd.server.domain.localroute.repository.RouteLikeRepository;
 import com.mrpd.server.domain.localroute.repository.RouteRepository;
 import com.mrpd.server.domain.post.entity.Post;
@@ -35,6 +36,7 @@ public class UserCleanupService {
     private final BookMarkRepository bookMarkRepository;
     private final RouteLikeRepository routeLikeRepository;
     private final PostLikeRepository postLikeRepository;
+    private final RouteItemLikeRepository routeItemLikeRepository;
 
     @Transactional
     public void cleanupUserData(Long userId) {
@@ -102,6 +104,7 @@ public class UserCleanupService {
         bookMarkRepository.deleteByUserId(userId);
         routeLikeRepository.anonymizeUserLikes(userId);
         postLikeRepository.anonymizeUserLikes(userId);
+        routeItemLikeRepository.anonymizeUserLikes(userId);
     }
 
     private void deletePostsWithFiles(List<Post> posts) {

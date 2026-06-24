@@ -587,7 +587,7 @@ public class UserService {
 
         long postCount = postRepository.countByUserId(userId);
         long commentCount = postCommentRepository.countByUserId(userId);
-        long likeCount = postLikeRepository.countByUserIdAndIsActiveTrue(userId);
+        long likeCount = postLikeRepository.countCombinedLikesByUserId(userId);
         long routeCount = routeRepository.countByUserId(userId);
 
         UserStatsResponse response =
