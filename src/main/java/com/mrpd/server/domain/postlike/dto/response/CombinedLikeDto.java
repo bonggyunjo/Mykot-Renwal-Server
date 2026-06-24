@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 
 public interface CombinedLikeDto {
     Long getId();
+
     String getItemType();
+
     LocalDateTime getCreatedAt();
 }

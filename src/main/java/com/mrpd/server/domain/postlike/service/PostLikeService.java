@@ -21,7 +21,6 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.rsdata.RsData;
 import jakarta.transaction.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -95,83 +94,95 @@ public class PostLikeService {
                     Post post = postRepository.findById(dto.getId()).orElse(null);
                     if (post == null) continue;
 
-                    combinedItems.add(CombinedLikePageResponse.CombinedItemResponse.builder()
-                            .id(post.getId())
-                            .itemType("COMMUNITY")
-                            .createdAt(dto.getCreatedAt())
-                            .content(post.getContent())
-                            .author(post.getUser().getNickname())
-                            .categoryName(post.getCategory() != null ? post.getCategory().name() : "일반")
-                            .likeCount((int) post.getLikeCount())
-                            .viewCount(post.getViewCount())
-                            .imageUrls(fileStorageService.getImageUrls(post.getImagePaths()))
-                            .isLiked(true)
-                            .build());
+                    combinedItems.add(
+                            CombinedLikePageResponse.CombinedItemResponse.builder()
+                                    .id(post.getId())
+                                    .itemType("COMMUNITY")
+                                    .createdAt(dto.getCreatedAt())
+                                    .content(post.getContent())
+                                    .author(post.getUser().getNickname())
+                                    .categoryName(
+                                            post.getCategory() != null
+                                                    ? post.getCategory().name()
+                                                    : "일반")
+                                    .likeCount((int) post.getLikeCount())
+                                    .viewCount(post.getViewCount())
+                                    .imageUrls(
+                                            fileStorageService.getImageUrls(post.getImagePaths()))
+                                    .isLiked(true)
+                                    .build());
 
                 } else if ("MATE".equals(dto.getItemType())) {
-                    SupporterResponse mateResponse = supporterService.getApprovedMateDetail(dto.getId(), userId);
+                    SupporterResponse mateResponse =
+                            supporterService.getApprovedMateDetail(dto.getId(), userId);
                     if (mateResponse == null) continue;
 
-                    combinedItems.add(CombinedLikePageResponse.CombinedItemResponse.builder()
-                            .id(dto.getId())
-                            .itemType("MATE")
-                            .createdAt(dto.getCreatedAt())
-                            .mateDetail(mateResponse)
-                            .build());
+                    combinedItems.add(
+                            CombinedLikePageResponse.CombinedItemResponse.builder()
+                                    .id(dto.getId())
+                                    .itemType("MATE")
+                                    .createdAt(dto.getCreatedAt())
+                                    .mateDetail(mateResponse)
+                                    .build());
                 } else if ("ROUTE".equals(dto.getItemType())) {
                     Object routeResponse = routeService.getDetail(dto.getId(), userId);
                     if (routeResponse == null) continue;
 
-                    combinedItems.add(CombinedLikePageResponse.CombinedItemResponse.builder()
-                            .id(dto.getId())
-                            .itemType("ROUTE")
-                            .createdAt(dto.getCreatedAt())
-                            .routeDetail(routeResponse)
-                            .build());
+                    combinedItems.add(
+                            CombinedLikePageResponse.CombinedItemResponse.builder()
+                                    .id(dto.getId())
+                                    .itemType("ROUTE")
+                                    .createdAt(dto.getCreatedAt())
+                                    .routeDetail(routeResponse)
+                                    .build());
                 } else if ("ROUTE_ITEM".equals(dto.getItemType())) {
-                    Route route = routeRepository.findByRouteItemIdWithItems(dto.getId()).orElse(null);
+                    Route route =
+                            routeRepository.findByRouteItemIdWithItems(dto.getId()).orElse(null);
                     if (route == null) continue;
 
-                    RouteItem targetItem = route.getRouteItems().stream()
-                            .filter(item -> item.getId().equals(dto.getId()))
-                            .findFirst()
-                            .orElse(null);
+                    RouteItem targetItem =
+                            route.getRouteItems().stream()
+                                    .filter(item -> item.getId().equals(dto.getId()))
+                                    .findFirst()
+                                    .orElse(null);
 
                     if (targetItem == null) continue;
 
-                    long itemLikeCount = routeItemLikeRepository.countByRouteItemIdAndIsActiveTrue(dto.getId());
-                    boolean isItemLiked = userId != null
-                            && routeItemLikeRepository.existsByRouteItemIdAndUserIdAndIsActiveTrue(dto.getId(), userId);
+                    long itemLikeCount =
+                            routeItemLikeRepository.countByRouteItemIdAndIsActiveTrue(dto.getId());
+                    boolean isItemLiked =
+                            userId != null
+                                    && routeItemLikeRepository
+                                            .existsByRouteItemIdAndUserIdAndIsActiveTrue(
+                                                    dto.getId(), userId);
 
                     RouteDetailResponse.RouteItemResponse itemResponse =
                             RouteDetailResponse.RouteItemResponse.from(
-                                    targetItem,
-                                    fileStorageService,
-                                    itemLikeCount,
-                                    isItemLiked
-                            );
+                                    targetItem, fileStorageService, itemLikeCount, isItemLiked);
 
-                    combinedItems.add(CombinedLikePageResponse.CombinedItemResponse.builder()
-                            .id(dto.getId())
-                            .itemType("ROUTE_ITEM")
-                            .createdAt(dto.getCreatedAt())
-                            .routeId(route.getId())
-                            .routeItemDetail(itemResponse)
-                            .build());
+                    combinedItems.add(
+                            CombinedLikePageResponse.CombinedItemResponse.builder()
+                                    .id(dto.getId())
+                                    .itemType("ROUTE_ITEM")
+                                    .createdAt(dto.getCreatedAt())
+                                    .routeId(route.getId())
+                                    .routeItemDetail(itemResponse)
+                                    .build());
                 }
             } catch (Exception e) {
                 log.error("통합 좋아요 루프 처리 중 예외 발생: {}", e.getMessage(), e);
             }
         }
 
-        CombinedLikePageResponse response = CombinedLikePageResponse.builder()
-                .items(combinedItems)
-                .currentPage(page)
-                .totalPages(combinedPage.getTotalPages())
-                .totalElements(combinedPage.getTotalElements())
-                .isFirst(combinedPage.isFirst())
-                .isLast(combinedPage.isLast())
-                .build();
+        CombinedLikePageResponse response =
+                CombinedLikePageResponse.builder()
+                        .items(combinedItems)
+                        .currentPage(page)
+                        .totalPages(combinedPage.getTotalPages())
+                        .totalElements(combinedPage.getTotalElements())
+                        .isFirst(combinedPage.isFirst())
+                        .isLast(combinedPage.isLast())
+                        .build();
 
         return new RsData<>("200", "통합 좋아요 내역 조회 성공", response);
     }
