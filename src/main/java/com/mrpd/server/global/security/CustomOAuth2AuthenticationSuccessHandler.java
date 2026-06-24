@@ -1,5 +1,6 @@
 package com.mrpd.server.global.security;
 
+import com.mrpd.server.domain.loginhistory.service.LoginHistoryService;
 import com.mrpd.server.domain.user.entity.Role;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.repository.UserRepository;
@@ -7,6 +8,7 @@ import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.jwt.JwtProvider;
 import com.mrpd.server.global.jwt.TokenService;
+import com.mrpd.server.global.util.Ut;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -29,6 +31,7 @@ public class CustomOAuth2AuthenticationSuccessHandler
     private final TokenService tokenService;
     private final JwtProvider jwtProvider;
     private final HttpServletRequest httpServletRequest;
+    private final LoginHistoryService loginHistoryService;
 
     @Value("${custom.site.frontUrl}")
     private String frontUrl;
@@ -69,6 +72,11 @@ public class CustomOAuth2AuthenticationSuccessHandler
                             .findById(securityUser.getId())
                             .orElseThrow(
                                     () -> new BusinessLogicException(ExceptionCode.USER_NOT_FOUND));
+
+            String clientIp = Ut.http.getClientIp(request);
+            String userAgent = request.getHeader("User-Agent");
+
+            loginHistoryService.recordSuccess(user, clientIp, userAgent);
 
             // String accessToken = tokenService.makeAuthCookies(user, response, true);
             String[] Tokens = tokenService.makeAuthCookiesArray(user, response, true);
