@@ -66,7 +66,7 @@ public class RouteService {
         // boolean isSupporter = supporterRepository.existsByUserId(userId);
         // Route.RegistrationType regType =
         //        isSupporter ? Route.RegistrationType.NORMAL : Route.RegistrationType.EVENT;
-        
+
         Route route =
                 Route.builder()
                         .title(request.getTitle())
@@ -76,7 +76,7 @@ public class RouteService {
                         .transportation(request.getTransportation())
                         .estimatedBudget(request.getEstimatedBudget())
                         .introduction(request.getIntroduction())
-                       // .registrationType(regType)
+                        // .registrationType(regType)
                         .isDraft(request.isDraft())
                         .build();
 
