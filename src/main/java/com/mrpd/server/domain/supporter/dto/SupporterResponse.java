@@ -25,6 +25,10 @@ public class SupporterResponse {
     @Schema(description = "성명", example = "홍길동")
     private String name;
 
+    @Translate
+    @Schema(description = "닉네임", example = "홍길동")
+    private String nickname;
+
     @Schema(description = "이메일 (사용자 계정)", example = "user@example.com")
     private String email;
 
@@ -146,7 +150,13 @@ public class SupporterResponse {
     public static class RouteDto {
         private Long id;
         @Translate private String title;
+
+        @Schema(description = "루트 내부 이미지 URL 리스트 (최대 4장)")
+        private List<String> imagePaths;
     }
+
+    @Schema(description = "작성한 모든 루트들의 대표 이미지 리스트 (최대 4장)")
+    private List<String> routeImagePaths;
 
     @Schema(description = "자격증 및 어학시험 목록")
     private List<CertificationResponse> certifications;

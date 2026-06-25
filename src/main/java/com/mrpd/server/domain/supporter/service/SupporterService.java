@@ -284,6 +284,37 @@ public class SupporterService {
         long likeCount = bookMarkRepository.countBySupporterIdAndIsActiveTrue(supporter.getId());
         response.setLikeCount(likeCount);
 
+        response.setNickname(supporter.getUser().getNickname());
+
+        if (supporter.getUser() != null) {
+            List<Route> myRoutes =
+                    routeRepository.findByUserIdAndIsDraftFalseOrderByIdDesc(
+                            supporter.getUser().getId());
+            if (myRoutes != null) {
+                List<SupporterResponse.RouteDto> routeDtos =
+                        myRoutes.stream()
+                                .limit(3)
+                                .map(
+                                        route ->
+                                                SupporterResponse.RouteDto.builder()
+                                                        .id(route.getId())
+                                                        .title(route.getTitle())
+                                                        .build())
+                                .collect(Collectors.toList());
+                response.setRoutes(routeDtos);
+
+                List<String> allRouteImages =
+                        myRoutes.stream()
+                                .map(Route::getCoverImagePath)
+                                .filter(path -> path != null && !path.isBlank())
+                                .map(fileStorageService::getRouteImageUrl)
+                                .limit(4)
+                                .toList();
+
+                response.setRouteImagePaths(allRouteImages);
+            }
+        }
+
         if (supporter.getSchedules() != null && !supporter.getSchedules().isEmpty()) {
             List<SupporterResponse.ScheduleResponse> scheduleResponses =
                     supporter.getSchedules().stream()
@@ -941,8 +972,6 @@ public class SupporterService {
         if (author != null) {
             notificationService.sendNotification(author, DomainType.MATE, "여행친구 삭제 알림", reason);
         }
-
-        integratedSearchRepository.deleteByDomainTypeAndDomainId("SUPPORTER", supporter.getId());
 
         bookMarkRepository.deleteBySupporterId(supporterId);
         supporterRepository.delete(supporter);
