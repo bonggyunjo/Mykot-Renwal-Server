@@ -29,7 +29,6 @@ public class SupporterResponse {
     @Schema(description = "닉네임", example = "홍길동")
     private String nickname;
 
-
     @Schema(description = "이메일 (사용자 계정)", example = "user@example.com")
     private String email;
 

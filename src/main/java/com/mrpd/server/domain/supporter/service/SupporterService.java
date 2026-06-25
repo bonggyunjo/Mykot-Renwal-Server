@@ -287,23 +287,29 @@ public class SupporterService {
         response.setNickname(supporter.getUser().getNickname());
 
         if (supporter.getUser() != null) {
-            List<Route> myRoutes = routeRepository.findByUserIdAndIsDraftFalseOrderByIdDesc(supporter.getUser().getId());
+            List<Route> myRoutes =
+                    routeRepository.findByUserIdAndIsDraftFalseOrderByIdDesc(
+                            supporter.getUser().getId());
             if (myRoutes != null) {
-                List<SupporterResponse.RouteDto> routeDtos = myRoutes.stream()
-                        .limit(3)
-                        .map(route -> SupporterResponse.RouteDto.builder()
-                                .id(route.getId())
-                                .title(route.getTitle())
-                                .build())
-                        .collect(Collectors.toList());
+                List<SupporterResponse.RouteDto> routeDtos =
+                        myRoutes.stream()
+                                .limit(3)
+                                .map(
+                                        route ->
+                                                SupporterResponse.RouteDto.builder()
+                                                        .id(route.getId())
+                                                        .title(route.getTitle())
+                                                        .build())
+                                .collect(Collectors.toList());
                 response.setRoutes(routeDtos);
 
-                List<String> allRouteImages = myRoutes.stream()
-                        .map(Route::getCoverImagePath)
-                        .filter(path -> path != null && !path.isBlank())
-                        .map(fileStorageService::getRouteImageUrl)
-                        .limit(4)
-                        .toList();
+                List<String> allRouteImages =
+                        myRoutes.stream()
+                                .map(Route::getCoverImagePath)
+                                .filter(path -> path != null && !path.isBlank())
+                                .map(fileStorageService::getRouteImageUrl)
+                                .limit(4)
+                                .toList();
 
                 response.setRouteImagePaths(allRouteImages);
             }
@@ -964,8 +970,7 @@ public class SupporterService {
         User author = supporter.getUser();
 
         if (author != null) {
-            notificationService.sendNotification(
-                    author, DomainType.MATE, "여행친구 삭제 알림", reason);
+            notificationService.sendNotification(author, DomainType.MATE, "여행친구 삭제 알림", reason);
         }
 
         bookMarkRepository.deleteBySupporterId(supporterId);
