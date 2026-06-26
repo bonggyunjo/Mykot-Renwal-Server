@@ -1,7 +1,6 @@
 package com.mrpd.server.domain.user.dto.response;
 
 import com.mrpd.server.domain.user.entity.Role;
-import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.Set;

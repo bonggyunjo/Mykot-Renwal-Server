@@ -340,7 +340,7 @@ public class UserService {
                         .language(user.getLanguage())
                         .build();
 
-       return new RsData<>("200", "사용자 정보를 조회했습니다.", response);
+        return new RsData<>("200", "사용자 정보를 조회했습니다.", response);
     }
 
     /**

@@ -41,7 +41,10 @@ public class TranslationService {
 
         List<TranslationCache> cachedItems =
                 repository.findBySourceTextInAndTargetLang(uniqueTexts, targetLang);
-        cachedItems.forEach(item -> resultMap.put(item.getSourceText(), unescapeBasicHtml(item.getTranslatedText())));
+        cachedItems.forEach(
+                item ->
+                        resultMap.put(
+                                item.getSourceText(), unescapeBasicHtml(item.getTranslatedText())));
 
         List<String> missingTexts =
                 uniqueTexts.stream()

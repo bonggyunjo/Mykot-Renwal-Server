@@ -1,6 +1,5 @@
 package com.mrpd.server.domain.post.dto.response;
 
-import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import lombok.Builder;
@@ -11,7 +10,6 @@ import lombok.Builder;
  * @author MRPD Team
  * @version 1.0.0
  */
-
 @Builder
 @Schema(description = "게시글 목록 페이징 응답 데이터")
 public record PostPageResponse(
