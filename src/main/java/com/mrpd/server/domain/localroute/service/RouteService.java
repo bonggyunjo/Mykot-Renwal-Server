@@ -619,10 +619,7 @@ public class RouteService {
                                                     isBookmarked,
                                                     userProfileUrl);
 
-                                    String authorName =
-                                            supporterOpt
-                                                    .map(Supporter::getName)
-                                                    .orElse(route.getUser().getNickname());
+                                    String authorName = route.getUser().getNickname();
 
                                     response.setAuthorName(authorName);
 
