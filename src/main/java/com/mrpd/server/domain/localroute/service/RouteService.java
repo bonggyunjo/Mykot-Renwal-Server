@@ -631,7 +631,7 @@ public class RouteService {
                                         .thenComparing(
                                                 Comparator.comparing(RouteListResponse::getId)
                                                         .reversed()))
-                        .limit(10)
+                        .limit(8)
                         .collect(Collectors.toList()));
     }
 
