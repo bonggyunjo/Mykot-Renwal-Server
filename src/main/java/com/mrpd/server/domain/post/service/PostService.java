@@ -253,7 +253,7 @@ public class PostService {
 
     /** 특정 게시글의 상세 내용을 조회합니다. */
     @Transactional
-    public RsData<?> getPostById(Long postId, Long currentUserId) {
+    public RsData<PostSummaryResponse> getPostById(Long postId, Long currentUserId) {
         Post post = findById(postId);
 
         if (currentUserId != null) {

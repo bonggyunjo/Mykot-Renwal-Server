@@ -33,6 +33,7 @@ public class TranslationService {
 
     /** 다중 텍스트 일괄 번역 (N+1 문제 해결) */
     public Map<String, String> translateBulk(List<String> texts, String targetLang) {
+
         if (texts == null || texts.isEmpty()) return Collections.emptyMap();
 
         Set<String> uniqueTexts = uniqueTexts(texts);
@@ -40,7 +41,7 @@ public class TranslationService {
 
         List<TranslationCache> cachedItems =
                 repository.findBySourceTextInAndTargetLang(uniqueTexts, targetLang);
-        cachedItems.forEach(item -> resultMap.put(item.getSourceText(), item.getTranslatedText()));
+        cachedItems.forEach(item -> resultMap.put(item.getSourceText(), unescapeBasicHtml(item.getTranslatedText())));
 
         List<String> missingTexts =
                 uniqueTexts.stream()
@@ -172,6 +173,10 @@ public class TranslationService {
 
     private String unescapeBasicHtml(String text) {
         if (text == null || text.isEmpty()) {
+            System.out.println("========================wlrma ");
+            System.out.println(text);
+            System.out.println(text == null);
+            System.out.println(text.isEmpty());
             return text;
         }
         return text.replace("&quot;", "\"")
