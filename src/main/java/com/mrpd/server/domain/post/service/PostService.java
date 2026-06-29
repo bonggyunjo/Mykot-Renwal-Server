@@ -306,6 +306,7 @@ public class PostService {
                         .routeId(post.getRouteId())
                         .mateId(post.getMateId())
                         .content(post.getContent())
+                        .rating(post.getRating())
                         .category(post.getCategory())
                         .categoryName(
                                 post.getCategory() != null ? post.getCategory().getName() : "일반")
