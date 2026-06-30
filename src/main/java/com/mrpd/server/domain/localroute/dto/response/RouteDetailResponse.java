@@ -19,7 +19,6 @@ public class RouteDetailResponse {
     @Translate private String title;
     private String coverImagePath;
     @Translate private String duration;
-    @Translate private String transportation;
     private Integer estimatedBudget;
     @Translate private String introduction;
     private String authorName;
@@ -59,7 +58,6 @@ public class RouteDetailResponse {
                 .title(route.getTitle())
                 .coverImagePath(fileStorageService.getRouteImageUrl(route.getCoverImagePath()))
                 .duration(route.getDuration())
-                .transportation(route.getTransportation().name())
                 .estimatedBudget(route.getEstimatedBudget())
                 .introduction(route.getIntroduction())
                 .items(
