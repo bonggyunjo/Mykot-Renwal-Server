@@ -46,7 +46,7 @@ public class CreatePostRequest {
 
     @Schema(description = "커뮤니티 동시 등록 여부", example = "true")
     @JsonProperty("isShared")
-    private boolean isShared;
+    private Boolean shared;
 
     @Schema(description = "기존 게시글 이미지")
     private List<String> keepImageUrls;

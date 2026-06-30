@@ -90,4 +90,10 @@ public class PostSummaryResponse {
     @Translate
     @Schema(description = "태그", example = "맛집정보")
     private List<String> tags;
+
+    @Schema(description = "후기 원본 아이템 썸네일 URL")
+    private String referenceImageUrl;
+
+    @Schema(description = "후기 원본 아이템 다중 이미지 URL 목록")
+    private List<String> referenceImageUrls;
 }

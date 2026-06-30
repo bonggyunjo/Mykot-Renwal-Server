@@ -102,7 +102,7 @@ public class PostService {
                             : PostCategory.UNDEFINED;
         }
 
-        boolean isShared = request.isShared();
+        boolean isShared = request.getShared() != null ? request.getShared() : false;
         if (category != PostCategory.REVIEW) {
             isShared = true;
         }
@@ -234,6 +234,8 @@ public class PostService {
                                                             ? Arrays.asList(
                                                                     post.getTags().split(","))
                                                             : new ArrayList<>())
+                                            .referenceImageUrl(resolveReferenceImageUrl(post))
+                                            .referenceImageUrls(resolveReferenceImageUrls(post))
                                             .build();
                                 })
                         .toList();
@@ -320,6 +322,8 @@ public class PostService {
                                 post.getTags() != null && !post.getTags().isEmpty()
                                         ? Arrays.asList(post.getTags().split(","))
                                         : new ArrayList<>())
+                        .referenceImageUrl(resolveReferenceImageUrl(post))
+                        .referenceImageUrls(resolveReferenceImageUrls(post))
                         .build();
 
         return new RsData<>("200", "게시글을 조회했습니다.", response);
@@ -415,7 +419,7 @@ public class PostService {
 
             post.setContent(request.getContent());
             post.setCategory(category);
-            post.setShared(request.isShared());
+            post.setShared(request.getShared() != null ? request.getShared() : false);
             post.setImagePaths(finalImagePaths);
             post.setVideoPaths(finalVideoPaths);
             post.setTags(request.getTags());
@@ -509,6 +513,111 @@ public class PostService {
                 throw new BusinessLogicException(ExceptionCode.PROFANITY_DETECTED);
             }
         }
+    }
+
+    private String resolveReferenceImageUrl(Post post) {
+        if (post.getFriendsId() != null) {
+            return benefitPartnerRepository
+                    .findById(post.getFriendsId())
+                    .map(
+                            bp -> {
+                                if (bp.getPhoto() != null && !bp.getPhoto().isEmpty()) {
+                                    return fileStorageService.getFriendsImageUrl(bp.getPhoto());
+                                } else if (bp.getImages() != null && !bp.getImages().isEmpty()) {
+                                    return fileStorageService.getFriendsImageUrl(
+                                            bp.getImages().get(0).getImagePath());
+                                }
+                                return null;
+                            })
+                    .orElse(null);
+        } else if (post.getRouteId() != null) {
+            return routeRepository
+                    .findById(post.getRouteId())
+                    .map(
+                            r -> {
+                                if (r.getCoverImagePath() != null
+                                        && !r.getCoverImagePath().isEmpty()) {
+                                    return fileStorageService.getFriendsImageUrl(
+                                            r.getCoverImagePath());
+                                }
+                                return null;
+                            })
+                    .orElse(null);
+        } else if (post.getMateId() != null) {
+            return supporterRepository
+                    .findById(post.getMateId())
+                    .map(
+                            s -> {
+                                if (s.getUser() != null) {
+                                    List<Route> myRoutes =
+                                            routeRepository
+                                                    .findByUserIdAndIsDraftFalseOrderByIdDesc(
+                                                            s.getUser().getId());
+                                    if (myRoutes != null && !myRoutes.isEmpty()) {
+                                        for (Route r : myRoutes) {
+                                            if (r.getCoverImagePath() != null
+                                                    && !r.getCoverImagePath().isEmpty()) {
+                                                return fileStorageService.getRouteImageUrl(
+                                                        r.getCoverImagePath());
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (s.getProfileImageUrl() != null
+                                        && !s.getProfileImageUrl().isEmpty()) {
+                                    String url = s.getProfileImageUrl();
+                                    if (url.startsWith("http://") || url.startsWith("https://")) {
+                                        return url;
+                                    }
+                                    return fileStorageService.getProfileImageUrl(url);
+                                }
+                                return null;
+                            })
+                    .orElse(null);
+        }
+        return null;
+    }
+
+    private List<String> resolveReferenceImageUrls(Post post) {
+        if (post.getRouteId() != null) {
+            return routeRepository
+                    .findById(post.getRouteId())
+                    .map(
+                            r -> {
+                                List<String> hoverPaths = r.getHoverImagePaths();
+                                if (hoverPaths != null && !hoverPaths.isEmpty()) {
+                                    return hoverPaths.stream()
+                                            .map(fileStorageService::getFriendsImageUrl)
+                                            .toList();
+                                }
+                                return new ArrayList<String>();
+                            })
+                    .orElse(new ArrayList<>());
+        } else if (post.getMateId() != null) {
+            return supporterRepository
+                    .findById(post.getMateId())
+                    .map(
+                            s -> {
+                                if (s.getUser() != null) {
+                                    List<Route> myRoutes =
+                                            routeRepository
+                                                    .findByUserIdAndIsDraftFalseOrderByIdDesc(
+                                                            s.getUser().getId());
+                                    if (myRoutes != null && !myRoutes.isEmpty()) {
+                                        return myRoutes.stream()
+                                                .map(Route::getCoverImagePath)
+                                                .filter(path -> path != null && !path.isBlank())
+                                                .map(fileStorageService::getRouteImageUrl)
+                                                .limit(4)
+                                                .toList();
+                                    }
+                                }
+                                return new ArrayList<String>();
+                            })
+                    .orElse(new ArrayList<>());
+        }
+        return new ArrayList<>();
     }
 
     /** 내가 쓴 게시글 목록 조회 */
