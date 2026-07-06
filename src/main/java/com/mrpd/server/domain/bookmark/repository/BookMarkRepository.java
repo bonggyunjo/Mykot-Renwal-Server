@@ -70,12 +70,14 @@ public interface BookMarkRepository extends JpaRepository<BookMark, Long> {
                             + "  CASE "
                             + "    WHEN post_id IS NOT NULL THEN 'COMMUNITY' "
                             + "    WHEN route_id IS NOT NULL THEN 'ROUTE' "
+                            + "    WHEN supporter_id IS NOT NULL THEN 'MATE' "
                             + "  END AS itemType, "
                             + "  created_at AS createdAt, "
                             + "  post_id AS postId, "
-                            + "  route_id AS routeId "
+                            + "  route_id AS routeId, "
+                            + "  supporter_id AS supporterId "
                             + "FROM book_mark "
-                            + "WHERE user_id = :userId AND is_active = true AND supporter_id IS NULL "
+                            + "WHERE user_id = :userId AND is_active = true "
                             + "ORDER BY created_at DESC",
             countQuery =
                     "SELECT COUNT(*) FROM book_mark WHERE user_id = :userId AND is_active = true",

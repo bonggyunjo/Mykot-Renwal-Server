@@ -12,4 +12,6 @@ public interface CombinedBookMarkDto {
     Long getPostId();
 
     Long getRouteId();
+
+    Long getSupporterId();
 }

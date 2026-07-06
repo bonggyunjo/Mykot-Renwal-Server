@@ -28,4 +28,6 @@ public interface PostCommentRepository extends JpaRepository<PostComment, Long> 
     @Query(
             "SELECT c FROM PostComment c JOIN FETCH c.post WHERE c.user.id = :userId ORDER BY c.createdAt DESC")
     Page<PostComment> findAllByUserId(@Param("userId") Long userId, Pageable pageable);
+
+    long countByPostId(Long postId);
 }

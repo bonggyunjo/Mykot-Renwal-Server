@@ -6,19 +6,24 @@ import com.mrpd.server.domain.bookmark.dto.response.MyBookmarkResponse;
 import com.mrpd.server.domain.bookmark.entity.BookMark;
 import com.mrpd.server.domain.bookmark.repository.BookMarkRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
+import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.Route;
+import com.mrpd.server.domain.localroute.repository.RouteItemLikeRepository;
 import com.mrpd.server.domain.localroute.repository.RouteLikeRepository;
 import com.mrpd.server.domain.localroute.service.RouteService;
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.service.PostService;
+import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
+import com.mrpd.server.domain.postlike.dto.response.CombinedLikePageResponse;
 import com.mrpd.server.domain.supporter.dto.SupporterResponse;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.supporter.service.SupporterService;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
+import com.mrpd.server.global.entity.BaseEntity;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.rsdata.RsData;
@@ -50,6 +55,8 @@ public class BookMarkService {
     private final RouteLikeRepository routeLikeRepository;
     private final SupporterRepository supporterRepository;
     private final SupporterService supporterService;
+    private final PostCommentRepository postCommentRepository;
+    private final RouteItemLikeRepository routeItemLikeRepository;
 
     /**
      * 게시글 북마크 토글 메서드
@@ -302,6 +309,7 @@ public class BookMarkService {
 
                 if ("COMMUNITY".equals(dto.getItemType()) && dto.getPostId() != null) {
                     Post post = postService.findById(dto.getPostId());
+                    Long totalCommentCount = postCommentRepository.countByPostId(post.getId());
                     builder.postDetail(
                             PostSummaryResponse.builder()
                                     .id(post.getId())
@@ -318,6 +326,7 @@ public class BookMarkService {
                                             fileStorageService.getImageUrls(post.getImagePaths()))
                                     .isBookmarked(true)
                                     .likeCount((long) post.getPostLikes().size())
+                                    .totalCommentCount(totalCommentCount)
                                     .build());
 
                 } else if ("ROUTE".equals(dto.getItemType()) && dto.getRouteId() != null) {
@@ -327,17 +336,14 @@ public class BookMarkService {
                     long likeCount =
                             routeLikeRepository.countByRouteIdAndIsActiveTrue(route.getId());
 
-                    String userProfileUrl =
-                            supporterRepository
-                                    .findByUserId(route.getUser().getId())
-                                    .map(
-                                            s ->
-                                                    fileStorageService.getProfileImageUrl(
-                                                            s.getProfileImageUrl()))
-                                    .orElse(null);
+                    var supporterOpt = supporterRepository.findByUserId(route.getUser().getId());
+                    String userProfileUrl = supporterOpt
+                            .map(s -> fileStorageService.getProfileImageUrl(s.getProfileImageUrl()))
+                            .orElse(null);
+                    Long supporterId = supporterOpt.map(BaseEntity::getId).orElse(null);
 
                     builder.routeDetail(
-                            RouteListResponse.from(
+                            RouteDetailResponse.from(
                                     route,
                                     fileStorageService,
                                     avg,
@@ -345,7 +351,17 @@ public class BookMarkService {
                                     likeCount,
                                     false,
                                     true,
-                                    userProfileUrl));
+                                    userProfileUrl,
+                                    supporterId,
+                                    routeItemLikeRepository,
+                                    userId
+                            )
+                    );
+                } else if ("MATE".equals(dto.getItemType())) {
+                    SupporterResponse mateResponse =
+                            supporterService.getApprovedMateDetail(dto.getSupporterId(), userId);
+                    if (mateResponse == null) continue;
+                    builder.supporterDetail(mateResponse);
                 }
 
                 combinedItems.add(builder.build());

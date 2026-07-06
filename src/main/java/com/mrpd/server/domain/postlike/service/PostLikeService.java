@@ -112,19 +112,7 @@ public class PostLikeService {
                                     .isLiked(true)
                                     .build());
 
-                } else if ("MATE".equals(dto.getItemType())) {
-                    SupporterResponse mateResponse =
-                            supporterService.getApprovedMateDetail(dto.getId(), userId);
-                    if (mateResponse == null) continue;
-
-                    combinedItems.add(
-                            CombinedLikePageResponse.CombinedItemResponse.builder()
-                                    .id(dto.getId())
-                                    .itemType("MATE")
-                                    .createdAt(dto.getCreatedAt())
-                                    .mateDetail(mateResponse)
-                                    .build());
-                } else if ("ROUTE".equals(dto.getItemType())) {
+                }  else if ("ROUTE".equals(dto.getItemType())) {
                     Object routeResponse = routeService.getDetail(dto.getId(), userId);
                     if (routeResponse == null) continue;
 
