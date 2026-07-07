@@ -84,4 +84,6 @@ public interface BookMarkRepository extends JpaRepository<BookMark, Long> {
             nativeQuery = true)
     Page<CombinedBookMarkDto> findCombinedBookmarks(
             @Param("userId") Long userId, Pageable pageable);
+
+    long countByRouteIdAndIsActiveTrue(Long routeId);
 }

@@ -3,6 +3,7 @@ package com.mrpd.server.domain.localroute.service;
 import com.mrpd.server.domain.bookmark.repository.BookMarkRepository;
 import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.dto.request.CreateRouteRequest;
+import com.mrpd.server.domain.localroute.dto.response.MultiRouteRecommendationResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.*;
@@ -568,71 +569,76 @@ public class RouteService {
                         "likeCount", likeCount));
     }
 
-    public RsData<List<RouteListResponse>> getRecommendedRoutes(Long currentUserId) {
+    public RsData<MultiRouteRecommendationResponse> getRecommendedRoutes(Long currentUserId) {
         List<Route> routes = routeRepository.findByIsDraftFalse();
 
-        return new RsData<>(
-                "200",
-                "추천 코스 목록을 조회했습니다.",
-                routes.stream()
-                        .map(
-                                route -> {
-                                    Double avg = postService.getRouteAverageRating(route.getId());
-                                    Long count = postService.getRouteReviewCount(route.getId());
-                                    long likeCount =
-                                            routeLikeRepository.countByRouteIdAndIsActiveTrue(
-                                                    route.getId());
-                                    boolean isLiked =
-                                            currentUserId != null
-                                                    && routeLikeRepository
-                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
-                                                                    route.getId(), currentUserId);
+        Map<Long, Long> routeBookmarkCountMap = routes.stream()
+                .collect(Collectors.toMap(
+                        Route::getId,
+                        route -> bookMarkRepository.countByRouteIdAndIsActiveTrue(route.getId())
+                ));
 
-                                    boolean isBookmarked =
-                                            currentUserId != null
-                                                    && bookMarkRepository
-                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
-                                                                    route.getId(), currentUserId);
+        List<RouteListResponse> fullMappedRoutes = routes.stream()
+                .map(route -> {
+                    Double avg = postService.getRouteAverageRating(route.getId());
+                    Long count = postService.getRouteReviewCount(route.getId());
+                    long likeCount = routeLikeRepository.countByRouteIdAndIsActiveTrue(route.getId());
 
-                                    var supporterOpt =
-                                            supporterRepository.findByUserId(
-                                                    route.getUser().getId());
+                    boolean isLiked = currentUserId != null
+                            && routeLikeRepository.existsByRouteIdAndUserIdAndIsActiveTrue(route.getId(), currentUserId);
 
-                                    String userProfileUrl =
-                                            supporterOpt
-                                                    .map(
-                                                            supporter ->
-                                                                    fileStorageService
-                                                                            .getProfileImageUrl(
-                                                                                    supporter
-                                                                                            .getProfileImageUrl()))
-                                                    .orElse(null);
+                    boolean isBookmarked = currentUserId != null
+                            && bookMarkRepository.existsByRouteIdAndUserIdAndIsActiveTrue(route.getId(), currentUserId);
 
-                                    RouteListResponse response =
-                                            RouteListResponse.from(
-                                                    route,
-                                                    fileStorageService,
-                                                    avg,
-                                                    count,
-                                                    likeCount,
-                                                    isLiked,
-                                                    isBookmarked,
-                                                    userProfileUrl);
+                    var supporterOpt = supporterRepository.findByUserId(route.getUser().getId());
+                    String userProfileUrl = supporterOpt
+                            .map(supporter -> fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl()))
+                            .orElse(null);
 
-                                    String authorName = route.getUser().getNickname();
+                    RouteListResponse response = RouteListResponse.from(
+                            route, fileStorageService, avg, count, likeCount, isLiked, isBookmarked, userProfileUrl
+                    );
 
-                                    response.setAuthorName(authorName);
+                    response.setAuthorName(route.getUser().getNickname());
 
-                                    return response;
-                                })
-                        .sorted(
-                                Comparator.comparing(RouteListResponse::getLikeCount)
-                                        .reversed()
-                                        .thenComparing(
-                                                Comparator.comparing(RouteListResponse::getId)
-                                                        .reversed()))
-                        .limit(8)
-                        .collect(Collectors.toList()));
+                    return response;
+                })
+                .collect(Collectors.toList());
+
+        List<RouteListResponse> byLikes = fullMappedRoutes.stream()
+                .sorted(Comparator.comparing(RouteListResponse::getLikeCount).reversed()
+                        .thenComparing(Comparator.comparing(RouteListResponse::getId).reversed()))
+                .limit(8)
+                .collect(Collectors.toList());
+
+        List<RouteListResponse> byLatest = fullMappedRoutes.stream()
+                .sorted(Comparator.comparing(RouteListResponse::getId).reversed())
+                .limit(8)
+                .collect(Collectors.toList());
+
+        List<RouteListResponse> byBookmarks = fullMappedRoutes.stream()
+                .sorted(Comparator.comparing((RouteListResponse r) -> routeBookmarkCountMap.getOrDefault(r.getId(), 0L)).reversed()
+                        .thenComparing(Comparator.comparing(RouteListResponse::getId).reversed()))
+                .limit(8)
+                .collect(Collectors.toList());
+
+        List<RouteListResponse> byReviews = fullMappedRoutes.stream()
+                .sorted(Comparator.comparing(RouteListResponse::getReviewCount).reversed()
+                        .thenComparing(Comparator.comparing(RouteListResponse::getId).reversed()))
+                .limit(8)
+                .collect(Collectors.toList());
+
+        List<RouteListResponse> byRatings = fullMappedRoutes.stream()
+                .sorted(Comparator.comparing(RouteListResponse::getAverageRating, Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(Comparator.comparing(RouteListResponse::getId).reversed()))
+                .limit(8)
+                .collect(Collectors.toList());
+
+        MultiRouteRecommendationResponse result = new MultiRouteRecommendationResponse(
+                byLikes, byLatest, byBookmarks, byReviews, byRatings
+        );
+
+        return new RsData<>("200", "다양한 기준으로 추천 코스 목록을 조회했습니다.", result);
     }
 
     public RsData<List<RouteListResponse>> getMyRoutes(Long userId) {
