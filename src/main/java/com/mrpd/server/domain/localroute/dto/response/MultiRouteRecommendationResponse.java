@@ -1,8 +1,7 @@
 package com.mrpd.server.domain.localroute.dto.response;
 
-import lombok.*;
-
 import java.util.List;
+import lombok.*;
 
 @Getter
 @Setter

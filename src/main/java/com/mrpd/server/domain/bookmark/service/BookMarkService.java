@@ -16,7 +16,6 @@ import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
 import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
-import com.mrpd.server.domain.postlike.dto.response.CombinedLikePageResponse;
 import com.mrpd.server.domain.supporter.dto.SupporterResponse;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
@@ -337,9 +336,13 @@ public class BookMarkService {
                             routeLikeRepository.countByRouteIdAndIsActiveTrue(route.getId());
 
                     var supporterOpt = supporterRepository.findByUserId(route.getUser().getId());
-                    String userProfileUrl = supporterOpt
-                            .map(s -> fileStorageService.getProfileImageUrl(s.getProfileImageUrl()))
-                            .orElse(null);
+                    String userProfileUrl =
+                            supporterOpt
+                                    .map(
+                                            s ->
+                                                    fileStorageService.getProfileImageUrl(
+                                                            s.getProfileImageUrl()))
+                                    .orElse(null);
                     Long supporterId = supporterOpt.map(BaseEntity::getId).orElse(null);
 
                     builder.routeDetail(
@@ -354,9 +357,7 @@ public class BookMarkService {
                                     userProfileUrl,
                                     supporterId,
                                     routeItemLikeRepository,
-                                    userId
-                            )
-                    );
+                                    userId));
                 } else if ("MATE".equals(dto.getItemType())) {
                     SupporterResponse mateResponse =
                             supporterService.getApprovedMateDetail(dto.getSupporterId(), userId);

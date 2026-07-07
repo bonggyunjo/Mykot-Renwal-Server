@@ -176,7 +176,8 @@ public class RouteController {
 
     @Operation(summary = "메인 홈 화면 좋아요 순 목록 (TOP 10)")
     @GetMapping("/recommend")
-    public RsData<MultiRouteRecommendationResponse> getRecommendedRoutes(@CurrentUser SecurityUser user) {
+    public RsData<MultiRouteRecommendationResponse> getRecommendedRoutes(
+            @CurrentUser SecurityUser user) {
 
         Long currentUserId = (user != null) ? user.getId() : null;
         return routeService.getRecommendedRoutes(currentUserId);
