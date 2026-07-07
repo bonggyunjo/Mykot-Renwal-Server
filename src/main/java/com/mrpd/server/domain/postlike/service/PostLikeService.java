@@ -15,7 +15,6 @@ import com.mrpd.server.domain.postlike.dto.response.CombinedLikePageResponse;
 import com.mrpd.server.domain.postlike.dto.response.PostLikeResponse;
 import com.mrpd.server.domain.postlike.entity.PostLike;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
-import com.mrpd.server.domain.supporter.dto.SupporterResponse;
 import com.mrpd.server.domain.supporter.service.SupporterService;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
@@ -112,18 +111,6 @@ public class PostLikeService {
                                     .isLiked(true)
                                     .build());
 
-                } else if ("MATE".equals(dto.getItemType())) {
-                    SupporterResponse mateResponse =
-                            supporterService.getApprovedMateDetail(dto.getId(), userId);
-                    if (mateResponse == null) continue;
-
-                    combinedItems.add(
-                            CombinedLikePageResponse.CombinedItemResponse.builder()
-                                    .id(dto.getId())
-                                    .itemType("MATE")
-                                    .createdAt(dto.getCreatedAt())
-                                    .mateDetail(mateResponse)
-                                    .build());
                 } else if ("ROUTE".equals(dto.getItemType())) {
                     Object routeResponse = routeService.getDetail(dto.getId(), userId);
                     if (routeResponse == null) continue;

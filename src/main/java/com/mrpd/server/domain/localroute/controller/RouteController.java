@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.localroute.controller;
 
 import com.mrpd.server.domain.localroute.dto.request.CreateRouteRequest;
+import com.mrpd.server.domain.localroute.dto.response.MultiRouteRecommendationResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
 import com.mrpd.server.domain.localroute.entity.Route;
@@ -175,7 +176,8 @@ public class RouteController {
 
     @Operation(summary = "메인 홈 화면 좋아요 순 목록 (TOP 10)")
     @GetMapping("/recommend")
-    public RsData<List<RouteListResponse>> getRecommendedRoutes(@CurrentUser SecurityUser user) {
+    public RsData<MultiRouteRecommendationResponse> getRecommendedRoutes(
+            @CurrentUser SecurityUser user) {
 
         Long currentUserId = (user != null) ? user.getId() : null;
         return routeService.getRecommendedRoutes(currentUserId);
