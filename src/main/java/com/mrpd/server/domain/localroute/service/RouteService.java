@@ -349,13 +349,17 @@ public class RouteService {
                                                     .build()));
         }
 
-        Map<String, List<MultipartFile>> filesByItemId = new HashMap<>();
+        Map<Integer, List<MultipartFile>> filesByItemIdx = new HashMap<>();
         if (itemImages != null) {
             for (MultipartFile file : itemImages) {
                 String name = file.getName();
-                if (name.startsWith("itemImages_ID_")) {
-                    String itemIdStr = name.substring("itemImages_ID_".length());
-                    filesByItemId.computeIfAbsent(itemIdStr, k -> new ArrayList<>()).add(file);
+                try {
+                    if (name.contains("_")) {
+                        int itemIdx = Integer.parseInt(name.substring(name.lastIndexOf("_") + 1));
+                        filesByItemIdx.computeIfAbsent(itemIdx, k -> new ArrayList<>()).add(file);
+                    }
+                } catch (Exception e) {
+                    log.warn("수정 중 파일 인덱스 추출 실패: {}", name);
                 }
             }
         }
@@ -398,9 +402,7 @@ public class RouteService {
                     }
                 }
 
-                String lookupKey =
-                        itemReq.getId() != null ? String.valueOf(itemReq.getId()) : "temp_" + i;
-                List<MultipartFile> newFilesForThisItem = filesByItemId.get(lookupKey);
+                List<MultipartFile> newFilesForThisItem = filesByItemIdx.get(i);
                 if (newFilesForThisItem != null) {
                     for (MultipartFile file : newFilesForThisItem) {
                         String path = fileStorageService.saveRouteItemImage(file);
