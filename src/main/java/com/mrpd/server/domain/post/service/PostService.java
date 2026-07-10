@@ -199,7 +199,8 @@ public class PostService {
                                     String profilePath = post.getUser().getProfile();
                                     String fullProfileUrl =
                                             fileStorageService.getProfileImageUrl(profilePath);
-                                    Long totalCommentCount = postCommentRepository.countByPostId(post.getId());
+                                    Long totalCommentCount =
+                                            postCommentRepository.countByPostId(post.getId());
 
                                     return PostSummaryResponse.builder()
                                             .id(post.getId())
