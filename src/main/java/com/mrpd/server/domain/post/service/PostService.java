@@ -17,6 +17,7 @@ import com.mrpd.server.domain.post.entity.PostCategory;
 import com.mrpd.server.domain.post.entity.PostViewHistory;
 import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.post.repository.PostViewHistoryRepository;
+import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
 import com.mrpd.server.domain.postcomment.service.PostCommentService;
 import com.mrpd.server.domain.postlike.repository.PostLikeRepository;
 import com.mrpd.server.domain.search.entity.IntegratedSearch;
@@ -61,6 +62,7 @@ public class PostService {
     private final RouteRepository routeRepository;
     private final IntegratedSearchRepository integratedSearchRepository;
     private final NotificationService notificationService;
+    private final PostCommentRepository postCommentRepository;
 
     private static final List<String> PROFANITY_WORDS =
             Arrays.asList(
@@ -197,6 +199,7 @@ public class PostService {
                                     String profilePath = post.getUser().getProfile();
                                     String fullProfileUrl =
                                             fileStorageService.getProfileImageUrl(profilePath);
+                                    Long totalCommentCount = postCommentRepository.countByPostId(post.getId());
 
                                     return PostSummaryResponse.builder()
                                             .id(post.getId())
@@ -236,6 +239,7 @@ public class PostService {
                                                             : new ArrayList<>())
                                             .referenceImageUrl(resolveReferenceImageUrl(post))
                                             .referenceImageUrls(resolveReferenceImageUrls(post))
+                                            .totalCommentCount(totalCommentCount)
                                             .build();
                                 })
                         .toList();
