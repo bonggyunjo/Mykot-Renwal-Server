@@ -16,6 +16,7 @@ import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.search.entity.IntegratedSearch;
 import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
+import com.mrpd.server.domain.supporter.entity.PartnerType;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.entity.User;
@@ -185,6 +186,7 @@ public class RouteService {
         var supporterOpt = supporterRepository.findByUserId(route.getUser().getId());
         Long supporterId = supporterOpt.map(Supporter::getId).orElse(null);
         Status status = supporterOpt.map(Supporter::getStatus).orElse(null);
+        PartnerType partnerType =supporterOpt.map(Supporter::getPartnerType).orElse(null);
 
         String profileUrl =
                 supporterRepository
@@ -221,6 +223,7 @@ public class RouteService {
                         profileUrl,
                         supporterId,
                         status,
+                        partnerType,
                         routeItemLikeRepository,
                         currentUserId);
 

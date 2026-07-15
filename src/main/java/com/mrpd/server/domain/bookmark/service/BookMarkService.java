@@ -17,6 +17,7 @@ import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.postcomment.repository.PostCommentRepository;
 import com.mrpd.server.domain.supporter.dto.SupporterResponse;
+import com.mrpd.server.domain.supporter.entity.PartnerType;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.supporter.service.SupporterService;
@@ -346,6 +347,7 @@ public class BookMarkService {
                                     .orElse(null);
                     Long supporterId = supporterOpt.map(BaseEntity::getId).orElse(null);
                     Status status = supporterOpt.map(Supporter::getStatus).orElse(null);
+                    PartnerType partnerType =supporterOpt.map(Supporter::getPartnerType).orElse(null);
 
                     builder.routeDetail(
                             RouteDetailResponse.from(
@@ -359,6 +361,7 @@ public class BookMarkService {
                                     userProfileUrl,
                                     supporterId,
                                     status,
+                                    partnerType,
                                     routeItemLikeRepository,
                                     userId));
                 } else if ("MATE".equals(dto.getItemType())) {
