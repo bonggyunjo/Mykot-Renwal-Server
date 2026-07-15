@@ -22,6 +22,7 @@ import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.supporter.service.SupporterService;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
+import com.mrpd.server.global.Status;
 import com.mrpd.server.global.entity.BaseEntity;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
@@ -344,6 +345,7 @@ public class BookMarkService {
                                                             s.getProfileImageUrl()))
                                     .orElse(null);
                     Long supporterId = supporterOpt.map(BaseEntity::getId).orElse(null);
+                    Status status = supporterOpt.map(Supporter::getStatus).orElse(null);
 
                     builder.routeDetail(
                             RouteDetailResponse.from(
@@ -356,6 +358,7 @@ public class BookMarkService {
                                     true,
                                     userProfileUrl,
                                     supporterId,
+                                    status,
                                     routeItemLikeRepository,
                                     userId));
                 } else if ("MATE".equals(dto.getItemType())) {
