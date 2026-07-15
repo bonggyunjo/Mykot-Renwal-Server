@@ -186,7 +186,7 @@ public class RouteService {
         var supporterOpt = supporterRepository.findByUserId(route.getUser().getId());
         Long supporterId = supporterOpt.map(Supporter::getId).orElse(null);
         Status status = supporterOpt.map(Supporter::getStatus).orElse(null);
-        PartnerType partnerType =supporterOpt.map(Supporter::getPartnerType).orElse(null);
+        PartnerType partnerType = supporterOpt.map(Supporter::getPartnerType).orElse(null);
 
         String profileUrl =
                 supporterRepository

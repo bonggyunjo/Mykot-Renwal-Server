@@ -347,7 +347,8 @@ public class BookMarkService {
                                     .orElse(null);
                     Long supporterId = supporterOpt.map(BaseEntity::getId).orElse(null);
                     Status status = supporterOpt.map(Supporter::getStatus).orElse(null);
-                    PartnerType partnerType =supporterOpt.map(Supporter::getPartnerType).orElse(null);
+                    PartnerType partnerType =
+                            supporterOpt.map(Supporter::getPartnerType).orElse(null);
 
                     builder.routeDetail(
                             RouteDetailResponse.from(
