@@ -651,9 +651,17 @@ public class SupporterService {
             supporter.getAdditionalOptions().addAll(newOptions);
         }
 
+        if (request.getStatus() == Status.SUSPENDED) {
+            supporter.setStatus(Status.SUSPENDED);
+        } else if (request.getStatus() == Status.APPROVED) {
+            supporter.setStatus(Status.APPROVED);
+        }
+
         if (isMajorInfoChanged) {
-            supporter.setStatus(Status.PENDING);
-            supporter.setAdminComment("중요 정보(요금/자격증 등) 수정으로 인한 재심사 진행 중");
+            if (supporter.getStatus() != Status.SUSPENDED) {
+                supporter.setStatus(Status.PENDING);
+                supporter.setAdminComment("중요 정보(요금/자격증 등) 수정으로 인한 재심사 진행 중");
+            }
         }
 
         integratedSearchRepository

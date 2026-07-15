@@ -16,10 +16,12 @@ import com.mrpd.server.domain.post.repository.PostRepository;
 import com.mrpd.server.domain.post.service.PostService;
 import com.mrpd.server.domain.search.entity.IntegratedSearch;
 import com.mrpd.server.domain.search.repository.IntegratedSearchRepository;
+import com.mrpd.server.domain.supporter.entity.PartnerType;
 import com.mrpd.server.domain.supporter.entity.Supporter;
 import com.mrpd.server.domain.supporter.repository.SupporterRepository;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.domain.user.service.UserService;
+import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.notification.DomainType;
@@ -183,6 +185,8 @@ public class RouteService {
 
         var supporterOpt = supporterRepository.findByUserId(route.getUser().getId());
         Long supporterId = supporterOpt.map(Supporter::getId).orElse(null);
+        Status status = supporterOpt.map(Supporter::getStatus).orElse(null);
+        PartnerType partnerType = supporterOpt.map(Supporter::getPartnerType).orElse(null);
 
         String profileUrl =
                 supporterRepository
@@ -218,6 +222,8 @@ public class RouteService {
                         isBookmarked,
                         profileUrl,
                         supporterId,
+                        status,
+                        partnerType,
                         routeItemLikeRepository,
                         currentUserId);
 

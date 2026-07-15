@@ -4,6 +4,8 @@ import com.mrpd.server.domain.image.service.FileStorageService;
 import com.mrpd.server.domain.localroute.entity.Route;
 import com.mrpd.server.domain.localroute.entity.RouteItem;
 import com.mrpd.server.domain.localroute.repository.RouteItemLikeRepository;
+import com.mrpd.server.domain.supporter.entity.PartnerType;
+import com.mrpd.server.global.Status;
 import com.mrpd.server.global.annotation.Translate;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +40,9 @@ public class RouteDetailResponse {
 
     private Long supporterId;
 
+    private Status status;
+    private PartnerType partnerType;
+
     private Route.RegistrationType registrationType;
 
     public static RouteDetailResponse from(
@@ -50,6 +55,8 @@ public class RouteDetailResponse {
             Boolean isBookmarked,
             String userProfileUrl,
             Long supporterId,
+            Status status,
+            PartnerType partnerType,
             RouteItemLikeRepository routeItemLikeRepository,
             Long currentUserId) {
         return RouteDetailResponse.builder()
@@ -98,6 +105,8 @@ public class RouteDetailResponse {
                 .isLiked(isLiked)
                 .isBookmarked(isBookmarked)
                 .supporterId(supporterId)
+                .status(status)
+                .partnerType(partnerType)
                 .registrationType(route.getRegistrationType())
                 .build();
     }

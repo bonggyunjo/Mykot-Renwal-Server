@@ -1,5 +1,6 @@
 package com.mrpd.server.domain.supporter.dto;
 
+import com.mrpd.server.global.Status;
 import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -144,4 +145,6 @@ public class SupporterRequest {
         private String name;
         private Long price;
     }
+
+    private Status status;
 }
