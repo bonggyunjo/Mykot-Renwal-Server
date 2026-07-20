@@ -21,8 +21,8 @@ public class VerificationService {
 
     private static final String KEY_PREFIX = "verification:email:";
     private static final String VERIFIED_PREFIX = "verified:email:";
-    private static final Duration CODE_EXPIRATION = Duration.ofMinutes(3); // 3분으로 변경 (일반적)
-    private static final Duration VERIFIED_EXPIRATION = Duration.ofMinutes(30); // 30분
+    private static final Duration CODE_EXPIRATION = Duration.ofMinutes(3);
+    private static final Duration VERIFIED_EXPIRATION = Duration.ofMinutes(30);
 
     private final UserRepository userRepository;
 
@@ -48,12 +48,10 @@ public class VerificationService {
      */
     public RsData<?> sendVerificationCode(String email, String type) {
 
-        // 회원가입용이 아닐 경우(비밀번호 찾기 등), 이메일 존재 여부 체크
         if (!"SIGNUP".equalsIgnoreCase(type) && !userRepository.existsByEmail(email)) {
             throw new BusinessLogicException(ExceptionCode.USER_NOT_FOUND);
         }
 
-        // 회원가입용일 경우, 이미 가입된 이메일인지 체크
         if ("SIGNUP".equalsIgnoreCase(type) && userRepository.existsByEmail(email)) {
             throw new BusinessLogicException(ExceptionCode.EMAIL_ALREADY_EXISTS);
         }
@@ -92,7 +90,6 @@ public class VerificationService {
 
         stringRedisTemplate.delete(key);
 
-        // 검증 완료 증명서를 Redis에 저장 (30분 유효)
         String verifiedKey = VERIFIED_PREFIX + email;
         stringRedisTemplate.opsForValue().set(verifiedKey, "true", VERIFIED_EXPIRATION);
 
@@ -110,7 +107,6 @@ public class VerificationService {
         if (val == null) {
             throw new BusinessLogicException(ExceptionCode.EMAIL_NOT_VERIFIED);
         }
-        // 사용된 증명서 파기 (재사용 방지)
         stringRedisTemplate.delete(verifiedKey);
     }
 }
