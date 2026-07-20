@@ -36,9 +36,11 @@ public class VerificationController {
      * @return 인증 코드 발송 성공 응답
      */
     @PostMapping("/request-code")
-    @Operation(summary = "인증 코드 발송", description = "인증코드를 이메일로 발송합니다.")
+    @Operation(
+            summary = "인증 코드 발송",
+            description = "인증코드를 이메일로 발송합니다. (type에 'SIGNUP'을 넣으면 가입용, 생략하면 비번찾기용)")
     public RsData<?> requestCode(@Valid @RequestBody EmailRequest requestDto) {
-        return verificationService.sendVerificationCode(requestDto.email());
+        return verificationService.sendVerificationCode(requestDto.email(), requestDto.type());
     }
 
     /**
