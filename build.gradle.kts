@@ -114,6 +114,9 @@ dependencies {
     implementation("org.apache.httpcomponents.client5:httpclient5:5.4")
 
     implementation("org.apache.commons:commons-text:1.12.0")
+
+    // Solapi (Kakao Alimtalk)
+    implementation("net.nurigo:sdk:4.3.0")
 }
 
 tasks.test {

@@ -50,6 +50,22 @@ public class NotificationController {
         return new RsData<>("200", "읽음 처리되었습니다.", null);
     }
 
+    @PostMapping("/inquiry")
+    public RsData<Void> sendInquiryNotification(
+            @CurrentUser SecurityUser user,
+            @RequestBody InquiryNotificationRequest request) {
+        
+        notificationService.sendInquiryAlimtalk(user.getId(), request.getTargetUserId());
+        return new RsData<>("200", "문의 알림이 요청되었습니다.", null);
+    }
+
+    @lombok.Data
+    public static class InquiryNotificationRequest {
+        private Long targetUserId;
+    }
+
+    private final com.mrpd.server.domain.notification.service.NotificationService notificationService;
+
     @lombok.Getter
     public static class NotificationDto {
         private Long id;
