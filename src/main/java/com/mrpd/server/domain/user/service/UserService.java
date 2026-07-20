@@ -88,6 +88,9 @@ public class UserService {
             throw new BusinessLogicException(ExceptionCode.EMAIL_ALREADY_EXISTS);
         }
 
+        // 이메일 인증이 완료되었는지 확인 (안되었으면 예외 발생, 성공하면 증명서 파기)
+        verificationService.checkAndConsumeVerification(request.getEmail());
+
         User user = userMapper.toEntity(request);
 
         if (request.getLanguage() == null || request.getLanguage().isEmpty()) {

@@ -20,7 +20,9 @@ public class VerificationService {
     private final StringRedisTemplate stringRedisTemplate;
 
     private static final String KEY_PREFIX = "verification:email:";
-    private static final Duration CODE_EXPIRATION = Duration.ofMinutes(5); // 5분
+    private static final String VERIFIED_PREFIX = "verified:email:";
+    private static final Duration CODE_EXPIRATION = Duration.ofMinutes(3); // 3분으로 변경 (일반적)
+    private static final Duration VERIFIED_EXPIRATION = Duration.ofMinutes(30); // 30분
 
     private final UserRepository userRepository;
 
@@ -42,11 +44,18 @@ public class VerificationService {
      * 인증 코드를 생성하고, Redis에 저장한 뒤, 이메일로 발송합니다.
      *
      * @param email 대상 이메일
+     * @param type 요청 타입 (SIGNUP, RESET 등)
      */
-    public RsData<?> sendVerificationCode(String email) {
+    public RsData<?> sendVerificationCode(String email, String type) {
 
-        if (!userRepository.existsByEmail(email)) {
+        // 회원가입용이 아닐 경우(비밀번호 찾기 등), 이메일 존재 여부 체크
+        if (!"SIGNUP".equalsIgnoreCase(type) && !userRepository.existsByEmail(email)) {
             throw new BusinessLogicException(ExceptionCode.USER_NOT_FOUND);
+        }
+
+        // 회원가입용일 경우, 이미 가입된 이메일인지 체크
+        if ("SIGNUP".equalsIgnoreCase(type) && userRepository.existsByEmail(email)) {
+            throw new BusinessLogicException(ExceptionCode.EMAIL_ALREADY_EXISTS);
         }
 
         String code = createCode();
@@ -55,8 +64,8 @@ public class VerificationService {
         stringRedisTemplate.opsForValue().set(key, code, CODE_EXPIRATION);
         log.info("인증 코드 Redis 저장: Key={}, Value={}", key, code);
 
-        String subject = "[인증] 요청하신 인증 코드입니다.";
-        String text = "인증 코드: " + code + "\n본 인증 코드는 5분간 유효합니다.";
+        String subject = "[마이콧] 요청하신 인증 코드입니다.";
+        String text = "인증 코드: " + code + "\n본 인증 코드는 3분간 유효합니다.";
 
         emailService.sendEmail(email, subject, text);
         return new RsData<>("201", "인증 메일이 발송되었습니다.");
@@ -81,7 +90,27 @@ public class VerificationService {
             throw new BusinessLogicException(ExceptionCode.CODE_MISMATCH);
         }
 
-        stringRedisTemplate.delete(key); //
+        stringRedisTemplate.delete(key);
+
+        // 검증 완료 증명서를 Redis에 저장 (30분 유효)
+        String verifiedKey = VERIFIED_PREFIX + email;
+        stringRedisTemplate.opsForValue().set(verifiedKey, "true", VERIFIED_EXPIRATION);
+
         return new RsData<>("201", "인증되었습니다.");
+    }
+
+    /**
+     * 이메일 인증이 완료되었는지 확인하고, 완료되었다면 해당 증명서를 파기합니다. (회원가입 시 사용)
+     *
+     * @param email 검증할 이메일
+     */
+    public void checkAndConsumeVerification(String email) {
+        String verifiedKey = VERIFIED_PREFIX + email;
+        String val = stringRedisTemplate.opsForValue().get(verifiedKey);
+        if (val == null) {
+            throw new BusinessLogicException(ExceptionCode.EMAIL_NOT_VERIFIED);
+        }
+        // 사용된 증명서 파기 (재사용 방지)
+        stringRedisTemplate.delete(verifiedKey);
     }
 }
