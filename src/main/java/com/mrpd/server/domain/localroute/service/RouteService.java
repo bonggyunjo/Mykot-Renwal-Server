@@ -31,6 +31,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -231,62 +234,42 @@ public class RouteService {
     }
 
     @Transactional(readOnly = true)
-    public RsData<List<RouteListResponse>> getList(Route.RouteTheme theme, Long currentUserId) {
-        List<Route> routes =
-                (theme != null)
-                        ? routeRepository.findByRouteTagsThemeAndIsDraftFalse(theme)
-                        : routeRepository.findByIsDraftFalse();
+    public RsData<Page<RouteListResponse>> getList(Route.RouteTheme theme, Long currentUserId, Pageable pageable) {
+        Page<Route> routePage = (theme != null)
+                ? routeRepository.findByRouteTagsThemeAndIsDraftFalse(theme, pageable)
+                : routeRepository.findByIsDraftFalse(pageable);
 
-        List<RouteListResponse> response =
-                routes.stream()
-                        .map(
-                                route -> {
-                                    Double avg = postService.getRouteAverageRating(route.getId());
-                                    Long count = postService.getRouteReviewCount(route.getId());
-                                    long likeCount =
-                                            routeLikeRepository.countByRouteIdAndIsActiveTrue(
-                                                    route.getId());
-                                    boolean isLiked =
-                                            currentUserId != null
-                                                    && routeLikeRepository
-                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
-                                                                    route.getId(), currentUserId);
+        List<RouteListResponse> responseContent = routePage.getContent().stream()
+                .map(route -> {
+                    Double avg = postService.getRouteAverageRating(route.getId());
+                    Long count = postService.getRouteReviewCount(route.getId());
+                    long likeCount = routeLikeRepository.countByRouteIdAndIsActiveTrue(route.getId());
 
-                                    boolean isBookmarked =
-                                            currentUserId != null
-                                                    && bookMarkRepository
-                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
-                                                                    route.getId(), currentUserId);
+                    boolean isLiked = currentUserId != null
+                            && routeLikeRepository.existsByRouteIdAndUserIdAndIsActiveTrue(route.getId(), currentUserId);
 
-                                    String userProfileUrl =
-                                            supporterRepository
-                                                    .findByUserId(route.getUser().getId())
-                                                    .map(
-                                                            supporter ->
-                                                                    fileStorageService
-                                                                            .getProfileImageUrl(
-                                                                                    supporter
-                                                                                            .getProfileImageUrl()))
-                                                    .orElse(null);
+                    boolean isBookmarked = currentUserId != null
+                            && bookMarkRepository.existsByRouteIdAndUserIdAndIsActiveTrue(route.getId(), currentUserId);
 
-                                    return RouteListResponse.from(
-                                            route,
-                                            fileStorageService,
-                                            avg,
-                                            count,
-                                            likeCount,
-                                            isLiked,
-                                            isBookmarked,
-                                            userProfileUrl);
-                                })
-                        .sorted(
-                                Comparator.comparing(RouteListResponse::getLikeCount)
-                                        .reversed()
-                                        .thenComparing(
-                                                Comparator.comparing(RouteListResponse::getId)
-                                                        .reversed()))
-                        .collect(Collectors.toList());
-        return new RsData<>("200", "코스 목록을 조회했습니다.", response);
+                    String userProfileUrl = supporterRepository.findByUserId(route.getUser().getId())
+                            .map(supporter -> fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl()))
+                            .orElse(null);
+
+                    return RouteListResponse.from(
+                            route,
+                            fileStorageService,
+                            avg,
+                            count,
+                            likeCount,
+                            isLiked,
+                            isBookmarked,
+                            userProfileUrl);
+                })
+                .collect(Collectors.toList());
+
+        Page<RouteListResponse> pageResponse = new PageImpl<>(responseContent, pageable, routePage.getTotalElements());
+
+        return new RsData<>("200", "코스 목록을 조회했습니다.", pageResponse);
     }
 
     @Transactional
