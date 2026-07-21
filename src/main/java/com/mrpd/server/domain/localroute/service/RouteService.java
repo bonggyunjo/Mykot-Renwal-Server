@@ -234,40 +234,60 @@ public class RouteService {
     }
 
     @Transactional(readOnly = true)
-    public RsData<Page<RouteListResponse>> getList(Route.RouteTheme theme, Long currentUserId, Pageable pageable) {
-        Page<Route> routePage = (theme != null)
-                ? routeRepository.findByRouteTagsThemeAndIsDraftFalse(theme, pageable)
-                : routeRepository.findByIsDraftFalse(pageable);
+    public RsData<Page<RouteListResponse>> getList(
+            Route.RouteTheme theme, Long currentUserId, Pageable pageable) {
+        Page<Route> routePage =
+                (theme != null)
+                        ? routeRepository.findByRouteTagsThemeAndIsDraftFalse(theme, pageable)
+                        : routeRepository.findByIsDraftFalse(pageable);
 
-        List<RouteListResponse> responseContent = routePage.getContent().stream()
-                .map(route -> {
-                    Double avg = postService.getRouteAverageRating(route.getId());
-                    Long count = postService.getRouteReviewCount(route.getId());
-                    long likeCount = routeLikeRepository.countByRouteIdAndIsActiveTrue(route.getId());
+        List<RouteListResponse> responseContent =
+                routePage.getContent().stream()
+                        .map(
+                                route -> {
+                                    Double avg = postService.getRouteAverageRating(route.getId());
+                                    Long count = postService.getRouteReviewCount(route.getId());
+                                    long likeCount =
+                                            routeLikeRepository.countByRouteIdAndIsActiveTrue(
+                                                    route.getId());
 
-                    boolean isLiked = currentUserId != null
-                            && routeLikeRepository.existsByRouteIdAndUserIdAndIsActiveTrue(route.getId(), currentUserId);
+                                    boolean isLiked =
+                                            currentUserId != null
+                                                    && routeLikeRepository
+                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                                    route.getId(), currentUserId);
 
-                    boolean isBookmarked = currentUserId != null
-                            && bookMarkRepository.existsByRouteIdAndUserIdAndIsActiveTrue(route.getId(), currentUserId);
+                                    boolean isBookmarked =
+                                            currentUserId != null
+                                                    && bookMarkRepository
+                                                            .existsByRouteIdAndUserIdAndIsActiveTrue(
+                                                                    route.getId(), currentUserId);
 
-                    String userProfileUrl = supporterRepository.findByUserId(route.getUser().getId())
-                            .map(supporter -> fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl()))
-                            .orElse(null);
+                                    String userProfileUrl =
+                                            supporterRepository
+                                                    .findByUserId(route.getUser().getId())
+                                                    .map(
+                                                            supporter ->
+                                                                    fileStorageService
+                                                                            .getProfileImageUrl(
+                                                                                    supporter
+                                                                                            .getProfileImageUrl()))
+                                                    .orElse(null);
 
-                    return RouteListResponse.from(
-                            route,
-                            fileStorageService,
-                            avg,
-                            count,
-                            likeCount,
-                            isLiked,
-                            isBookmarked,
-                            userProfileUrl);
-                })
-                .collect(Collectors.toList());
+                                    return RouteListResponse.from(
+                                            route,
+                                            fileStorageService,
+                                            avg,
+                                            count,
+                                            likeCount,
+                                            isLiked,
+                                            isBookmarked,
+                                            userProfileUrl);
+                                })
+                        .collect(Collectors.toList());
 
-        Page<RouteListResponse> pageResponse = new PageImpl<>(responseContent, pageable, routePage.getTotalElements());
+        Page<RouteListResponse> pageResponse =
+                new PageImpl<>(responseContent, pageable, routePage.getTotalElements());
 
         return new RsData<>("200", "코스 목록을 조회했습니다.", pageResponse);
     }
