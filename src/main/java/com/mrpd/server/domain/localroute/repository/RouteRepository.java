@@ -5,6 +5,8 @@ import com.mrpd.server.domain.localroute.entity.Route;
 import io.lettuce.core.dynamic.annotation.Param;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -46,4 +48,8 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
 
     @Query("SELECT r FROM Route r JOIN FETCH r.routeItems ri WHERE ri.id = :routeItemId")
     Optional<Route> findByRouteItemIdWithItems(@Param("routeItemId") Long routeItemId);
+
+    Page<Route> findByRouteTagsThemeAndIsDraftFalse(Route.RouteTheme theme, Pageable pageable);
+
+    Page<Route> findByIsDraftFalse(Pageable pageable);
 }

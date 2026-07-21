@@ -24,6 +24,10 @@ import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -103,12 +107,20 @@ public class RouteController {
                 @ApiResponse(responseCode = "404", description = "목록을 조회할 수 없음")
             })
     @GetMapping
-    public RsData<List<RouteListResponse>> getList(
+    public RsData<Page<RouteListResponse>> getList(
             @Parameter(description = "필터링할 테마") @RequestParam(value = "theme", required = false)
                     Route.RouteTheme theme,
+            @Parameter(description = "페이지 번호 (0부터 시작)")
+                    @RequestParam(value = "page", defaultValue = "0")
+                    int page,
+            @Parameter(description = "한 페이지당 개수") @RequestParam(value = "size", defaultValue = "16")
+                    int size,
             @CurrentUser SecurityUser user) {
+
         Long currentUserId = (user != null) ? user.getId() : null;
-        return routeService.getList(theme, currentUserId);
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
+
+        return routeService.getList(theme, currentUserId, pageable);
     }
 
     @Operation(summary = "로컬 루트 수정")
