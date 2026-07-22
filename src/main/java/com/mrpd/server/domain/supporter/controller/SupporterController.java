@@ -191,4 +191,28 @@ public class SupporterController {
 
         return new RsData<>("200", "관리자에 의해 서포터 정보가 삭제되었습니다.");
     }
+
+    @Operation(summary = "관리자 서포터 정보 일시정지", description = "관리자가 일시정지 사유를 입력하여 여행친구를 일시정지 처리합니다.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "200", description = "일시정지 성공"),
+                @ApiResponse(responseCode = "403", description = "권한 없음"),
+                @ApiResponse(responseCode = "404", description = "서포터 정보를 찾을 수 없음")
+            })
+    @PatchMapping("/{id}/suspend")
+    public RsData<Void> suspendSupporterByAdmin(
+            @PathVariable Long id,
+            @RequestParam("reason") String reason,
+            @CurrentUser SecurityUser user) {
+
+        if (user == null
+                || !user.getAuthorities().stream()
+                        .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+            return new RsData<>("403", "관리자 권한이 필요합니다.", null);
+        }
+
+        supporterService.suspendSupporterByAdmin(id, reason);
+
+        return new RsData<>("200", "관리자에 의해 여행친구가 일시정지되었습니다.");
+    }
 }
