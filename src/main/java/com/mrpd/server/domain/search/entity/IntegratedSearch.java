@@ -140,7 +140,7 @@ public class IntegratedSearch {
                 .domainId(supporter.getId())
                 .targetId(supporter.getId())
                 .targetType("SUPPORTER")
-                .title(supporter.getName())
+                .title(supporter.getUser().getNickname())
                 .content(generateSupporterContent(supporter))
                 .tags(generateSupporterTags(supporter))
                 .imageUrl(formatUserImageUrl(supporter.getProfileImageUrl()))
@@ -149,7 +149,7 @@ public class IntegratedSearch {
     }
 
     public void updateFrom(Supporter supporter) {
-        this.title = supporter.getName();
+        this.title = supporter.getUser().getNickname();
         this.content = generateSupporterContent(supporter);
         this.tags = generateSupporterTags(supporter);
         this.imageUrl = formatUserImageUrl(supporter.getProfileImageUrl());

@@ -664,14 +664,19 @@ public class SupporterService {
             }
         }
 
-        integratedSearchRepository
-                .findByDomainTypeAndDomainId("SUPPORTER", supporter.getId())
-                .ifPresentOrElse(
-                        search -> {
-                            search.updateFrom(supporter);
-                            integratedSearchRepository.save(search);
-                        },
-                        () -> integratedSearchRepository.save(IntegratedSearch.from(supporter)));
+        if (supporter.getStatus() == Status.SUSPENDED || supporter.getStatus() == Status.PENDING) {
+             integratedSearchRepository.deleteByDomainTypeAndDomainId(
+                    "SUPPORTER", supporter.getId());
+        } else if (supporter.getStatus() == Status.APPROVED) {
+             integratedSearchRepository
+                    .findByDomainTypeAndDomainId("SUPPORTER", supporter.getId())
+                    .ifPresentOrElse(
+                            search -> {
+                                search.updateFrom(supporter);
+                                integratedSearchRepository.save(search);
+                            },
+                            () -> integratedSearchRepository.save(IntegratedSearch.from(supporter)));
+        }
 
         supporterRepository.save(supporter);
     }
@@ -984,5 +989,24 @@ public class SupporterService {
         bookMarkRepository.deleteBySupporterId(supporterId);
         supporterRepository.delete(supporter);
         supporterRepository.flush();
+    }
+
+    @Transactional
+    public void suspendSupporterByAdmin(Long supporterId, String reason) {
+        Supporter supporter =
+                supporterRepository
+                        .findById(supporterId)
+                        .orElseThrow(
+                                () ->
+                                        new BusinessLogicException(
+                                                ExceptionCode.SUPPORTER_NOT_FOUND));
+        supporter.setStatus(Status.SUSPENDED);
+        supporter.setAdminComment(reason);
+        integratedSearchRepository.deleteByDomainTypeAndDomainId(
+                "SUPPORTER", supporter.getId());
+        User author = supporter.getUser();
+        if (author != null) {
+            notificationService.sendNotification(author, DomainType.MATE, "여행친구 일시정지 알림", reason);
+        }
     }
 }
