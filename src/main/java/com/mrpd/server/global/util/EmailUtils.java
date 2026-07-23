@@ -22,14 +22,11 @@ public class EmailUtils {
         String localPart = normalized.substring(0, atIndex);
         String domainPart = normalized.substring(atIndex);
 
-        // Gmail 계열인 경우 + 기호 이후의 텍스트 제거
         if (domainPart.equals("@gmail.com") || domainPart.equals("@googlemail.com")) {
             int plusIndex = localPart.indexOf('+');
             if (plusIndex != -1) {
                 localPart = localPart.substring(0, plusIndex);
             }
-            // (선택) Gmail은 로컬 파트의 마침표(.)도 무시하므로 이를 제거할 수도 있습니다.
-            // localPart = localPart.replace(".", "");
         }
 
         return localPart + domainPart;
