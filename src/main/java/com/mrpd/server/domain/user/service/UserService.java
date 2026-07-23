@@ -22,6 +22,7 @@ import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
 import com.mrpd.server.global.jwt.TokenService;
 import com.mrpd.server.global.rsdata.RsData;
+import com.mrpd.server.global.util.EmailUtils;
 import com.mrpd.server.global.util.Ut;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
@@ -73,7 +74,8 @@ public class UserService {
     }
 
     public boolean isEmailAvailable(String email) {
-        return !userRepository.existsByEmail(email);
+        String normalizedEmail = EmailUtils.normalizeEmail(email);
+        return !userRepository.existsByEmail(normalizedEmail);
     }
 
     @Transactional
@@ -84,14 +86,17 @@ public class UserService {
             throw new BusinessLogicException(ExceptionCode.USER_ALREADY_EXISTS);
         }
 
-        if (userRepository.existsByEmail(request.getEmail())) {
+        String normalizedEmail = EmailUtils.normalizeEmail(request.getEmail());
+
+        if (userRepository.existsByEmail(normalizedEmail)) {
             throw new BusinessLogicException(ExceptionCode.EMAIL_ALREADY_EXISTS);
         }
 
         // 이메일 인증이 완료되었는지 확인 (안되었으면 예외 발생, 성공하면 증명서 파기)
-        verificationService.checkAndConsumeVerification(request.getEmail());
+        verificationService.checkAndConsumeVerification(normalizedEmail);
 
         User user = userMapper.toEntity(request);
+        user.setEmail(normalizedEmail);
 
         if (request.getLanguage() == null || request.getLanguage().isEmpty()) {
             user.setLanguage("ko");
@@ -359,7 +364,7 @@ public class UserService {
         User user = findById(userId);
 
         if (request.getEmail() != null) {
-            user.setEmail(request.getEmail());
+            user.setEmail(EmailUtils.normalizeEmail(request.getEmail()));
         }
         if (request.getNickname() != null) {
             user.setNickname(request.getNickname());
@@ -474,9 +479,10 @@ public class UserService {
      */
     @Transactional
     public RsData<FindAccountIdResponse> findAccountIdByEmail(FindAccountIdRequest request) {
-        verificationService.verifyCode(request.getEmail(), request.getCode());
+        String normalizedEmail = EmailUtils.normalizeEmail(request.getEmail());
+        verificationService.verifyCode(normalizedEmail, request.getCode());
 
-        Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
+        Optional<User> userOptional = userRepository.findByEmail(normalizedEmail);
 
         if (userOptional.isEmpty()) {
             throw new BusinessLogicException(ExceptionCode.USER_NOT_FOUND);
