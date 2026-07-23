@@ -11,5 +11,5 @@ public interface NotificationService {
     void sendNotificationToAdmins(DomainType domain, String targetTitle, String message);
 
     // 여행친구/고수에게 문의 알림톡 발송
-    void sendInquiryAlimtalk(Long senderId, Long receiverId);
+    void sendInquiryAlimtalk(Long senderId, Long receiverId, String message);
 }

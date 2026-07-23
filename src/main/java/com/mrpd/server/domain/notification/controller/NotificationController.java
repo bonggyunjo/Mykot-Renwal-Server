@@ -52,10 +52,11 @@ public class NotificationController {
 
     @PostMapping("/inquiry")
     public RsData<Void> sendInquiryNotification(
-            @CurrentUser SecurityUser user,
-            @RequestBody InquiryNotificationRequest request) {
-        
-        notificationService.sendInquiryAlimtalk(user.getId(), request.getTargetUserId());
+            @CurrentUser SecurityUser user, @RequestBody InquiryNotificationRequest request) {
+
+        // 프론트엔드에서 더 이상 호출하지 않지만 하위 호환성을 위해 유지.
+        notificationService.sendInquiryAlimtalk(
+                user.getId(), request.getTargetUserId(), "새로운 문의가 접수되었습니다.");
         return new RsData<>("200", "문의 알림이 요청되었습니다.", null);
     }
 
@@ -64,7 +65,8 @@ public class NotificationController {
         private Long targetUserId;
     }
 
-    private final com.mrpd.server.domain.notification.service.NotificationService notificationService;
+    private final com.mrpd.server.domain.notification.service.NotificationService
+            notificationService;
 
     @lombok.Getter
     public static class NotificationDto {
