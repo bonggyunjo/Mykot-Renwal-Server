@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+import com.mrpd.server.global.util.EmailUtils;
 
 @Slf4j
 @Service
@@ -47,17 +48,18 @@ public class VerificationService {
      * @param type 요청 타입 (SIGNUP, RESET 등)
      */
     public RsData<?> sendVerificationCode(String email, String type) {
+        String normalizedEmail = EmailUtils.normalizeEmail(email);
 
-        if (!"SIGNUP".equalsIgnoreCase(type) && !userRepository.existsByEmail(email)) {
+        if (!"SIGNUP".equalsIgnoreCase(type) && !userRepository.existsByEmail(normalizedEmail)) {
             throw new BusinessLogicException(ExceptionCode.USER_NOT_FOUND);
         }
 
-        if ("SIGNUP".equalsIgnoreCase(type) && userRepository.existsByEmail(email)) {
+        if ("SIGNUP".equalsIgnoreCase(type) && userRepository.existsByEmail(normalizedEmail)) {
             throw new BusinessLogicException(ExceptionCode.EMAIL_ALREADY_EXISTS);
         }
 
         String code = createCode();
-        String key = KEY_PREFIX + email;
+        String key = KEY_PREFIX + normalizedEmail;
 
         stringRedisTemplate.opsForValue().set(key, code, CODE_EXPIRATION);
         log.info("인증 코드 Redis 저장: Key={}, Value={}", key, code);
@@ -65,7 +67,7 @@ public class VerificationService {
         String subject = "[마이콧] 요청하신 인증 코드입니다.";
         String text = "인증 코드: " + code + "\n본 인증 코드는 3분간 유효합니다.";
 
-        emailService.sendEmail(email, subject, text);
+        emailService.sendEmail(normalizedEmail, subject, text);
         return new RsData<>("201", "인증 메일이 발송되었습니다.");
     }
 
@@ -77,7 +79,8 @@ public class VerificationService {
      * @return 인증 성공 여부 (예외 기반으로 변경)
      */
     public RsData<?> verifyCode(String email, String code) {
-        String key = KEY_PREFIX + email;
+        String normalizedEmail = EmailUtils.normalizeEmail(email);
+        String key = KEY_PREFIX + normalizedEmail;
         String redisCode = stringRedisTemplate.opsForValue().get(key);
 
         if (redisCode == null) {
@@ -90,7 +93,7 @@ public class VerificationService {
 
         stringRedisTemplate.delete(key);
 
-        String verifiedKey = VERIFIED_PREFIX + email;
+        String verifiedKey = VERIFIED_PREFIX + normalizedEmail;
         stringRedisTemplate.opsForValue().set(verifiedKey, "true", VERIFIED_EXPIRATION);
 
         return new RsData<>("201", "인증되었습니다.");
@@ -102,7 +105,8 @@ public class VerificationService {
      * @param email 검증할 이메일
      */
     public void checkAndConsumeVerification(String email) {
-        String verifiedKey = VERIFIED_PREFIX + email;
+        String normalizedEmail = EmailUtils.normalizeEmail(email);
+        String verifiedKey = VERIFIED_PREFIX + normalizedEmail;
         String val = stringRedisTemplate.opsForValue().get(verifiedKey);
         if (val == null) {
             throw new BusinessLogicException(ExceptionCode.EMAIL_NOT_VERIFIED);
