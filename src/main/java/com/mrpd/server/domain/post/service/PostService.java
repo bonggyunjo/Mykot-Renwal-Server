@@ -514,8 +514,15 @@ public class PostService {
 
         String lowerText = text.toLowerCase();
         for (String profanity : PROFANITY_WORDS) {
-            if (lowerText.contains(profanity.toLowerCase())) {
-                throw new BusinessLogicException(ExceptionCode.PROFANITY_DETECTED);
+            String p = profanity.toLowerCase();
+            if (p.matches("^[a-z]+$")) {
+                if (java.util.regex.Pattern.compile("\\b" + p + "\\b").matcher(lowerText).find()) {
+                    throw new BusinessLogicException(ExceptionCode.PROFANITY_DETECTED);
+                }
+            } else {
+                if (lowerText.contains(p)) {
+                    throw new BusinessLogicException(ExceptionCode.PROFANITY_DETECTED);
+                }
             }
         }
     }

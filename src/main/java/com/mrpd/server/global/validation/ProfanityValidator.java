@@ -9,7 +9,7 @@ public class ProfanityValidator implements ConstraintValidator<NoProfanity, Stri
 
     private static final List<String> PROFANITY_WORDS =
             Arrays.asList(
-                    "fuck", "shit", "ㅅㅂ", "ㅂㅅ", "ㄲㅈ", "개새끼", "좆", "븅신", "미친", "자살", "ㅈㅇ", "ㄱㅅ",
+                    "ㅅㅂ", "ㅂㅅ", "ㄲㅈ", "개새끼", "좆", "븅신", "미친", "자살", "ㅈㅇ", "ㄱㅅ",
                     "보지", "섹스", "야동", "김치녀", "한남충", "틀딱", "장애인", "흑인", "게이", "바카라", "토토",
                     "먹튀", "카지노", "대마", "성매매", "씨발", "시발", "존나", "졸라", "썅", "느금", "미친놈", "미친년", "일베",
                     "메갈", "꼴페미", "맘충", "개독", "짱깨", "쪽바리", "고수익", "재택알바", "당일지급", "텔레그램", "카톡문의",
@@ -28,8 +28,18 @@ public class ProfanityValidator implements ConstraintValidator<NoProfanity, Stri
         String lowerValue = value.toLowerCase();
 
         for (String profanity : PROFANITY_WORDS) {
-            if (lowerValue.contains(profanity.toLowerCase())) {
-                return false;
+            String p = profanity.toLowerCase();
+            
+            // 영어 단어(알파벳)인 경우, 다른 단어의 일부로 쓰였을 때 차단되지 않도록 단어 경계(\b) 검사
+            if (p.matches("^[a-z]+$")) {
+                if (java.util.regex.Pattern.compile("\\b" + p + "\\b").matcher(lowerValue).find()) {
+                    return false;
+                }
+            } else {
+                // 한국어 비속어는 기존처럼 포함 여부로만 검사
+                if (lowerValue.contains(p)) {
+                    return false;
+                }
             }
         }
 
