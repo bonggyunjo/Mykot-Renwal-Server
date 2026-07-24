@@ -92,7 +92,6 @@ public class UserService {
             throw new BusinessLogicException(ExceptionCode.EMAIL_ALREADY_EXISTS);
         }
 
-        // 이메일 인증이 완료되었는지 확인 (안되었으면 예외 발생, 성공하면 증명서 파기)
         verificationService.checkAndConsumeVerification(normalizedEmail);
 
         User user = userMapper.toEntity(request);
@@ -617,40 +616,46 @@ public class UserService {
             String nickname,
             String name,
             String phone) {
-        return userRepository
-                .findByEmail(email)
-                .map(
-                        user -> {
-                            if (user.getSsoProvider() != null
-                                    && !user.getSsoProvider().equals(provider)) {
-                                throw new BusinessLogicException(
-                                        ExceptionCode.EMAIL_ALREADY_EXISTS);
-                            }
-                            if (user.getSsoProvider() == null) {
-                                user.setSsoProvider(provider);
-                                return userRepository.save(user);
-                            }
-                            if (name != null && (user.getName() == null)) {
-                                user.setName(name);
-                            }
-                            return user;
-                        })
-                .orElseGet(
-                        () -> {
-                            return userRepository.save(
-                                    User.builder()
-                                            .accountId(provider + "_" + accountId)
-                                            .email(email)
-                                            .nickname(
-                                                    nickname != null
-                                                            ? nickname
-                                                            : provider + "_" + accountId)
-                                            .ssoProvider(provider)
-                                            .name(name)
-                                            .phone(phone)
-                                            .roles(new HashSet<>(Set.of(Role.GUEST)))
-                                            .build());
-                        });
+
+        String fullAccountId = provider + "_" + accountId;
+
+        Optional<User> existingUser = userRepository.findByAccountId(fullAccountId);
+        if (existingUser.isPresent()) {
+            User user = existingUser.get();
+            if (name != null && user.getName() == null) {
+                user.setName(name);
+                userRepository.save(user);
+            }
+            return user;
+        }
+
+        if (email != null && !email.isBlank()) {
+            Optional<User> userByEmail = userRepository.findByEmail(email);
+            if (userByEmail.isPresent()) {
+                User user = userByEmail.get();
+                if (user.getSsoProvider() != null && !user.getSsoProvider().equals(provider)) {
+                    throw new BusinessLogicException(ExceptionCode.EMAIL_ALREADY_EXISTS);
+                }
+                if (user.getSsoProvider() == null) {
+                    user.setSsoProvider(provider);
+                }
+                if (name != null && user.getName() == null) {
+                    user.setName(name);
+                }
+                return userRepository.save(user);
+            }
+        }
+
+        return userRepository.save(
+                User.builder()
+                        .accountId(fullAccountId)
+                        .email(email)
+                        .nickname(nickname != null ? nickname : fullAccountId)
+                        .ssoProvider(provider)
+                        .name(name)
+                        .phone(phone)
+                        .roles(new HashSet<>(Set.of(Role.GUEST)))
+                        .build());
     }
 
     /**
