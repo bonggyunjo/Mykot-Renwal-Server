@@ -616,7 +616,7 @@ public class UserService {
             String nickname,
             String name,
             String phone) {
-        
+
         String fullAccountId = provider + "_" + accountId;
 
         Optional<User> existingUser = userRepository.findByAccountId(fullAccountId);
