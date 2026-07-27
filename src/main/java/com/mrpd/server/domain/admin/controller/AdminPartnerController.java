@@ -13,6 +13,7 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @Tag(name = "관리자 - 베네핏 파트너 관리", description = "관리자 전용 베네핏 파트너 관리 API")
 @RestController
@@ -60,8 +61,11 @@ public class AdminPartnerController {
     @Operation(summary = "베네핏 파트너 정보 수정", description = "관리자가 베네핏 파트너 정보를 수정합니다.")
     public RsData<?> updatePartner(
             @Parameter(description = "베네핏 파트너 ID", required = true) @PathVariable Long partnerId,
-            @RequestBody UpdateBenefitPartnerRequest request) {
-        return adminPartnerService.updatePartner(partnerId, request);
+            @RequestPart UpdateBenefitPartnerRequest request,
+            @RequestPart(value = "mainImage", required = false) MultipartFile mainImage,
+            @RequestPart(value = "detailImages", required = false) List<MultipartFile> detailImages,
+            @RequestPart(value = "menuImages", required = false) List<MultipartFile> menuImages) {
+        return adminPartnerService.updatePartner(partnerId, request,  mainImage, detailImages, menuImages);
     }
 
     @DeleteMapping("/{partnerId}")
