@@ -42,11 +42,13 @@ public class AdminPartnerService {
 
     /** 관리자 전용: 베네핏 파트너 정보 수정 권한 체크는 컨트롤러에서 @PreAuthorize로 처리 */
     public RsData<BenefitPartnerDetailResponse> updatePartner(
-            Long partnerId, UpdateBenefitPartnerRequest request,
+            Long partnerId,
+            UpdateBenefitPartnerRequest request,
             @RequestPart(value = "mainImage", required = false) MultipartFile mainImage,
             @RequestPart(value = "detailImages", required = false) List<MultipartFile> detailImages,
             @RequestPart(value = "menuImages", required = false) List<MultipartFile> menuImages) {
-        return benefitPartnerService.updateBenefitPartnerByAdmin(partnerId, request,  mainImage, detailImages, menuImages);
+        return benefitPartnerService.updateBenefitPartnerByAdmin(
+                partnerId, request, mainImage, detailImages, menuImages);
     }
 
     /** 관리자 전용: 베네핏 파트너 정보 삭제 권한 체크는 컨트롤러에서 @PreAuthorize로 처리 */

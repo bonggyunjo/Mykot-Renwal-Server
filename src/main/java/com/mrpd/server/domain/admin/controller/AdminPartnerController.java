@@ -65,7 +65,8 @@ public class AdminPartnerController {
             @RequestPart(value = "mainImage", required = false) MultipartFile mainImage,
             @RequestPart(value = "detailImages", required = false) List<MultipartFile> detailImages,
             @RequestPart(value = "menuImages", required = false) List<MultipartFile> menuImages) {
-        return adminPartnerService.updatePartner(partnerId, request,  mainImage, detailImages, menuImages);
+        return adminPartnerService.updatePartner(
+                partnerId, request, mainImage, detailImages, menuImages);
     }
 
     @DeleteMapping("/{partnerId}")
