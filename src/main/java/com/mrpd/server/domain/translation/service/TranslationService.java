@@ -109,6 +109,7 @@ public class TranslationService {
         Map<String, Object> requestBody = new HashMap<>();
         requestBody.put("q", texts);
         requestBody.put("target", targetLang);
+        requestBody.put("format", "text");
 
         try {
             Map<String, Object> response = restTemplate.postForObject(url, requestBody, Map.class);
@@ -187,6 +188,8 @@ public class TranslationService {
                 .replace("&amp;", "&")
                 .replace("&lt;", "<")
                 .replace("&gt;", ">")
-                .replace("&#x2F;", "/");
+                .replace("&#x2F;", "/")
+                .replace("\r\n", "\n")
+                .replace("\\n", "\n");
     }
 }

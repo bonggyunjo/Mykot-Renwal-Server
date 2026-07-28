@@ -7,7 +7,6 @@ import lombok.Builder;
 import lombok.Getter;
 
 /** 댓글 요약 정보 응답 DTO 댓글 목록 조회 및 게시글 조회 시 댓글 정보를 포함할 때 사용됩니다. */
-@Translate
 @Builder
 @Getter
 @Schema(description = "게시글 댓글 요약 정보 응답 데이터")
@@ -16,6 +15,7 @@ public class PostCommentSummaryResponse {
     @Schema(description = "댓글 고유 식별자(ID)", example = "101")
     private Long id;
 
+    @Translate
     @Schema(description = "댓글 내용", example = "정말 유익한 정보네요! 감사합니다.")
     private String comment;
 
