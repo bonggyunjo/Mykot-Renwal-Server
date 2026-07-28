@@ -7,7 +7,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
-@Translate
+
 @Getter
 @Setter
 @Builder
@@ -26,9 +26,11 @@ public class UserListResponse {
     @Schema(description = "가입 일시", example = "2026-01-19T14:00:00")
     private Instant createdAt;
 
+    @Translate(type = Translate.TranslationType.NICKNAME)
     @Schema(description = "닉네임", example = "마이콧매니아")
     private String nickName;
 
+    @Translate
     @Schema(description = "사용자 실명", example = "홍길동")
     private String name;
 

@@ -21,9 +21,27 @@ public class TranslationService {
 
     private final TranslationCacheRepository repository;
     private final RestTemplate restTemplate;
+    private final RomanizerService romanizerService;
 
     @Value("${google.api.key}")
     private String apiKey;
+
+    public Map<String, String> translateNicknameBulk(List<String> nicknames) {
+        if (nicknames == null || nicknames.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        Map<String, String> resultMap = new HashMap<>();
+
+        for (String nickname : nicknames) {
+            if (nickname != null && !nickname.isBlank()) {
+                String converted = romanizerService.convertToRoman(nickname);
+                resultMap.put(nickname, converted);
+            }
+        }
+
+        return resultMap;
+    }
 
     /** 단일 텍스트 번역 */
     public String translate(String text, String targetLang) {

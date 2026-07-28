@@ -22,7 +22,7 @@ public class PostSummaryResponse {
     @Schema(description = "작성자 고유 식별자(ID)", example = "5")
     private Long userId;
 
-    @Translate
+    @Translate(type = Translate.TranslationType.NICKNAME)
     @Schema(description = "작성자 닉네임", example = "마이콧매니아")
     private String author;
 

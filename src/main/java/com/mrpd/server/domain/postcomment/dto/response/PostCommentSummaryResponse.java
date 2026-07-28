@@ -19,6 +19,7 @@ public class PostCommentSummaryResponse {
     @Schema(description = "댓글 내용", example = "정말 유익한 정보네요! 감사합니다.")
     private String comment;
 
+    @Translate(type = Translate.TranslationType.NICKNAME)
     @Schema(description = "작성자 닉네임", example = "마이콧매니아")
     private String author;
 
