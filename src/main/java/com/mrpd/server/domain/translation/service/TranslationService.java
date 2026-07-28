@@ -26,12 +26,21 @@ public class TranslationService {
     @Value("${google.api.key}")
     private String apiKey;
 
-    public Map<String, String> translateNicknameBulk(List<String> nicknames) {
+    public Map<String, String> translateNicknameBulk(List<String> nicknames, String targetLang) {
         if (nicknames == null || nicknames.isEmpty()) {
             return Collections.emptyMap();
         }
 
         Map<String, String> resultMap = new HashMap<>();
+
+        if ("ko".equalsIgnoreCase(targetLang)) {
+            for (String nickname : nicknames) {
+                if (nickname != null && !nickname.isBlank()) {
+                    resultMap.put(nickname, nickname);
+                }
+            }
+            return resultMap;
+        }
 
         for (String nickname : nicknames) {
             if (nickname != null && !nickname.isBlank()) {
