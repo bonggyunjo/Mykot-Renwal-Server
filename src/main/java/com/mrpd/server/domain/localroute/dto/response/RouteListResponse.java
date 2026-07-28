@@ -42,6 +42,7 @@ public class RouteListResponse {
     @Schema(description = "요약 태그 리스트")
     private List<String> tags;
 
+    @Translate(type = Translate.TranslationType.NICKNAME)
     @Setter
     @Schema(description = "작성자 닉네임")
     private String authorName;

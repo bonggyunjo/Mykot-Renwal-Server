@@ -21,9 +21,27 @@ public class TranslationService {
 
     private final TranslationCacheRepository repository;
     private final RestTemplate restTemplate;
+    private final RomanizerService romanizerService;
 
     @Value("${google.api.key}")
     private String apiKey;
+
+    public Map<String, String> translateNicknameBulk(List<String> nicknames) {
+        if (nicknames == null || nicknames.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        Map<String, String> resultMap = new HashMap<>();
+
+        for (String nickname : nicknames) {
+            if (nickname != null && !nickname.isBlank()) {
+                String converted = romanizerService.convertToRoman(nickname);
+                resultMap.put(nickname, converted);
+            }
+        }
+
+        return resultMap;
+    }
 
     /** 단일 텍스트 번역 */
     public String translate(String text, String targetLang) {
@@ -109,6 +127,7 @@ public class TranslationService {
         Map<String, Object> requestBody = new HashMap<>();
         requestBody.put("q", texts);
         requestBody.put("target", targetLang);
+        requestBody.put("format", "text");
 
         try {
             Map<String, Object> response = restTemplate.postForObject(url, requestBody, Map.class);
@@ -187,6 +206,8 @@ public class TranslationService {
                 .replace("&amp;", "&")
                 .replace("&lt;", "<")
                 .replace("&gt;", ">")
-                .replace("&#x2F;", "/");
+                .replace("&#x2F;", "/")
+                .replace("\r\n", "\n")
+                .replace("\\n", "\n");
     }
 }

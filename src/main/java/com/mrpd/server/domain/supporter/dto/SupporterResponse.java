@@ -25,7 +25,7 @@ public class SupporterResponse {
     @Schema(description = "성명", example = "홍길동")
     private String name;
 
-    @Translate
+    @Translate(type = Translate.TranslationType.NICKNAME)
     @Schema(description = "닉네임", example = "홍길동")
     private String nickname;
 

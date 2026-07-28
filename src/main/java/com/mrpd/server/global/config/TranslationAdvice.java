@@ -25,9 +25,11 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
 
     private abstract static class TranslationTarget {
         String text;
+        Translate.TranslationType type;
 
-        public TranslationTarget(String text) {
+        public TranslationTarget(String text, Translate.TranslationType type) {
             this.text = text;
+            this.type = type;
         }
 
         public abstract void update(String translated);
@@ -52,7 +54,7 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
                 ((ServletServerHttpRequest) request).getServletRequest();
         String targetLang = servletRequest.getHeader("X-Target-Lang");
 
-        if (targetLang == null || targetLang.equals("ko") || body == null) {
+        if (targetLang == null || body == null) {
             return body;
         }
 
@@ -61,14 +63,42 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
 
         if (targets.isEmpty()) return body;
 
-        List<String> textsToTranslate = targets.stream().map(t -> t.text).distinct().toList();
-        Map<String, String> translatedMap =
-                translationService.translateBulk(textsToTranslate, targetLang);
+        List<TranslationTarget> generalTargets = new ArrayList<>();
+        List<TranslationTarget> nicknameTargets = new ArrayList<>();
 
         for (TranslationTarget target : targets) {
-            String translated = translatedMap.get(target.text);
-            if (translated != null) {
-                target.update(translated);
+            if (target.type == Translate.TranslationType.NICKNAME) {
+                nicknameTargets.add(target);
+            } else {
+                generalTargets.add(target);
+            }
+        }
+
+        if (!generalTargets.isEmpty()) {
+            List<String> textsToTranslate =
+                    generalTargets.stream().map(t -> t.text).distinct().toList();
+            Map<String, String> translatedMap =
+                    translationService.translateBulk(textsToTranslate, targetLang);
+
+            for (TranslationTarget target : generalTargets) {
+                String translated = translatedMap.get(target.text);
+                if (translated != null) {
+                    target.update(translated);
+                }
+            }
+        }
+
+        if (!nicknameTargets.isEmpty()) {
+            List<String> nicknamesToTranslate =
+                    nicknameTargets.stream().map(t -> t.text).distinct().toList();
+            Map<String, String> translatedMap =
+                    translationService.translateNicknameBulk(nicknamesToTranslate);
+
+            for (TranslationTarget target : nicknameTargets) {
+                String translated = translatedMap.get(target.text);
+                if (translated != null) {
+                    target.update(translated);
+                }
             }
         }
 
@@ -81,7 +111,6 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
         if (obj instanceof String
                 || obj.getClass().isPrimitive()
                 || obj instanceof Number
-                || obj instanceof Boolean
                 || obj.getClass().isEnum()) {
             return;
         }
@@ -115,6 +144,7 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
         }
 
         boolean isClassAnnotated = clazz.isAnnotationPresent(Translate.class);
+        Translate classAnnotation = clazz.getAnnotation(Translate.class);
 
         while (clazz != null && !clazz.getName().equals("java.lang.Object")) {
             for (Field field : clazz.getDeclaredFields()) {
@@ -126,10 +156,19 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
                     boolean isTargetField =
                             isClassAnnotated || field.isAnnotationPresent(Translate.class);
 
-                    if (value instanceof String text) {
-                        if (isTargetField) {
+                    if (isTargetField) {
+                        Translate fieldAnnotation = field.getAnnotation(Translate.class);
+                        Translate.TranslationType type = Translate.TranslationType.GENERAL;
+
+                        if (fieldAnnotation != null) {
+                            type = fieldAnnotation.type();
+                        } else if (classAnnotation != null) {
+                            type = classAnnotation.type();
+                        }
+
+                        if (value instanceof String text) {
                             targets.add(
-                                    new TranslationTarget(text) {
+                                    new TranslationTarget(text, type) {
                                         @Override
                                         public void update(String translated) {
                                             try {
@@ -138,48 +177,48 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
                                             }
                                         }
                                     });
-                        }
-                    } else if (value instanceof String[] array) {
-                        if (isTargetField) {
+                        } else if (value instanceof String[] array) {
                             for (int i = 0; i < array.length; i++) {
                                 if (array[i] == null) continue;
                                 final int index = i;
                                 targets.add(
-                                        new TranslationTarget(array[i]) {
+                                        new TranslationTarget(array[i], type) {
                                             @Override
                                             public void update(String translated) {
                                                 array[index] = translated;
                                             }
                                         });
                             }
-                        }
-                    } else if (value instanceof List<?> list && !list.isEmpty()) {
-                        if (isTargetField && list.get(0) instanceof String) {
-                            for (int i = 0; i < list.size(); i++) {
-                                final int index = i;
-                                String originalText = (String) list.get(i);
-                                if (originalText == null) continue;
+                        } else if (value instanceof List<?> list && !list.isEmpty()) {
+                            if (list.get(0) instanceof String) {
+                                for (int i = 0; i < list.size(); i++) {
+                                    final int index = i;
+                                    String originalText = (String) list.get(i);
+                                    if (originalText == null) continue;
 
-                                targets.add(
-                                        new TranslationTarget(originalText) {
-                                            @Override
-                                            public void update(String translated) {
-                                                try {
-                                                    List<String> currentList =
-                                                            (List<String>) field.get(obj);
-
+                                    targets.add(
+                                            new TranslationTarget(originalText, type) {
+                                                @Override
+                                                public void update(String translated) {
                                                     try {
-                                                        currentList.set(index, translated);
-                                                    } catch (UnsupportedOperationException e) {
-                                                        List<String> mutableList =
-                                                                new ArrayList<>(currentList);
-                                                        mutableList.set(index, translated);
-                                                        field.set(obj, mutableList);
+                                                        List<String> currentList =
+                                                                (List<String>) field.get(obj);
+
+                                                        try {
+                                                            currentList.set(index, translated);
+                                                        } catch (UnsupportedOperationException e) {
+                                                            List<String> mutableList =
+                                                                    new ArrayList<>(currentList);
+                                                            mutableList.set(index, translated);
+                                                            field.set(obj, mutableList);
+                                                        }
+                                                    } catch (Exception ignored) {
                                                     }
-                                                } catch (Exception ignored) {
                                                 }
-                                            }
-                                        });
+                                            });
+                                }
+                            } else {
+                                collectTargets(value, targets, visited);
                             }
                         } else {
                             collectTargets(value, targets, visited);
