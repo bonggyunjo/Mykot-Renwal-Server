@@ -54,7 +54,7 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
                 ((ServletServerHttpRequest) request).getServletRequest();
         String targetLang = servletRequest.getHeader("X-Target-Lang");
 
-        if (targetLang == null ||  body == null) {
+        if (targetLang == null || body == null) {
             return body;
         }
 
@@ -75,7 +75,8 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
         }
 
         if (!generalTargets.isEmpty()) {
-            List<String> textsToTranslate = generalTargets.stream().map(t -> t.text).distinct().toList();
+            List<String> textsToTranslate =
+                    generalTargets.stream().map(t -> t.text).distinct().toList();
             Map<String, String> translatedMap =
                     translationService.translateBulk(textsToTranslate, targetLang);
 
@@ -88,7 +89,8 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
         }
 
         if (!nicknameTargets.isEmpty()) {
-            List<String> nicknamesToTranslate = nicknameTargets.stream().map(t -> t.text).distinct().toList();
+            List<String> nicknamesToTranslate =
+                    nicknameTargets.stream().map(t -> t.text).distinct().toList();
             Map<String, String> translatedMap =
                     translationService.translateNicknameBulk(nicknamesToTranslate);
 
@@ -155,7 +157,7 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
                             isClassAnnotated || field.isAnnotationPresent(Translate.class);
 
                     if (isTargetField) {
-                         Translate fieldAnnotation = field.getAnnotation(Translate.class);
+                        Translate fieldAnnotation = field.getAnnotation(Translate.class);
                         Translate.TranslationType type = Translate.TranslationType.GENERAL;
 
                         if (fieldAnnotation != null) {
