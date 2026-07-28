@@ -92,7 +92,7 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
             List<String> nicknamesToTranslate =
                     nicknameTargets.stream().map(t -> t.text).distinct().toList();
             Map<String, String> translatedMap =
-                    translationService.translateNicknameBulk(nicknamesToTranslate,targetLang);
+                    translationService.translateNicknameBulk(nicknamesToTranslate, targetLang);
 
             for (TranslationTarget target : nicknameTargets) {
                 String translated = translatedMap.get(target.text);
