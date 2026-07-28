@@ -54,7 +54,7 @@ public class TranslationAdvice implements ResponseBodyAdvice<Object> {
                 ((ServletServerHttpRequest) request).getServletRequest();
         String targetLang = servletRequest.getHeader("X-Target-Lang");
 
-        if (targetLang == null || targetLang.equals("ko") || body == null) {
+        if (targetLang == null ||  body == null) {
             return body;
         }
 
