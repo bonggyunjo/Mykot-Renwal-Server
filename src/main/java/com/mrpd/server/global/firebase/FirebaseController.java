@@ -1,6 +1,5 @@
 package com.mrpd.server.global.firebase;
 
-import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.rsdata.RsData;
 import com.mrpd.server.global.security.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,7 +32,8 @@ public class FirebaseController {
             description = "로그인한 사용자의 UID를 기반으로 Firebase Firestore 접근용 커스텀 토큰을 발급합니다.")
     @GetMapping("/token")
     public ResponseEntity<RsData<Map<String, String>>> getFirebaseToken(
-            @Parameter(hidden = true) @CurrentUser com.mrpd.server.global.security.SecurityUser user) {
+            @Parameter(hidden = true) @CurrentUser
+                    com.mrpd.server.global.security.SecurityUser user) {
         String customToken = firebaseService.createCustomToken(user.getId());
         Map<String, String> data = new HashMap<>();
         data.put("firebaseToken", customToken);
@@ -44,7 +44,8 @@ public class FirebaseController {
     @Operation(summary = "채팅 푸시 알림 전송", description = "특정 사용자에게 채팅 메시지 도착 알림을 FCM을 통해 전송합니다.")
     @PostMapping("/push/chat")
     public ResponseEntity<RsData<String>> sendChatPushNotification(
-            @Parameter(hidden = true) @CurrentUser com.mrpd.server.global.security.SecurityUser user,
+            @Parameter(hidden = true) @CurrentUser
+                    com.mrpd.server.global.security.SecurityUser user,
             @Parameter(description = "수신자 ID(Long)") @RequestParam Long receiverId,
             @Parameter(description = "발신자 이름") @RequestParam String senderName,
             @Parameter(description = "메시지 내용") @RequestParam String message,
