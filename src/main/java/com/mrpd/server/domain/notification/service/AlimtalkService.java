@@ -73,20 +73,13 @@ public class AlimtalkService {
 
             // Variables for the template
             HashMap<String, String> variables = new HashMap<>();
-            variables.put("#{상대방명}", senderName);
-
-            String truncatedMessage = messageContent;
-            if (truncatedMessage != null && truncatedMessage.length() > 20) {
-                truncatedMessage = truncatedMessage.substring(0, 20) + "...";
-            }
-            variables.put("#{대화내용}", truncatedMessage != null ? truncatedMessage : "");
-
             String currentTime =
                     java.time.LocalDateTime.now()
                             .format(
                                     java.time.format.DateTimeFormatter.ofPattern(
                                             "yyyy-MM-dd HH:mm"));
-            variables.put("#{메시지수신일시}", currentTime);
+            variables.put("#{문의자명}", senderName);
+            variables.put("#{문의접수일시}", currentTime);
 
             kakaoOption.setVariables(variables);
 
