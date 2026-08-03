@@ -16,12 +16,14 @@ import org.springframework.stereotype.Repository;
 public interface RouteRepository extends JpaRepository<Route, Long> {
 
     @EntityGraph(attributePaths = {"user", "routeTags"})
+    List<Route> findByIsDraftFalseAndStatus(Route.RouteStatus status);
+
     List<Route> findByIsDraftFalse();
 
     @Query(
             "SELECT DISTINCT r FROM Route r "
                     + "JOIN r.routeTags t "
-                    + "WHERE t.theme = :theme AND r.isDraft = false")
+                    + "WHERE t.theme = :theme AND r.isDraft = false AND r.status = com.mrpd.server.domain.localroute.entity.Route.RouteStatus.APPROVED")
     List<Route> findByRouteTagsThemeAndIsDraftFalse(@Param("theme") Route.RouteTheme theme);
 
     List<Route> findByUserIdOrderByIdDesc(Long userId);
@@ -32,7 +34,7 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
 
     @Query(
             "SELECT new com.mrpd.server.domain.localroute.dto.response.RouteListResponse$SitemapDto(r.id, r.modifiedAt) "
-                    + "FROM Route r WHERE r.isDraft = false")
+                    + "FROM Route r WHERE r.isDraft = false AND r.status = com.mrpd.server.domain.localroute.entity.Route.RouteStatus.APPROVED")
     List<RouteListResponse.SitemapDto> findSitemapData();
 
     long countByUserId(Long userId);
@@ -49,7 +51,8 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
     @Query("SELECT r FROM Route r JOIN FETCH r.routeItems ri WHERE ri.id = :routeItemId")
     Optional<Route> findByRouteItemIdWithItems(@Param("routeItemId") Long routeItemId);
 
-    Page<Route> findByRouteTagsThemeAndIsDraftFalse(Route.RouteTheme theme, Pageable pageable);
+    Page<Route> findByRouteTagsThemeAndIsDraftFalseAndStatus(
+            Route.RouteTheme theme, Route.RouteStatus status, Pageable pageable);
 
-    Page<Route> findByIsDraftFalse(Pageable pageable);
+    Page<Route> findByIsDraftFalseAndStatus(Route.RouteStatus status, Pageable pageable);
 }

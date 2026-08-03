@@ -192,4 +192,23 @@ public class Route extends BaseEntity {
     @Column(nullable = false)
     @Builder.Default
     private boolean isDraft = false;
+
+    @Getter
+    @RequiredArgsConstructor
+    public enum RouteStatus {
+        APPROVED("승인"),
+        PAUSED("일시정지");
+
+        private final String description;
+    }
+
+    /** 상태값 (기본값: 승인) */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private RouteStatus status = RouteStatus.APPROVED;
+
+    public void updateStatus(RouteStatus status) {
+        this.status = status;
+    }
 }

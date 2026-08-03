@@ -1,6 +1,7 @@
 package com.mrpd.server.domain.localroute.controller;
 
 import com.mrpd.server.domain.localroute.dto.request.CreateRouteRequest;
+import com.mrpd.server.domain.localroute.dto.request.UpdateRouteStatusRequest;
 import com.mrpd.server.domain.localroute.dto.response.MultiRouteRecommendationResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteDetailResponse;
 import com.mrpd.server.domain.localroute.dto.response.RouteListResponse;
@@ -228,5 +229,48 @@ public class RouteController {
         routeService.deleteRouteByAdmin(id, reason);
 
         return new RsData<>("200", "관리자에 의해 루트가 삭제되었습니다.", null);
+    }
+
+    @Operation(
+            summary = "관리자 전용 코스 목록 조회",
+            description = "관리자가 상태(PAUSED, APPROVED 등)별 코스 목록을 조회합니다.")
+    @GetMapping("/admin/list")
+    public RsData<List<RouteListResponse>> getAdminRoutesList(
+            @RequestParam(value = "status", required = false) Route.RouteStatus status,
+            @CurrentUser SecurityUser user) {
+
+        if (user == null
+                || user.getAuthorities().stream()
+                        .noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+            return new RsData<>("403", "관리자 권한이 필요합니다.", null);
+        }
+
+        return routeService.getAdminRoutesList(status);
+    }
+
+    @Operation(summary = "관리자 로컬 루트 상태 변경", description = "관리자가 특정 코스의 상태(승인, 일시정지 등)를 변경합니다.")
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "200", description = "상태 변경 성공"),
+                @ApiResponse(responseCode = "403", description = "관리자 권한 없음"),
+                @ApiResponse(responseCode = "404", description = "해당 루트를 찾을 수 없음")
+            })
+    @PatchMapping("/{id}/status")
+    public RsData<?> updateRouteStatus(
+            @Parameter(description = "상태를 변경할 루트의 ID") @PathVariable("id") Long id,
+            @RequestBody UpdateRouteStatusRequest request,
+            @CurrentUser SecurityUser user) {
+
+        if (user == null
+                || user.getAuthorities().stream()
+                        .noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+            return new RsData<>("403", "관리자 권한이 필요합니다.", null);
+        }
+
+        if (request.getStatus() == null) {
+            return new RsData<>("400", "변경할 상태값을 입력해주세요.", null);
+        }
+
+        return routeService.updateRouteStatusByAdmin(id, request.getStatus(), user.getId());
     }
 }

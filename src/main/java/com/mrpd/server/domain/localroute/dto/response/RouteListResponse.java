@@ -73,6 +73,9 @@ public class RouteListResponse {
 
     private Boolean isBookmarked;
 
+    @Schema(description = "코스 노출 상태 (APPROVED, PAUSED)")
+    private Route.RouteStatus status;
+
     public static RouteListResponse from(
             Route route,
             FileStorageService fileStorageService,
@@ -100,6 +103,7 @@ public class RouteListResponse {
                 .userProfileUrl(userProfileUrl)
                 .modifiedAt(route.getModifiedAt())
                 .isDraft(route.isDraft())
+                .status(route.getStatus())
                 .placeNames(
                         route.getRouteItems().stream()
                                 .map(RouteItem::getPlaceName)
