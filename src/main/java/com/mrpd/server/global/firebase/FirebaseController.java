@@ -25,6 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class FirebaseController {
 
     private final FirebaseService firebaseService;
+    private final com.mrpd.server.domain.notification.service.NotificationService
+            notificationService;
 
     @Operation(
             summary = "Firebase 커스텀 토큰 발급",
@@ -42,11 +44,17 @@ public class FirebaseController {
     @Operation(summary = "채팅 푸시 알림 전송", description = "특정 사용자에게 채팅 메시지 도착 알림을 FCM을 통해 전송합니다.")
     @PostMapping("/push/chat")
     public ResponseEntity<RsData<String>> sendChatPushNotification(
+            @Parameter(hidden = true) @CurrentUser User user,
             @Parameter(description = "수신자 ID(Long)") @RequestParam Long receiverId,
             @Parameter(description = "발신자 이름") @RequestParam String senderName,
             @Parameter(description = "메시지 내용") @RequestParam String message,
             @Parameter(description = "채팅방 ID (알림 클릭 시 이동용)") @RequestParam String roomId) {
         firebaseService.sendPushNotificationToUser(receiverId, senderName + "", message, roomId);
+
+        // 발신자 정보를 통해 채팅 알림톡 발송 (Redis Rate Limit으로 하루 1회만 발송됨)
+        if (user != null) {
+            notificationService.sendInquiryAlimtalk(user.getId(), receiverId, message);
+        }
 
         return ResponseEntity.ok(new RsData<>("200-1", "채팅 푸시 알림 발송 완료", "Success"));
     }

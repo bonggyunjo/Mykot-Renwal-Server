@@ -89,6 +89,12 @@ public class CustomAuthorizationRequestResolver implements OAuth2AuthorizationRe
                         ? redirectUrl
                         : authorizationRequest.getState();
 
+        // 카카오 로그인의 경우 무조건 동의 화면이 뜨도록 강제 (prompt=consent)
+        if (authorizationRequest.getAuthorizationUri() != null
+                && authorizationRequest.getAuthorizationUri().contains("kakao")) {
+            additionalParameters.put("prompt", "consent");
+        }
+
         return OAuth2AuthorizationRequest.from(authorizationRequest)
                 .additionalParameters(additionalParameters)
                 .state(state)
