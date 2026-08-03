@@ -231,13 +231,17 @@ public class RouteController {
         return new RsData<>("200", "관리자에 의해 루트가 삭제되었습니다.", null);
     }
 
-    @Operation(summary = "관리자 전용 코스 목록 조회", description = "관리자가 상태(PAUSED, APPROVED 등)별 코스 목록을 조회합니다.")
+    @Operation(
+            summary = "관리자 전용 코스 목록 조회",
+            description = "관리자가 상태(PAUSED, APPROVED 등)별 코스 목록을 조회합니다.")
     @GetMapping("/admin/list")
     public RsData<List<RouteListResponse>> getAdminRoutesList(
             @RequestParam(value = "status", required = false) Route.RouteStatus status,
             @CurrentUser SecurityUser user) {
 
-        if (user == null || user.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+        if (user == null
+                || user.getAuthorities().stream()
+                        .noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
             return new RsData<>("403", "관리자 권한이 필요합니다.", null);
         }
 
@@ -247,9 +251,9 @@ public class RouteController {
     @Operation(summary = "관리자 로컬 루트 상태 변경", description = "관리자가 특정 코스의 상태(승인, 일시정지 등)를 변경합니다.")
     @ApiResponses(
             value = {
-                    @ApiResponse(responseCode = "200", description = "상태 변경 성공"),
-                    @ApiResponse(responseCode = "403", description = "관리자 권한 없음"),
-                    @ApiResponse(responseCode = "404", description = "해당 루트를 찾을 수 없음")
+                @ApiResponse(responseCode = "200", description = "상태 변경 성공"),
+                @ApiResponse(responseCode = "403", description = "관리자 권한 없음"),
+                @ApiResponse(responseCode = "404", description = "해당 루트를 찾을 수 없음")
             })
     @PatchMapping("/{id}/status")
     public RsData<?> updateRouteStatus(
@@ -257,7 +261,9 @@ public class RouteController {
             @RequestBody UpdateRouteStatusRequest request,
             @CurrentUser SecurityUser user) {
 
-        if (user == null || user.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+        if (user == null
+                || user.getAuthorities().stream()
+                        .noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
             return new RsData<>("403", "관리자 권한이 필요합니다.", null);
         }
 

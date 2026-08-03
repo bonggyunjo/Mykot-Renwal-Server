@@ -51,7 +51,8 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
     @Query("SELECT r FROM Route r JOIN FETCH r.routeItems ri WHERE ri.id = :routeItemId")
     Optional<Route> findByRouteItemIdWithItems(@Param("routeItemId") Long routeItemId);
 
-    Page<Route> findByRouteTagsThemeAndIsDraftFalseAndStatus(Route.RouteTheme theme, Route.RouteStatus status, Pageable pageable);
+    Page<Route> findByRouteTagsThemeAndIsDraftFalseAndStatus(
+            Route.RouteTheme theme, Route.RouteStatus status, Pageable pageable);
 
     Page<Route> findByIsDraftFalseAndStatus(Route.RouteStatus status, Pageable pageable);
 }

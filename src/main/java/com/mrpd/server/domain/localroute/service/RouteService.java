@@ -238,8 +238,10 @@ public class RouteService {
             Route.RouteTheme theme, Long currentUserId, Pageable pageable) {
         Page<Route> routePage =
                 (theme != null)
-                        ? routeRepository.findByRouteTagsThemeAndIsDraftFalseAndStatus(theme,Route.RouteStatus.APPROVED, pageable)
-                        : routeRepository.findByIsDraftFalseAndStatus(Route.RouteStatus.APPROVED, pageable);
+                        ? routeRepository.findByRouteTagsThemeAndIsDraftFalseAndStatus(
+                                theme, Route.RouteStatus.APPROVED, pageable)
+                        : routeRepository.findByIsDraftFalseAndStatus(
+                                Route.RouteStatus.APPROVED, pageable);
 
         List<RouteListResponse> responseContent =
                 routePage.getContent().stream()
@@ -581,7 +583,8 @@ public class RouteService {
     }
 
     public RsData<MultiRouteRecommendationResponse> getRecommendedRoutes(Long currentUserId) {
-        List<Route> routes = routeRepository.findByIsDraftFalseAndStatus(Route.RouteStatus.APPROVED);
+        List<Route> routes =
+                routeRepository.findByIsDraftFalseAndStatus(Route.RouteStatus.APPROVED);
 
         Map<Long, Long> routeBookmarkCountMap =
                 routes.stream()
@@ -820,36 +823,48 @@ public class RouteService {
             routes = routeRepository.findByIsDraftFalse();
         }
 
-        List<RouteListResponse> responses = routes.stream()
-                .map(route -> {
-                    Double avg = postService.getRouteAverageRating(route.getId());
-                    Long count = postService.getRouteReviewCount(route.getId());
-                    long likeCount = routeLikeRepository.countByRouteIdAndIsActiveTrue(route.getId());
+        List<RouteListResponse> responses =
+                routes.stream()
+                        .map(
+                                route -> {
+                                    Double avg = postService.getRouteAverageRating(route.getId());
+                                    Long count = postService.getRouteReviewCount(route.getId());
+                                    long likeCount =
+                                            routeLikeRepository.countByRouteIdAndIsActiveTrue(
+                                                    route.getId());
 
-                    String userProfileUrl = supporterRepository.findByUserId(route.getUser().getId())
-                            .map(supporter -> fileStorageService.getProfileImageUrl(supporter.getProfileImageUrl()))
-                            .orElse(null);
+                                    String userProfileUrl =
+                                            supporterRepository
+                                                    .findByUserId(route.getUser().getId())
+                                                    .map(
+                                                            supporter ->
+                                                                    fileStorageService
+                                                                            .getProfileImageUrl(
+                                                                                    supporter
+                                                                                            .getProfileImageUrl()))
+                                                    .orElse(null);
 
-                    RouteListResponse response = RouteListResponse.from(
-                            route,
-                            fileStorageService,
-                            avg,
-                            count,
-                            likeCount,
-                            false,
-                            false,
-                            userProfileUrl
-                    );
-                    response.setAuthorName(route.getUser().getNickname());
-                    return response;
-                })
-                .collect(Collectors.toList());
+                                    RouteListResponse response =
+                                            RouteListResponse.from(
+                                                    route,
+                                                    fileStorageService,
+                                                    avg,
+                                                    count,
+                                                    likeCount,
+                                                    false,
+                                                    false,
+                                                    userProfileUrl);
+                                    response.setAuthorName(route.getUser().getNickname());
+                                    return response;
+                                })
+                        .collect(Collectors.toList());
 
         return new RsData<>("200", "관리자용 코스 목록 조회를 완료했습니다.", responses);
     }
 
     @Transactional
-    public RsData<?> updateRouteStatusByAdmin(Long routeId, Route.RouteStatus status, Long adminUserId) {
+    public RsData<?> updateRouteStatusByAdmin(
+            Long routeId, Route.RouteStatus status, Long adminUserId) {
         User admin = userService.findById(adminUserId);
         if (!admin.isAdmin()) {
             return new RsData<>("403", "관리자 권한이 필요합니다.", null);
@@ -867,8 +882,7 @@ public class RouteService {
                                 search.updateFrom(route);
                                 integratedSearchRepository.save(search);
                             },
-                            () -> integratedSearchRepository.save(IntegratedSearch.from(route))
-                    );
+                            () -> integratedSearchRepository.save(IntegratedSearch.from(route)));
         } else {
             integratedSearchRepository.deleteByDomainTypeAndDomainId("ROUTE", routeId);
         }
