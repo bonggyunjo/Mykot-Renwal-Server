@@ -950,6 +950,8 @@ public class SupporterService {
 
         postRepository.deleteByMateId(supporter.getId());
 
+        bookMarkRepository.deleteBySupporterId(supporter.getId());
+
         if (supporter.getProfileImageUrl() != null) {
             fileStorageService.deleteProfileImage(supporter.getProfileImageUrl());
         }
@@ -986,9 +988,20 @@ public class SupporterService {
 
         if (author != null) {
             notificationService.sendNotification(author, DomainType.MATE, "여행친구 삭제 알림", reason);
+            author.setSupporter(null);
+            author.getRoles().remove(Role.SUPPORTER);
+            userRepository.save(author);
         }
 
+        integratedSearchRepository.deleteByDomainTypeAndDomainId("SUPPORTER", supporterId);
+        reservationRepository.deleteBySupporterId(supporterId);
+        postRepository.deleteByMateId(supporterId);
         bookMarkRepository.deleteBySupporterId(supporterId);
+
+        if (supporter.getProfileImageUrl() != null) {
+            fileStorageService.deleteProfileImage(supporter.getProfileImageUrl());
+        }
+
         supporterRepository.delete(supporter);
         supporterRepository.flush();
     }
