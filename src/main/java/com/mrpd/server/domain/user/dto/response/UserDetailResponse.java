@@ -51,4 +51,6 @@ public class UserDetailResponse {
 
     @Schema(description = "총 누적 이용 시간 (단위: 초)", example = "3600")
     private Long totalStayDuration;
+
+    private boolean hasRoute;
 }

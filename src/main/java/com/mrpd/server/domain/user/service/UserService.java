@@ -331,6 +331,10 @@ public class UserService {
     public RsData<UserDetailResponse> getUserDetail(Long userId) {
         User user = findById(userId);
         String fullProfileUrl = fileStorageService.getProfileImageUrl(user.getProfile());
+        boolean hasRoute = true;
+        if (user.getRoles().contains(Role.SUPPORTER)) {
+            hasRoute = routeRepository.existsByUserIdAndIsDraftFalse(userId);
+        }
         UserDetailResponse response =
                 UserDetailResponse.builder()
                         .id(user.getId())
@@ -345,6 +349,7 @@ public class UserService {
                         .createdAt(user.getCreatedAt())
                         .modifiedAt(user.getModifiedAt())
                         .language(user.getLanguage())
+                        .hasRoute(hasRoute)
                         .build();
 
         return new RsData<>("200", "사용자 정보를 조회했습니다.", response);

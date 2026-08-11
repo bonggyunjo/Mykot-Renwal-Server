@@ -92,4 +92,38 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
     Optional<Supporter> findByUserIdWithAttachments(@Param("userId") Long userId);
 
     boolean existsByUserIdAndStatus(Long userId, Status status);
+
+    @EntityGraph(attributePaths = {"user", "categories", "languages"})
+    @Query(
+            "SELECT DISTINCT s FROM Supporter s "
+                    + "LEFT JOIN FETCH s.languages "
+                    + "LEFT JOIN FETCH s.categories "
+                    + "WHERE s.status = :status "
+                    + "AND EXISTS (SELECT r FROM Route r WHERE r.user.id = s.user.id AND r.isDraft = false) "
+                    + "ORDER BY s.createdAt DESC")
+    List<Supporter> findMainMatesWithRouteByStatus(@Param("status") Status status);
+
+    @EntityGraph(attributePaths = {"user", "categories", "languages"})
+    @Query(
+            "SELECT DISTINCT s FROM Supporter s "
+                    + "LEFT JOIN FETCH s.languages "
+                    + "LEFT JOIN FETCH s.categories "
+                    + "WHERE s.status = :status "
+                    + "ORDER BY CASE WHEN EXISTS (SELECT r FROM Route r WHERE r.user.id = s.user.id AND r.isDraft = false) THEN 0 ELSE 1 END ASC, "
+                    + "s.createdAt DESC")
+    List<Supporter> findAllByStatusOrderByRouteExistAndCreatedAtDesc(@Param("status") Status status);
+
+    @EntityGraph(attributePaths = {"user", "categories", "languages"})
+    @Query(
+            "SELECT DISTINCT s FROM Supporter s WHERE s.status = :status "
+                    + "AND (LOWER(s.name) LIKE LOWER(CONCAT('%', :search, '%')) "
+                    + "OR LOWER(s.introduction) LIKE LOWER(CONCAT('%', :search, '%')) "
+                    + "OR LOWER(s.jobTitle) LIKE LOWER(CONCAT('%', :search, '%')) "
+                    + "OR LOWER(s.university) LIKE LOWER(CONCAT('%', :search, '%'))) "
+                    + "ORDER BY CASE WHEN EXISTS (SELECT r FROM Route r WHERE r.user.id = s.user.id AND r.isDraft = false) THEN 0 ELSE 1 END ASC, "
+                    + "s.createdAt DESC")
+    List<Supporter> findApprovedMatesWithSearchOrderByRouteExist(
+            @Param("status") Status status,
+            @Param("search") String search,
+            @Param("duration") GuidingDuration duration);
 }
