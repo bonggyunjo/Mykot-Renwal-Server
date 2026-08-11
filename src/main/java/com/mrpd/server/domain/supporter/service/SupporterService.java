@@ -235,11 +235,13 @@ public class SupporterService {
 
         if ((search != null && !search.trim().isEmpty()) || durationEnum != null) {
             supporters =
-                    supporterRepository.findApprovedMatesWithSearchOrderByRouteExist(status, search, durationEnum);
+                    supporterRepository.findApprovedMatesWithSearchOrderByRouteExist(
+                            status, search, durationEnum);
         } else {
             supporters =
                     (status != null)
-                            ? supporterRepository.findAllByStatusOrderByRouteExistAndCreatedAtDesc(status)
+                            ? supporterRepository.findAllByStatusOrderByRouteExistAndCreatedAtDesc(
+                                    status)
                             : supporterRepository.findAll();
         }
 
@@ -1030,16 +1032,20 @@ public class SupporterService {
 
         return supporters.stream()
                 .distinct()
-                .map(supporter -> {
-                    SupporterResponse response = this.convertToResponseWithFullUrls(supporter);
-                    boolean isLiked = false;
-                    if (userId != null && supporter.getId() != null) {
-                        isLiked = bookMarkRepository
-                                .existsBySupporterIdAndUserIdAndIsActiveTrue(supporter.getId(), userId);
-                    }
-                    response.setLiked(isLiked);
-                    return response;
-                })
+                .map(
+                        supporter -> {
+                            SupporterResponse response =
+                                    this.convertToResponseWithFullUrls(supporter);
+                            boolean isLiked = false;
+                            if (userId != null && supporter.getId() != null) {
+                                isLiked =
+                                        bookMarkRepository
+                                                .existsBySupporterIdAndUserIdAndIsActiveTrue(
+                                                        supporter.getId(), userId);
+                            }
+                            response.setLiked(isLiked);
+                            return response;
+                        })
                 .collect(Collectors.toList());
     }
 }

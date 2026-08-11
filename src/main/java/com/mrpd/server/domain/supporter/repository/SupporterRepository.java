@@ -111,7 +111,8 @@ public interface SupporterRepository extends JpaRepository<Supporter, Long> {
                     + "WHERE s.status = :status "
                     + "ORDER BY CASE WHEN EXISTS (SELECT r FROM Route r WHERE r.user.id = s.user.id AND r.isDraft = false) THEN 0 ELSE 1 END ASC, "
                     + "s.createdAt DESC")
-    List<Supporter> findAllByStatusOrderByRouteExistAndCreatedAtDesc(@Param("status") Status status);
+    List<Supporter> findAllByStatusOrderByRouteExistAndCreatedAtDesc(
+            @Param("status") Status status);
 
     @EntityGraph(attributePaths = {"user", "categories", "languages"})
     @Query(
