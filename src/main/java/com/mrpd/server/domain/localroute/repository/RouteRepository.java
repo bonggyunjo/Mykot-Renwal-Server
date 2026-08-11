@@ -55,4 +55,6 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
             Route.RouteTheme theme, Route.RouteStatus status, Pageable pageable);
 
     Page<Route> findByIsDraftFalseAndStatus(Route.RouteStatus status, Pageable pageable);
+
+    boolean existsByUserIdAndIsDraftFalse(Long userId);
 }

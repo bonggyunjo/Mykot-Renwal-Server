@@ -215,4 +215,15 @@ public class SupporterController {
 
         return new RsData<>("200", "관리자에 의해 여행친구가 일시정지되었습니다.");
     }
+
+    @Operation(summary = "여행친구 목록 조회", description = "승인(APPROVED)된 여행친구 목록을 메인화면에서 조회합니다.")
+    @GetMapping("/main")
+    public ResponseEntity<RsData<List<SupporterResponse>>> getMainMates(
+            @CurrentUser SecurityUser userDetails) {
+
+        Long userId = (userDetails != null) ? userDetails.getId() : null;
+        List<SupporterResponse> responses = supporterService.getMainMatesWithRoute(userId);
+
+        return ResponseEntity.ok(new RsData<>("200", "메인화면 메이트 목록 조회가 완료되었습니다.", responses));
+    }
 }

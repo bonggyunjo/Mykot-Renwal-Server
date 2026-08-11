@@ -235,11 +235,13 @@ public class SupporterService {
 
         if ((search != null && !search.trim().isEmpty()) || durationEnum != null) {
             supporters =
-                    supporterRepository.findApprovedMatesWithSearch(status, search, durationEnum);
+                    supporterRepository.findApprovedMatesWithSearchOrderByRouteExist(
+                            status, search, durationEnum);
         } else {
             supporters =
                     (status != null)
-                            ? supporterRepository.findAllByStatusOrderByCreatedAtDesc(status)
+                            ? supporterRepository.findAllByStatusOrderByRouteExistAndCreatedAtDesc(
+                                    status)
                             : supporterRepository.findAll();
         }
 
@@ -1022,5 +1024,28 @@ public class SupporterService {
         if (author != null) {
             notificationService.sendNotification(author, DomainType.MATE, "여행친구 일시정지 알림", reason);
         }
+    }
+
+    public List<SupporterResponse> getMainMatesWithRoute(Long userId) {
+        List<Supporter> supporters =
+                supporterRepository.findMainMatesWithRouteByStatus(Status.APPROVED);
+
+        return supporters.stream()
+                .distinct()
+                .map(
+                        supporter -> {
+                            SupporterResponse response =
+                                    this.convertToResponseWithFullUrls(supporter);
+                            boolean isLiked = false;
+                            if (userId != null && supporter.getId() != null) {
+                                isLiked =
+                                        bookMarkRepository
+                                                .existsBySupporterIdAndUserIdAndIsActiveTrue(
+                                                        supporter.getId(), userId);
+                            }
+                            response.setLiked(isLiked);
+                            return response;
+                        })
+                .collect(Collectors.toList());
     }
 }
