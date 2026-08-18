@@ -112,6 +112,45 @@ public class FirebaseService {
         }
     }
 
+    public void sendPostCommentPushNotification(
+            Long receiverUserId, String commenterName, String postTitle, Long postId) {
+
+        String targetToken = getFcmTokenFromFirestore(receiverUserId);
+        if (targetToken == null || targetToken.isEmpty()) return;
+
+        String notificationTitle = "새로운 댓글이 등록되었습니다.";
+        String notificationBody = commenterName + "님이 [" + postTitle + "] 게시글에 댓글을 남겼습니다.";
+
+        try {
+            Notification notification =
+                    Notification.builder()
+                            .setTitle(notificationTitle)
+                            .setBody(notificationBody)
+                            .build();
+
+            Message message =
+                    Message.builder()
+                            .setToken(targetToken)
+                            .setNotification(notification)
+                            .setAndroidConfig(
+                                    AndroidConfig.builder()
+                                            .setPriority(AndroidConfig.Priority.HIGH)
+                                            .setNotification(
+                                                    AndroidNotification.builder()
+                                                            .setChannelId("chat-messages")
+                                                            .setIcon("ic_notification")
+                                                            .build())
+                                            .build())
+                            .putData("url", "mykot://post/" + postId)
+                            .build();
+
+            String response = FirebaseMessaging.getInstance().send(message);
+            System.out.println("댓글 푸시 알림 발송 성공! FCM Message ID: " + response);
+        } catch (Exception e) {
+            System.err.println("댓글 푸시 알림 발송 에러: " + e.getMessage());
+        }
+    }
+
     public void deleteFcmToken(Long userId) {
         Firestore db = FirestoreClient.getFirestore();
 

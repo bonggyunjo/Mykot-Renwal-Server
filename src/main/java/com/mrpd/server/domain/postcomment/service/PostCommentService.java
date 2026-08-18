@@ -16,6 +16,7 @@ import com.mrpd.server.domain.user.service.UserService;
 import com.mrpd.server.global.Status;
 import com.mrpd.server.global.exeption.BusinessLogicException;
 import com.mrpd.server.global.exeption.ExceptionCode;
+import com.mrpd.server.global.firebase.FirebaseService;
 import com.mrpd.server.global.rsdata.RsData;
 import java.util.List;
 import java.util.Optional;
@@ -43,6 +44,7 @@ public class PostCommentService {
     private final FileStorageService fileStorageService;
     private final UserRepository userRepository;
     private final SupporterRepository supporterRepository;
+    private final FirebaseService firebaseService;
 
     /**
      * 새로운 댓글을 생성합니다.
@@ -57,11 +59,13 @@ public class PostCommentService {
     public RsData<PostCommentSummaryResponse> createComment(
             Long postId, Long userId, CreateCommentRequest request) {
 
+        Post post = findPostById(postId);
+
         PostComment saved =
                 postCommentRepository.save(
                         PostComment.builder()
                                 .comment(request.getComment())
-                                .post(findPostById(postId))
+                                .post(post)
                                 .user(userService.findById(userId))
                                 .build());
 
@@ -79,6 +83,21 @@ public class PostCommentService {
                         .isMate(isMate)
                         .mateId(mateId)
                         .build();
+
+        // 작성자와 댓글러가 다른 경우 푸시 알림 발송
+        Long postAuthorId = post.getUser().getId();
+        if (!postAuthorId.equals(userId)) {
+            String shortContent =
+                    post.getContent() != null && post.getContent().length() > 15
+                            ? post.getContent().substring(0, 15) + "..."
+                            : post.getContent();
+
+            firebaseService.sendPostCommentPushNotification(
+                    postAuthorId,
+                    saved.getUser().getNickname(),
+                    shortContent != null ? shortContent : "게시글",
+                    post.getId());
+        }
 
         return new RsData<>("201", "새로운 댓글이 생성되었습니다.", response);
     }
