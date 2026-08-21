@@ -175,7 +175,7 @@ public class PostCommentService {
     public RsData<List<PostCommentSummaryResponse>> getAllComment(Long postId) {
 
         List<PostComment> postComments =
-                postCommentRepository.findByPostIdOrderByCreatedAtDesc(postId);
+                postCommentRepository.findByPostIdAndIsHiddenFalseOrderByCreatedAtDesc(postId);
 
         List<PostCommentSummaryResponse> response =
                 postComments.stream()
@@ -193,6 +193,7 @@ public class PostCommentService {
                                     Long mateId = isMate ? supporterOpt.get().getId() : null;
 
                                     return PostCommentSummaryResponse.builder()
+                                            .userId(commentUserId)
                                             .comment(postComment.getComment())
                                             .id(postComment.getId())
                                             .author(postComment.getUser().getNickname())
@@ -217,7 +218,7 @@ public class PostCommentService {
     public List<PostCommentSummaryResponse> getTop3PostComment(Long postId) {
 
         List<PostComment> postComments =
-                postCommentRepository.findTop3ByPostIdOrderByCreatedAtDesc(postId);
+                postCommentRepository.findTop3ByPostIdAndIsHiddenFalseOrderByCreatedAtDesc(postId);
 
         return postComments.stream()
                 .map(

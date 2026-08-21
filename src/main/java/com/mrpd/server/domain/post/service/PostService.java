@@ -166,12 +166,14 @@ public class PostService {
         Page<Post> postPage;
 
         if (keyword != null && !keyword.trim().isEmpty()) {
-            postPage = postRepository.findByCategoryAndKeyword(category, keyword, pageable);
+            postPage =
+                    postRepository.findByCategoryAndKeyword(
+                            category, keyword, currentUserId, pageable);
         } else {
             if (category != null) {
-                postPage = postRepository.findByCategory(category, pageable);
+                postPage = postRepository.findByCategory(category, currentUserId, pageable);
             } else {
-                postPage = postRepository.findAllCommunityPosts(pageable);
+                postPage = postRepository.findAllCommunityPosts(currentUserId, pageable);
             }
         }
 
@@ -336,8 +338,8 @@ public class PostService {
 
     /** 인기글 조회 로직 */
     @Transactional
-    public RsData<List<PostSummaryResponse>> getPopularPosts() {
-        List<Post> popularPosts = postRepository.findRealTimePopularPosts();
+    public RsData<List<PostSummaryResponse>> getPopularPosts(Long currentUserId) {
+        List<Post> popularPosts = postRepository.findRealTimePopularPosts(currentUserId);
 
         return new RsData<>(
                 "200",

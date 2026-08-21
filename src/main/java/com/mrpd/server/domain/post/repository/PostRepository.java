@@ -25,24 +25,34 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             "SELECT p FROM Post p JOIN FETCH p.user "
                     + "WHERE p.category = :category "
                     + "AND (p.isShared = true) "
+                    + "AND (p.isHidden = false) "
+                    + "AND (:currentUserId IS NULL OR p.user.id NOT IN (SELECT ub.blocked.id FROM UserBlock ub WHERE ub.blocker.id = :currentUserId)) "
                     + "ORDER BY p.id DESC")
-    Page<Post> findByCategory(@Param("category") PostCategory category, Pageable pageable);
+    Page<Post> findByCategory(
+            @Param("category") PostCategory category,
+            @Param("currentUserId") Long currentUserId,
+            Pageable pageable);
 
     @Query(
             "SELECT p FROM Post p WHERE "
                     + "(p.content LIKE %:keyword% OR p.tags LIKE %:keyword%) "
                     + "AND (:category IS NULL OR p.category = :category) "
-                    + "AND p.user IS NOT NULL")
+                    + "AND p.user IS NOT NULL "
+                    + "AND p.isHidden = false "
+                    + "AND (:currentUserId IS NULL OR p.user.id NOT IN (SELECT ub.blocked.id FROM UserBlock ub WHERE ub.blocker.id = :currentUserId))")
     Page<Post> findByCategoryAndKeyword(
             @Param("category") PostCategory category,
             @Param("keyword") String keyword,
+            @Param("currentUserId") Long currentUserId,
             Pageable pageable);
 
     @Query(
             "SELECT p FROM Post p JOIN FETCH p.user "
                     + "WHERE (p.isShared = true) "
+                    + "AND (p.isHidden = false) "
+                    + "AND (:currentUserId IS NULL OR p.user.id NOT IN (SELECT ub.blocked.id FROM UserBlock ub WHERE ub.blocker.id = :currentUserId)) "
                     + "ORDER BY p.viewCount DESC")
-    List<Post> findRealTimePopularPosts();
+    List<Post> findRealTimePopularPosts(@Param("currentUserId") Long currentUserId);
 
     long countByUserId(Long userId);
 
@@ -54,8 +64,10 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     @Query(
             "SELECT p FROM Post p JOIN FETCH p.user "
                     + "WHERE (p.isShared = true) "
+                    + "AND (p.isHidden = false) "
+                    + "AND (:currentUserId IS NULL OR p.user.id NOT IN (SELECT ub.blocked.id FROM UserBlock ub WHERE ub.blocker.id = :currentUserId)) "
                     + "ORDER BY p.id DESC")
-    Page<Post> findAllCommunityPosts(Pageable pageable);
+    Page<Post> findAllCommunityPosts(@Param("currentUserId") Long currentUserId, Pageable pageable);
 
     long countByFriendsIdAndCategory(Long friendsId, PostCategory category);
 

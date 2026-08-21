@@ -7,6 +7,7 @@ import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import java.util.List;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -83,7 +84,18 @@ public class Post extends BaseEntity {
 
     /** 커뮤니티(글로벌 라운지) 동시 노출 여부 */
     @Column(name = "is_shared", nullable = false)
+    @Builder.Default
     private boolean isShared = true;
+
+    /** 누적 신고 횟수 */
+    @Column(columnDefinition = "int default 0")
+    @Builder.Default
+    private int reportCount = 0;
+
+    /** 숨김(블라인드) 처리 여부 */
+    @Column(name = "is_hidden", nullable = false)
+    @Builder.Default
+    private boolean isHidden = false;
 
     /** 리뷰 선택 키워드 목록 */
     @ElementCollection(fetch = FetchType.EAGER)

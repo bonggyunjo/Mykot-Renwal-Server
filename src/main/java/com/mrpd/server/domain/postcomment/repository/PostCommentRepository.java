@@ -18,9 +18,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface PostCommentRepository extends JpaRepository<PostComment, Long> {
 
-    List<PostComment> findByPostIdOrderByCreatedAtDesc(Long postId);
+    List<PostComment> findByPostIdAndIsHiddenFalseOrderByCreatedAtDesc(Long postId);
 
-    List<PostComment> findTop3ByPostIdOrderByCreatedAtDesc(Long postId);
+    List<PostComment> findTop3ByPostIdAndIsHiddenFalseOrderByCreatedAtDesc(Long postId);
 
     long countByUserId(Long userId);
 
