@@ -15,6 +15,9 @@ public class PostCommentSummaryResponse {
     @Schema(description = "댓글 고유 식별자(ID)", example = "101")
     private Long id;
 
+    @Schema(description = "작성자 고유 식별자(ID)", example = "5")
+    private Long userId;
+
     @Translate
     @Schema(description = "댓글 내용", example = "정말 유익한 정보네요! 감사합니다.")
     private String comment;

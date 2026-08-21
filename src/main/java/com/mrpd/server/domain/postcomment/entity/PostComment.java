@@ -4,6 +4,7 @@ import com.mrpd.server.domain.post.entity.Post;
 import com.mrpd.server.domain.user.entity.User;
 import com.mrpd.server.global.entity.BaseEntity;
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -36,4 +37,14 @@ public class PostComment extends BaseEntity {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
+
+    /** 누적 신고 횟수 */
+    @Column(columnDefinition = "int default 0")
+    @Builder.Default
+    private int reportCount = 0;
+
+    /** 숨김(블라인드) 처리 여부 */
+    @Column(name = "is_hidden", nullable = false)
+    @Builder.Default
+    private boolean isHidden = false;
 }

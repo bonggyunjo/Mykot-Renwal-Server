@@ -223,8 +223,9 @@ public class PostController {
 
     @Operation(summary = "인기 게시글 조회", description = "조회수나 좋아요가 높은 상위 인기 게시글 목록을 조회합니다.")
     @GetMapping("/popular")
-    public RsData<List<PostSummaryResponse>> getPopularPosts() {
-        return postService.getPopularPosts();
+    public RsData<List<PostSummaryResponse>> getPopularPosts(@CurrentUser SecurityUser user) {
+        Long currentUserId = (user != null) ? user.getId() : null;
+        return postService.getPopularPosts(currentUserId);
     }
 
     @Operation(summary = "내가 쓴 글 조회", description = "로그인한 사용자가 작성한 게시글 목록을 조회합니다.")
