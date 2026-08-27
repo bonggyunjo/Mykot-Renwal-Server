@@ -362,8 +362,7 @@ public class ApiSecurityConfig {
                         "https://www.mykot.kr",
                         "https://appleid.apple.com",
                         "capacitor://localhost",
-                        "mykot://login-callback",
-                        "https://exostosed-rex-semicommercially.ngrok-free.dev"));
+                        "mykot://login-callback"));
 
         config.setAllowedOriginPatterns(List.of("*"));
 

@@ -52,10 +52,16 @@ public class CustomOAuth2AuthenticationSuccessHandler
 
         SecurityUser securityUser = (SecurityUser) authentication.getPrincipal();
 
-        String targetBaseUrl =
-                request.getHeader("user-agent").toLowerCase().contains("mykotapp")
-                        ? "mykot://login-callback"
-                        : frontUrl + "/login-callback";
+        String userAgentHeader = request.getHeader("User-Agent");
+        String stateParam = request.getParameter("state");
+
+        boolean isApp =
+                (userAgentHeader != null && userAgentHeader.toLowerCase().contains("mykotapp"))
+                        || "app".equalsIgnoreCase(stateParam)
+                        || (request.getSession().getAttribute("isApp") != null
+                                && (boolean) request.getSession().getAttribute("isApp"));
+
+        String targetBaseUrl = isApp ? "mykot://login-callback" : frontUrl + "/login-callback";
         String targetUrl;
 
         log.info("targetBaseUrl: " + targetBaseUrl);
@@ -107,8 +113,30 @@ public class CustomOAuth2AuthenticationSuccessHandler
                             .toUriString();
         }
 
-        log.info("targetUrl: " + targetUrl);
-        getRedirectStrategy().sendRedirect(request, response, targetUrl);
+        if (isApp) {
+            sendAppDeepLinkResponse(response, targetUrl);
+        } else {
+            getRedirectStrategy().sendRedirect(request, response, targetUrl);
+        }
         log.info("Done\n");
+    }
+
+    private void sendAppDeepLinkResponse(HttpServletResponse response, String deepLinkUrl)
+            throws IOException {
+        response.setContentType("text/html;charset=UTF-8");
+        String html =
+                "<!DOCTYPE html>"
+                        + "<html>"
+                        + "<head><meta charset=\"UTF-8\"><title>Redirecting...</title></head>"
+                        + "<body>"
+                        + "<script>"
+                        + "  window.location.href = '"
+                        + deepLinkUrl
+                        + "';"
+                        + "</script>"
+                        + "</body>"
+                        + "</html>";
+        response.getWriter().write(html);
+        response.getWriter().flush();
     }
 }
