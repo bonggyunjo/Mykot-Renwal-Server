@@ -64,4 +64,23 @@ public class AdminStatisticsController {
     public RsData<List<UserListResponse>> getJoinersList(@RequestParam String period) {
         return adminStatisticsService.getJoinersByPeriod(period);
     }
+
+    @GetMapping("/visitors")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "방문자 통계 조회", description = "일간, 월간, 연간 방문자 수를 조회합니다.")
+    public RsData<?> getVisitorStatistics() {
+        return adminStatisticsService.getVisitorStatistics();
+    }
+
+    @GetMapping("/visitors/list")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "방문자 목록 조회", description = "방문자 목록을 페이징하여 반환합니다.")
+    public RsData<?> getVisitorList(
+            @org.springdoc.core.annotations.ParameterObject
+                    @org.springframework.data.web.PageableDefault(
+                            sort = "visitedAt",
+                            direction = org.springframework.data.domain.Sort.Direction.DESC)
+                    org.springframework.data.domain.Pageable pageable) {
+        return adminStatisticsService.getVisitorList(pageable);
+    }
 }
