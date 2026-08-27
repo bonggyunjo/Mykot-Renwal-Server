@@ -39,7 +39,8 @@ public class AppleController {
     @GetMapping("/login")
     public void redirectToApple(
             @RequestParam(value = "isApp", defaultValue = "false") boolean isApp,
-            HttpServletResponse response) throws IOException {
+            HttpServletResponse response)
+            throws IOException {
 
         String stateValue = isApp ? "app" : "web";
 
@@ -70,7 +71,11 @@ public class AppleController {
         boolean isApp = "app".equalsIgnoreCase(state);
 
         String targetBaseUrl = isApp ? "mykot://login-callback" : frontUrl + "/login-callback";
-        log.info("Apple Callback - state: {}, isApp: {}, targetBaseUrl: {}", state, isApp, targetBaseUrl);
+        log.info(
+                "Apple Callback - state: {}, isApp: {}, targetBaseUrl: {}",
+                state,
+                isApp,
+                targetBaseUrl);
 
         try {
             String fullName = null;
@@ -148,17 +153,21 @@ public class AppleController {
         }
     }
 
-    private void sendAppDeepLinkResponse(HttpServletResponse response, String deepLinkUrl) throws IOException {
+    private void sendAppDeepLinkResponse(HttpServletResponse response, String deepLinkUrl)
+            throws IOException {
         response.setContentType("text/html;charset=UTF-8");
-        String html = "<!DOCTYPE html>"
-                + "<html>"
-                + "<head><meta charset=\"UTF-8\"><title>Redirecting...</title></head>"
-                + "<body>"
-                + "<script>"
-                + "  window.location.href = '" + deepLinkUrl + "';"
-                + "</script>"
-                + "</body>"
-                + "</html>";
+        String html =
+                "<!DOCTYPE html>"
+                        + "<html>"
+                        + "<head><meta charset=\"UTF-8\"><title>Redirecting...</title></head>"
+                        + "<body>"
+                        + "<script>"
+                        + "  window.location.href = '"
+                        + deepLinkUrl
+                        + "';"
+                        + "</script>"
+                        + "</body>"
+                        + "</html>";
         response.getWriter().write(html);
         response.getWriter().flush();
     }
