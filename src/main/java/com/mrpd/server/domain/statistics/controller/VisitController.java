@@ -35,8 +35,10 @@ public class VisitController {
         Long userId = (user != null) ? user.getId() : null;
 
         try {
-            java.util.Optional<SiteVisit> existingVisit = siteVisitRepository.findByDeviceIdAndVisitDate(visitRequest.getDeviceId(), today);
-            
+            java.util.Optional<SiteVisit> existingVisit =
+                    siteVisitRepository.findByDeviceIdAndVisitDate(
+                            visitRequest.getDeviceId(), today);
+
             if (existingVisit.isPresent()) {
                 SiteVisit visit = existingVisit.get();
                 if (visit.getUserId() == null && userId != null) {
