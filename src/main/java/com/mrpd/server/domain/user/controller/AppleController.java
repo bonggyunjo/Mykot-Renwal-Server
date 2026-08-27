@@ -37,7 +37,12 @@ public class AppleController {
     private String redirectUri;
 
     @GetMapping("/login")
-    public void redirectToApple(HttpServletResponse response) throws IOException {
+    public void redirectToApple(
+            @RequestParam(value = "isApp", defaultValue = "false") boolean isApp,
+            HttpServletResponse response) throws IOException {
+
+        String stateValue = isApp ? "app" : "web";
+
         String appleAuthUrl =
                 UriComponentsBuilder.fromUriString("https://appleid.apple.com/auth/authorize")
                         .queryParam("client_id", clientId)
@@ -45,6 +50,7 @@ public class AppleController {
                         .queryParam("response_type", "code id_token")
                         .queryParam("scope", "name email")
                         .queryParam("response_mode", "form_post")
+                        .queryParam("state", stateValue) // state 파라미터 추가
                         .build()
                         .toUriString();
 
@@ -56,14 +62,16 @@ public class AppleController {
             @RequestParam("id_token") String idToken,
             @RequestParam(value = "code", required = false) String code,
             @RequestParam(value = "user", required = false) String userJson,
+            @RequestParam(value = "state", required = false) String state,
             HttpServletResponse response,
             HttpServletRequest request)
             throws IOException {
 
-        String baseUrl =
-                request.getHeader("user-agent").toLowerCase().contains("mykotapp")
-                        ? "mykot:/"
-                        : frontUrl;
+        boolean isApp = "app".equalsIgnoreCase(state);
+
+        String targetBaseUrl = isApp ? "mykot://login-callback" : frontUrl + "/login-callback";
+        log.info("Apple Callback - state: {}, isApp: {}, targetBaseUrl: {}", state, isApp, targetBaseUrl);
+
         try {
             String fullName = null;
             if (userJson != null) {
@@ -80,13 +88,12 @@ public class AppleController {
             String accessToken = tokenService.makeAuthCookies(user, response, true);
 
             boolean isNewUser = false;
-
             if (user.getRoles() != null && user.getRoles().contains(Role.GUEST)) {
                 isNewUser = true;
             }
 
             String targetUrl =
-                    UriComponentsBuilder.fromUriString(baseUrl + "/login-callback")
+                    UriComponentsBuilder.fromUriString(targetBaseUrl)
                             .queryParam("accessToken", accessToken)
                             .queryParam("provider", "APPLE")
                             .queryParam("isNewUser", isNewUser)
@@ -95,19 +102,26 @@ public class AppleController {
                             .build()
                             .toUriString();
 
+            log.info("Apple Redirect Target: {}", targetUrl);
             response.sendRedirect(targetUrl);
+
+            if (isApp) {
+                sendAppDeepLinkResponse(response, targetUrl);
+            } else {
+                response.sendRedirect(targetUrl);
+            }
+
         } catch (com.mrpd.server.global.exeption.BusinessLogicException e) {
             String errorUrl =
-                    UriComponentsBuilder.fromUriString(baseUrl + "/login-callback")
+                    UriComponentsBuilder.fromUriString(targetBaseUrl)
                             .queryParam("error", "EMAIL_ALREADY_EXISTS")
                             .build()
                             .toUriString();
 
-            response.setStatus(HttpServletResponse.SC_FOUND);
-            response.setHeader("Location", errorUrl);
             response.sendRedirect(errorUrl);
         } catch (Exception e) {
-            response.sendRedirect(baseUrl + "/login");
+            log.error("Apple login error", e);
+            response.sendRedirect(isApp ? "mykot://login" : (frontUrl + "/login"));
         }
     }
 
@@ -125,5 +139,20 @@ public class AppleController {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    private void sendAppDeepLinkResponse(HttpServletResponse response, String deepLinkUrl) throws IOException {
+        response.setContentType("text/html;charset=UTF-8");
+        String html = "<!DOCTYPE html>"
+                + "<html>"
+                + "<head><meta charset=\"UTF-8\"><title>Redirecting...</title></head>"
+                + "<body>"
+                + "<script>"
+                + "  window.location.href = '" + deepLinkUrl + "';"
+                + "</script>"
+                + "</body>"
+                + "</html>";
+        response.getWriter().write(html);
+        response.getWriter().flush();
     }
 }
