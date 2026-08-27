@@ -37,6 +37,8 @@ public class AdminStatisticsService {
     private final LoginHistoryRepository loginHistoryRepository;
     private final WithdrawalLogRepository withdrawalLogRepository;
     private final SupporterRepository supporterRepository;
+    private final com.mrpd.server.domain.statistics.repository.SiteVisitRepository
+            siteVisitRepository;
 
     /** 유저 통계를 조회합니다. (일간/월간/연간 가입자 및 활성 이용자 통계 포함) */
     public RsData<UserStatisticsResponse> getUserStatistics() {
@@ -309,5 +311,58 @@ public class AdminStatisticsService {
                         .toList();
 
         return new RsData<>("200", period + " 가입자 목록을 조회했습니다.", response);
+    }
+
+    public RsData<com.mrpd.server.domain.admin.dto.response.VisitorStatisticsResponse>
+            getVisitorStatistics() {
+        LocalDate today = LocalDate.now();
+        LocalDate startOfMonth = today.withDayOfMonth(1);
+        LocalDate startOfYear = today.withDayOfYear(1);
+
+        long todayVisitors = siteVisitRepository.countByVisitDate(today);
+        long monthVisitors = siteVisitRepository.countByVisitDateBetween(startOfMonth, today);
+        long yearVisitors = siteVisitRepository.countByVisitDateBetween(startOfYear, today);
+
+        long todayLoggedVisitors = siteVisitRepository.countDistinctUserIdByVisitDate(today);
+        long monthLoggedVisitors =
+                siteVisitRepository.countDistinctUserIdByVisitDateBetween(startOfMonth, today);
+        long yearLoggedVisitors =
+                siteVisitRepository.countDistinctUserIdByVisitDateBetween(startOfYear, today);
+
+        com.mrpd.server.domain.admin.dto.response.VisitorStatisticsResponse response =
+                com.mrpd.server.domain.admin.dto.response.VisitorStatisticsResponse.builder()
+                        .todayVisitors(todayVisitors)
+                        .monthVisitors(monthVisitors)
+                        .yearVisitors(yearVisitors)
+                        .todayLoggedVisitors(todayLoggedVisitors)
+                        .monthLoggedVisitors(monthLoggedVisitors)
+                        .yearLoggedVisitors(yearLoggedVisitors)
+                        .build();
+
+        return new RsData<>("200", "방문자 통계를 조회했습니다.", response);
+    }
+
+    public RsData<
+                    org.springframework.data.domain.Page<
+                            com.mrpd.server.domain.admin.dto.response.SiteVisitDto>>
+            getVisitorList(org.springframework.data.domain.Pageable pageable) {
+        org.springframework.data.domain.Page<com.mrpd.server.domain.admin.dto.response.SiteVisitDto>
+                response =
+                        siteVisitRepository
+                                .findAll(pageable)
+                                .map(
+                                        visit ->
+                                                com.mrpd.server.domain.admin.dto.response
+                                                        .SiteVisitDto.builder()
+                                                        .id(visit.getId())
+                                                        .ipAddress(visit.getIpAddress())
+                                                        .userId(visit.getUserId())
+                                                        .visitedAt(visit.getVisitedAt())
+                                                        .loginStatus(
+                                                                visit.getUserId() == null
+                                                                        ? "GUEST"
+                                                                        : "LOGGED_IN")
+                                                        .build());
+        return new RsData<>("200", "방문자 목록을 조회했습니다.", response);
     }
 }
