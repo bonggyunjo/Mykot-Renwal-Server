@@ -103,7 +103,6 @@ public class AppleController {
                             .toUriString();
 
             log.info("Apple Redirect Target: {}", targetUrl);
-            response.sendRedirect(targetUrl);
 
             if (isApp) {
                 sendAppDeepLinkResponse(response, targetUrl);
@@ -117,11 +116,19 @@ public class AppleController {
                             .queryParam("error", "EMAIL_ALREADY_EXISTS")
                             .build()
                             .toUriString();
-
-            response.sendRedirect(errorUrl);
+            if (isApp) {
+                sendAppDeepLinkResponse(response, errorUrl);
+            } else {
+                response.sendRedirect(errorUrl);
+            }
         } catch (Exception e) {
             log.error("Apple login error", e);
-            response.sendRedirect(isApp ? "mykot://login" : (frontUrl + "/login"));
+            String failUrl = isApp ? "mykot://login" : (frontUrl + "/login");
+            if (isApp) {
+                sendAppDeepLinkResponse(response, failUrl);
+            } else {
+                response.sendRedirect(failUrl);
+            }
         }
     }
 
