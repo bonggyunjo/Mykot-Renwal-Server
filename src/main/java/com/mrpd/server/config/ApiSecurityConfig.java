@@ -237,6 +237,8 @@ public class ApiSecurityConfig {
                                         .permitAll()
                                         .requestMatchers(HttpMethod.GET, "/api/*/users/check-email")
                                         .permitAll()
+                                        .requestMatchers(HttpMethod.POST, "/api/*/visits")
+                                        .permitAll()
                                         .requestMatchers(HttpMethod.DELETE, "/api/*/users/me")
                                         .authenticated()
                                         .requestMatchers(HttpMethod.GET, "/api/*/users/me/stats")
