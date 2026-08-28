@@ -6,7 +6,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
-@Translate
 @Getter
 @Setter
 @Builder
