@@ -1,14 +1,12 @@
 package com.mrpd.server.domain.bookmark.dto.response;
 
 import com.mrpd.server.domain.post.dto.response.PostSummaryResponse;
-import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 
-@Translate
 @Getter
 @Builder
 @AllArgsConstructor

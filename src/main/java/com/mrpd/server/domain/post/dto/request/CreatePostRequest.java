@@ -16,7 +16,6 @@ import org.springframework.web.multipart.MultipartFile;
  * @author MRPD Team
  * @version 1.0.0
  */
-@Translate
 @Getter
 @Setter
 @Builder
@@ -24,11 +23,13 @@ import org.springframework.web.multipart.MultipartFile;
 @AllArgsConstructor
 @Schema(description = "게시글 생성 및 수정 요청 데이터")
 public class CreatePostRequest {
+    @Translate
     @Schema(description = "게시글 내용", example = "오늘 다녀왔는데 분위기도 좋고 서비스도 친절해서 너무 좋았어요.")
     @NotBlank(message = "내용은 필수 입력 값입니다.")
     @NoProfanity(message = "내용에 부적절한 단어가 포함되어 있습니다.")
     private String content;
 
+    
     @Schema(description = "게시글 카테고리 (QNA, DAILY, INFO, REVIEW)", example = "REVIEW")
     private PostCategory category;
 
@@ -44,6 +45,7 @@ public class CreatePostRequest {
     @Schema(description = "연관 혜택 파트너(Friends) ID", example = "10")
     private Long friendsId;
 
+    @Translate
     @Schema(description = "커뮤니티 동시 등록 여부", example = "true")
     @JsonProperty("isShared")
     private Boolean shared;

@@ -15,7 +15,6 @@ import lombok.Data;
  * @author MRPD Team
  * @version 1.0.0
  */
-@Translate
 @Schema(description = "혜택 파트너 정보 생성 응답")
 @Data
 @Builder
@@ -26,6 +25,7 @@ public class CreateBenefitPartnerResponse {
     private Long id;
 
     /** 상호명 */
+    @Translate
     @Schema(description = "상호명", example = "맛있는 식당")
     private String businessName;
 
@@ -47,6 +47,7 @@ public class CreateBenefitPartnerResponse {
     private PartnerCategory category;
 
     /** 주소 정보 추가 (생성 확인용) */
+    @Translate
     @Schema(description = "도로명 주소", example = "김해대로 123")
     private String roadAddress;
 

@@ -19,7 +19,6 @@ import org.springframework.web.multipart.MultipartFile;
  * @author MRPD Team
  * @version 1.0.0
  */
-@Translate
 @Schema(description = "전문가 정보 생성 요청")
 @Getter
 @Setter
@@ -27,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class CreateExpertRequest {
 
     /** 이름/상호명 */
+    @Translate
     @Schema(description = "이름/상호명", example = "김변호사 법률사무소", required = true)
     @NotBlank(message = "이름/상호명은 필수입니다.")
     private String name;
@@ -47,11 +47,13 @@ public class CreateExpertRequest {
     private String website;
 
     /** 소재 지역 */
+    @Translate
     @Schema(description = "소재 지역", example = "서울", required = true)
     @NotBlank(message = "소재 지역은 필수입니다.")
     private String city;
 
     /** 소개/경력 내용 */
+    @Translate
     @Schema(description = "소개/경력 내용", example = "10년 이상의 법률 상담 경력을 보유하고 있습니다.", required = true)
     @NotBlank(message = "소개/경력 내용은 필수입니다.")
     private String bio;
@@ -76,11 +78,13 @@ public class CreateExpertRequest {
     private String region;
 
     /** 미팅 방식 (온라인/오프라인 등) */
+    @Translate
     @Schema(description = "미팅 방식", example = "온라인, 오프라인", required = true)
     @NotBlank(message = "미팅 방식은 필수입니다.")
     private String meet;
 
     /** 취소/환불/유의사항 정책 */
+    @Translate
     @Schema(description = "취소/환불/유의사항 정책", example = "예약 후 24시간 이내 취소 시 전액 환불", required = true)
     @NotBlank(message = "취소/환불/유의사항 정책은 필수입니다.")
     private String policy;

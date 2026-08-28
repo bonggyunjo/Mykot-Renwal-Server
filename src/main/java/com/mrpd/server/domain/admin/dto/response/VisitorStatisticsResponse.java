@@ -1,11 +1,9 @@
 package com.mrpd.server.domain.admin.dto.response;
 
-import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Getter;
 
-@Translate
 @Getter
 @Builder
 @Schema(description = "방문자 통계 응답")

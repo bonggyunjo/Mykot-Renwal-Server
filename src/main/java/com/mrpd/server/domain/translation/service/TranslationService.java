@@ -63,6 +63,17 @@ public class TranslationService {
 
         if (texts == null || texts.isEmpty()) return Collections.emptyMap();
 
+        // 🚀 [수정됨] 대상 언어가 한국어(ko)인 경우, 불필요한 구글 API 유료 호출을 방지하기 위해 원본 그대로 반환
+        if ("ko".equalsIgnoreCase(targetLang)) {
+            Map<String, String> resultMap = new HashMap<>();
+            for (String text : texts) {
+                if (text != null) {
+                    resultMap.put(text, text);
+                }
+            }
+            return resultMap;
+        }
+
         Set<String> uniqueTexts = uniqueTexts(texts);
         Map<String, String> resultMap = new HashMap<>();
 

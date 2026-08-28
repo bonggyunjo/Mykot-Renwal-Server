@@ -8,7 +8,6 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-@Translate
 @Getter
 @NoArgsConstructor
 @Schema(description = "비밀번호 재설정 확인 요청 데이터")

@@ -15,7 +15,6 @@ import lombok.Getter;
  * @author MRPD Team
  * @version 1.0.0
  */
-@Translate
 @Builder
 @Getter
 @Schema(description = "게시글 생성 및 수정 응답 데이터")
@@ -24,6 +23,7 @@ public class CreatePostResponse {
     @Schema(description = "생성/수정된 게시글의 고유 식별자(ID)", example = "1")
     private Long id;
 
+    @Translate
     @Schema(description = "게시글 내용", example = "오늘 다녀왔는데 분위기도 좋고 서비스도 친절해서 너무 좋았어요.")
     private String content;
 

@@ -27,6 +27,7 @@ public class CreateExpertResponse {
     private Long id;
 
     /** 이름/상호명 */
+    @Translate
     @Schema(description = "이름/상호명", example = "김변호사 법률사무소")
     private String name;
 
@@ -43,6 +44,7 @@ public class CreateExpertResponse {
     private String city;
 
     /** 전문 분야 */
+    @Translate
     @Schema(description = "전문 분야", example = "LAWYER")
     private Specialty specialty;
 

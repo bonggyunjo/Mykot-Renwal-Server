@@ -24,6 +24,7 @@ public class JobOfferDetailResponse {
     private Long id;
 
     /** 회사명 */
+    @Translate
     @Schema(description = "회사명", example = "ABC 회사")
     private String companyName;
 
@@ -32,26 +33,32 @@ public class JobOfferDetailResponse {
     private String contactEmail;
 
     /** 근무 지역 */
+    @Translate
     @Schema(description = "근무 지역", example = "서울")
     private String region;
 
     /** 근무 형태 (표시 이름) */
+    @Translate
     @Schema(description = "근무 형태", example = "정규직")
     private String workType;
 
     /** 구인 제목 */
+    @Translate
     @Schema(description = "구인 제목", example = "백엔드 개발자 채용")
     private String title;
 
     /** 비자 조건 */
+    @Translate
     @Schema(description = "비자 조건", example = "영주권 또는 취업비자 소지자")
     private String visaConditions;
 
     /** 언어 수준 요구사항 */
+    @Translate
     @Schema(description = "언어 수준 요구사항", example = "영어 중급 이상")
     private String languageLevel;
 
     /** 구인 상세 내용 */
+    @Translate
     @Schema(description = "구인 상세 내용", example = "3년 이상의 백엔드 개발 경력을 보유한 개발자를 채용합니다.")
     private String content;
 

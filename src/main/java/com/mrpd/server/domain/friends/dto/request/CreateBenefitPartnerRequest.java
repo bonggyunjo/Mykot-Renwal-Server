@@ -18,11 +18,11 @@ import lombok.Setter;
  * @author MRPD Team
  * @version 1.0.0
  */
-@Translate
 @Schema(description = "혜택 파트너 정보 생성 요청")
 @Getter
 public class CreateBenefitPartnerRequest {
 
+    @Translate
     @NotBlank(message = "상호명은 필수입니다.")
     private String businessName;
 
