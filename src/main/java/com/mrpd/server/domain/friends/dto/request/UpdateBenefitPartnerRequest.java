@@ -89,7 +89,7 @@ public class UpdateBenefitPartnerRequest {
     @Schema(description = "제공 혜택 내용", example = "메인 메뉴 주문 시 음료수 1캔 무료 증정")
     private String benefit;
 
-    @Translate    
+    @Translate
     @Schema(description = "수정/추가할 메뉴 목록")
     private List<MenuRequest> menus;
 
@@ -109,13 +109,13 @@ public class UpdateBenefitPartnerRequest {
         @Schema(description = "메뉴 ID (기존 메뉴 수정 시 필수, 새 메뉴 추가 시 null)", example = "1")
         private Long menuId;
 
-    @Translate        
+        @Translate
         @Schema(description = "메뉴 이름", example = "할랄 치킨 커리")
         private String menuName;
 
         @Schema(description = "가격", example = "15000")
         private Long price;
-        
+
         @Translate
         @Schema(description = "메뉴 상세 설명", example = "신선한 할랄 닭고기와 인도 전통 향신료로 만든 커리")
         private String menuDescription;

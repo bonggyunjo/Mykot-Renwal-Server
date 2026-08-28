@@ -7,7 +7,6 @@ import java.time.Instant;
 import java.util.List;
 import lombok.*;
 
-
 @Getter
 @Setter
 @Schema(description = "로컬메이트 신청 상세 응답 데이터")

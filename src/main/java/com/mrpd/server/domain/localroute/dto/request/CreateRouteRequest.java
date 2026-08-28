@@ -14,27 +14,20 @@ import lombok.*;
 @NoArgsConstructor
 public class CreateRouteRequest {
     /** 코스 기본 정보 */
-    @Translate
-    private String title;
+    @Translate private String title;
 
-    @Translate
-    private String duration;
-    @Translate
-    private Route.Transportation transportation;
+    @Translate private String duration;
+    @Translate private Route.Transportation transportation;
     private Integer estimatedBudget;
-    @Translate
-    private String introduction;
+    @Translate private String introduction;
 
     /** 상세 일정 목록 */
-    @Translate
-    private List<ItemRequest> items;
+    @Translate private List<ItemRequest> items;
 
     /** 테마 및 태그 목록 */
-    @Translate
-    private List<Route.RouteTheme> themes;
+    @Translate private List<Route.RouteTheme> themes;
 
-    @Translate
-    private List<String> tagNames;
+    @Translate private List<String> tagNames;
 
     private Route.RegistrationType registrationType;
 

@@ -23,11 +23,9 @@ import lombok.*;
 public class BenefitPartnerDetailResponse {
     private Long id;
 
-    @Translate
-    private String businessName;
-    
-    @Translate
-    private String businessNumber;
+    @Translate private String businessName;
+
+    @Translate private String businessNumber;
     private List<LicenseImageResponse> licenseImages;
 
     @Getter

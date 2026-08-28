@@ -12,8 +12,7 @@ import lombok.Getter;
 @Builder
 public class PopupResponse {
     private Long id;
-    @Translate
-    private String title;
+    @Translate private String title;
     private String imageUrl;
     private String linkUrl;
 

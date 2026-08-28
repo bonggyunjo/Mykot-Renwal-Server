@@ -1,6 +1,5 @@
 package com.mrpd.server.domain.passwordchage.dto.request;
 
-import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;

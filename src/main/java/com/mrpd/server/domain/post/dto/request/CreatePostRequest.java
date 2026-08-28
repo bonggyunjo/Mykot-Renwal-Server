@@ -29,7 +29,6 @@ public class CreatePostRequest {
     @NoProfanity(message = "내용에 부적절한 단어가 포함되어 있습니다.")
     private String content;
 
-    
     @Schema(description = "게시글 카테고리 (QNA, DAILY, INFO, REVIEW)", example = "REVIEW")
     private PostCategory category;
 
