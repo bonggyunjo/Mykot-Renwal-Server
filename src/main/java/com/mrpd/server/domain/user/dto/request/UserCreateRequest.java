@@ -12,7 +12,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
 
-@Translate
 @Getter
 @Setter
 @NoArgsConstructor
@@ -39,6 +38,7 @@ public class UserCreateRequest {
     @Pattern(regexp = "^[\\p{L}\\p{N}]{2,10}$", message = "닉네임은 2~10자의 문자와 숫자만 가능합니다.")
     private String nickname;
 
+    @Translate
     @NotBlank(message = "이름은 필수 입력 값입니다.")
     @Pattern(regexp = "^[\\p{L}\\p{M} ]{2,20}$", message = "이름은 2~20자의 문자만 가능합니다")
     private String name;

@@ -22,7 +22,11 @@ import lombok.*;
 @AllArgsConstructor
 public class BenefitPartnerDetailResponse {
     private Long id;
-    @Translate private String businessName;
+
+    @Translate
+    private String businessName;
+    
+    @Translate
     private String businessNumber;
     private List<LicenseImageResponse> licenseImages;
 

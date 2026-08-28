@@ -7,7 +7,6 @@ import com.mrpd.server.global.annotation.Translate;
 import java.util.List;
 import lombok.*;
 
-@Translate
 @Getter
 @Setter
 @Builder
@@ -15,19 +14,26 @@ import lombok.*;
 @NoArgsConstructor
 public class CreateRouteRequest {
     /** 코스 기본 정보 */
+    @Translate
     private String title;
 
+    @Translate
     private String duration;
+    @Translate
     private Route.Transportation transportation;
     private Integer estimatedBudget;
+    @Translate
     private String introduction;
 
     /** 상세 일정 목록 */
+    @Translate
     private List<ItemRequest> items;
 
     /** 테마 및 태그 목록 */
+    @Translate
     private List<Route.RouteTheme> themes;
 
+    @Translate
     private List<String> tagNames;
 
     private Route.RegistrationType registrationType;
@@ -40,6 +46,7 @@ public class CreateRouteRequest {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
+    @Translate
     public static class ItemRequest {
         private Long id;
         private String placeName;

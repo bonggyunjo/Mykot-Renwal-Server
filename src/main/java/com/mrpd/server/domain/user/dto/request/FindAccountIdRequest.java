@@ -6,7 +6,6 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 
-@Translate
 /**
  * 아이디 찾기를 위한 요청 DTO 이메일과 인증 코드를 받습니다.
  *
@@ -18,6 +17,7 @@ import lombok.Getter;
 public class FindAccountIdRequest {
 
     /** 이메일 주소 */
+    @Translate
     @Schema(description = "이메일 주소", example = "user@example.com", required = true)
     @Email(message = "유효한 이메일 형식이 아닙니다.")
     @NotBlank(message = "이메일은 필수입니다.")

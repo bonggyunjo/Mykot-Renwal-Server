@@ -16,7 +16,6 @@ import lombok.Setter;
  * @author MRPD Team
  * @version 1.0.0
  */
-@Translate
 @Getter
 @Setter
 @NoArgsConstructor
@@ -27,11 +26,13 @@ public class UpdateUserRequest {
     @Email(message = "유효한 이메일 주소를 입력해주세요.")
     private String email;
 
+    @Translate
     @Schema(description = "수정할 닉네임 (2~10자, 한글/영문/숫자만 가능)", example = "마이콧조아")
     @Size(min = 2, max = 10, message = "닉네임은 2자 이상 10자 이하로 입력해주세요.")
     @Pattern(regexp = "^[가-힣a-zA-Z0-9]*$", message = "닉네임은 한글, 영문, 숫자만 포함할 수 있습니다.")
     private String nickname;
 
+    @Translate
     @Schema(description = "사용자 실명", example = "홍길동")
     private String name;
 

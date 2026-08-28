@@ -10,9 +10,9 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 @Builder
-@Translate
 public class PopupResponse {
     private Long id;
+    @Translate
     private String title;
     private String imageUrl;
     private String linkUrl;

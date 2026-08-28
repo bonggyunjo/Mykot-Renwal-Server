@@ -12,7 +12,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
 
-@Translate
 @Getter
 @Setter
 @NoArgsConstructor
@@ -25,6 +24,7 @@ public class UserUpdateRequest {
     @Email(message = "유효한 이메일 주소를 입력해주세요.")
     private String email;
 
+    @Translate
     @Schema(description = "수정할 닉네임 (2~10자, 한글/영문/숫자만 가능)", example = "마이콧조아")
     @Size(min = 2, max = 10, message = "닉네임은 2자 이상 10자 이하로 입력해주세요.")
     @Pattern(regexp = "^[가-힣a-zA-Z0-9]*$", message = "닉네임은 한글, 영문, 숫자만 포함할 수 있습니다.")
@@ -36,6 +36,7 @@ public class UserUpdateRequest {
             message = "유효한 휴대폰 번호 형식이 아닙니다. (예: 010-1234-5678)")
     private String phone;
 
+    @Translate
     @Schema(description = "사용자 실명 (한글/영문)", example = "홍길동")
     @Pattern(regexp = "^[가-힣a-zA-Z]*$", message = "이름은 한글과 영문만 입력 가능합니다.")
     private String name;

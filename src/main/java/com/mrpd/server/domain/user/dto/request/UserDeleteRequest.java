@@ -1,11 +1,9 @@
 package com.mrpd.server.domain.user.dto.request;
 
-import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-@Translate
 @Getter
 @NoArgsConstructor
 @Schema(description = "회원 탈퇴 요청 데이터")

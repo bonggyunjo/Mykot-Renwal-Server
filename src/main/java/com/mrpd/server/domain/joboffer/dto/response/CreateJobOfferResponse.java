@@ -14,7 +14,6 @@ import lombok.Setter;
  * @author MRPD Team
  * @version 1.0.0
  */
-@Translate
 @Schema(description = "구인 정보 생성 응답")
 @Data
 @Getter
@@ -27,10 +26,12 @@ public class CreateJobOfferResponse {
     private Long id;
 
     /** 구인 제목 */
+    @Translate
     @Schema(description = "구인 제목", example = "백엔드 개발자 채용")
     private String title;
 
     /** 구인 상세 내용 */
+    @Translate
     @Schema(description = "구인 상세 내용", example = "3년 이상의 백엔드 개발 경력을 보유한 개발자를 채용합니다.")
     private String content;
 

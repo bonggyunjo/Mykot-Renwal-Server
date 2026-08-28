@@ -9,15 +9,18 @@ import lombok.*;
 
 @Getter
 @Builder
-@Translate
 public class FriendsEditInformationResponse {
     private Long requestId;
     private Long partnerId;
     private String status;
+    @Translate
     private String message;
+    @Translate
     private String reason;
 
+    @Translate
     private String businessName;
+    @Translate
     private String content;
     private List<String> imageUrls;
     private Instant createdAt;

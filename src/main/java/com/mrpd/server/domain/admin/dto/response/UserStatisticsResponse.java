@@ -1,6 +1,5 @@
 package com.mrpd.server.domain.admin.dto.response;
 
-import com.mrpd.server.global.annotation.Translate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import lombok.*;
@@ -11,7 +10,6 @@ import lombok.*;
  * @author MRPD Team
  * @version 1.0.0
  */
-@Translate
 @Getter
 @Builder
 @Schema(description = "유저 통계 응답 데이터")

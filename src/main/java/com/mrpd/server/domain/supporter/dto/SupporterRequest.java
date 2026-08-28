@@ -9,7 +9,6 @@ import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
-@Translate
 @Getter
 @Setter
 @Schema(description = "로컬메이트(서포터즈/전문가) 등록 신청 요청 데이터")
@@ -19,6 +18,7 @@ public class SupporterRequest {
     @NotBlank(message = "파트너 유형 선택은 필수입니다.")
     private String partnerType;
 
+    @Translate
     @Schema(description = "성명", example = "홍길동")
     @NotBlank(message = "성명은 필수 입력 값입니다.")
     private String name;
@@ -28,10 +28,12 @@ public class SupporterRequest {
     private String phoneNumber;
 
     /** 대학생 서포터즈 전용 필드 */
+    @Translate
     @Schema(description = "대학교명 (대학생 전용)", example = "한국대학교")
     private String university;
 
     /** 전문가 파트너 전용 필드 */
+    @Translate
     @Schema(description = "직업/전문분야 (전문가 전용)", example = "전문 통역사")
     private String jobTitle;
 
@@ -41,12 +43,14 @@ public class SupporterRequest {
     @Schema(description = "요금 단위 (hour: 시간당, day: 일당)", example = "hour")
     private String rateType;
 
+    @Translate
     @Schema(description = "은행명", example = "국민은행")
     private String bankName;
 
     @Schema(description = "계좌번호", example = "123-456-7890")
     private String accountNumber;
 
+    @Translate
     @Schema(description = "예금주", example = "홍길동")
     private String accountHolder;
 
@@ -58,13 +62,16 @@ public class SupporterRequest {
     @NotNull(message = "최소 하나 이상의 전문 분야를 선택해야 합니다.")
     private List<Long> categoryIds;
 
+    @Translate
     @Schema(description = "자기소개 및 상세 프로필", example = "안녕하세요, 한국 문화 가이드를 전문으로 하는 홍길동입니다.")
     @NotBlank(message = "자기소개는 필수 입력 값입니다.")
     private String introduction;
 
+    @Translate
     @Schema(description = "경력 사항", example = "3년")
     private String experience;
 
+    @Translate
     @Schema(
             description = "3줄 요악 소개",
             example = "8시간 이용시 추가 요금 있습니다. 상세하게 안내해드립니다. 매번 최선을 다해 안내해드리겠습니다.")
@@ -89,9 +96,11 @@ public class SupporterRequest {
     @Schema(description = "주 활동지역", example = "해운대구")
     private String location;
 
+    @Translate
     @Schema(description = "자격증 및 어학시험 목록")
     private List<CertificationDto> certifications;
 
+    @Translate
     @Getter
     @Setter
     public static class CertificationDto {
